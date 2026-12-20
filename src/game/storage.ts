@@ -21,11 +21,10 @@ export function emptyWeekSave(): WeekSave {
   };
 }
 
-export function emptySave(testMode = false): Save {
+export function emptySave(): Save {
   const weeks: Record<string, WeekSave> = {};
   for (const week of WEEKS) weeks[week.id] = emptyWeekSave();
   return {
-    testMode,
     introDismissed: false,
     selectedWeekId: "",
     weeks,
@@ -63,12 +62,13 @@ function sanitizeWeek(value: unknown): WeekSave {
 }
 
 export function normalizeSave(input: unknown): Save {
-  const base = emptySave(false);
+  const base = emptySave();
   if (!input || typeof input !== "object") return base;
   const raw = input as Partial<Save> & {
     days?: Partial<Record<WeekdayId, unknown>>;
     weekend?: unknown;
     weeks?: Record<string, unknown>;
+    testMode?: unknown;
   };
 
   const weeks = { ...base.weeks };
@@ -84,7 +84,6 @@ export function normalizeSave(input: unknown): Save {
       : "";
 
   return {
-    testMode: typeof raw.testMode === "boolean" ? raw.testMode : false,
     introDismissed: Boolean(raw.introDismissed),
     selectedWeekId: selected,
     weeks,
@@ -92,8 +91,7 @@ export function normalizeSave(input: unknown): Save {
 }
 
 function migrateLegacy(raw: unknown): Save {
-  const legacy = normalizeSave(raw);
-  return { ...legacy, testMode: false };
+  return normalizeSave(raw);
 }
 
 export function loadSave(): Save {
@@ -102,9 +100,9 @@ export function loadSave(): Save {
     if (raw) return normalizeSave(JSON.parse(raw));
     const legacy = localStorage.getItem(LEGACY_STORAGE_KEY);
     if (legacy) return migrateLegacy(JSON.parse(legacy));
-    return emptySave(false);
+    return emptySave();
   } catch {
-    return emptySave(false);
+    return emptySave();
   }
 }
 

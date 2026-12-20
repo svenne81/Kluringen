@@ -56,8 +56,17 @@ export function weekContains(week: WeekPack, ymd: string): boolean {
   return ymd >= week.monday && ymd <= weekSunday(week);
 }
 
-export function isWeekUnlocked(week: WeekPack, testMode: boolean, now: Date): boolean {
-  if (testMode) return true;
+/** Hidden owner preview: `?test=1` or `?test=true`. */
+export function isPreviewQuery(search: string): boolean {
+  const raw = search.startsWith("?") ? search.slice(1) : search;
+  const value = new URLSearchParams(raw).get("test");
+  if (value === null) return false;
+  const normalized = value.trim().toLowerCase();
+  return normalized === "1" || normalized === "true";
+}
+
+export function isWeekUnlocked(week: WeekPack, preview: boolean, now: Date): boolean {
+  if (preview) return true;
   return stockholmYmd(now) >= week.monday;
 }
 
@@ -74,12 +83,12 @@ export function currentWeekPack(weeks: WeekPack[], now: Date): WeekPack {
 }
 
 /**
- * Testläge öppnar allt. Kalenderläge öppnar dagens och tidigare vardagar.
- * Lördag och söndag öppnar hela den aktuella veckan, inklusive helgmysteriet.
- * Passerade veckor kan alltid spelas i efterhand. Missade dagar låses aldrig.
+ * Preview opens every day and week. Otherwise the calendar opens today's
+ * and earlier weekdays. Saturday and Sunday open the whole current week,
+ * including the weekend mystery. Past weeks stay playable as catch-up.
  */
-export function isPlayable(week: WeekPack, slot: Slot, testMode: boolean, now: Date): boolean {
-  if (testMode) return true;
+export function isPlayable(week: WeekPack, slot: Slot, preview: boolean, now: Date): boolean {
+  if (preview) return true;
   const today = stockholmYmd(now);
   if (today < week.monday) return false;
   if (today > weekSunday(week)) return true;
@@ -101,8 +110,8 @@ export function opensLabel(slot: Slot): string {
   return `Öppnas på ${names[slot]}`;
 }
 
-export function modeStatus(week: WeekPack, testMode: boolean, now: Date): string {
-  if (testMode) return "Testläge. Alla dagar och veckor 1–4 är öppna.";
+export function modeStatus(week: WeekPack, preview: boolean, now: Date): string {
+  if (preview) return "Förhandsvisning. Alla dagar och veckor är öppna.";
   const today = stockholmYmd(now);
   if (today < week.monday) return `${week.season} öppnas ${formatSvDate(week.monday)}.`;
   if (isPastWeek(week, now)) {
@@ -110,9 +119,9 @@ export function modeStatus(week: WeekPack, testMode: boolean, now: Date): string
   }
   const name = stockholmWeekdayName(now);
   const weekday = stockholmWeekdayIndex(now);
-  if (weekday >= 5) return `Kalenderläge. I dag är det ${name}, och hela veckan är öppen.`;
-  if (weekday === 4) return "Kalenderläge. I dag är det fredag. Helgen öppnas på lördag.";
-  return `Kalenderläge. I dag är det ${name}. Senare vardagar och helgen är låsta. Missade dagar går att ta igen.`;
+  if (weekday >= 5) return `I dag är det ${name}, och hela veckan är öppen.`;
+  if (weekday === 4) return "I dag är det fredag. Helgen öppnas på lördag.";
+  return `I dag är det ${name}. Senare vardagar och helgen är låsta. Missade dagar går att ta igen.`;
 }
 
 export function formatSvDate(ymd: string): string {

@@ -4,6 +4,7 @@ import {
   currentWeekPack,
   isOnTimeSolve,
   isPlayable,
+  isPreviewQuery,
   isWeekUnlocked,
   stockholmWeekdayIndex,
   stockholmYmd,
@@ -260,6 +261,16 @@ function checkCalendarAndShare() {
   assert.equal(isWeekUnlocked(week02, true, sunday), true);
   assert.equal(isWeekUnlocked(week01, false, sunday), true);
 
+  assert.equal(isPreviewQuery(""), false);
+  assert.equal(isPreviewQuery("?week=1"), false);
+  assert.equal(isPreviewQuery("?test=0"), false);
+  assert.equal(isPreviewQuery("?test=false"), false);
+  assert.equal(isPreviewQuery("?test=1"), true);
+  assert.equal(isPreviewQuery("test=1"), true);
+  assert.equal(isPreviewQuery("?test=true"), true);
+  assert.equal(isPreviewQuery("?test=TRUE"), true);
+  assert.equal(isPreviewQuery("?foo=1&test=1"), true);
+
   assert.equal(isPlayable(week01, "fri", false, fridayNoon), true);
   assert.equal(isPlayable(week01, "mon", false, fridayNoon), true);
   assert.equal(isPlayable(week01, "weekend", false, fridayNoon), false);
@@ -274,11 +285,10 @@ function checkCalendarAndShare() {
   assert.equal(isPlayable(week02, "mon", false, sunday), false);
   assert.equal(isPlayable(week01, "mon", false, week2monday), true);
 
-  const fresh = emptySave(false);
-  assert.equal(fresh.testMode, false);
+  const fresh = emptySave();
   assert.equal(computeStreak(fresh, sunday), 0);
 
-  const onTime = emptySave(false);
+  const onTime = emptySave();
   for (const id of WEEKDAY_IDS) {
     onTime.weeks.v1.days[id] = { solved: true, attempts: 1, hintUsed: false, onTime: true };
   }
@@ -291,7 +301,7 @@ function checkCalendarAndShare() {
     "Veckans Fall v.1 🔎\nVardagar: 🟩🟩🟩🟩🟩 (5/5 ledtrådar)\nSvit: 5\nHelgmysteriet: ✅ Löst på 1 försök\nhttps://veckansfall.se",
   );
 
-  const mixed = emptySave(false);
+  const mixed = emptySave();
   mixed.weeks.v1.days.mon = { solved: true, attempts: 2, hintUsed: false, onTime: true };
   mixed.weeks.v1.days.tue = { solved: true, attempts: 1, hintUsed: false, onTime: false };
   mixed.weeks.v1.weekend.attempts = 3;
@@ -303,18 +313,19 @@ function checkCalendarAndShare() {
   );
 
   const restored = normalizeSave({
-    testMode: false,
+    testMode: true,
     days: { mon: { solved: true, attempts: 0, hintUsed: true } },
     weekend: { solved: true, attempts: 0 },
   });
-  assert.equal(restored.testMode, false);
+  assert.equal("testMode" in restored, false);
   assert.equal(restored.weeks.v1.days.mon.attempts, 1);
   assert.equal(restored.weeks.v1.days.mon.hintUsed, true);
   assert.equal(restored.weeks.v1.days.mon.onTime, false);
   assert.equal(restored.weeks.v1.days.fri.solved, false);
   assert.equal(restored.weeks.v1.weekend.attempts, 1);
-  assert.equal(normalizeSave("trasigt").testMode, false);
+  assert.equal("testMode" in normalizeSave("trasigt"), false);
   assert.equal(normalizeSave("trasigt").selectedWeekId, "");
+  assert.equal(normalizeSave({ testMode: true, selectedWeekId: "v4" }).selectedWeekId, "v4");
 }
 
 checkTuesdayWeek1();

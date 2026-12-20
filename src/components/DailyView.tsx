@@ -200,7 +200,7 @@ export function DailyView({
       <h2>{puzzle.title}</h2>
 
       {locked && !progress.solved ? (
-        <p className="hint">{puzzle.weekday} är låst i kalenderläget. Kom tillbaka när dagen har infallit, eller slå på testläge längst ned.</p>
+        <p className="hint">{puzzle.weekday} är låst. Kom tillbaka när dagen har infallit.</p>
       ) : progress.solved ? (
         <>
           <p className="feedback is-good" role="status">

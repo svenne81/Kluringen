@@ -34,7 +34,7 @@ export function HomeView({
   } else if (game.isLocked(next)) {
     const label = next === "weekend" ? "Helgen" : game.week.days.find((day) => day.id === next)?.weekday;
     hero = {
-      eyebrow: "Kalenderläge",
+      eyebrow: game.week.season,
       title: `${label} är låst`,
       text: `${opensLabel(next)}. Missade dagar går att ta igen. Det som redan är löst ligger kvar.`,
     };
@@ -51,7 +51,7 @@ export function HomeView({
     };
   } else {
     const puzzle = game.week.days.find((day) => day.id === next)!;
-    const catchUp = !game.save.testMode && game.weekdayId !== puzzle.id;
+    const catchUp = !game.preview && game.weekdayId !== puzzle.id;
     hero = {
       eyebrow: `Dagens kluring · ${puzzle.kind}`,
       title: puzzle.title,
