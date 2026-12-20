@@ -17,6 +17,9 @@ export const ADSENSE = {
   slotId: "",
 };
 
+/** Google Analytics 4. Samma id laddas i index.html innan gtag.js. */
+export const GA_MEASUREMENT_ID = "G-6Y4V1PQ1X6";
+
 export const AFFILIATE = {
   heading: "Veckans deckartips",
   disclosure: "Annonslänk",

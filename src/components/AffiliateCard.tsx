@@ -1,4 +1,5 @@
 import { AFFILIATE, affiliateLinks } from "../config/monetization";
+import { trackEvent } from "../lib/analytics";
 
 export function AffiliateCard() {
   const links = affiliateLinks();
@@ -12,7 +13,12 @@ export function AffiliateCard() {
       <ul className="affiliate-links">
         {links.map((link) => (
           <li key={link.label}>
-            <a href={link.href} rel="sponsored noopener noreferrer" target="_blank">
+            <a
+              href={link.href}
+              rel="sponsored noopener noreferrer"
+              target="_blank"
+              onClick={() => trackEvent("affiliate_clicked", { partner_name: link.label, placement: "weekend_result" })}
+            >
               {link.label}
             </a>
             <span className="disclosure">{AFFILIATE.disclosure}</span>

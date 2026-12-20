@@ -155,6 +155,7 @@ export function DailyView({
   progress,
   clueNumber,
   share,
+  weekId,
   bonusNote,
   onBack,
   onHint,
@@ -168,6 +169,7 @@ export function DailyView({
   progress: DaySave;
   clueNumber: number;
   share: string;
+  weekId: string;
   bonusNote: string;
   onBack: () => void;
   onHint: () => void;
@@ -220,7 +222,7 @@ export function DailyView({
           </p>
           <p className="reveal">{puzzle.reveal}</p>
           <div ref={shareAnchor} className="share-anchor">
-            <ShareCard text={share} onToast={onToast} prominent />
+            <ShareCard text={share} onToast={onToast} prominent weekId={weekId} shareType="day" />
           </div>
           <section className="clue-card" data-testid={`unlocked-${puzzle.id}`}>
             <p className="eyebrow">
@@ -252,7 +254,7 @@ export function DailyView({
           </p>
           <AttemptMeter used={WEEKDAY_MAX_ATTEMPTS} max={WEEKDAY_MAX_ATTEMPTS} />
           <div ref={shareAnchor} className="share-anchor">
-            <ShareCard text={share} onToast={onToast} prominent eyebrow="Olöst" />
+            <ShareCard text={share} onToast={onToast} prominent eyebrow="Olöst" weekId={weekId} shareType="day" />
           </div>
           <PaidResetOffer failed />
           <div className="actions">
