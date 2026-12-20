@@ -41,7 +41,7 @@ export function AdSlot() {
   return (
     <aside className="ad-slot" data-testid="ad-slot" aria-label="Redaktionell ruta">
       <p className="eyebrow">Från redaktionen</p>
-      <p>En kluring om dagen räcker. Ta igen missade dagar när du vill — inget låses.</p>
+      <p>En kluring om dagen räcker. Tre försök på vardagar, fem på helgen. Missade dagar går att ta igen.</p>
     </aside>
   );
 }

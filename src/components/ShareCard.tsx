@@ -5,10 +5,12 @@ export function ShareCard({
   text,
   onToast,
   prominent = false,
+  eyebrow,
 }: {
   text: string;
   onToast: (message: string) => void;
   prominent?: boolean;
+  eyebrow?: string;
 }) {
   const [copied, setCopied] = useState<"share" | "copy" | null>(null);
 
@@ -43,10 +45,10 @@ export function ShareCard({
 
   return (
     <section className={prominent ? "share is-prominent" : "share"} aria-label="Dela dina framsteg" data-testid="share-card">
-      <p className="eyebrow">{prominent ? "Nyss löst" : "Resultat"}</p>
+      <p className="eyebrow">{eyebrow ?? (prominent ? "Nyss löst" : "Resultat")}</p>
       <h2>Dela dina framsteg</h2>
       <p className="share-lead">
-        Utmana en vän med rutnätet utan spoilers. Grönt är löst på rätt dag, gult är i efterhand.
+        Utmana en vän med rutnätet utan spoilers. Grönt är löst på rätt dag, gult är i efterhand, rött är låst efter tre försök.
       </p>
       <pre data-testid="share-text">{text}</pre>
       <div className="share-actions">

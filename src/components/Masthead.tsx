@@ -1,4 +1,5 @@
 import { SITE_NAME, SITE_TAGLINE } from "../config/site";
+import { isDayFailed, isWeekendFailed } from "../game/attempts";
 import { opensLabel } from "../game/calendar";
 import type { Game } from "../game/useGame";
 import type { Slot } from "../game/types";
@@ -55,22 +56,24 @@ export function Masthead({
       <ol className="rail" aria-label="Veckans gång">
         {slots.map((slot) => {
           const solved = slot.id === "weekend" ? game.progress.weekend.solved : game.progress.days[slot.id].solved;
+          const failed =
+            slot.id === "weekend" ? isWeekendFailed(game.progress.weekend) : isDayFailed(game.progress.days[slot.id]);
           const locked = game.isLocked(slot.id);
           const current =
             (view.name === "day" && view.id === slot.id) || (view.name === "weekend" && slot.id === "weekend");
-          const state = solved ? "löst" : locked ? opensLabel(slot.id) : "öppen";
+          const state = solved ? "löst" : failed ? "låst efter misslyckade försök" : locked ? opensLabel(slot.id) : "öppen";
           return (
             <li key={slot.id}>
               <button
                 type="button"
-                className={solved ? "is-solved" : locked ? "is-locked" : "is-open"}
+                className={solved ? "is-solved" : failed ? "is-failed" : locked ? "is-locked" : "is-open"}
                 disabled={locked}
                 aria-current={current ? "page" : undefined}
                 aria-label={`${slot.label}, ${state}`}
                 onClick={() => onNavigate(slot.id === "weekend" ? { name: "weekend" } : { name: "day", id: slot.id })}
               >
                 <span className="dot" aria-hidden="true">
-                  {solved ? "✓" : locked ? "•" : ""}
+                  {solved ? "✓" : failed ? "×" : locked ? "•" : ""}
                 </span>
                 <span className="rail-label">{slot.short}</span>
               </button>

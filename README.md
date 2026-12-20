@@ -2,9 +2,9 @@
 
 Mobilanpassat veckopussel på svenska, publicerat på [veckansfall.se](https://veckansfall.se). Måndag–fredag är **dagens kluring** (ord, logik, siffror och chiffer). Lördag–söndag är **veckans deckarmysterium**. Varje löst vardag låser upp en ledtråd på bevistavlan.
 
-Inget konto. Framsteg, försök, ledtrådar, svit och om en vardag löstes på rätt Stockholmsdag sparas i `localStorage`. Besökare följer alltid kalendern i Europe/Stockholm: dagens och tidigare vardagar är öppna, helgen från lördag, och tidigare veckor går att ta igen. Ägaren kan förhandsvisa kommande dagar och veckor med `?test=1` eller `?test=true`.
+Inget konto. Framsteg, försök, ledtrådar, svit och om en vardag löstes på rätt Stockholmsdag sparas i `localStorage`. Besökare följer alltid kalendern i Europe/Stockholm: dagens och tidigare vardagar är öppna, helgen från lördag, och tidigare veckor går att ta igen. Ägaren kan förhandsvisa kommande dagar och veckor med `?test=1` eller `?test=true`. **Nollställ veckan** visas bara i den förhandsvisningen, så vanliga besökare inte kan återställa förbrukade försök.
 
-Missade dagar går att ta igen gratis. Svit räknar vardagar lösta på rätt dag. Fem vardagar på rätt dag låser upp den 6:e bonusledtråden.
+Missade dagar går att ta igen gratis. Varje vardag har högst tre försök; helgmysteriet har högst fem. Svit räknar vardagar lösta på rätt dag. Den 6:e bonusledtråden kräver att alla fem vardagarna löses på rätt dag, på första försöket och utan hjälpledtråd.
 
 ## Köra
 
@@ -32,6 +32,7 @@ Allt ligger i `src/config/monetization.ts`:
 - `ADSENSE.clientId` och `ADSENSE.slotId` — klistra in AdSense-id när de finns. Tomma fält visar en diskret redaktionell ruta.
 - `AFFILIATE.storytelUrl`, `nextoryUrl`, `liveItUrl` — affiliate-länkar på helgens resultatsida, märkta **Annonslänk**. Tomma URL:er döljer kortet.
 - `ENABLE_PAID_CLUES` — `false` tills Stripe-klippkort faktiskt ska synas. Ingen köpknapp visas medan flaggan är av.
+- `ENABLE_PAID_RESET` — `false` tills ett betalt återställningsköp ska synas på låsta pussel. Ingen köpknapp eller "kommer snart"-ruta visas medan flaggan är av.
 
 ## Publicering
 

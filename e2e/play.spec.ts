@@ -41,6 +41,7 @@ test("spelar hela veckan på mobil, delar och nollställer", async ({ page }) =>
   await expect(page.getByTestId("intro-banner")).toBeVisible();
   await expect(page.getByTestId("how-it-works")).toContainText("dagens kluring");
   await expect(page.getByTestId("how-it-works")).toContainText("veckans deckarmysterium");
+  await expect(page.getByTestId("how-it-works")).toContainText("utan hjälpledtråd");
   await expect(page.getByTestId("ad-slot")).toBeVisible();
   await noHorizontalScroll(page);
 
@@ -49,12 +50,15 @@ test("spelar hela veckan på mobil, delar och nollställer", async ({ page }) =>
   await expect(page.getByTestId("day-weekend")).toBeEnabled();
 
   await page.getByTestId("day-mon").click();
+  await expect(page.getByTestId("attempt-meter")).toContainText("3 försök kvar av 3");
   await page.getByTestId("answer-input").fill("saga");
   await page.getByTestId("submit-answer").click();
   await expect(page.getByTestId("feedback")).toContainText("fem");
+  await expect(page.getByTestId("attempt-meter")).toContainText("2 försök kvar av 3");
   await page.getByTestId("answer-input").fill("Sagan");
   await page.getByTestId("submit-answer").click();
   await expect(page.getByTestId("unlocked-mon")).toContainText("gräddvit");
+  await expect(page.getByTestId("solve-bonus-note")).toContainText("första försöket");
   await expect(page.getByText("Ledtråd 1 av 5")).toBeVisible();
   await expect(page.getByTestId("share-card")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Dela dina framsteg" })).toBeVisible();
@@ -87,13 +91,16 @@ test("spelar hela veckan på mobil, delar och nollställer", async ({ page }) =>
     await expect(page.getByTestId(`clue-${id}`)).not.toContainText("Låses upp");
   }
   await expect(page.getByText("Alla fem ledtrådarna är upplåsta")).toBeVisible();
-  await expect(page.getByTestId("clue-bonus")).toContainText("på rätt dag");
+  await expect(page.getByTestId("clue-bonus")).toContainText("första försöket");
+  await expect(page.getByTestId("bonus-status")).toContainText("går inte längre att låsa upp");
+  await expect(page.getByTestId("attempt-meter")).toContainText("5 försök kvar av 5");
   await noHorizontalScroll(page);
 
   await page.getByRole("radio", { name: /Elin Vinter/ }).check();
   await page.getByRole("radio", { name: /musikrummet, men satt i biblioteket/ }).check();
   await page.getByTestId("weekend-submit").click();
   await expect(page.getByTestId("weekend-feedback")).toContainText("stämmer inte");
+  await expect(page.getByTestId("attempt-meter")).toContainText("4 försök kvar av 5");
 
   await page.getByRole("radio", { name: /Nils Berg/ }).check();
   await page.getByRole("radio", { name: /matsalen, men satt i biblioteket/ }).check();
@@ -129,6 +136,8 @@ test("vanligt besök visar ingen lägesväxlare och följer kalendern", async ({
   await dismissIntro(page);
   await expectNoPublicModeControls(page);
   await expect(page.getByTestId("preview-note")).toHaveCount(0);
+  await expect(page.getByTestId("reset-week")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Nollställ veckan" })).toHaveCount(0);
   await expect(page.getByTestId("mode-status")).not.toContainText("Förhandsvisning");
 
   const today = await page.getByTestId("mode-status").getAttribute("data-day");
@@ -180,6 +189,7 @@ test("sparat testläge i localStorage lämnar inte besökaren i förhandsvisning
   await page.goto("/");
   await expectNoPublicModeControls(page);
   await expect(page.getByTestId("preview-note")).toHaveCount(0);
+  await expect(page.getByTestId("reset-week")).toHaveCount(0);
   await expect(page.getByTestId("mode-status")).not.toContainText("Förhandsvisning");
 
   const week = await page.getByTestId("mode-status").getAttribute("data-week");
@@ -194,6 +204,8 @@ test("sparat testläge i localStorage lämnar inte besökaren i förhandsvisning
 test("?test=1 och ?test=true öppnar förhandsvisning utan publik växlare", async ({ page }) => {
   await openWeek1InPreview(page, "test=1");
   await expectNoPublicModeControls(page);
+  await expect(page.getByTestId("reset-week")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Nollställ veckan" })).toBeVisible();
   await expect(page.getByTestId("archive-v4")).toBeEnabled();
   await expect(page.getByTestId("day-fri")).toBeEnabled();
   await expect(page.getByTestId("day-weekend")).toBeEnabled();
@@ -203,8 +215,200 @@ test("?test=1 och ?test=true öppnar förhandsvisning utan publik växlare", asy
   await page.goto("/?test=true");
   await dismissIntro(page);
   await expect(page.getByTestId("preview-note")).toBeVisible();
+  await expect(page.getByTestId("reset-week")).toBeVisible();
   await expect(page.getByTestId("archive-v2")).toBeEnabled();
   await page.getByTestId("archive-v2").click();
   await expect(page.getByTestId("mode-status")).toHaveAttribute("data-week", "v2");
   await expect(page.getByTestId("day-mon")).toBeEnabled();
+});
+
+test("vardag låses efter tre fel och visar röd ruta i delningen", async ({ page }) => {
+  await openWeek1InPreview(page);
+  await page.getByTestId("day-mon").click();
+  await expect(page.getByTestId("attempt-meter")).toContainText("3 försök kvar av 3");
+
+  for (const guess of ["saga", "felord", "ocksåfel"]) {
+    await page.getByTestId("answer-input").fill(guess);
+    await page.getByTestId("submit-answer").click();
+  }
+
+  await expect(page.getByTestId("day-failed")).toContainText("Alla 3 försöken är använda");
+  await expect(page.getByTestId("answer-input")).toHaveCount(0);
+  await expect(page.getByTestId("submit-answer")).toHaveCount(0);
+  await expect(page.getByTestId("unlocked-mon")).toHaveCount(0);
+  await expect(page.getByTestId("share-card")).toBeVisible();
+  await expect(page.getByTestId("share-card")).toContainText("Olöst");
+  await expect(page.getByTestId("share-card")).not.toContainText("Nyss löst");
+  await expect(page.getByTestId("share-text")).toContainText("🟥");
+  await expect(page.getByTestId("share-text")).toContainText("https://veckansfall.se");
+  await expect(page.getByTestId("paid-reset")).toHaveCount(0);
+  await expect(page.getByText("kommer snart")).toHaveCount(0);
+  await expect(page.getByTestId("paid-reset-hook")).toHaveAttribute("data-paid-reset", "off");
+
+  await page.getByRole("button", { name: "Översikt", exact: true }).click();
+  await expect(page.getByTestId("day-mon")).toContainText("Alla 3 försök använda");
+  await expect(page.getByTestId("home-bonus-status")).toContainText("går inte längre att låsa upp");
+  await page.getByTestId("day-weekend").click();
+  await expect(page.getByTestId("clue-mon")).toContainText("Ingen ledtråd");
+});
+
+test("lösning på andra försöket ger ledtråd men stänger bonusledtråden", async ({ page }) => {
+  await openWeek1InPreview(page);
+  await page.getByTestId("day-mon").click();
+  await page.getByTestId("answer-input").fill("saga");
+  await page.getByTestId("submit-answer").click();
+  await page.getByTestId("answer-input").fill("Sagan");
+  await page.getByTestId("submit-answer").click();
+  await expect(page.getByTestId("unlocked-mon")).toContainText("gräddvit");
+  await expect(page.getByTestId("solve-bonus-note")).toContainText("går inte längre att låsa upp");
+
+  await page.getByRole("button", { name: "Översikt", exact: true }).click();
+  await expect(page.getByTestId("home-bonus-status")).toContainText("0/5");
+  await expect(page.getByTestId("home-bonus-status")).toContainText("går inte längre att låsa upp");
+  await page.getByTestId("day-weekend").click();
+  await expect(page.getByTestId("clue-mon")).toContainText("gräddvit");
+  await expect(page.getByTestId("bonus-status")).toContainText("går inte längre att låsa upp");
+  await expect(page.getByTestId("clue-bonus")).not.toContainText("Husföreståndaren");
+});
+
+test("5/5 på rätt dag och första försöket låser upp bonusledtråden", async ({ page }) => {
+  await page.addInitScript((key) => {
+    const day = { solved: true, attempts: 1, hintUsed: false, usedHint: false, onTime: true, failed: false };
+    localStorage.setItem(
+      key,
+      JSON.stringify({
+        introDismissed: true,
+        selectedWeekId: "v1",
+        weeks: {
+          v1: {
+            days: { mon: day, tue: day, wed: day, thu: day, fri: day },
+            weekend: { solved: false, attempts: 0, failed: false },
+          },
+        },
+      }),
+    );
+  }, STORAGE_KEY);
+
+  await page.goto("/?test=1");
+  await page.getByTestId("archive-v1").click();
+  await expect(page.getByTestId("home-bonus-status")).toContainText("5/5");
+  await page.getByTestId("day-weekend").click();
+  await expect(page.getByTestId("clue-bonus")).toContainText("Husföreståndaren");
+  await expect(page.getByTestId("clue-bonus")).toContainText("5/5");
+});
+
+test("5/5 på rätt dag och första försöket med hjälpledtråd låser inte upp bonusledtråden", async ({ page }) => {
+  await page.addInitScript((key) => {
+    const clean = { solved: true, attempts: 1, hintUsed: false, usedHint: false, onTime: true, failed: false };
+    const hinted = { solved: true, attempts: 1, hintUsed: true, usedHint: true, onTime: true, failed: false };
+    localStorage.setItem(
+      key,
+      JSON.stringify({
+        introDismissed: true,
+        selectedWeekId: "v1",
+        weeks: {
+          v1: {
+            days: { mon: clean, tue: clean, wed: hinted, thu: clean, fri: clean },
+            weekend: { solved: false, attempts: 0, failed: false },
+          },
+        },
+      }),
+    );
+  }, STORAGE_KEY);
+
+  await page.goto("/?test=1");
+  await page.getByTestId("archive-v1").click();
+  await expect(page.getByTestId("home-bonus-status")).toContainText("går inte längre att låsa upp");
+  await page.getByTestId("day-weekend").click();
+  for (const id of ["mon", "tue", "wed", "thu", "fri"]) {
+    await expect(page.getByTestId(`clue-${id}`)).not.toContainText("Låses upp");
+  }
+  await expect(page.getByTestId("clue-mon")).toContainText("gräddvit");
+  await expect(page.getByTestId("bonus-status")).toContainText("utan hjälpledtråd");
+  await expect(page.getByTestId("clue-bonus")).not.toContainText("Husföreståndaren");
+});
+
+test("att visa hjälpledtråd tar bort bonus även vid första försöket", async ({ page }) => {
+  await openWeek1InPreview(page);
+  await page.getByTestId("day-mon").click();
+  await expect(page.getByTestId("hint-bonus-warning")).toContainText(
+    "Att visa ledtråd tar bort chansen på veckans 6:e bonusledtråd",
+  );
+  await page.getByTestId("hint-button").click();
+  await expect(page.getByText("Tredje bokstaven är bokstav nummer tre")).toBeVisible();
+  await page.getByTestId("answer-input").fill("Sagan");
+  await page.getByTestId("submit-answer").click();
+  await expect(page.getByTestId("unlocked-mon")).toContainText("gräddvit");
+  await expect(page.getByTestId("solve-bonus-note")).toContainText("går inte längre att låsa upp");
+
+  await page.getByRole("button", { name: "Översikt", exact: true }).click();
+  await expect(page.getByTestId("home-bonus-status")).toContainText("går inte längre att låsa upp");
+  await page.getByTestId("day-weekend").click();
+  await expect(page.getByTestId("clue-mon")).toContainText("gräddvit");
+  await expect(page.getByTestId("bonus-status")).toContainText("går inte längre att låsa upp");
+  await expect(page.getByTestId("clue-bonus")).not.toContainText("Husföreståndaren");
+});
+
+test("helgmysteriet låses efter fem fel och visar olöst utfall", async ({ page }) => {
+  await openWeek1InPreview(page);
+  await page.getByTestId("day-weekend").click();
+  await expect(page.getByTestId("attempt-meter")).toContainText("5 försök kvar av 5");
+
+  for (let i = 0; i < 5; i += 1) {
+    await page.getByRole("radio", { name: /Elin Vinter/ }).check();
+    await page.getByRole("radio", { name: /musikrummet, men satt i biblioteket/ }).check();
+    await page.getByTestId("weekend-submit").click();
+  }
+
+  await expect(page.getByTestId("weekend-failed")).toContainText("Fallet förblev olöst");
+  await expect(page.getByTestId("weekend-submit")).toHaveCount(0);
+  await expect(page.getByTestId("share-card")).toBeVisible();
+  await expect(page.getByTestId("share-card")).toContainText("Olöst");
+  await expect(page.getByTestId("share-text")).toContainText("Fallet förblev olöst");
+  await expect(page.getByTestId("paid-reset")).toHaveCount(0);
+  await expect(page.getByText("kommer snart")).toHaveCount(0);
+
+  await page.reload();
+  await page.getByTestId("archive-v1").click();
+  await page.getByTestId("day-weekend").click();
+  await expect(page.getByTestId("weekend-failed")).toBeVisible();
+  await expect(page.getByTestId("weekend-submit")).toHaveCount(0);
+});
+
+test("äldre localStorage utan failed-fält behåller framsteg och låser överförbrukade försök", async ({ page }) => {
+  await page.addInitScript((key) => {
+    localStorage.setItem(
+      key,
+      JSON.stringify({
+        introDismissed: true,
+        selectedWeekId: "v1",
+        weeks: {
+          v1: {
+            days: {
+              mon: { solved: true, attempts: 2, hintUsed: true, onTime: false },
+              tue: { solved: false, attempts: 4, hintUsed: false, onTime: false },
+              wed: { solved: false, attempts: 1, hintUsed: false, onTime: false },
+            },
+            weekend: { solved: false, attempts: 2 },
+          },
+        },
+      }),
+    );
+  }, STORAGE_KEY);
+
+  await page.goto("/?test=1");
+  await page.getByTestId("archive-v1").click();
+  await expect(page.getByTestId("day-mon")).toContainText("Löst i efterhand · 2 försök");
+  await expect(page.getByTestId("day-tue")).toContainText("Alla 3 försök använda");
+  await expect(page.getByTestId("day-wed")).toContainText("2 försök kvar av 3");
+  await page.getByTestId("day-mon").click();
+  await expect(page.getByTestId("unlocked-mon")).toContainText("gräddvit");
+  await page.getByRole("button", { name: "Översikt", exact: true }).click();
+  await page.getByTestId("day-tue").click();
+  await expect(page.getByTestId("day-failed")).toContainText("Alla 3 försöken är använda");
+  await expect(page.getByTestId("answer-input")).toHaveCount(0);
+  await page.getByRole("button", { name: "Översikt", exact: true }).click();
+  await page.getByTestId("day-weekend").click();
+  await expect(page.getByTestId("clue-mon")).toContainText("gräddvit");
+  await expect(page.getByTestId("attempt-meter")).toContainText("3 försök kvar av 5");
 });

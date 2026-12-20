@@ -167,6 +167,7 @@ p { margin: 0 0 12px; }
 }
 
 .rail .is-solved .dot { background: var(--green); border-color: var(--green); color: var(--cream); }
+.rail .is-failed .dot { background: var(--danger); border-color: var(--danger); color: var(--cream); }
 .rail .is-open .dot { border-color: var(--amber); }
 .rail .is-locked .dot { border-style: dashed; color: var(--muted); }
 .rail button:disabled { color: var(--muted); }
@@ -220,6 +221,7 @@ p { margin: 0 0 12px; }
 }
 
 .day-card.is-solved { box-shadow: inset 4px 0 0 var(--green); }
+.day-card.is-failed { box-shadow: inset 4px 0 0 var(--danger); }
 .day-card:disabled { box-shadow: inset 4px 0 0 #ddd4c6; }
 
 .day-kicker {
@@ -404,11 +406,45 @@ p { margin: 0 0 12px; }
 .hint-row .ghost { width: auto; }
 .attempts { margin: 0; color: var(--muted); font-size: 0.95rem; }
 
+.attempt-meter {
+  display: grid;
+  justify-items: end;
+  gap: 4px;
+}
+.attempt-pips {
+  list-style: none;
+  display: flex;
+  gap: 6px;
+  padding: 0;
+  margin: 0;
+}
+.attempt-pips li {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--amber);
+  background: transparent;
+}
+.attempt-pips .is-used {
+  background: var(--danger);
+  border-color: var(--danger);
+}
+.verdict .attempt-meter { justify-items: start; margin-top: 4px; }
+
 .hint {
   background: #f8f1e0;
   border-left: 3px solid var(--amber);
   padding: 10px 12px;
   margin: 8px 0;
+}
+.hint-warning {
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  background: #f8f1e0;
+  border-left: 3px solid var(--amber);
+  color: var(--ink);
+  font-size: 0.95rem;
+  font-weight: 650;
 }
 
 .answer, .verdict { display: grid; gap: 8px; margin-top: 12px; }
@@ -614,6 +650,11 @@ legend { font-family: var(--serif); font-size: 1.3rem; margin-bottom: 8px; paddi
 .clue.is-bonus { border-style: dashed; }
 .clue.is-bonus.is-open { border-style: solid; background: var(--green-soft); }
 .bonus-cheer { font-weight: 700; color: var(--green); }
+.bonus-home {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
 
 .privacy code {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;

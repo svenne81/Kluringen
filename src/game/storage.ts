@@ -1,11 +1,16 @@
-import { WEEKDAY_IDS, type DaySave, type Save, type WeekSave, type WeekdayId } from "./types";
+import { isDayFailed, isWeekendFailed, WEEKDAY_MAX_ATTEMPTS, WEEKEND_MAX_ATTEMPTS } from "./attempts";
+import { WEEKDAY_IDS, type DaySave, type Save, type WeekendSave, type WeekSave, type WeekdayId } from "./types";
 import { WEEKS } from "./weeks";
 
 export const STORAGE_KEY = "veckansfall.v2";
 export const LEGACY_STORAGE_KEY = "kluringen.week1.v1";
 
 function emptyDay(): DaySave {
-  return { solved: false, attempts: 0, hintUsed: false, onTime: false };
+  return { solved: false, attempts: 0, hintUsed: false, usedHint: false, onTime: false, failed: false };
+}
+
+function emptyWeekend(): WeekendSave {
+  return { solved: false, attempts: 0, failed: false };
 }
 
 export function emptyWeekSave(): WeekSave {
@@ -17,7 +22,7 @@ export function emptyWeekSave(): WeekSave {
       thu: emptyDay(),
       fri: emptyDay(),
     },
-    weekend: { solved: false, attempts: 0 },
+    weekend: emptyWeekend(),
   };
 }
 
@@ -40,12 +45,30 @@ function sanitizeDay(value: unknown): DaySave {
   const solved = Boolean(day.solved);
   let attempts = whole(day.attempts);
   if (solved && attempts < 1) attempts = 1;
-  return {
+  const usedHint = Boolean(day.usedHint || day.hintUsed);
+  const next: DaySave = {
     solved,
     attempts,
-    hintUsed: Boolean(day.hintUsed),
+    hintUsed: usedHint,
+    usedHint,
     onTime: solved && Boolean(day.onTime),
+    failed: false,
   };
+  next.failed = isDayFailed({ ...next, failed: Boolean(day.failed) || (!solved && attempts >= WEEKDAY_MAX_ATTEMPTS) });
+  return next;
+}
+
+function sanitizeWeekend(value: unknown): WeekendSave {
+  const weekend = (value ?? {}) as Partial<WeekendSave>;
+  const solved = Boolean(weekend.solved);
+  let attempts = whole(weekend.attempts);
+  if (solved && attempts < 1) attempts = 1;
+  const next: WeekendSave = { solved, attempts, failed: false };
+  next.failed = isWeekendFailed({
+    ...next,
+    failed: Boolean(weekend.failed) || (!solved && attempts >= WEEKEND_MAX_ATTEMPTS),
+  });
+  return next;
 }
 
 function sanitizeWeek(value: unknown): WeekSave {
@@ -54,11 +77,7 @@ function sanitizeWeek(value: unknown): WeekSave {
   const raw = value as Partial<WeekSave> & { days?: Partial<Record<WeekdayId, unknown>> };
   const days = { ...base.days };
   for (const id of WEEKDAY_IDS) days[id] = sanitizeDay(raw.days?.[id]);
-  const weekend = (raw.weekend ?? {}) as Partial<WeekSave["weekend"]>;
-  const solved = Boolean(weekend.solved);
-  let attempts = whole(weekend.attempts);
-  if (solved && attempts < 1) attempts = 1;
-  return { days, weekend: { solved, attempts } };
+  return { days, weekend: sanitizeWeekend(raw.weekend) };
 }
 
 export function normalizeSave(input: unknown): Save {

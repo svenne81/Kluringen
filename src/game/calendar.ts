@@ -65,6 +65,11 @@ export function isPreviewQuery(search: string): boolean {
   return normalized === "1" || normalized === "true";
 }
 
+/** Free week reset is owner-only, and only while preview mode is active. */
+export function canResetWeek(preview: boolean): boolean {
+  return preview;
+}
+
 export function isWeekUnlocked(week: WeekPack, preview: boolean, now: Date): boolean {
   if (preview) return true;
   return stockholmYmd(now) >= week.monday;

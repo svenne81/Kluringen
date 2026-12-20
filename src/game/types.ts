@@ -12,13 +12,24 @@ export type DaySave = {
   solved: boolean;
   attempts: number;
   hintUsed: boolean;
+  /** Same flag as hintUsed; persisted so older and newer saves stay compatible. */
+  usedHint: boolean;
   /** True when the weekday puzzle was solved on its Stockholm calendar day. */
   onTime: boolean;
+  /** True when all weekday attempts were used without a solve. */
+  failed: boolean;
+};
+
+export type WeekendSave = {
+  solved: boolean;
+  attempts: number;
+  /** True when all weekend attempts were used without a solve. */
+  failed: boolean;
 };
 
 export type WeekSave = {
   days: Record<WeekdayId, DaySave>;
-  weekend: { solved: boolean; attempts: number };
+  weekend: WeekendSave;
 };
 
 export type Save = {
