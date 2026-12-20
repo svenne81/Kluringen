@@ -12,9 +12,16 @@ import {
   weekSunday,
 } from "./calendar";
 import { expectedAlibi, personIn, solutions } from "./mystery";
-import { allOnTime, buildShare, computeStreak } from "./share";
+import {
+  allFlawlessOnTime,
+  bonusStillPossible,
+  isDayFailed,
+  isWeekendFailed,
+} from "./attempts";
+import { applyDayGuess, applyWeekendGuess } from "./play";
+import { allOnTime, allOnTimeFirstTry, buildShare, computeStreak } from "./share";
 import { emptySave, normalizeSave } from "./storage";
-import type { Block, WeekPack } from "./types";
+import type { Block, DaySave, WeekPack } from "./types";
 import { WEEKDAY_IDS } from "./types";
 import { WEEKS, week01, week02, week03, week04 } from "./weeks";
 
@@ -222,6 +229,160 @@ function checkWeek1Solution() {
   assert.match(week01.weekend.solution.join("\n"), /Nils Berg/);
 }
 
+function solvedDay(attempts = 1, onTime = true): DaySave {
+  return { solved: true, attempts, hintUsed: false, usedHint: false, onTime, failed: false };
+}
+
+function checkAttemptsAndBonus() {
+  const monday = new Date("2026-12-14T12:00:00Z");
+  const sunday = new Date("2026-12-20T12:00:00Z");
+
+  let save = emptySave();
+  let result = applyDayGuess(save, "v1", "mon", "saga", monday);
+  save = result.save;
+  assert.equal(result.result.ok, false);
+  assert.equal(save.weeks.v1.days.mon.attempts, 1);
+  assert.equal(save.weeks.v1.days.mon.failed, false);
+  assert.equal(bonusStillPossible(save.weeks.v1), false);
+
+  result = applyDayGuess(save, "v1", "mon", "felord", monday);
+  save = result.save;
+  result = applyDayGuess(save, "v1", "mon", "ocksåfel", monday);
+  save = result.save;
+  assert.equal(result.result.ok, false);
+  assert.equal(save.weeks.v1.days.mon.attempts, 3);
+  assert.equal(save.weeks.v1.days.mon.solved, false);
+  assert.equal(isDayFailed(save.weeks.v1.days.mon), true);
+  assert.match(result.result.message, /Alla 3 försöken/);
+  const blocked = applyDayGuess(save, "v1", "mon", "sagan", monday);
+  assert.equal(blocked.save.weeks.v1.days.mon.solved, false);
+  assert.equal(blocked.result.ok, false);
+
+  save = emptySave();
+  save = applyDayGuess(save, "v1", "mon", "saga", monday).save;
+  result = applyDayGuess(save, "v1", "mon", "sagan", monday);
+  save = result.save;
+  assert.equal(result.result.ok, true);
+  assert.equal(save.weeks.v1.days.mon.solved, true);
+  assert.equal(save.weeks.v1.days.mon.attempts, 2);
+  assert.equal(save.weeks.v1.days.mon.onTime, true);
+  assert.equal(allOnTimeFirstTry(save.weeks.v1), false);
+
+  save = emptySave();
+  for (const id of ["mon", "tue", "wed", "thu", "fri"] as const) {
+    const answer = { mon: "sagan", tue: "Gustaf", wed: "skog", thu: "Disa, Agnes, Carl, Berit och Einar", fri: "hemlig" }[id];
+    const dayDate = {
+      mon: monday,
+      tue: new Date("2026-12-15T12:00:00Z"),
+      wed: new Date("2026-12-16T12:00:00Z"),
+      thu: new Date("2026-12-17T12:00:00Z"),
+      fri: new Date("2026-12-18T12:00:00Z"),
+    }[id];
+    save = applyDayGuess(save, "v1", id, answer, dayDate).save;
+    assert.equal(save.weeks.v1.days[id].solved, true);
+    assert.equal(save.weeks.v1.days[id].attempts, 1);
+    assert.equal(save.weeks.v1.days[id].onTime, true);
+  }
+  assert.equal(allFlawlessOnTime(save.weeks.v1), true);
+  assert.equal(allOnTimeFirstTry(save.weeks.v1), true);
+
+  const hinted = emptySave();
+  for (const id of WEEKDAY_IDS) hinted.weeks.v1.days[id] = solvedDay(1, true);
+  hinted.weeks.v1.days.wed = { ...solvedDay(1, true), hintUsed: true, usedHint: true };
+  assert.equal(hinted.weeks.v1.days.mon.solved, true);
+  assert.equal(hinted.weeks.v1.days.wed.solved, true);
+  assert.equal(allOnTime(hinted.weeks.v1), true);
+  assert.equal(allOnTimeFirstTry(hinted.weeks.v1), false);
+  assert.equal(allFlawlessOnTime(hinted.weeks.v1), false);
+  assert.equal(bonusStillPossible(hinted.weeks.v1), false);
+
+  const hintOpened = emptySave();
+  hintOpened.weeks.v1.days.mon.hintUsed = true;
+  hintOpened.weeks.v1.days.mon.usedHint = true;
+  assert.equal(bonusStillPossible(hintOpened.weeks.v1), false);
+
+  save = emptySave();
+  save = applyDayGuess(save, "v1", "mon", "sagan", sunday).save;
+  assert.equal(save.weeks.v1.days.mon.solved, true);
+  assert.equal(save.weeks.v1.days.mon.onTime, false);
+  assert.equal(bonusStillPossible(save.weeks.v1), false);
+
+  save = emptySave();
+  for (let i = 0; i < 5; i += 1) {
+    const weekend = applyWeekendGuess(save, "v1", "elin", "fel-musik");
+    save = weekend.save;
+    assert.equal(weekend.result.ok, false);
+  }
+  assert.equal(save.weeks.v1.weekend.attempts, 5);
+  assert.equal(isWeekendFailed(save.weeks.v1.weekend), true);
+  const weekendBlocked = applyWeekendGuess(save, "v1", "nils", "fel-matsal");
+  assert.equal(weekendBlocked.save.weeks.v1.weekend.solved, false);
+  assert.match(weekendBlocked.result.message, /förblev olöst/);
+
+  const failedShare = emptySave();
+  failedShare.weeks.v1.days.mon = {
+    solved: false,
+    attempts: 3,
+    hintUsed: false,
+    usedHint: false,
+    onTime: false,
+    failed: true,
+  };
+  failedShare.weeks.v1.days.tue = solvedDay(1, true);
+  assert.equal(
+    buildShare(failedShare, week01, 0),
+    "Veckans Fall v.1 🔎\nVardagar: 🟥🟩⬜⬜⬜ (1/5 ledtråd)\nHelgmysteriet: ⬜ Olöst\nhttps://veckansfall.se",
+  );
+
+  const restoredFailed = normalizeSave({
+    weeks: {
+      v1: {
+        days: {
+          mon: { solved: false, attempts: 4, hintUsed: true, onTime: false },
+          tue: { solved: true, attempts: 2, hintUsed: false, onTime: true },
+        },
+        weekend: { solved: false, attempts: 7 },
+      },
+    },
+  });
+  assert.equal(restoredFailed.weeks.v1.days.mon.failed, true);
+  assert.equal(restoredFailed.weeks.v1.days.mon.attempts, 4);
+  assert.equal(restoredFailed.weeks.v1.days.tue.solved, true);
+  assert.equal(restoredFailed.weeks.v1.days.tue.failed, false);
+  assert.equal(restoredFailed.weeks.v1.weekend.failed, true);
+  assert.equal(restoredFailed.weeks.v1.weekend.attempts, 7);
+
+  const restoredPartial = normalizeSave({
+    weeks: {
+      v1: {
+        days: { wed: { solved: false, attempts: 2, hintUsed: false } },
+        weekend: { solved: false, attempts: 3 },
+      },
+    },
+  });
+  assert.equal(restoredPartial.weeks.v1.days.wed.failed, false);
+  assert.equal(restoredPartial.weeks.v1.days.wed.attempts, 2);
+  assert.equal(restoredPartial.weeks.v1.weekend.failed, false);
+  assert.equal(restoredPartial.weeks.v1.weekend.attempts, 3);
+
+  const restoredHint = normalizeSave({
+    weeks: {
+      v1: {
+        days: {
+          mon: { solved: true, attempts: 1, hintUsed: true, onTime: true },
+          tue: { solved: true, attempts: 1, usedHint: true, onTime: true },
+          wed: { solved: true, attempts: 1, onTime: true },
+        },
+      },
+    },
+  });
+  assert.equal(restoredHint.weeks.v1.days.mon.usedHint, true);
+  assert.equal(restoredHint.weeks.v1.days.mon.hintUsed, true);
+  assert.equal(restoredHint.weeks.v1.days.tue.usedHint, true);
+  assert.equal(restoredHint.weeks.v1.days.wed.usedHint, false);
+  assert.equal(restoredHint.weeks.v1.days.wed.hintUsed, false);
+}
+
 function checkCalendarAndShare() {
   const fridayNoon = new Date("2026-12-18T12:00:00Z");
   const fridayLate = new Date("2026-12-18T22:30:00Z");
@@ -290,10 +451,11 @@ function checkCalendarAndShare() {
 
   const onTime = emptySave();
   for (const id of WEEKDAY_IDS) {
-    onTime.weeks.v1.days[id] = { solved: true, attempts: 1, hintUsed: false, onTime: true };
+    onTime.weeks.v1.days[id] = solvedDay(1, true);
   }
   assert.equal(computeStreak(onTime, sunday), 5);
   assert.equal(allOnTime(onTime.weeks.v1), true);
+  assert.equal(allOnTimeFirstTry(onTime.weeks.v1), true);
   onTime.weeks.v1.weekend.solved = true;
   onTime.weeks.v1.weekend.attempts = 1;
   assert.equal(
@@ -302,11 +464,19 @@ function checkCalendarAndShare() {
   );
 
   const mixed = emptySave();
-  mixed.weeks.v1.days.mon = { solved: true, attempts: 2, hintUsed: false, onTime: true };
-  mixed.weeks.v1.days.tue = { solved: true, attempts: 1, hintUsed: false, onTime: false };
+  mixed.weeks.v1.days.mon = solvedDay(2, true);
+  mixed.weeks.v1.days.tue = solvedDay(1, false);
   mixed.weeks.v1.weekend.attempts = 3;
   assert.equal(computeStreak(mixed, sunday), 0);
   assert.equal(allOnTime(mixed.weeks.v1), false);
+  assert.equal(allOnTimeFirstTry(mixed.weeks.v1), false);
+
+  const lateFirstTry = emptySave();
+  for (const id of WEEKDAY_IDS) lateFirstTry.weeks.v1.days[id] = solvedDay(1, true);
+  lateFirstTry.weeks.v1.days.fri = solvedDay(1, true);
+  lateFirstTry.weeks.v1.days.mon = solvedDay(2, true);
+  assert.equal(allOnTime(lateFirstTry.weeks.v1), true);
+  assert.equal(allOnTimeFirstTry(lateFirstTry.weeks.v1), false);
   assert.equal(
     buildShare(mixed, week01, 0),
     "Veckans Fall v.1 🔎\nVardagar: 🟩🟨⬜⬜⬜ (2/5 ledtrådar)\nHelgmysteriet: ❌ Inte löst (3 försök)\nhttps://veckansfall.se",
@@ -320,6 +490,7 @@ function checkCalendarAndShare() {
   assert.equal("testMode" in restored, false);
   assert.equal(restored.weeks.v1.days.mon.attempts, 1);
   assert.equal(restored.weeks.v1.days.mon.hintUsed, true);
+  assert.equal(restored.weeks.v1.days.mon.usedHint, true);
   assert.equal(restored.weeks.v1.days.mon.onTime, false);
   assert.equal(restored.weeks.v1.days.fri.solved, false);
   assert.equal(restored.weeks.v1.weekend.attempts, 1);
@@ -336,6 +507,7 @@ checkWeek1Answers();
 checkLaterAnswers();
 checkWeek1Solution();
 for (const week of WEEKS) checkMystery(week);
+checkAttemptsAndBonus();
 checkCalendarAndShare();
 
 for (const week of WEEKS) {

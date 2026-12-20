@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ENABLE_PAID_CLUES } from "../config/monetization";
+import { bonusStatusCopy, isDayFailed, isWeekendFailed, WEEKEND_MAX_ATTEMPTS } from "../game/attempts";
 import { opensLabel } from "../game/calendar";
-import { anyCatchUp } from "../game/share";
 import type { Game } from "../game/useGame";
 import { AffiliateCard } from "./AffiliateCard";
+import { AttemptMeter } from "./AttemptMeter";
+import { PaidResetOffer } from "./PaidResetOffer";
 import { ShareCard } from "./ShareCard";
 
 export function WeekendView({
@@ -21,12 +23,12 @@ export function WeekendView({
   const [feedback, setFeedback] = useState<string | null>(null);
   const [shake, setShake] = useState(false);
   const solved = game.progress.weekend.solved;
-  const catchUp = anyCatchUp(game.progress);
+  const failed = isWeekendFailed(game.progress.weekend);
   const solvedAnchor = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (solved) solvedAnchor.current?.scrollIntoView({ block: "start" });
-  }, [solved]);
+    if (solved || failed) solvedAnchor.current?.scrollIntoView({ block: "start" });
+  }, [solved, failed]);
 
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -63,6 +65,15 @@ export function WeekendView({
             ))}
           </section>
         </div>
+      ) : failed ? (
+        <div ref={solvedAnchor} className="solved-now">
+          <p className="feedback" role="status" data-testid="weekend-failed">
+            Fallet förblev olöst. Alla 5 försöken är använda och helgmysteriet är låst.
+          </p>
+          <AttemptMeter used={WEEKEND_MAX_ATTEMPTS} max={WEEKEND_MAX_ATTEMPTS} />
+          <ShareCard text={game.share} onToast={onToast} prominent eyebrow="Olöst" />
+          <PaidResetOffer failed />
+        </div>
       ) : null}
       {mystery.intro.map((paragraph) => (
         <p key={paragraph}>{paragraph}</p>
@@ -92,6 +103,7 @@ export function WeekendView({
         <ol className="clues">
           {game.week.days.map((puzzle, index) => {
             const open = game.progress.days[puzzle.id].solved;
+            const dayFailed = isDayFailed(game.progress.days[puzzle.id]);
             return (
               <li key={puzzle.id} className={open ? "clue is-open" : "clue is-locked"} data-testid={`clue-${puzzle.id}`}>
                 <p className="eyebrow">{open ? puzzle.weekday : `Ledtråd ${index + 1}`}</p>
@@ -99,9 +111,11 @@ export function WeekendView({
                 <p>
                   {open
                     ? puzzle.clueText
-                    : game.isLocked(puzzle.id)
-                      ? `${opensLabel(puzzle.id)}. Ledtråden följer med ${puzzle.weekday.toLocaleLowerCase("sv-SE")}ens kluring.`
-                      : `Låses upp när ${puzzle.weekday.toLocaleLowerCase("sv-SE")}ens kluring är löst.`}
+                    : dayFailed
+                      ? `Ingen ledtråd. ${puzzle.weekday.toLocaleLowerCase("sv-SE")}ens kluring låstes efter tre försök.`
+                      : game.isLocked(puzzle.id)
+                        ? `${opensLabel(puzzle.id)}. Ledtråden följer med ${puzzle.weekday.toLocaleLowerCase("sv-SE")}ens kluring.`
+                        : `Låses upp när ${puzzle.weekday.toLocaleLowerCase("sv-SE")}ens kluring är löst.`}
                 </p>
               </li>
             );
@@ -114,15 +128,11 @@ export function WeekendView({
             <h4>{game.bonusUnlocked ? game.week.bonus.title : "Låst bonusledtråd"}</h4>
             {game.bonusUnlocked ? (
               <>
-                <p className="bonus-cheer">Full svit! Veckans 6:e bonusledtråd är upplåst.</p>
+                <p className="bonus-cheer">{bonusStatusCopy(game.progress)}</p>
                 <p>{game.week.bonus.text}</p>
               </>
             ) : (
-              <p>
-                {catchUp
-                  ? "Du har löst minst en vardag i efterhand. Lös måndag–fredag på rätt dag så låses den 6:e bonusledtråden upp gratis."
-                  : "Lös måndag–fredag på rätt dag så låses den 6:e bonusledtråden upp gratis."}
-              </p>
+              <p data-testid="bonus-status">{bonusStatusCopy(game.progress)}</p>
             )}
             <span hidden data-paid-clues={ENABLE_PAID_CLUES ? "on" : "off"} />
           </li>
@@ -131,7 +141,7 @@ export function WeekendView({
 
       {game.isLocked("weekend") ? (
         <p className="hint">Helgmysteriet är låst. Det öppnas på lördag.</p>
-      ) : !solved ? (
+      ) : !solved && !failed ? (
         <form className={shake ? "verdict shake" : "verdict"} onSubmit={submit}>
           <fieldset>
             <legend>{mystery.question}</legend>
@@ -172,9 +182,7 @@ export function WeekendView({
               </label>
             ))}
           </fieldset>
-          <p className="attempts">
-            {game.progress.weekend.attempts === 0 ? "Inga försök ännu" : `${game.progress.weekend.attempts} försök`}
-          </p>
+          <AttemptMeter used={game.progress.weekend.attempts} max={WEEKEND_MAX_ATTEMPTS} />
           <button type="submit" className="primary" data-testid="weekend-submit" disabled={!culprit || !alibi}>
             Lämna slutsats
           </button>

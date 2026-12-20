@@ -7,6 +7,9 @@
 /** Sätt till true först när Stripe-klippkort faktiskt går att köpa. */
 export const ENABLE_PAID_CLUES = false;
 
+/** Sätt till true först när ett betalt återställningsköp faktiskt ska synas. */
+export const ENABLE_PAID_RESET = false;
+
 export const ADSENSE = {
   /** t.ex. "ca-pub-xxxxxxxxxxxxxxxx" */
   clientId: "",

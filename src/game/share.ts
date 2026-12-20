@@ -1,4 +1,5 @@
 import { SITE_NAME, SITE_URL } from "../config/site";
+import { allFlawlessOnTime, isDayFailed, isWeekendFailed } from "./attempts";
 import { allWeekdayDates, stockholmYmd } from "./calendar";
 import { weekSave } from "./storage";
 import { WEEKDAY_IDS, type Save, type WeekPack, type WeekSave } from "./types";
@@ -10,6 +11,10 @@ export function clueCount(week: WeekSave): number {
 
 export function allOnTime(week: WeekSave): boolean {
   return WEEKDAY_IDS.every((id) => week.days[id].solved && week.days[id].onTime);
+}
+
+export function allOnTimeFirstTry(week: WeekSave): boolean {
+  return allFlawlessOnTime(week);
 }
 
 export function anyCatchUp(week: WeekSave): boolean {
@@ -42,6 +47,7 @@ export function computeStreak(save: Save, now: Date, weeks: WeekPack[] = WEEKS):
 }
 
 function dayBox(day: WeekSave["days"][keyof WeekSave["days"]]): string {
+  if (isDayFailed(day)) return "🟥";
   if (!day.solved) return "⬜";
   return day.onTime ? "🟩" : "🟨";
 }
@@ -54,6 +60,8 @@ export function buildShare(save: Save, week: WeekPack, streak: number): string {
   let weekend: string;
   if (progress.weekend.solved) {
     weekend = `Helgmysteriet: ✅ Löst på ${progress.weekend.attempts} försök`;
+  } else if (isWeekendFailed(progress.weekend)) {
+    weekend = `Helgmysteriet: ❌ Fallet förblev olöst (${progress.weekend.attempts} försök)`;
   } else if (progress.weekend.attempts > 0) {
     weekend = `Helgmysteriet: ❌ Inte löst (${progress.weekend.attempts} försök)`;
   } else {

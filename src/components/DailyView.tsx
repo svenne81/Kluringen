@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { hintWasUsed, isDayFailed, WEEKDAY_MAX_ATTEMPTS } from "../game/attempts";
 import { normalize } from "../game/normalize";
 import type { AnagramRow, Block, DailyPuzzle, DaySave } from "../game/types";
 import type { SubmitResult } from "../game/types";
+import { AttemptMeter } from "./AttemptMeter";
+import { PaidResetOffer } from "./PaidResetOffer";
 import { ShareCard } from "./ShareCard";
 
 const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
@@ -175,12 +178,13 @@ export function DailyView({
   const [value, setValue] = useState("");
   const [feedback, setFeedback] = useState<string | null>(null);
   const [shake, setShake] = useState(false);
-  const [hintOpen, setHintOpen] = useState(progress.hintUsed);
+  const [hintOpen, setHintOpen] = useState(hintWasUsed(progress));
   const shareAnchor = useRef<HTMLDivElement>(null);
+  const failed = isDayFailed(progress);
 
   useEffect(() => {
-    if (progress.solved) shareAnchor.current?.scrollIntoView({ block: "start" });
-  }, [progress.solved]);
+    if (progress.solved || failed) shareAnchor.current?.scrollIntoView({ block: "start" });
+  }, [progress.solved, failed]);
 
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -199,13 +203,18 @@ export function DailyView({
       </p>
       <h2>{puzzle.title}</h2>
 
-      {locked && !progress.solved ? (
+      {locked && !progress.solved && !failed ? (
         <p className="hint">{puzzle.weekday} är låst. Kom tillbaka när dagen har infallit.</p>
       ) : progress.solved ? (
         <>
           <p className="feedback is-good" role="status">
             Rätt. Löst på {progress.attempts} försök
             {progress.onTime ? " på rätt dag." : " i efterhand."}
+          </p>
+          <p className="hint" data-testid="solve-bonus-note">
+            {progress.onTime && progress.attempts === 1 && !hintWasUsed(progress)
+              ? "Första försöket på rätt dag utan hjälpledtråd. Det räknas mot veckans 6:e bonusledtråd."
+              : "Ledtråden är upplåst. Den 6:e bonusledtråden kräver att alla fem vardagarna löses på rätt dag, på första försöket och utan hjälpledtråd."}
           </p>
           <p className="reveal">{puzzle.reveal}</p>
           <div ref={shareAnchor} className="share-anchor">
@@ -234,6 +243,31 @@ export function DailyView({
             <Blocks blocks={puzzle.blocks} />
           </details>
         </>
+      ) : failed ? (
+        <>
+          <p className="feedback" role="status" data-testid="day-failed">
+            Alla 3 försöken är använda. Dagens kluring är låst och ingen ledtråd låses upp för den här dagen.
+          </p>
+          <AttemptMeter used={WEEKDAY_MAX_ATTEMPTS} max={WEEKDAY_MAX_ATTEMPTS} />
+          <div ref={shareAnchor} className="share-anchor">
+            <ShareCard text={share} onToast={onToast} prominent eyebrow="Olöst" />
+          </div>
+          <PaidResetOffer failed />
+          <div className="actions">
+            {onNext && nextLabel ? (
+              <button type="button" className="primary" onClick={onNext}>
+                {nextLabel}
+              </button>
+            ) : null}
+            <button type="button" className="ghost" onClick={onBack}>
+              Till översikten
+            </button>
+          </div>
+          <details className="review">
+            <summary>Visa pusslet igen</summary>
+            <Blocks blocks={puzzle.blocks} />
+          </details>
+        </>
       ) : (
         <>
           <Blocks blocks={puzzle.blocks} />
@@ -241,6 +275,7 @@ export function DailyView({
             <button
               type="button"
               className="ghost"
+              data-testid="hint-button"
               aria-expanded={hintOpen}
               onClick={() => {
                 setHintOpen((open) => !open);
@@ -249,8 +284,11 @@ export function DailyView({
             >
               {hintOpen ? "Dölj ledtråd" : "Ledtråd"}
             </button>
-            <p className="attempts">{progress.attempts === 0 ? "Inga försök ännu" : `${progress.attempts} försök`}</p>
+            <AttemptMeter used={progress.attempts} max={WEEKDAY_MAX_ATTEMPTS} />
           </div>
+          <p className="hint-warning" data-testid="hint-bonus-warning">
+            Att visa ledtråd tar bort chansen på veckans 6:e bonusledtråd. Dagens vanliga ledtråd går fortfarande att låsa upp.
+          </p>
           {hintOpen ? <p className="hint">{puzzle.hint}</p> : null}
           <form className={shake ? "answer shake" : "answer"} onSubmit={submit}>
             <label htmlFor="answer">{puzzle.answerLabel}</label>
