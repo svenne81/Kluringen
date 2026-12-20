@@ -102,6 +102,10 @@ export function HomeView({
         ) : null}
       </section>
 
+      <p className="bonus-home" data-testid="home-bonus-status">
+        {bonusStatusCopy(game.progress)}
+      </p>
+
       <ul className="day-list">
         {game.week.days.map((puzzle) => {
           const progress = game.progress.days[puzzle.id];
@@ -165,10 +169,6 @@ export function HomeView({
           </button>
         </li>
       </ul>
-
-      <p className="bonus-home" data-testid="home-bonus-status">
-        {bonusStatusCopy(game.progress)}
-      </p>
 
       {showShare ? <ShareCard text={game.share} onToast={onToast} /> : null}
     </div>
