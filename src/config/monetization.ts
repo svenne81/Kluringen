@@ -12,8 +12,8 @@ export const ENABLE_PAID_RESET = false;
 
 export const ADSENSE = {
   /** t.ex. "ca-pub-xxxxxxxxxxxxxxxx" */
-  clientId: "",
-  /** t.ex. "1234567890" */
+  clientId: "ca-pub-3728781994519127",
+  /** t.ex. "1234567890". Tomt tills Google godkänner sajten och en annonsenhet finns. */
   slotId: "",
 };
 
