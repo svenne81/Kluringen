@@ -6,7 +6,9 @@ export function AdSlot() {
 
   useEffect(() => {
     if (!live) return;
-    const existing = document.querySelector("script[data-veckansfall-adsense]");
+    const existing = document.querySelector(
+      'script[data-veckansfall-adsense], script[src*="pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"]',
+    );
     if (!existing) {
       const script = document.createElement("script");
       script.async = true;

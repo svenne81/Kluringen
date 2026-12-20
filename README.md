@@ -29,7 +29,7 @@ Varje vardag har ledtrådstext och en `holds`-funktion. `npm test` brute-force:a
 
 Allt ligger i `src/config/monetization.ts`:
 
-- `ADSENSE.clientId` och `ADSENSE.slotId` — klistra in AdSense-id när de finns. Tomma fält visar en diskret redaktionell ruta.
+- `ADSENSE.clientId` är satt till `ca-pub-3728781994519127`. `ADSENSE.slotId` lämnas tomt tills Google godkänner sajten och en annonsenhet finns; då visas den diskreta redaktionella rutan. Sajten verifieras med meta-taggen och skriptet i `index.html` samt `public/ads.txt` (byggs till `dist/ads.txt`).
 - `AFFILIATE.storytelUrl`, `nextoryUrl`, `liveItUrl` — affiliate-länkar på helgens resultatsida, märkta **Annonslänk**. Tomma URL:er döljer kortet.
 - `ENABLE_PAID_CLUES` — `false` tills Stripe-klippkort faktiskt ska synas. Ingen köpknapp visas medan flaggan är av.
 - `ENABLE_PAID_RESET` — `false` tills ett betalt återställningsköp ska synas på låsta pussel. Ingen köpknapp eller "kommer snart"-ruta visas medan flaggan är av.
