@@ -92,19 +92,11 @@ export function App() {
           >
             Integritetspolicy & cookies
           </button>
-          <button
-            type="button"
-            className="mode mode-discreet"
-            role="switch"
-            aria-checked={game.save.testMode}
-            data-testid="testmode-switch"
-            onClick={() => game.setTestMode(!game.save.testMode)}
-          >
-            <span>{game.save.testMode ? "Testläge" : "Kalenderläge"}</span>
-            <span className="knob" aria-hidden="true">
-              <i />
-            </span>
-          </button>
+          {game.preview ? (
+            <p className="preview-note" data-testid="preview-note">
+              Förhandsvisning
+            </p>
+          ) : null}
           <button type="button" className="text-button" data-testid="reset-week" onClick={() => setConfirmReset(true)}>
             Nollställ veckan
           </button>

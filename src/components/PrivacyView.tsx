@@ -12,7 +12,7 @@ export function PrivacyView({ onBack }: { onBack: () => void }) {
       </p>
       <h3>Det som sparas i webbläsaren</h3>
       <p>
-        Framsteg, försök, ledtrådar, svit, valt läge och om introduktionen är stängd sparas i{" "}
+        Framsteg, försök, ledtrådar, svit, vald vecka och om introduktionen är stängd sparas i{" "}
         <code>localStorage</code> på din enhet. Uppgifterna skickas inte till oss. Du kan rensa dem genom att
         nollställa veckan i sidfoten eller tömma webbplatsdata i webbläsaren.
       </p>

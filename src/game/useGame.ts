@@ -4,6 +4,7 @@ import {
   currentWeekPack,
   isOnTimeSolve,
   isPlayable,
+  isPreviewQuery,
   isWeekUnlocked,
   modeStatus,
   stockholmWeekdayId,
@@ -98,8 +99,14 @@ function reduceWeekend(save: Save, weekId: string, culprit: string, alibi: strin
   };
 }
 
+function readPreviewMode(): boolean {
+  if (typeof window === "undefined") return false;
+  return isPreviewQuery(window.location.search);
+}
+
 export function useGame(now = new Date()) {
   const [save, setSave] = useState<Save>(() => loadSave());
+  const preview = readPreviewMode();
   const ref = useRef(save);
 
   useEffect(() => {
@@ -120,9 +127,9 @@ export function useGame(now = new Date()) {
     !selectedProgress.weekend.solved &&
     WEEKDAY_IDS.every((id) => !selectedProgress.days[id].solved && selectedProgress.days[id].attempts === 0);
   const week =
-    !selected || (!save.testMode && !isWeekUnlocked(selected, false, now))
+    !selected || (!preview && !isWeekUnlocked(selected, false, now))
       ? liveWeek
-      : !save.testMode && selected.id !== liveWeek.id && selectedUntouched
+      : !preview && selected.id !== liveWeek.id && selectedUntouched
         ? liveWeek
         : selected;
   const progress = weekSave(save, week.id);
@@ -134,6 +141,7 @@ export function useGame(now = new Date()) {
 
   return {
     save,
+    preview,
     week,
     weeks: WEEKS,
     liveWeek,
@@ -144,30 +152,27 @@ export function useGame(now = new Date()) {
     share,
     bonusUnlocked,
     weekdayId: stockholmWeekdayId(now),
-    status: modeStatus(week, save.testMode, now),
+    status: modeStatus(week, preview, now),
     weekUnlocked(weekId: string) {
       const pack = weekById(weekId);
-      return pack ? isWeekUnlocked(pack, save.testMode, now) : false;
+      return pack ? isWeekUnlocked(pack, preview, now) : false;
     },
     canOpen(slot: Slot) {
       if (slot === "weekend") {
         if (progress.weekend.solved) return true;
-        return isPlayable(week, slot, save.testMode, now);
+        return isPlayable(week, slot, preview, now);
       }
       if (progress.days[slot].solved) return true;
-      return isPlayable(week, slot, save.testMode, now);
+      return isPlayable(week, slot, preview, now);
     },
     isLocked(slot: Slot) {
-      if (slot === "weekend") return !progress.weekend.solved && !isPlayable(week, slot, save.testMode, now);
-      return !progress.days[slot].solved && !isPlayable(week, slot, save.testMode, now);
-    },
-    setTestMode(testMode: boolean) {
-      commit({ ...ref.current, testMode });
+      if (slot === "weekend") return !progress.weekend.solved && !isPlayable(week, slot, preview, now);
+      return !progress.days[slot].solved && !isPlayable(week, slot, preview, now);
     },
     selectWeek(weekId: string) {
       const pack = weekById(weekId);
       if (!pack) return;
-      if (!isWeekUnlocked(pack, ref.current.testMode, now)) return;
+      if (!isWeekUnlocked(pack, preview, now)) return;
       commit({ ...ref.current, selectedWeekId: weekId });
     },
     dismissIntro() {
@@ -206,7 +211,7 @@ export function useGame(now = new Date()) {
       });
     },
     resetAll() {
-      commit(emptySave(ref.current.testMode));
+      commit(emptySave());
     },
   };
 }

@@ -2,7 +2,7 @@
 
 Mobilanpassat veckopussel på svenska, publicerat på [veckansfall.se](https://veckansfall.se). Måndag–fredag är **dagens kluring** (ord, logik, siffror och chiffer). Lördag–söndag är **veckans deckarmysterium**. Varje löst vardag låser upp en ledtråd på bevistavlan.
 
-Inget konto. Framsteg, försök, ledtrådar, svit och om en vardag löstes på rätt Stockholmsdag sparas i `localStorage`. **Kalenderläge** är standard. **Testläge** ligger diskret i sidfoten så att vecka 1–4 kan förhandsvisas.
+Inget konto. Framsteg, försök, ledtrådar, svit och om en vardag löstes på rätt Stockholmsdag sparas i `localStorage`. Besökare följer alltid kalendern i Europe/Stockholm: dagens och tidigare vardagar är öppna, helgen från lördag, och tidigare veckor går att ta igen. Ägaren kan förhandsvisa kommande dagar och veckor med `?test=1` eller `?test=true`.
 
 Missade dagar går att ta igen gratis. Svit räknar vardagar lösta på rätt dag. Fem vardagar på rätt dag låser upp den 6:e bonusledtråden.
 

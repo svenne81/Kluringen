@@ -130,7 +130,7 @@ export function WeekendView({
       </section>
 
       {game.isLocked("weekend") ? (
-        <p className="hint">Helgmysteriet är låst i kalenderläget. Det öppnas på lördag.</p>
+        <p className="hint">Helgmysteriet är låst. Det öppnas på lördag.</p>
       ) : !solved ? (
         <form className={shake ? "verdict shake" : "verdict"} onSubmit={submit}>
           <fieldset>

@@ -3,18 +3,32 @@ import { expect, test } from "@playwright/test";
 const SHARE =
   "Veckans Fall v.1 🔎\nVardagar: 🟨🟨🟨🟨🟨 (5/5 ledtrådar)\nHelgmysteriet: ✅ Löst på 2 försök\nhttps://veckansfall.se";
 
+const STORAGE_KEY = "veckansfall.v2";
+
 async function noHorizontalScroll(page: import("@playwright/test").Page) {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(1);
 }
 
-async function openWeek1InTestMode(page: import("@playwright/test").Page) {
-  await page.goto("/");
+async function dismissIntro(page: import("@playwright/test").Page) {
   const intro = page.getByTestId("dismiss-intro");
   if (await intro.isVisible()) await intro.click();
-  await page.getByTestId("testmode-switch").click();
-  await expect(page.getByTestId("mode-status")).toContainText("Testläge");
+}
+
+async function openWeek1InPreview(page: import("@playwright/test").Page, query = "test=1") {
+  await page.goto(`/?${query}`);
+  await dismissIntro(page);
+  await expect(page.getByTestId("preview-note")).toBeVisible();
+  await expect(page.getByTestId("mode-status")).toContainText("Förhandsvisning");
   await page.getByTestId("archive-v1").click();
+}
+
+async function expectNoPublicModeControls(page: import("@playwright/test").Page) {
+  await expect(page.getByTestId("testmode-switch")).toHaveCount(0);
+  await expect(page.getByText("Testläge")).toHaveCount(0);
+  await expect(page.getByText("Kalenderläge")).toHaveCount(0);
+  await expect(page.getByText("testläge")).toHaveCount(0);
+  await expect(page.getByText("kalenderläget")).toHaveCount(0);
 }
 
 test.beforeEach(async ({ context }) => {
@@ -22,7 +36,7 @@ test.beforeEach(async ({ context }) => {
 });
 
 test("spelar hela veckan på mobil, delar och nollställer", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?test=1");
   await expect(page.getByRole("heading", { name: "Veckans Fall", exact: true })).toBeVisible();
   await expect(page.getByTestId("intro-banner")).toBeVisible();
   await expect(page.getByTestId("how-it-works")).toContainText("dagens kluring");
@@ -30,7 +44,7 @@ test("spelar hela veckan på mobil, delar och nollställer", async ({ page }) =>
   await expect(page.getByTestId("ad-slot")).toBeVisible();
   await noHorizontalScroll(page);
 
-  await openWeek1InTestMode(page);
+  await openWeek1InPreview(page);
   await expect(page.getByTestId("day-fri")).toBeEnabled();
   await expect(page.getByTestId("day-weekend")).toBeEnabled();
 
@@ -110,12 +124,12 @@ test("spelar hela veckan på mobil, delar och nollställer", async ({ page }) =>
   await expect(page.getByTestId("clue-mon")).toContainText("Låses upp när måndagens");
 });
 
-test("kalenderläge är standard, låser framtida dagar och ryms på smal skärm", async ({ page }) => {
+test("vanligt besök visar ingen lägesväxlare och följer kalendern", async ({ page }) => {
   await page.goto("/");
-  const intro = page.getByTestId("dismiss-intro");
-  if (await intro.isVisible()) await intro.click();
-  await expect(page.getByTestId("mode-status")).toContainText("Kalenderläge");
-  await expect(page.getByTestId("testmode-switch")).toContainText("Kalenderläge");
+  await dismissIntro(page);
+  await expectNoPublicModeControls(page);
+  await expect(page.getByTestId("preview-note")).toHaveCount(0);
+  await expect(page.getByTestId("mode-status")).not.toContainText("Förhandsvisning");
 
   const today = await page.getByTestId("mode-status").getAttribute("data-day");
   const week = await page.getByTestId("mode-status").getAttribute("data-week");
@@ -138,6 +152,9 @@ test("kalenderläge är standard, låser framtida dagar och ryms på smal skärm
     await expect(page.getByTestId("day-weekend")).toBeDisabled();
   }
 
+  await expect(page.getByTestId("archive")).not.toContainText("Testläge");
+  await expect(page.getByTestId("archive")).toContainText("Kommande veckor öppnas på måndagen");
+
   await page.getByTestId("privacy-link").click();
   await expect(page.getByTestId("privacy-view")).toContainText("localStorage");
   await expect(page.getByTestId("privacy-view")).toContainText("AdSense");
@@ -145,9 +162,49 @@ test("kalenderläge är standard, låser framtida dagar och ryms på smal skärm
 
   await page.setViewportSize({ width: 320, height: 700 });
   await noHorizontalScroll(page);
-  await page.getByTestId("testmode-switch").click();
-  await page.getByTestId("archive-v1").click();
+});
+
+test("sparat testläge i localStorage lämnar inte besökaren i förhandsvisning", async ({ page }) => {
+  await page.addInitScript((key) => {
+    localStorage.setItem(
+      key,
+      JSON.stringify({
+        testMode: true,
+        introDismissed: true,
+        selectedWeekId: "v4",
+        weeks: {},
+      }),
+    );
+  }, STORAGE_KEY);
+
+  await page.goto("/");
+  await expectNoPublicModeControls(page);
+  await expect(page.getByTestId("preview-note")).toHaveCount(0);
+  await expect(page.getByTestId("mode-status")).not.toContainText("Förhandsvisning");
+
+  const week = await page.getByTestId("mode-status").getAttribute("data-week");
+  const order = ["v1", "v2", "v3", "v4"];
+  const liveIndex = order.indexOf(week ?? "");
+  expect(liveIndex).toBeGreaterThanOrEqual(0);
+  for (const future of order.slice(liveIndex + 1)) {
+    await expect(page.getByTestId(`archive-${future}`)).toBeDisabled();
+  }
+});
+
+test("?test=1 och ?test=true öppnar förhandsvisning utan publik växlare", async ({ page }) => {
+  await openWeek1InPreview(page, "test=1");
+  await expectNoPublicModeControls(page);
+  await expect(page.getByTestId("archive-v4")).toBeEnabled();
+  await expect(page.getByTestId("day-fri")).toBeEnabled();
+  await expect(page.getByTestId("day-weekend")).toBeEnabled();
   await page.getByTestId("day-fri").click();
   await expect(page.getByText("20  17  15")).toBeVisible();
-  await noHorizontalScroll(page);
+
+  await page.goto("/?test=true");
+  await dismissIntro(page);
+  await expect(page.getByTestId("preview-note")).toBeVisible();
+  await expect(page.getByTestId("archive-v2")).toBeEnabled();
+  await page.getByTestId("archive-v2").click();
+  await expect(page.getByTestId("mode-status")).toHaveAttribute("data-week", "v2");
+  await expect(page.getByTestId("day-mon")).toBeEnabled();
 });

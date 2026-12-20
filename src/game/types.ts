@@ -22,7 +22,6 @@ export type WeekSave = {
 };
 
 export type Save = {
-  testMode: boolean;
   introDismissed: boolean;
   selectedWeekId: string;
   weeks: Record<string, WeekSave>;

@@ -12,8 +12,8 @@ export function Archive({
     <section className="archive" aria-labelledby="archive-title" data-testid="archive">
       <h2 id="archive-title">Arkiv</h2>
       <p>
-        {game.save.testMode
-          ? "Testläge: alla veckor 1–4 går att öppna."
+        {game.preview
+          ? "Förhandsvisning: alla veckor går att öppna."
           : "Spela den aktuella veckan eller ta igen en tidigare. Kommande veckor öppnas på måndagen."}
       </p>
       <ul className="archive-list">
