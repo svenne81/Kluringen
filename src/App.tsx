@@ -8,6 +8,7 @@ import { Masthead, type View } from "./components/Masthead";
 import { PrivacyView } from "./components/PrivacyView";
 import { WeekendView } from "./components/WeekendView";
 import { bonusStatusCopy } from "./game/attempts";
+import { canResetWeek } from "./game/calendar";
 import { WEEKDAY_IDS } from "./game/types";
 import { useGame } from "./game/useGame";
 
@@ -99,12 +100,14 @@ export function App() {
               Förhandsvisning
             </p>
           ) : null}
-          <button type="button" className="text-button" data-testid="reset-week" onClick={() => setConfirmReset(true)}>
-            Nollställ veckan
-          </button>
+          {canResetWeek(game.preview) ? (
+            <button type="button" className="text-button" data-testid="reset-week" onClick={() => setConfirmReset(true)}>
+              Nollställ veckan
+            </button>
+          ) : null}
         </div>
       </footer>
-      {confirmReset ? (
+      {confirmReset && canResetWeek(game.preview) ? (
         <div className="sheet-back" role="presentation" onClick={() => setConfirmReset(false)}>
           <div
             className="sheet"

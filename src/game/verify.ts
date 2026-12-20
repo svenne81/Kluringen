@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { checkAnswer, decodePositionShift, encodePositionShift, sameLetters } from "./answers";
 import {
+  canResetWeek,
   currentWeekPack,
   isOnTimeSolve,
   isPlayable,
@@ -431,6 +432,11 @@ function checkCalendarAndShare() {
   assert.equal(isPreviewQuery("?test=true"), true);
   assert.equal(isPreviewQuery("?test=TRUE"), true);
   assert.equal(isPreviewQuery("?foo=1&test=1"), true);
+  assert.equal(canResetWeek(false), false);
+  assert.equal(canResetWeek(true), true);
+  assert.equal(canResetWeek(isPreviewQuery("")), false);
+  assert.equal(canResetWeek(isPreviewQuery("?test=1")), true);
+  assert.equal(canResetWeek(isPreviewQuery("?test=true")), true);
 
   assert.equal(isPlayable(week01, "fri", false, fridayNoon), true);
   assert.equal(isPlayable(week01, "mon", false, fridayNoon), true);

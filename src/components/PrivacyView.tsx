@@ -14,7 +14,7 @@ export function PrivacyView({ onBack }: { onBack: () => void }) {
       <p>
         Framsteg, försök, låsta pussel, ledtrådar, svit, vald vecka och om introduktionen är stängd sparas i{" "}
         <code>localStorage</code> på din enhet. Uppgifterna skickas inte till oss. Du kan rensa dem genom att
-        nollställa veckan i sidfoten eller tömma webbplatsdata i webbläsaren.
+        tömma webbplatsdata i webbläsaren.
       </p>
       <h3>Cookies och annonser</h3>
       <p>

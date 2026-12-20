@@ -136,6 +136,8 @@ test("vanligt besök visar ingen lägesväxlare och följer kalendern", async ({
   await dismissIntro(page);
   await expectNoPublicModeControls(page);
   await expect(page.getByTestId("preview-note")).toHaveCount(0);
+  await expect(page.getByTestId("reset-week")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Nollställ veckan" })).toHaveCount(0);
   await expect(page.getByTestId("mode-status")).not.toContainText("Förhandsvisning");
 
   const today = await page.getByTestId("mode-status").getAttribute("data-day");
@@ -187,6 +189,7 @@ test("sparat testläge i localStorage lämnar inte besökaren i förhandsvisning
   await page.goto("/");
   await expectNoPublicModeControls(page);
   await expect(page.getByTestId("preview-note")).toHaveCount(0);
+  await expect(page.getByTestId("reset-week")).toHaveCount(0);
   await expect(page.getByTestId("mode-status")).not.toContainText("Förhandsvisning");
 
   const week = await page.getByTestId("mode-status").getAttribute("data-week");
@@ -201,6 +204,8 @@ test("sparat testläge i localStorage lämnar inte besökaren i förhandsvisning
 test("?test=1 och ?test=true öppnar förhandsvisning utan publik växlare", async ({ page }) => {
   await openWeek1InPreview(page, "test=1");
   await expectNoPublicModeControls(page);
+  await expect(page.getByTestId("reset-week")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Nollställ veckan" })).toBeVisible();
   await expect(page.getByTestId("archive-v4")).toBeEnabled();
   await expect(page.getByTestId("day-fri")).toBeEnabled();
   await expect(page.getByTestId("day-weekend")).toBeEnabled();
@@ -210,6 +215,7 @@ test("?test=1 och ?test=true öppnar förhandsvisning utan publik växlare", asy
   await page.goto("/?test=true");
   await dismissIntro(page);
   await expect(page.getByTestId("preview-note")).toBeVisible();
+  await expect(page.getByTestId("reset-week")).toBeVisible();
   await expect(page.getByTestId("archive-v2")).toBeEnabled();
   await page.getByTestId("archive-v2").click();
   await expect(page.getByTestId("mode-status")).toHaveAttribute("data-week", "v2");
