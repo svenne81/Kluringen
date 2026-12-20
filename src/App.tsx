@@ -7,6 +7,7 @@ import { HowItWorks } from "./components/HowItWorks";
 import { Masthead, type View } from "./components/Masthead";
 import { PrivacyView } from "./components/PrivacyView";
 import { WeekendView } from "./components/WeekendView";
+import { bonusStatusCopy } from "./game/attempts";
 import { WEEKDAY_IDS } from "./game/types";
 import { useGame } from "./game/useGame";
 
@@ -57,6 +58,7 @@ export function App() {
             progress={game.progress.days[activeDay.id]}
             clueNumber={WEEKDAY_IDS.indexOf(activeDay.id) + 1}
             share={game.share}
+            bonusNote={bonusStatusCopy(game.progress)}
             onBack={() => setView({ name: "home" })}
             onHint={() => game.markHint(activeDay.id)}
             onSubmit={(raw) => game.submitDay(activeDay.id, raw)}

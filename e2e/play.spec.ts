@@ -254,7 +254,7 @@ test("lösning på andra försöket ger ledtråd men stänger bonusledtråden", 
   await page.getByTestId("answer-input").fill("Sagan");
   await page.getByTestId("submit-answer").click();
   await expect(page.getByTestId("unlocked-mon")).toContainText("gräddvit");
-  await expect(page.getByTestId("solve-bonus-note")).toContainText("första försöket");
+  await expect(page.getByTestId("solve-bonus-note")).toContainText("går inte längre att låsa upp");
 
   await page.getByRole("button", { name: "Översikt", exact: true }).click();
   await expect(page.getByTestId("home-bonus-status")).toContainText("0/5");
@@ -333,7 +333,7 @@ test("att visa hjälpledtråd tar bort bonus även vid första försöket", asyn
   await page.getByTestId("answer-input").fill("Sagan");
   await page.getByTestId("submit-answer").click();
   await expect(page.getByTestId("unlocked-mon")).toContainText("gräddvit");
-  await expect(page.getByTestId("solve-bonus-note")).toContainText("utan hjälpledtråd");
+  await expect(page.getByTestId("solve-bonus-note")).toContainText("går inte längre att låsa upp");
 
   await page.getByRole("button", { name: "Översikt", exact: true }).click();
   await expect(page.getByTestId("home-bonus-status")).toContainText("går inte längre att låsa upp");

@@ -155,6 +155,7 @@ export function DailyView({
   progress,
   clueNumber,
   share,
+  bonusNote,
   onBack,
   onHint,
   onSubmit,
@@ -167,6 +168,7 @@ export function DailyView({
   progress: DaySave;
   clueNumber: number;
   share: string;
+  bonusNote: string;
   onBack: () => void;
   onHint: () => void;
   onSubmit: (raw: string) => SubmitResult;
@@ -214,7 +216,7 @@ export function DailyView({
           <p className="hint" data-testid="solve-bonus-note">
             {progress.onTime && progress.attempts === 1 && !hintWasUsed(progress)
               ? "Första försöket på rätt dag utan hjälpledtråd. Det räknas mot veckans 6:e bonusledtråd."
-              : "Ledtråden är upplåst. Den 6:e bonusledtråden kräver att alla fem vardagarna löses på rätt dag, på första försöket och utan hjälpledtråd."}
+              : bonusNote}
           </p>
           <p className="reveal">{puzzle.reveal}</p>
           <div ref={shareAnchor} className="share-anchor">
