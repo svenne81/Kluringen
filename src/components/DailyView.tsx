@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { normalize } from "../game/normalize";
 import type { AnagramRow, Block, DailyPuzzle, DaySave } from "../game/types";
 import type { SubmitResult } from "../game/types";
@@ -6,12 +6,13 @@ import { ShareCard } from "./ShareCard";
 
 const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 
-function AnagramBoard({ rows }: { rows: AnagramRow[] }) {
+function AnagramBoard({ rows, letterIndex = 2 }: { rows: AnagramRow[]; letterIndex?: number }) {
   const [drafts, setDrafts] = useState<string[]>(() => rows.map(() => ""));
   const letters = rows.map((row, index) => {
     const value = normalize(drafts[index] ?? "");
-    return value === row.answer ? Array.from(row.answer)[2].toLocaleUpperCase("sv-SE") : "";
+    return value === row.answer ? Array.from(row.answer)[letterIndex].toLocaleUpperCase("sv-SE") : "";
   });
+  const slotLabel = letterIndex === 4 ? "Sista bokstäverna" : "Tredje bokstäverna";
 
   return (
     <div className="anagrams">
@@ -51,7 +52,7 @@ function AnagramBoard({ rows }: { rows: AnagramRow[] }) {
           );
         })}
       </ol>
-      <p className="slots" aria-label="Tredje bokstäverna">
+      <p className="slots" aria-label={slotLabel}>
         {letters.map((letter, index) => (
           <span key={index} className={letter ? "is-on" : ""}>
             {letter || "·"}
@@ -140,7 +141,7 @@ function Blocks({ blocks }: { blocks: Block[] }) {
             </div>
           );
         }
-        return <AnagramBoard key={index} rows={block.rows} />;
+        return <AnagramBoard key={index} rows={block.rows} letterIndex={block.letterIndex} />;
       })}
     </>
   );
@@ -175,6 +176,11 @@ export function DailyView({
   const [feedback, setFeedback] = useState<string | null>(null);
   const [shake, setShake] = useState(false);
   const [hintOpen, setHintOpen] = useState(progress.hintUsed);
+  const shareAnchor = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (progress.solved) shareAnchor.current?.scrollIntoView({ block: "start" });
+  }, [progress.solved]);
 
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -194,13 +200,17 @@ export function DailyView({
       <h2>{puzzle.title}</h2>
 
       {locked && !progress.solved ? (
-        <p className="hint">{puzzle.weekday} är låst i kalenderläget. Kom tillbaka när dagen har infallit, eller slå på testläge.</p>
+        <p className="hint">{puzzle.weekday} är låst i kalenderläget. Kom tillbaka när dagen har infallit, eller slå på testläge längst ned.</p>
       ) : progress.solved ? (
         <>
           <p className="feedback is-good" role="status">
-            Rätt. Löst på {progress.attempts} försök.
+            Rätt. Löst på {progress.attempts} försök
+            {progress.onTime ? " på rätt dag." : " i efterhand."}
           </p>
           <p className="reveal">{puzzle.reveal}</p>
+          <div ref={shareAnchor} className="share-anchor">
+            <ShareCard text={share} onToast={onToast} prominent />
+          </div>
           <section className="clue-card" data-testid={`unlocked-${puzzle.id}`}>
             <p className="eyebrow">
               <span className="seal">Upplåst</span>
@@ -209,7 +219,6 @@ export function DailyView({
             <h3>{puzzle.clueTitle}</h3>
             <p>{puzzle.clueText}</p>
           </section>
-          <ShareCard text={share} onToast={onToast} />
           <div className="actions">
             {onNext && nextLabel ? (
               <button type="button" className="primary" onClick={onNext}>

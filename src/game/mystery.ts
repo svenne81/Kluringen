@@ -1,5 +1,4 @@
-import { currentWeek } from "./weeks";
-import { PEOPLE, ROOMS, COATS, type Assignment, type Person, type Room } from "./types";
+import type { Assignment, WeekPack } from "./types";
 
 function permutations<T>(items: readonly T[]): T[][] {
   if (items.length <= 1) return [Array.from(items)];
@@ -8,17 +7,16 @@ function permutations<T>(items: readonly T[]): T[][] {
   );
 }
 
-const ROOM_PERMS = permutations(ROOMS);
-const COAT_PERMS = permutations(COATS);
-
-export function allAssignments(): Assignment[] {
+export function allAssignments(week: WeekPack): Assignment[] {
+  const roomPerms = permutations(week.rooms);
+  const itemPerms = permutations(week.items);
   const out: Assignment[] = [];
-  for (const rooms of ROOM_PERMS) {
-    for (const coats of COAT_PERMS) {
-      const assignment = { room: {}, coat: {} } as Assignment;
-      PEOPLE.forEach((person, index) => {
+  for (const rooms of roomPerms) {
+    for (const items of itemPerms) {
+      const assignment: Assignment = { room: {}, item: {} };
+      week.people.forEach((person, index) => {
         assignment.room[person] = rooms[index];
-        assignment.coat[person] = coats[index];
+        assignment.item[person] = items[index];
       });
       out.push(assignment);
     }
@@ -26,25 +24,25 @@ export function allAssignments(): Assignment[] {
   return out;
 }
 
-export function personIn(assignment: Assignment, room: Room): Person {
-  const person = PEOPLE.find((candidate) => assignment.room[candidate] === room);
+export function personIn(week: WeekPack, assignment: Assignment, room: string): string {
+  const person = week.people.find((candidate) => assignment.room[candidate] === room);
   if (!person) throw new Error(`Inget rum: ${room}`);
   return person;
 }
 
 /** Every clue whose weekday is included. Omit the argument to use all five. */
-export function solutions(skip: string[] = []): Assignment[] {
-  const active = currentWeek.days.filter((day) => !skip.includes(day.id));
-  return allAssignments().filter((assignment) => active.every((day) => day.holds(assignment)));
+export function solutions(week: WeekPack, skip: string[] = []): Assignment[] {
+  const active = week.days.filter((day) => !skip.includes(day.id));
+  return allAssignments(week).filter((assignment) => active.every((day) => day.holds(assignment)));
 }
 
-export function expectedAlibi(assignment: Assignment): string {
-  const thief = personIn(assignment, "bibliotek");
-  const claim = currentWeek.weekend.suspects.find((suspect) => suspect.id === thief)?.claimRoom;
-  if (!claim || claim === "bibliotek") return "ingen-brytning";
+export function expectedAlibi(week: WeekPack, assignment: Assignment): string {
+  const thief = personIn(week, assignment, week.crimeRoom);
+  const claim = week.weekend.suspects.find((suspect) => suspect.id === thief)?.claimRoom;
+  if (!claim || claim === week.crimeRoom) return "ingen-brytning";
   return `fel-${claim}`;
 }
 
-export function gradeWeekend(culprit: string, alibi: string): boolean {
-  return culprit === currentWeek.weekend.culprit && alibi === currentWeek.weekend.alibi;
+export function gradeWeekend(week: WeekPack, culprit: string, alibi: string): boolean {
+  return culprit === week.weekend.culprit && alibi === week.weekend.alibi;
 }

@@ -1,7 +1,11 @@
 import { useEffect, useState } from "react";
+import { AdSlot } from "./components/AdSlot";
+import { Archive } from "./components/Archive";
 import { DailyView } from "./components/DailyView";
 import { HomeView } from "./components/HomeView";
+import { HowItWorks } from "./components/HowItWorks";
 import { Masthead, type View } from "./components/Masthead";
+import { PrivacyView } from "./components/PrivacyView";
 import { WeekendView } from "./components/WeekendView";
 import { WEEKDAY_IDS } from "./game/types";
 import { useGame } from "./game/useGame";
@@ -14,7 +18,7 @@ export function App() {
 
   useEffect(() => {
     window.scrollTo(0, 0);
-  }, [view]);
+  }, [view, game.week.id]);
 
   useEffect(() => {
     if (!toast) return;
@@ -48,8 +52,9 @@ export function App() {
         {view.name === "home" ? <HomeView game={game} onNavigate={setView} onToast={setToast} /> : null}
         {view.name === "day" && activeDay ? (
           <DailyView
+            key={activeDay.id}
             puzzle={activeDay}
-            progress={game.save.days[activeDay.id]}
+            progress={game.progress.days[activeDay.id]}
             clueNumber={WEEKDAY_IDS.indexOf(activeDay.id) + 1}
             share={game.share}
             onBack={() => setView({ name: "home" })}
@@ -64,14 +69,46 @@ export function App() {
         {view.name === "weekend" ? (
           <WeekendView game={game} onBack={() => setView({ name: "home" })} onToast={setToast} />
         ) : null}
+        {view.name === "privacy" ? <PrivacyView onBack={() => setView({ name: "home" })} /> : null}
+
+        {view.name === "home" ? (
+          <div className="below-game">
+            <AdSlot />
+            <HowItWorks />
+            <Archive game={game} onPick={() => setView({ name: "home" })} />
+          </div>
+        ) : null}
       </main>
       <footer className="colophon">
         <p>
           {game.week.season} · {game.week.title}
         </p>
-        <button type="button" className="text-button" data-testid="reset-week" onClick={() => setConfirmReset(true)}>
-          Nollställ testvecka
-        </button>
+        <div className="footer-tools">
+          <button
+            type="button"
+            className="text-button"
+            data-testid="privacy-link"
+            onClick={() => setView({ name: "privacy" })}
+          >
+            Integritetspolicy & cookies
+          </button>
+          <button
+            type="button"
+            className="mode mode-discreet"
+            role="switch"
+            aria-checked={game.save.testMode}
+            data-testid="testmode-switch"
+            onClick={() => game.setTestMode(!game.save.testMode)}
+          >
+            <span>{game.save.testMode ? "Testläge" : "Kalenderläge"}</span>
+            <span className="knob" aria-hidden="true">
+              <i />
+            </span>
+          </button>
+          <button type="button" className="text-button" data-testid="reset-week" onClick={() => setConfirmReset(true)}>
+            Nollställ veckan
+          </button>
+        </div>
       </footer>
       {confirmReset ? (
         <div className="sheet-back" role="presentation" onClick={() => setConfirmReset(false)}>
@@ -82,8 +119,8 @@ export function App() {
             aria-describedby="reset-copy"
             onClick={(event) => event.stopPropagation()}
           >
-            <h2 id="reset-title">Nollställ testveckan?</h2>
-            <p id="reset-copy">Lösta dagar, ledtrådar, försök och svit tas bort. Läget lämnas som det är.</p>
+            <h2 id="reset-title">Nollställ veckan?</h2>
+            <p id="reset-copy">Lösta dagar, ledtrådar och försök för den valda veckan tas bort. Svit och andra veckor lämnas.</p>
             <div className="actions">
               <button type="button" className="ghost" onClick={() => setConfirmReset(false)} autoFocus>
                 Avbryt
@@ -96,7 +133,7 @@ export function App() {
                   game.reset();
                   setConfirmReset(false);
                   setView({ name: "home" });
-                  setToast("Testveckan är nollställd");
+                  setToast("Veckan är nollställd");
                 }}
               >
                 Ja, nollställ

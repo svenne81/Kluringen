@@ -1,14 +1,15 @@
-import { WEEKDAY_IDS, type DaySave, type Save, type WeekdayId } from "./types";
+import { WEEKDAY_IDS, type DaySave, type Save, type WeekSave, type WeekdayId } from "./types";
+import { WEEKS } from "./weeks";
 
-export const STORAGE_KEY = "kluringen.week1.v1";
+export const STORAGE_KEY = "veckansfall.v2";
+export const LEGACY_STORAGE_KEY = "kluringen.week1.v1";
 
 function emptyDay(): DaySave {
-  return { solved: false, attempts: 0, hintUsed: false };
+  return { solved: false, attempts: 0, hintUsed: false, onTime: false };
 }
 
-export function emptySave(testMode = true): Save {
+export function emptyWeekSave(): WeekSave {
   return {
-    testMode,
     days: {
       mon: emptyDay(),
       tue: emptyDay(),
@@ -17,6 +18,17 @@ export function emptySave(testMode = true): Save {
       fri: emptyDay(),
     },
     weekend: { solved: false, attempts: 0 },
+  };
+}
+
+export function emptySave(testMode = false): Save {
+  const weeks: Record<string, WeekSave> = {};
+  for (const week of WEEKS) weeks[week.id] = emptyWeekSave();
+  return {
+    testMode,
+    introDismissed: false,
+    selectedWeekId: "",
+    weeks,
   };
 }
 
@@ -29,33 +41,70 @@ function sanitizeDay(value: unknown): DaySave {
   const solved = Boolean(day.solved);
   let attempts = whole(day.attempts);
   if (solved && attempts < 1) attempts = 1;
-  return { solved, attempts, hintUsed: Boolean(day.hintUsed) };
+  return {
+    solved,
+    attempts,
+    hintUsed: Boolean(day.hintUsed),
+    onTime: solved && Boolean(day.onTime),
+  };
 }
 
-export function normalizeSave(input: unknown): Save {
-  const base = emptySave(true);
-  if (!input || typeof input !== "object") return base;
-  const raw = input as Partial<Save> & { days?: Partial<Record<WeekdayId, unknown>> };
+function sanitizeWeek(value: unknown): WeekSave {
+  const base = emptyWeekSave();
+  if (!value || typeof value !== "object") return base;
+  const raw = value as Partial<WeekSave> & { days?: Partial<Record<WeekdayId, unknown>> };
   const days = { ...base.days };
   for (const id of WEEKDAY_IDS) days[id] = sanitizeDay(raw.days?.[id]);
-  const weekend = (raw.weekend ?? {}) as Partial<Save["weekend"]>;
+  const weekend = (raw.weekend ?? {}) as Partial<WeekSave["weekend"]>;
   const solved = Boolean(weekend.solved);
   let attempts = whole(weekend.attempts);
   if (solved && attempts < 1) attempts = 1;
-  return {
-    testMode: typeof raw.testMode === "boolean" ? raw.testMode : true,
-    days,
-    weekend: { solved, attempts },
+  return { days, weekend: { solved, attempts } };
+}
+
+export function normalizeSave(input: unknown): Save {
+  const base = emptySave(false);
+  if (!input || typeof input !== "object") return base;
+  const raw = input as Partial<Save> & {
+    days?: Partial<Record<WeekdayId, unknown>>;
+    weekend?: unknown;
+    weeks?: Record<string, unknown>;
   };
+
+  const weeks = { ...base.weeks };
+  if (raw.weeks && typeof raw.weeks === "object") {
+    for (const week of WEEKS) weeks[week.id] = sanitizeWeek(raw.weeks[week.id]);
+  } else if (raw.days || raw.weekend) {
+    weeks[WEEKS[0].id] = sanitizeWeek({ days: raw.days, weekend: raw.weekend });
+  }
+
+  const selected =
+    typeof raw.selectedWeekId === "string" && WEEKS.some((week) => week.id === raw.selectedWeekId)
+      ? raw.selectedWeekId
+      : "";
+
+  return {
+    testMode: typeof raw.testMode === "boolean" ? raw.testMode : false,
+    introDismissed: Boolean(raw.introDismissed),
+    selectedWeekId: selected,
+    weeks,
+  };
+}
+
+function migrateLegacy(raw: unknown): Save {
+  const legacy = normalizeSave(raw);
+  return { ...legacy, testMode: false };
 }
 
 export function loadSave(): Save {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return emptySave(true);
-    return normalizeSave(JSON.parse(raw));
+    if (raw) return normalizeSave(JSON.parse(raw));
+    const legacy = localStorage.getItem(LEGACY_STORAGE_KEY);
+    if (legacy) return migrateLegacy(JSON.parse(legacy));
+    return emptySave(false);
   } catch {
-    return emptySave(true);
+    return emptySave(false);
   }
 }
 
@@ -65,4 +114,8 @@ export function saveSave(save: Save): void {
   } catch {
     /* Private mode or a full quota should not crash the puzzle. */
   }
+}
+
+export function weekSave(save: Save, weekId: string): WeekSave {
+  return save.weeks[weekId] ?? emptyWeekSave();
 }

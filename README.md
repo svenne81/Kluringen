@@ -1,8 +1,10 @@
-# Kluringen
+# Veckans Fall
 
-Mobilanpassat veckopussel på svenska. Måndag–fredag är **Dagens kluring** (ord och logik). Lördag–söndag är **Veckans kluring**, ett deckarmysterium på Herrgård Solvik. Varje löst vardag låser upp en ledtråd på bevistavlan.
+Mobilanpassat veckopussel på svenska, publicerat på [veckansfall.se](https://veckansfall.se). Måndag–fredag är **dagens kluring** (ord, logik, siffror och chiffer). Lördag–söndag är **veckans deckarmysterium**. Varje löst vardag låser upp en ledtråd på bevistavlan.
 
-Inget konto. Framsteg, försök, ledtrådar och svit sparas i `localStorage`. **Testläge** är på från start så att hela veckan kan spelas direkt. **Kalenderläge** följer veckodag i Europe/Stockholm: dagens och tidigare vardagar är öppna, helgen från lördag.
+Inget konto. Framsteg, försök, ledtrådar, svit och om en vardag löstes på rätt Stockholmsdag sparas i `localStorage`. **Kalenderläge** är standard. **Testläge** ligger diskret i sidfoten så att vecka 1–4 kan förhandsvisas.
+
+Missade dagar går att ta igen gratis. Svit räknar vardagar lösta på rätt dag. Fem vardagar på rätt dag låser upp den 6:e bonusledtråden.
 
 ## Köra
 
@@ -12,6 +14,25 @@ npm test
 npm run dev
 ```
 
-## Nytt veckopaket
+## Veckopaket
 
-Lägg ett paket bredvid `src/game/weeks/week01.ts` och exportera det från `src/game/weeks/index.ts`. Varje vardag har ledtrådstext och en `holds`-funktion. `npm test` brute-force:ar mysteriet och kräver en unik, motsägelsefri lösning där varje ledtråd behövs.
+`src/game/weeks/week01.ts`–`week04.ts` är kalenderlagda:
+
+- Vecka 1: 14–20 december 2026, Herrgård Solvik
+- Vecka 2: 21–27 december 2026, Fyrplatsen på Väderön
+- Vecka 3: 28 december 2026–3 januari 2027, Julbordet på Brukshotellet
+- Vecka 4: 4–10 januari 2027, Observatoriet på Kvarnberget
+
+Varje vardag har ledtrådstext och en `holds`-funktion. `npm test` brute-force:ar alla fyra mysterierna och kräver en unik lösning där varje vardagsledtråd behövs. Bonusledtråden ska stämma med den unika lösningen.
+
+## Annonser, affiliate och klippkort
+
+Allt ligger i `src/config/monetization.ts`:
+
+- `ADSENSE.clientId` och `ADSENSE.slotId` — klistra in AdSense-id när de finns. Tomma fält visar en diskret redaktionell ruta.
+- `AFFILIATE.storytelUrl`, `nextoryUrl`, `liveItUrl` — affiliate-länkar på helgens resultatsida, märkta **Annonslänk**. Tomma URL:er döljer kortet.
+- `ENABLE_PAID_CLUES` — `false` tills Stripe-klippkort faktiskt ska synas. Ingen köpknapp visas medan flaggan är av.
+
+## Publicering
+
+GitHub Actions bygger och lägger ut `dist` på GitHub Pages. `public/CNAME` innehåller `veckansfall.se`.
