@@ -1,6 +1,9 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { ENABLE_PAID_CLUES } from "../config/monetization";
 import { opensLabel } from "../game/calendar";
+import { anyCatchUp } from "../game/share";
 import type { Game } from "../game/useGame";
+import { AffiliateCard } from "./AffiliateCard";
 import { ShareCard } from "./ShareCard";
 
 export function WeekendView({
@@ -17,7 +20,13 @@ export function WeekendView({
   const [alibi, setAlibi] = useState("");
   const [feedback, setFeedback] = useState<string | null>(null);
   const [shake, setShake] = useState(false);
-  const solved = game.save.weekend.solved;
+  const solved = game.progress.weekend.solved;
+  const catchUp = anyCatchUp(game.progress);
+  const solvedAnchor = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (solved) solvedAnchor.current?.scrollIntoView({ block: "start" });
+  }, [solved]);
 
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -40,11 +49,26 @@ export function WeekendView({
       </button>
       <p className="eyebrow">{mystery.kicker}</p>
       <h2>{mystery.title}</h2>
+      {solved ? (
+        <div ref={solvedAnchor} className="solved-now">
+          <p className="feedback is-good" role="status" data-testid="weekend-solved">
+            Fallet är löst. Löst på {game.progress.weekend.attempts} försök.
+          </p>
+          <ShareCard text={game.share} onToast={onToast} prominent />
+          <AffiliateCard />
+          <section className="solution">
+            <h3>Beviskedjan</h3>
+            {mystery.solution.map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
+            ))}
+          </section>
+        </div>
+      ) : null}
       {mystery.intro.map((paragraph) => (
         <p key={paragraph}>{paragraph}</p>
       ))}
 
-      <h3>Gästerna</h3>
+      <h3>De inblandade</h3>
       <ul className="suspects">
         {mystery.suspects.map((suspect) => (
           <li key={suspect.id}>
@@ -67,7 +91,7 @@ export function WeekendView({
         </div>
         <ol className="clues">
           {game.week.days.map((puzzle, index) => {
-            const open = game.save.days[puzzle.id].solved;
+            const open = game.progress.days[puzzle.id].solved;
             return (
               <li key={puzzle.id} className={open ? "clue is-open" : "clue is-locked"} data-testid={`clue-${puzzle.id}`}>
                 <p className="eyebrow">{open ? puzzle.weekday : `Ledtråd ${index + 1}`}</p>
@@ -82,28 +106,35 @@ export function WeekendView({
               </li>
             );
           })}
+          <li
+            className={game.bonusUnlocked ? "clue is-open is-bonus" : "clue is-locked is-bonus"}
+            data-testid="clue-bonus"
+          >
+            <p className="eyebrow">{game.bonusUnlocked ? "Bonus" : "6:e bonusledtråd"}</p>
+            <h4>{game.bonusUnlocked ? game.week.bonus.title : "Låst bonusledtråd"}</h4>
+            {game.bonusUnlocked ? (
+              <>
+                <p className="bonus-cheer">Full svit! Veckans 6:e bonusledtråd är upplåst.</p>
+                <p>{game.week.bonus.text}</p>
+              </>
+            ) : (
+              <p>
+                {catchUp
+                  ? "Du har löst minst en vardag i efterhand. Lös måndag–fredag på rätt dag så låses den 6:e bonusledtråden upp gratis."
+                  : "Lös måndag–fredag på rätt dag så låses den 6:e bonusledtråden upp gratis."}
+              </p>
+            )}
+            <span hidden data-paid-clues={ENABLE_PAID_CLUES ? "on" : "off"} />
+          </li>
         </ol>
       </section>
 
       {game.isLocked("weekend") ? (
         <p className="hint">Helgmysteriet är låst i kalenderläget. Det öppnas på lördag.</p>
-      ) : solved ? (
-        <>
-          <p className="feedback is-good" role="status" data-testid="weekend-solved">
-            Fallet är löst. Löst på {game.save.weekend.attempts} försök.
-          </p>
-          <section className="solution">
-            <h3>Beviskedjan</h3>
-            {mystery.solution.map((paragraph) => (
-              <p key={paragraph}>{paragraph}</p>
-            ))}
-          </section>
-          <ShareCard text={game.share} onToast={onToast} />
-        </>
-      ) : (
+      ) : !solved ? (
         <form className={shake ? "verdict shake" : "verdict"} onSubmit={submit}>
           <fieldset>
-            <legend>Vem tog broschen?</legend>
+            <legend>{mystery.question}</legend>
             {mystery.suspects.map((suspect) => (
               <label key={suspect.id} className={culprit === suspect.id ? "choice is-on" : "choice"}>
                 <input
@@ -142,7 +173,7 @@ export function WeekendView({
             ))}
           </fieldset>
           <p className="attempts">
-            {game.save.weekend.attempts === 0 ? "Inga försök ännu" : `${game.save.weekend.attempts} försök`}
+            {game.progress.weekend.attempts === 0 ? "Inga försök ännu" : `${game.progress.weekend.attempts} försök`}
           </p>
           <button type="submit" className="primary" data-testid="weekend-submit" disabled={!culprit || !alibi}>
             Lämna slutsats
@@ -153,7 +184,7 @@ export function WeekendView({
             </p>
           ) : null}
         </form>
-      )}
+      ) : null}
     </article>
   );
 }

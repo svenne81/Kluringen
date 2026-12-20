@@ -11,6 +11,11 @@ export const week01: WeekPack = {
   label: "v.1",
   title: "Herrgård Solvik",
   season: "Vecka 1",
+  monday: "2026-12-14",
+  people: ["elin", "nils", "maja", "oskar"],
+  rooms: ["musik", "matsal", "veranda", "bibliotek"],
+  items: ["graddvit", "marinbla", "svart", "rostbrun"],
+  crimeRoom: "bibliotek",
   days: [
     {
       id: "mon",
@@ -85,7 +90,7 @@ export const week01: WeekPack = {
       clueTitle: "Pianostämmaren",
       clueText:
         "Pianostämmaren såg Elin i musikrummet under hela tidsfönstret, klockan 15:00–15:30. Hon bar gräddvit rock.",
-      holds: (a: Assignment) => a.room.elin === "musik" && a.coat.elin === "graddvit",
+      holds: (a: Assignment) => a.room.elin === "musik" && a.item.elin === "graddvit",
     },
     {
       id: "tue",
@@ -130,9 +135,7 @@ export const week01: WeekPack = {
       clueText:
         "I skåpets lås satt en marinblå ylletråd. Den som bar marinblå rock satt i biblioteket.",
       holds: (a: Assignment) => {
-        const navy = (Object.keys(a.coat) as (keyof Assignment["coat"])[]).find(
-          (person) => a.coat[person] === "marinbla",
-        );
+        const navy = Object.keys(a.item).find((person) => a.item[person] === "marinbla");
         return navy !== undefined && a.room[navy] === "bibliotek";
       },
     },
@@ -165,10 +168,8 @@ export const week01: WeekPack = {
       clueTitle: "Rocken på verandan",
       clueText: "Värden minns personen på verandan. Den rocken var svart.",
       holds: (a: Assignment) => {
-        const guest = (Object.keys(a.room) as (keyof Assignment["room"])[]).find(
-          (person) => a.room[person] === "veranda",
-        );
-        return guest !== undefined && a.coat[guest] === "svart";
+        const guest = Object.keys(a.room).find((person) => a.room[person] === "veranda");
+        return guest !== undefined && a.item[guest] === "svart";
       },
     },
     {
@@ -201,7 +202,7 @@ export const week01: WeekPack = {
       clueTitle: "Portvaktens lista",
       clueText:
         "Portvakten är säker på två saker: Maja satt inte i matsalen, och den marinblå rocken var inte hennes.",
-      holds: (a: Assignment) => a.room.maja !== "matsal" && a.coat.maja !== "marinbla",
+      holds: (a: Assignment) => a.room.maja !== "matsal" && a.item.maja !== "marinbla",
     },
     {
       id: "fri",
@@ -230,12 +231,18 @@ export const week01: WeekPack = {
       reveal: "9−1 = H, 7−2 = E, 16−3 = M, 16−4 = L, 14−5 = I, 13−6 = G. Ordet är hemlig.",
       clueTitle: "Garderobslistan",
       clueText: "Garderobslistan visar att Nils inte bar den rostbruna rocken.",
-      holds: (a: Assignment) => a.coat.nils !== "rostbrun",
+      holds: (a: Assignment) => a.item.nils !== "rostbrun",
     },
   ],
+  bonus: {
+    title: "Husföreståndarens minnesbild",
+    text: "Husföreståndaren såg Oskar i matsalen under hela halvtimmen. Han bar den rostbruna rocken.",
+    holds: (a: Assignment) => a.room.oskar === "matsal" && a.item.oskar === "rostbrun",
+  },
   weekend: {
     title: "Broschen på Solvik",
-    kicker: "Veckans kluring",
+    kicker: "Veckans deckarmysterium",
+    question: "Vem tog broschen?",
     intro: [
       "Herrgård Solvik, en vintrig eftermiddag. Mellan klockan 15:00 och 15:30 försvinner en gammal bärnstensbrosch ur det låsta glasskåpet i biblioteket.",
       "Husföreståndaren hade pudrat tröskeln med kritdamm strax före tre. När skåpet står tomt har exakt ett par skor gått in. Den som gick in tog broschen.",

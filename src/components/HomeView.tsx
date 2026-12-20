@@ -6,9 +6,9 @@ import type { View } from "./Masthead";
 
 function firstUnsolved(game: Game): Slot | null {
   for (const id of WEEKDAY_IDS) {
-    if (!game.save.days[id].solved) return id;
+    if (!game.progress.days[id].solved) return id;
   }
-  if (!game.save.weekend.solved) return "weekend";
+  if (!game.progress.weekend.solved) return "weekend";
   return null;
 }
 
@@ -22,25 +22,25 @@ export function HomeView({
   onToast: (message: string) => void;
 }) {
   const next = firstUnsolved(game);
-  const showShare = game.clues > 0 || game.save.weekend.solved;
+  const showShare = game.clues > 0 || game.progress.weekend.solved;
 
   let hero: { eyebrow: string; title: string; text: string; cta?: string; go?: () => void };
   if (!next) {
     hero = {
       eyebrow: game.week.season,
       title: "Veckan är löst",
-      text: "Fem ledtrådar och helgmysteriet. Dela resultatet, eller nollställ veckan och spela om.",
+      text: "Fem ledtrådar och helgens deckarmysterium. Dela resultatet, eller välj en annan vecka i arkivet.",
     };
   } else if (game.isLocked(next)) {
     const label = next === "weekend" ? "Helgen" : game.week.days.find((day) => day.id === next)?.weekday;
     hero = {
       eyebrow: "Kalenderläge",
       title: `${label} är låst`,
-      text: `${opensLabel(next)}. Det som redan är löst ligger kvar.`,
+      text: `${opensLabel(next)}. Missade dagar går att ta igen. Det som redan är löst ligger kvar.`,
     };
   } else if (next === "weekend") {
     hero = {
-      eyebrow: "Veckans kluring",
+      eyebrow: "Veckans deckarmysterium",
       title: game.week.weekend.title,
       text:
         game.clues === 5
@@ -51,10 +51,13 @@ export function HomeView({
     };
   } else {
     const puzzle = game.week.days.find((day) => day.id === next)!;
+    const catchUp = !game.save.testMode && game.weekdayId !== puzzle.id;
     hero = {
       eyebrow: `Dagens kluring · ${puzzle.kind}`,
       title: puzzle.title,
-      text: `${puzzle.weekday}. En ledtråd till helgmysteriet väntar när svaret stämmer.`,
+      text: catchUp
+        ? `${puzzle.weekday} kan tas igen. En ledtråd till helgmysteriet väntar när svaret stämmer.`
+        : `${puzzle.weekday}. En ledtråd till helgmysteriet väntar när svaret stämmer.`,
       cta: `Spela ${puzzle.weekday.toLocaleLowerCase("sv-SE")}`,
       go: () => onNavigate({ name: "day", id: puzzle.id }),
     };
@@ -62,6 +65,23 @@ export function HomeView({
 
   return (
     <div className="stack">
+      {!game.save.introDismissed ? (
+        <aside className="intro" data-testid="intro-banner">
+          <p>
+            Lös en kluring mån–fre för att samla 5 ledtrådar – lös helgens deckarmysterium på lördag!
+          </p>
+          <button
+            type="button"
+            className="intro-close"
+            data-testid="dismiss-intro"
+            aria-label="Stäng introduktionen"
+            onClick={() => game.dismissIntro()}
+          >
+            Stäng
+          </button>
+        </aside>
+      ) : null}
+
       <section className="hero">
         <p className="eyebrow">{hero.eyebrow}</p>
         <h2>{hero.title}</h2>
@@ -75,10 +95,12 @@ export function HomeView({
 
       <ul className="day-list">
         {game.week.days.map((puzzle) => {
-          const progress = game.save.days[puzzle.id];
+          const progress = game.progress.days[puzzle.id];
           const locked = game.isLocked(puzzle.id);
           const detail = progress.solved
-            ? `Löst · ${progress.attempts} försök`
+            ? progress.onTime
+              ? `Löst på rätt dag · ${progress.attempts} försök`
+              : `Löst i efterhand · ${progress.attempts} försök`
             : locked
               ? opensLabel(puzzle.id)
               : progress.attempts > 0
@@ -106,7 +128,7 @@ export function HomeView({
         <li>
           <button
             type="button"
-            className={`day-card weekend${game.save.weekend.solved ? " is-solved" : ""}`}
+            className={`day-card weekend${game.progress.weekend.solved ? " is-solved" : ""}`}
             data-testid="day-weekend"
             disabled={game.isLocked("weekend")}
             onClick={() => onNavigate({ name: "weekend" })}
@@ -117,8 +139,8 @@ export function HomeView({
             </span>
             <span className="day-title">{game.week.weekend.title}</span>
             <span className="day-detail">
-              {game.save.weekend.solved
-                ? `Löst · ${game.save.weekend.attempts} försök`
+              {game.progress.weekend.solved
+                ? `Löst · ${game.progress.weekend.attempts} försök`
                 : game.isLocked("weekend")
                   ? opensLabel("weekend")
                   : `${game.clues} av 5 ledtrådar`}

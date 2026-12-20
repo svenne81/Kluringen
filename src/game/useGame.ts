@@ -1,22 +1,37 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { checkAnswer } from "./answers";
-import { isPlayable, modeStatus, stockholmWeekdayId } from "./calendar";
-import { buildShare, clueCount, computeStreak } from "./share";
-import { emptySave, loadSave, saveSave } from "./storage";
-import type { Save, Slot, SubmitResult, WeekdayId } from "./types";
-import { currentWeek } from "./weeks";
+import {
+  currentWeekPack,
+  isOnTimeSolve,
+  isPlayable,
+  isWeekUnlocked,
+  modeStatus,
+  stockholmWeekdayId,
+} from "./calendar";
 import { gradeWeekend } from "./mystery";
+import { allOnTime, buildShare, clueCount, computeStreak } from "./share";
+import { emptySave, emptyWeekSave, loadSave, saveSave, weekSave } from "./storage";
+import { WEEKDAY_IDS, type Save, type Slot, type SubmitResult, type WeekdayId } from "./types";
+import { WEEKS, weekById } from "./weeks";
 
-function reduceDay(save: Save, id: WeekdayId, raw: string): { save: Save; result: SubmitResult } {
-  const day = save.days[id];
+function reduceDay(
+  save: Save,
+  weekId: string,
+  id: WeekdayId,
+  raw: string,
+  now: Date,
+): { save: Save; result: SubmitResult } {
+  const week = weekById(weekId);
+  const progress = weekSave(save, weekId);
+  const day = progress.days[id];
   if (day.solved) {
     return {
       save,
       result: { ok: true, message: "Redan löst.", attempts: day.attempts, newlySolved: false },
     };
   }
-  const puzzle = currentWeek.days.find((item) => item.id === id);
-  if (!puzzle) {
+  const puzzle = week?.days.find((item) => item.id === id);
+  if (!week || !puzzle) {
     return { save, result: { ok: false, message: "Pusslet saknas.", attempts: day.attempts, newlySolved: false } };
   }
   const checked = checkAnswer(puzzle, raw);
@@ -24,12 +39,20 @@ function reduceDay(save: Save, id: WeekdayId, raw: string): { save: Save; result
     return { save, result: { ok: false, message: "Skriv ett svar först.", attempts: day.attempts, newlySolved: false } };
   }
   const attempts = day.attempts + 1;
-  const days = {
-    ...save.days,
-    [id]: { ...day, attempts, solved: checked.ok },
+  const nextWeek = {
+    ...progress,
+    days: {
+      ...progress.days,
+      [id]: {
+        ...day,
+        attempts,
+        solved: checked.ok,
+        onTime: checked.ok ? isOnTimeSolve(week, id, now) : false,
+      },
+    },
   };
   return {
-    save: { ...save, days },
+    save: { ...save, weeks: { ...save.weeks, [weekId]: nextWeek } },
     result: {
       ok: checked.ok,
       message: checked.ok ? "Rätt." : checked.message,
@@ -39,11 +62,13 @@ function reduceDay(save: Save, id: WeekdayId, raw: string): { save: Save; result
   };
 }
 
-function reduceWeekend(save: Save, culprit: string, alibi: string): { save: Save; result: SubmitResult } {
-  if (save.weekend.solved) {
+function reduceWeekend(save: Save, weekId: string, culprit: string, alibi: string): { save: Save; result: SubmitResult } {
+  const week = weekById(weekId);
+  const progress = weekSave(save, weekId);
+  if (progress.weekend.solved) {
     return {
       save,
-      result: { ok: true, message: "Redan löst.", attempts: save.weekend.attempts, newlySolved: false },
+      result: { ok: true, message: "Redan löst.", attempts: progress.weekend.attempts, newlySolved: false },
     };
   }
   if (!culprit || !alibi) {
@@ -52,15 +77,18 @@ function reduceWeekend(save: Save, culprit: string, alibi: string): { save: Save
       result: {
         ok: false,
         message: "Välj både gärningsperson och hur alibit spricker.",
-        attempts: save.weekend.attempts,
+        attempts: progress.weekend.attempts,
         newlySolved: false,
       },
     };
   }
-  const attempts = save.weekend.attempts + 1;
-  const ok = gradeWeekend(culprit, alibi);
+  const attempts = progress.weekend.attempts + 1;
+  const ok = week ? gradeWeekend(week, culprit, alibi) : false;
   return {
-    save: { ...save, weekend: { solved: ok, attempts } },
+    save: {
+      ...save,
+      weeks: { ...save.weeks, [weekId]: { ...progress, weekend: { solved: ok, attempts } } },
+    },
     result: {
       ok,
       message: ok ? "Rätt." : "Den kombinationen stämmer inte.",
@@ -84,53 +112,100 @@ export function useGame(now = new Date()) {
     setSave(next);
   }
 
-  const streak = useMemo(() => computeStreak(save), [save]);
-  const clues = useMemo(() => clueCount(save), [save]);
-  const share = useMemo(() => buildShare(save, currentWeek.label), [save]);
+  const liveWeek = currentWeekPack(WEEKS, now);
+  const selected = weekById(save.selectedWeekId);
+  const selectedProgress = selected ? weekSave(save, selected.id) : null;
+  const selectedUntouched =
+    selectedProgress !== null &&
+    !selectedProgress.weekend.solved &&
+    WEEKDAY_IDS.every((id) => !selectedProgress.days[id].solved && selectedProgress.days[id].attempts === 0);
+  const week =
+    !selected || (!save.testMode && !isWeekUnlocked(selected, false, now))
+      ? liveWeek
+      : !save.testMode && selected.id !== liveWeek.id && selectedUntouched
+        ? liveWeek
+        : selected;
+  const progress = weekSave(save, week.id);
+
+  const streak = useMemo(() => computeStreak(save, now), [save, now]);
+  const clues = useMemo(() => clueCount(progress), [progress]);
+  const share = useMemo(() => buildShare(save, week, streak), [save, week, streak]);
+  const bonusUnlocked = allOnTime(progress);
 
   return {
     save,
-    week: currentWeek,
+    week,
+    weeks: WEEKS,
+    liveWeek,
+    progress,
     now,
     streak,
     clues,
     share,
+    bonusUnlocked,
     weekdayId: stockholmWeekdayId(now),
-    status: modeStatus(save.testMode, now),
+    status: modeStatus(week, save.testMode, now),
+    weekUnlocked(weekId: string) {
+      const pack = weekById(weekId);
+      return pack ? isWeekUnlocked(pack, save.testMode, now) : false;
+    },
     canOpen(slot: Slot) {
       if (slot === "weekend") {
-        if (save.weekend.solved) return true;
-        return isPlayable(slot, save.testMode, now);
+        if (progress.weekend.solved) return true;
+        return isPlayable(week, slot, save.testMode, now);
       }
-      if (save.days[slot].solved) return true;
-      return isPlayable(slot, save.testMode, now);
+      if (progress.days[slot].solved) return true;
+      return isPlayable(week, slot, save.testMode, now);
     },
     isLocked(slot: Slot) {
-      if (slot === "weekend") return !save.weekend.solved && !isPlayable(slot, save.testMode, now);
-      return !save.days[slot].solved && !isPlayable(slot, save.testMode, now);
+      if (slot === "weekend") return !progress.weekend.solved && !isPlayable(week, slot, save.testMode, now);
+      return !progress.days[slot].solved && !isPlayable(week, slot, save.testMode, now);
     },
     setTestMode(testMode: boolean) {
       commit({ ...ref.current, testMode });
     },
+    selectWeek(weekId: string) {
+      const pack = weekById(weekId);
+      if (!pack) return;
+      if (!isWeekUnlocked(pack, ref.current.testMode, now)) return;
+      commit({ ...ref.current, selectedWeekId: weekId });
+    },
+    dismissIntro() {
+      commit({ ...ref.current, introDismissed: true });
+    },
     markHint(id: WeekdayId) {
       const current = ref.current;
-      if (current.days[id].hintUsed) return;
+      const currentWeek = weekSave(current, week.id);
+      if (currentWeek.days[id].hintUsed) return;
       commit({
         ...current,
-        days: { ...current.days, [id]: { ...current.days[id], hintUsed: true } },
+        weeks: {
+          ...current.weeks,
+          [week.id]: {
+            ...currentWeek,
+            days: { ...currentWeek.days, [id]: { ...currentWeek.days[id], hintUsed: true } },
+          },
+        },
       });
     },
     submitDay(id: WeekdayId, raw: string) {
-      const reduced = reduceDay(ref.current, id, raw);
+      const reduced = reduceDay(ref.current, week.id, id, raw, now);
       commit(reduced.save);
       return reduced.result;
     },
     submitWeekend(culprit: string, alibi: string) {
-      const reduced = reduceWeekend(ref.current, culprit, alibi);
+      const reduced = reduceWeekend(ref.current, week.id, culprit, alibi);
       commit(reduced.save);
       return reduced.result;
     },
     reset() {
+      const current = ref.current;
+      commit({
+        ...current,
+        weeks: { ...current.weeks, [week.id]: emptyWeekSave() },
+      });
+    },
+    resetAll() {
       commit(emptySave(ref.current.testMode));
     },
   };

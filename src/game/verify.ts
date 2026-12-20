@@ -1,19 +1,29 @@
 import assert from "node:assert/strict";
 import { checkAnswer, decodePositionShift, encodePositionShift, sameLetters } from "./answers";
-import { isPlayable, stockholmWeekdayIndex } from "./calendar";
+import {
+  currentWeekPack,
+  isOnTimeSolve,
+  isPlayable,
+  isWeekUnlocked,
+  stockholmWeekdayIndex,
+  stockholmYmd,
+  weekdayDate,
+  weekSunday,
+} from "./calendar";
 import { expectedAlibi, personIn, solutions } from "./mystery";
-import { buildShare, computeStreak } from "./share";
+import { allOnTime, buildShare, computeStreak } from "./share";
 import { emptySave, normalizeSave } from "./storage";
-import type { Block, Person, Room } from "./types";
-import { currentWeek } from "./weeks";
+import type { Block, WeekPack } from "./types";
+import { WEEKDAY_IDS } from "./types";
+import { WEEKS, week01, week02, week03, week04 } from "./weeks";
 
-function day(id: string) {
-  const found = currentWeek.days.find((item) => item.id === id);
-  assert.ok(found, id);
+function day(week: WeekPack, id: string) {
+  const found = week.days.find((item) => item.id === id);
+  assert.ok(found, `${week.id} ${id}`);
   return found;
 }
 
-function checkTuesday() {
+function checkTuesdayWeek1() {
   const guests = ["freja", "gustaf", "hedvig"] as const;
   const cups = ["kaffe", "te", "choklad"] as const;
   const hits: string[] = [];
@@ -32,7 +42,7 @@ function checkTuesday() {
   assert.deepEqual(hits, ["gustaf:choklad"]);
 }
 
-function checkThursday() {
+function checkThursdayWeek1() {
   const names = ["agnes", "berit", "carl", "disa", "einar"] as const;
   type Name = (typeof names)[number];
   const perms: Name[][] = [];
@@ -65,24 +75,25 @@ function checkThursday() {
   }
 }
 
-function checkMonday() {
-  const block = day("mon").blocks.find((item) => item.type === "anagrams");
+function checkAnagrams(week: WeekPack, id: string, expected: string) {
+  const block = day(week, id).blocks.find((item) => item.type === "anagrams");
   assert.ok(block && block.type === "anagrams");
+  const index = block.letterIndex ?? 2;
   const letters = block.rows.map((row) => {
     assert.equal(Array.from(row.answer).length, 5);
     assert.ok(sameLetters(row.scramble, row.answer), `${row.scramble} / ${row.answer}`);
     for (const near of row.near) assert.ok(sameLetters(row.scramble, near.word));
-    return row.answer[2];
+    return row.answer[index];
   });
-  assert.equal(letters.join(""), "sagan");
+  assert.equal(letters.join(""), expected);
 }
 
-function checkAnswers() {
-  const mon = day("mon");
-  const tue = day("tue");
-  const wed = day("wed");
-  const thu = day("thu");
-  const fri = day("fri");
+function checkWeek1Answers() {
+  const mon = day(week01, "mon");
+  const tue = day(week01, "tue");
+  const wed = day(week01, "wed");
+  const thu = day(week01, "thu");
+  const fri = day(week01, "fri");
 
   assert.equal(checkAnswer(mon, "  Sagan. ").ok, true);
   assert.equal(checkAnswer(mon, "s-a-g-a-n").ok, true);
@@ -125,54 +136,89 @@ function checkAnswers() {
   assert.equal(decodePositionShift(cipher.numbers), "HEMLIG");
 }
 
-function checkMystery() {
-  const solved = solutions();
-  assert.equal(solved.length, 1, "helgmysteriet ska ha exakt en lösning");
+function checkLaterAnswers() {
+  assert.equal(checkAnswer(day(week02, "mon"), "79").ok, true);
+  assert.equal(checkAnswer(day(week02, "tue"), "Fyren").ok, true);
+  assert.equal(checkAnswer(day(week02, "wed"), "Cia").ok, true);
+  assert.equal(checkAnswer(day(week02, "wed"), "Bo").ok, false);
+  assert.equal(checkAnswer(day(week02, "thu"), "sken").ok, true);
+  assert.equal(checkAnswer(day(week02, "fri"), "loggbok").ok, true);
+
+  assert.equal(checkAnswer(day(week03, "mon"), "krans").ok, true);
+  assert.equal(checkAnswer(day(week03, "tue"), "Hugo").ok, true);
+  assert.equal(checkAnswer(day(week03, "wed"), "48").ok, true);
+  assert.equal(checkAnswer(day(week03, "thu"), "bord").ok, true);
+  assert.equal(checkAnswer(day(week03, "fri"), "recept").ok, true);
+
+  assert.equal(checkAnswer(day(week04, "mon"), "kikaren").ok, true);
+  assert.equal(checkAnswer(day(week04, "tue"), "Pia, Rune, Signe, Tove och Uno").ok, true);
+  assert.equal(checkAnswer(day(week04, "wed"), "45").ok, true);
+  assert.equal(checkAnswer(day(week04, "thu"), "stjärna").ok, true);
+  assert.equal(checkAnswer(day(week04, "fri"), "kometen").ok, true);
+  assert.deepEqual(encodePositionShift("NATT"), [15, 3, 23, 24]);
+  assert.deepEqual(encodePositionShift("KOMETEN"), [12, 17, 16, 9, 25, 11, 21]);
+  const cipher = day(week04, "fri").blocks.find(
+    (item): item is Extract<Block, { type: "cipher" }> => item.type === "cipher",
+  );
+  assert.ok(cipher);
+  assert.equal(decodePositionShift(cipher.numbers), "KOMETEN");
+}
+
+function checkMystery(week: WeekPack) {
+  assert.equal(week.days.length, 5, `${week.id} ska ha fem vardagar`);
+  assert.equal(week.weekend.suspects.length, 4, `${week.id} ska ha fyra misstänkta`);
+  assert.deepEqual(
+    week.days.map((item) => item.id),
+    [...WEEKDAY_IDS],
+  );
+
+  const solved = solutions(week);
+  assert.equal(solved.length, 1, `${week.id}: helgmysteriet ska ha exakt en lösning`);
   const assignment = solved[0];
+  const thief = personIn(week, assignment, week.crimeRoom);
+  assert.equal(week.weekend.culprit, thief, `${week.id}: gärningspersonen ska sitta i brottsrummet`);
+  assert.equal(week.weekend.alibi, expectedAlibi(week, assignment));
+  assert.ok(week.bonus.holds(assignment), `${week.id}: bonusledtråden ska stämma med den unika lösningen`);
+
+  const option = week.weekend.alibis.find((item) => item.id === week.weekend.alibi);
+  assert.ok(option, `${week.id}: alibivalet saknas`);
+  assert.ok(week.weekend.solution.join("\n").length > 40);
+
+  const culprit = week.weekend.suspects.find((suspect) => suspect.id === thief);
+  assert.ok(culprit);
+  assert.notEqual(assignment.room[thief], culprit.claimRoom, `${week.id}: tjuvens alibi ska spricka`);
+
+  for (const skipped of week.days) {
+    const rest = solutions(week, [skipped.id]);
+    const thieves = new Set(rest.map((item) => personIn(week, item, week.crimeRoom)));
+    assert.ok(rest.length > 1, `${week.id} ${skipped.weekday} behövs för en entydig lösning`);
+    assert.ok(thieves.size > 1, `${week.id} ${skipped.weekday} behövs för att peka ut tjuven`);
+  }
+
+  const open = solutions(
+    week,
+    week.days.map((item) => item.id),
+  );
+  assert.equal(open.length, 24 * 24);
+}
+
+function checkWeek1Solution() {
+  const assignment = solutions(week01)[0];
   assert.deepEqual(assignment.room, {
     elin: "musik",
     nils: "bibliotek",
     maja: "veranda",
     oskar: "matsal",
   });
-  assert.deepEqual(assignment.coat, {
+  assert.deepEqual(assignment.item, {
     elin: "graddvit",
     nils: "marinbla",
     maja: "svart",
     oskar: "rostbrun",
   });
-
-  const thief = personIn(assignment, "bibliotek");
-  assert.equal(thief, "nils");
-  assert.equal(currentWeek.weekend.culprit, thief);
-  assert.equal(currentWeek.weekend.alibi, expectedAlibi(assignment));
-  assert.equal(expectedAlibi(assignment), "fel-matsal");
-
-  const option = currentWeek.weekend.alibis.find((item) => item.id === currentWeek.weekend.alibi);
-  assert.ok(option);
-  assert.match(option.text, /matsalen/);
-  assert.match(option.text, /biblioteket/);
-  assert.match(currentWeek.weekend.solution.join("\n"), /Nils Berg/);
-
-  const claims = Object.fromEntries(
-    currentWeek.weekend.suspects.map((suspect) => [suspect.id, suspect.claimRoom]),
-  ) as Record<Person, Room>;
-  assert.equal(assignment.room.elin, claims.elin);
-  assert.equal(assignment.room.maja, claims.maja);
-  assert.notEqual(assignment.room.nils, claims.nils);
-  assert.notEqual(assignment.room.oskar, claims.oskar);
-  assert.equal(claims.oskar, "bibliotek");
-  assert.equal(assignment.room.oskar, "matsal");
-
-  for (const skipped of currentWeek.days) {
-    const rest = solutions([skipped.id]);
-    const thieves = new Set(rest.map((item) => personIn(item, "bibliotek")));
-    assert.ok(rest.length > 1, `${skipped.weekday} behövs för en entydig lösning`);
-    assert.ok(thieves.size > 1, `${skipped.weekday} behövs för att peka ut tjuven`);
-  }
-
-  const open = solutions(currentWeek.days.map((item) => item.id));
-  assert.equal(open.length, 24 * 24);
+  assert.equal(week01.weekend.culprit, "nils");
+  assert.equal(week01.weekend.alibi, "fel-matsal");
+  assert.match(week01.weekend.solution.join("\n"), /Nils Berg/);
 }
 
 function checkCalendarAndShare() {
@@ -182,6 +228,9 @@ function checkCalendarAndShare() {
   const monday = new Date("2026-12-14T12:00:00Z");
   const wednesday = new Date("2026-12-16T12:00:00Z");
   const sunday = new Date("2026-12-20T12:00:00Z");
+  const week2monday = new Date("2026-12-21T12:00:00Z");
+  const week3monday = new Date("2026-12-28T12:00:00Z");
+  const week4monday = new Date("2027-01-04T12:00:00Z");
 
   assert.equal(stockholmWeekdayIndex(fridayNoon), 4);
   assert.equal(stockholmWeekdayIndex(fridayLate), 4);
@@ -190,39 +239,67 @@ function checkCalendarAndShare() {
   assert.equal(stockholmWeekdayIndex(wednesday), 2);
   assert.equal(stockholmWeekdayIndex(sunday), 6);
 
-  assert.equal(isPlayable("fri", false, fridayNoon), true);
-  assert.equal(isPlayable("mon", false, fridayNoon), true);
-  assert.equal(isPlayable("weekend", false, fridayNoon), false);
-  assert.equal(isPlayable("weekend", true, fridayNoon), true);
-  assert.equal(isPlayable("weekend", false, saturdayEarly), true);
-  assert.equal(isPlayable("tue", false, monday), false);
-  assert.equal(isPlayable("mon", false, monday), true);
-  assert.equal(isPlayable("wed", false, wednesday), true);
-  assert.equal(isPlayable("thu", false, wednesday), false);
-  assert.equal(isPlayable("mon", false, sunday), true);
+  assert.equal(stockholmYmd(sunday), "2026-12-20");
+  assert.equal(week01.monday, "2026-12-14");
+  assert.equal(weekSunday(week01), "2026-12-20");
+  assert.equal(week02.monday, "2026-12-21");
+  assert.equal(weekSunday(week02), "2026-12-27");
+  assert.equal(week03.monday, "2026-12-28");
+  assert.equal(weekSunday(week03), "2027-01-03");
+  assert.equal(week04.monday, "2027-01-04");
+  assert.equal(weekSunday(week04), "2027-01-10");
+  assert.equal(weekdayDate(week01, "fri"), "2026-12-18");
+  assert.equal(isOnTimeSolve(week01, "mon", monday), true);
+  assert.equal(isOnTimeSolve(week01, "mon", sunday), false);
 
-  const fresh = emptySave(true);
-  assert.equal(computeStreak(fresh), 0);
-  fresh.days.tue.solved = true;
-  assert.equal(computeStreak(fresh), 0);
-  fresh.days.mon.solved = true;
-  assert.equal(computeStreak(fresh), 2);
-  for (const id of ["wed", "thu", "fri"] as const) fresh.days[id].solved = true;
-  fresh.weekend.solved = true;
-  fresh.weekend.attempts = 1;
-  assert.equal(computeStreak(fresh), 6);
+  assert.equal(currentWeekPack(WEEKS, sunday).id, "v1");
+  assert.equal(currentWeekPack(WEEKS, week2monday).id, "v2");
+  assert.equal(currentWeekPack(WEEKS, week3monday).id, "v3");
+  assert.equal(currentWeekPack(WEEKS, week4monday).id, "v4");
+  assert.equal(isWeekUnlocked(week02, false, sunday), false);
+  assert.equal(isWeekUnlocked(week02, true, sunday), true);
+  assert.equal(isWeekUnlocked(week01, false, sunday), true);
+
+  assert.equal(isPlayable(week01, "fri", false, fridayNoon), true);
+  assert.equal(isPlayable(week01, "mon", false, fridayNoon), true);
+  assert.equal(isPlayable(week01, "weekend", false, fridayNoon), false);
+  assert.equal(isPlayable(week01, "weekend", true, fridayNoon), true);
+  assert.equal(isPlayable(week01, "weekend", false, saturdayEarly), true);
+  assert.equal(isPlayable(week01, "tue", false, monday), false);
+  assert.equal(isPlayable(week01, "mon", false, monday), true);
+  assert.equal(isPlayable(week01, "wed", false, wednesday), true);
+  assert.equal(isPlayable(week01, "thu", false, wednesday), false);
+  assert.equal(isPlayable(week01, "mon", false, sunday), true);
+  assert.equal(isPlayable(week01, "weekend", false, sunday), true);
+  assert.equal(isPlayable(week02, "mon", false, sunday), false);
+  assert.equal(isPlayable(week01, "mon", false, week2monday), true);
+
+  const fresh = emptySave(false);
+  assert.equal(fresh.testMode, false);
+  assert.equal(computeStreak(fresh, sunday), 0);
+
+  const onTime = emptySave(false);
+  for (const id of WEEKDAY_IDS) {
+    onTime.weeks.v1.days[id] = { solved: true, attempts: 1, hintUsed: false, onTime: true };
+  }
+  assert.equal(computeStreak(onTime, sunday), 5);
+  assert.equal(allOnTime(onTime.weeks.v1), true);
+  onTime.weeks.v1.weekend.solved = true;
+  onTime.weeks.v1.weekend.attempts = 1;
   assert.equal(
-    buildShare(fresh, "v.1"),
-    "Kluringen v.1 🔎\nVardagar: 🟩🟩🟩🟩🟩 (5/5 ledtrådar)\nHelgmysteriet: ✅ Löst på 1 försök",
+    buildShare(onTime, week01, 5),
+    "Veckans Fall v.1 🔎\nVardagar: 🟩🟩🟩🟩🟩 (5/5 ledtrådar)\nSvit: 5\nHelgmysteriet: ✅ Löst på 1 försök\nhttps://veckansfall.se",
   );
 
-  const partial = emptySave(false);
-  partial.days.mon.solved = true;
-  partial.days.mon.attempts = 2;
-  partial.weekend.attempts = 3;
+  const mixed = emptySave(false);
+  mixed.weeks.v1.days.mon = { solved: true, attempts: 2, hintUsed: false, onTime: true };
+  mixed.weeks.v1.days.tue = { solved: true, attempts: 1, hintUsed: false, onTime: false };
+  mixed.weeks.v1.weekend.attempts = 3;
+  assert.equal(computeStreak(mixed, sunday), 0);
+  assert.equal(allOnTime(mixed.weeks.v1), false);
   assert.equal(
-    buildShare(partial, "v.1"),
-    "Kluringen v.1 🔎\nVardagar: 🟩⬜⬜⬜⬜ (1/5 ledtråd)\nHelgmysteriet: ❌ Inte löst (3 försök)",
+    buildShare(mixed, week01, 0),
+    "Veckans Fall v.1 🔎\nVardagar: 🟩🟨⬜⬜⬜ (2/5 ledtrådar)\nHelgmysteriet: ❌ Inte löst (3 försök)\nhttps://veckansfall.se",
   );
 
   const restored = normalizeSave({
@@ -231,20 +308,26 @@ function checkCalendarAndShare() {
     weekend: { solved: true, attempts: 0 },
   });
   assert.equal(restored.testMode, false);
-  assert.equal(restored.days.mon.attempts, 1);
-  assert.equal(restored.days.mon.hintUsed, true);
-  assert.equal(restored.days.fri.solved, false);
-  assert.equal(restored.weekend.attempts, 1);
-  assert.equal(normalizeSave("trasigt").testMode, true);
+  assert.equal(restored.weeks.v1.days.mon.attempts, 1);
+  assert.equal(restored.weeks.v1.days.mon.hintUsed, true);
+  assert.equal(restored.weeks.v1.days.mon.onTime, false);
+  assert.equal(restored.weeks.v1.days.fri.solved, false);
+  assert.equal(restored.weeks.v1.weekend.attempts, 1);
+  assert.equal(normalizeSave("trasigt").testMode, false);
+  assert.equal(normalizeSave("trasigt").selectedWeekId, "");
 }
 
-checkTuesday();
-checkThursday();
-checkMonday();
-checkAnswers();
-checkMystery();
+checkTuesdayWeek1();
+checkThursdayWeek1();
+checkAnagrams(week01, "mon", "sagan");
+checkAnagrams(week03, "mon", "krans");
+checkWeek1Answers();
+checkLaterAnswers();
+checkWeek1Solution();
+for (const week of WEEKS) checkMystery(week);
 checkCalendarAndShare();
 
-const solved = solutions()[0];
-console.log("Unik lösning:", JSON.stringify(solved));
+for (const week of WEEKS) {
+  console.log(`${week.label} ${week.title}:`, JSON.stringify(solutions(week)[0]));
+}
 console.log("Alla pusselkontroller gick igenom.");

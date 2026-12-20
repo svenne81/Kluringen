@@ -1,4 +1,5 @@
-import type { Slot, WeekdayId } from "./types";
+import type { Slot, WeekdayId, WeekPack } from "./types";
+import { WEEKDAY_IDS } from "./types";
 
 const WEEKDAY_SHORT = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const;
 const WEEKDAY_SV = ["måndag", "tisdag", "onsdag", "torsdag", "fredag", "lördag", "söndag"] as const;
@@ -23,16 +24,69 @@ export function stockholmWeekdayId(now: Date): string {
   return ["mon", "tue", "wed", "thu", "fri", "sat", "sun"][stockholmWeekdayIndex(now)];
 }
 
+/** Calendar date in Europe/Stockholm as YYYY-MM-DD. */
+export function stockholmYmd(now: Date): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/Stockholm",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(now);
+}
+
+export function addDays(ymd: string, days: number): string {
+  const [year, month, day] = ymd.split("-").map(Number);
+  const utc = Date.UTC(year, month - 1, day + days);
+  return new Date(utc).toISOString().slice(0, 10);
+}
+
+export function weekSunday(week: WeekPack): string {
+  return addDays(week.monday, 6);
+}
+
+export function weekdayDate(week: WeekPack, id: WeekdayId): string {
+  return addDays(week.monday, DAY_INDEX[id]);
+}
+
+export function isOnTimeSolve(week: WeekPack, id: WeekdayId, now: Date): boolean {
+  return stockholmYmd(now) === weekdayDate(week, id);
+}
+
+export function weekContains(week: WeekPack, ymd: string): boolean {
+  return ymd >= week.monday && ymd <= weekSunday(week);
+}
+
+export function isWeekUnlocked(week: WeekPack, testMode: boolean, now: Date): boolean {
+  if (testMode) return true;
+  return stockholmYmd(now) >= week.monday;
+}
+
+export function isPastWeek(week: WeekPack, now: Date): boolean {
+  return stockholmYmd(now) > weekSunday(week);
+}
+
+export function currentWeekPack(weeks: WeekPack[], now: Date): WeekPack {
+  const today = stockholmYmd(now);
+  const live = weeks.find((week) => weekContains(week, today));
+  if (live) return live;
+  if (today < weeks[0].monday) return weeks[0];
+  return weeks[weeks.length - 1];
+}
+
 /**
  * Testläge öppnar allt. Kalenderläge öppnar dagens och tidigare vardagar.
- * Lördag och söndag öppnar hela veckan, inklusive helgmysteriet.
+ * Lördag och söndag öppnar hela den aktuella veckan, inklusive helgmysteriet.
+ * Passerade veckor kan alltid spelas i efterhand. Missade dagar låses aldrig.
  */
-export function isPlayable(slot: Slot, testMode: boolean, now: Date): boolean {
+export function isPlayable(week: WeekPack, slot: Slot, testMode: boolean, now: Date): boolean {
   if (testMode) return true;
-  const today = stockholmWeekdayIndex(now);
-  if (today >= 5) return true;
+  const today = stockholmYmd(now);
+  if (today < week.monday) return false;
+  if (today > weekSunday(week)) return true;
+  const weekday = stockholmWeekdayIndex(now);
+  if (weekday >= 5) return true;
   if (slot === "weekend") return false;
-  return DAY_INDEX[slot] <= today;
+  return DAY_INDEX[slot] <= weekday;
 }
 
 export function opensLabel(slot: Slot): string {
@@ -47,11 +101,38 @@ export function opensLabel(slot: Slot): string {
   return `Öppnas på ${names[slot]}`;
 }
 
-export function modeStatus(testMode: boolean, now: Date): string {
-  if (testMode) return "Alla dagar är öppna, så veckan kan spelas direkt.";
+export function modeStatus(week: WeekPack, testMode: boolean, now: Date): string {
+  if (testMode) return "Testläge. Alla dagar och veckor 1–4 är öppna.";
+  const today = stockholmYmd(now);
+  if (today < week.monday) return `${week.season} öppnas ${formatSvDate(week.monday)}.`;
+  if (isPastWeek(week, now)) {
+    return `Arkiv. ${week.season} kan spelas i efterhand. Missade dagar är öppna.`;
+  }
   const name = stockholmWeekdayName(now);
-  const today = stockholmWeekdayIndex(now);
-  if (today >= 5) return `Kalenderläge. I dag är det ${name}, och hela veckan är öppen.`;
-  if (today === 4) return "Kalenderläge. I dag är det fredag. Helgen öppnas på lördag.";
-  return `Kalenderläge. I dag är det ${name}. Senare vardagar och helgen är låsta.`;
+  const weekday = stockholmWeekdayIndex(now);
+  if (weekday >= 5) return `Kalenderläge. I dag är det ${name}, och hela veckan är öppen.`;
+  if (weekday === 4) return "Kalenderläge. I dag är det fredag. Helgen öppnas på lördag.";
+  return `Kalenderläge. I dag är det ${name}. Senare vardagar och helgen är låsta. Missade dagar går att ta igen.`;
+}
+
+export function formatSvDate(ymd: string): string {
+  const [year, month, day] = ymd.split("-").map(Number);
+  return new Intl.DateTimeFormat("sv-SE", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(Date.UTC(year, month - 1, day)));
+}
+
+export function weekRangeLabel(week: WeekPack): string {
+  return `${formatSvDate(week.monday)} – ${formatSvDate(weekSunday(week))}`;
+}
+
+export function allWeekdayDates(weeks: WeekPack[]): { week: WeekPack; id: WeekdayId; date: string }[] {
+  const out: { week: WeekPack; id: WeekdayId; date: string }[] = [];
+  for (const week of weeks) {
+    for (const id of WEEKDAY_IDS) out.push({ week, id, date: weekdayDate(week, id) });
+  }
+  return out;
 }

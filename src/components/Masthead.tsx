@@ -1,3 +1,4 @@
+import { SITE_NAME, SITE_TAGLINE } from "../config/site";
 import { opensLabel } from "../game/calendar";
 import type { Game } from "../game/useGame";
 import type { Slot } from "../game/types";
@@ -6,7 +7,8 @@ import { WEEKDAY_IDS } from "../game/types";
 export type View =
   | { name: "home" }
   | { name: "day"; id: (typeof WEEKDAY_IDS)[number] }
-  | { name: "weekend" };
+  | { name: "weekend" }
+  | { name: "privacy" };
 
 export function Masthead({
   game,
@@ -29,43 +31,30 @@ export function Masthead({
           <p className="issue">
             {game.week.season} · {game.week.title}
           </p>
-          <h1 className="wordmark">Kluringen</h1>
+          <h1 className="wordmark">{SITE_NAME}</h1>
         </div>
-        <button
-          type="button"
-          className="mode"
-          role="switch"
-          aria-checked={game.save.testMode}
-          data-testid="testmode-switch"
-          onClick={() => game.setTestMode(!game.save.testMode)}
-        >
-          <span>{game.save.testMode ? "Testläge" : "Kalenderläge"}</span>
-          <span className="knob" aria-hidden="true">
-            <i />
-          </span>
-        </button>
       </div>
-      <p className="tagline">Dagens kluring måndag–fredag. Veckans kluring på helgen.</p>
+      <p className="tagline">{SITE_TAGLINE}</p>
       <div className="ruleset" aria-hidden="true">
         <span />
         <span />
       </div>
       <p className="meta">
-        <span className="streak">
+        <span className="streak" data-testid="streak">
           Svit {game.streak}
-          <span className="sr">. Räknas från måndag utan att hoppa över en dag.</span>
+          <span className="sr">. Räknas för vardagskluringar lösta på rätt dag i rad.</span>
         </span>
         <span aria-hidden="true">·</span>
         <span>
           {game.clues} av 5 ledtrådar
         </span>
       </p>
-      <p className="status" data-testid="mode-status" data-day={game.weekdayId}>
+      <p className="status" data-testid="mode-status" data-day={game.weekdayId} data-week={game.week.id}>
         {game.status}
       </p>
       <ol className="rail" aria-label="Veckans gång">
         {slots.map((slot) => {
-          const solved = slot.id === "weekend" ? game.save.weekend.solved : game.save.days[slot.id].solved;
+          const solved = slot.id === "weekend" ? game.progress.weekend.solved : game.progress.days[slot.id].solved;
           const locked = game.isLocked(slot.id);
           const current =
             (view.name === "day" && view.id === slot.id) || (view.name === "weekend" && slot.id === "weekend");

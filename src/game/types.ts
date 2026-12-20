@@ -2,31 +2,30 @@ export const WEEKDAY_IDS = ["mon", "tue", "wed", "thu", "fri"] as const;
 export type WeekdayId = (typeof WEEKDAY_IDS)[number];
 export type Slot = WeekdayId | "weekend";
 
-export const PEOPLE = ["elin", "nils", "maja", "oskar"] as const;
-export type Person = (typeof PEOPLE)[number];
-
-export const ROOMS = ["musik", "matsal", "veranda", "bibliotek"] as const;
-export type Room = (typeof ROOMS)[number];
-
-export const COATS = ["graddvit", "marinbla", "svart", "rostbrun"] as const;
-export type Coat = (typeof COATS)[number];
-
-/** One guest per room and one guest per coat. */
+/** One guest per room and one guest per item. Keys are week-specific ids. */
 export type Assignment = {
-  room: Record<Person, Room>;
-  coat: Record<Person, Coat>;
+  room: Record<string, string>;
+  item: Record<string, string>;
 };
 
 export type DaySave = {
   solved: boolean;
   attempts: number;
   hintUsed: boolean;
+  /** True when the weekday puzzle was solved on its Stockholm calendar day. */
+  onTime: boolean;
+};
+
+export type WeekSave = {
+  days: Record<WeekdayId, DaySave>;
+  weekend: { solved: boolean; attempts: number };
 };
 
 export type Save = {
   testMode: boolean;
-  days: Record<WeekdayId, DaySave>;
-  weekend: { solved: boolean; attempts: number };
+  introDismissed: boolean;
+  selectedWeekId: string;
+  weeks: Record<string, WeekSave>;
 };
 
 export type AnagramRow = {
@@ -45,7 +44,7 @@ export type Block =
   | { type: "example"; from: string; to: string }
   | { type: "cipher"; numbers: number[] }
   | { type: "alphabet" }
-  | { type: "anagrams"; rows: AnagramRow[] };
+  | { type: "anagrams"; rows: AnagramRow[]; letterIndex?: number };
 
 export type AnswerSpec =
   | { kind: "one-of"; values: string[] }
@@ -72,11 +71,11 @@ export type DailyPuzzle = {
 };
 
 export type Suspect = {
-  id: Person;
+  id: string;
   name: string;
   role: string;
   claim: string;
-  claimRoom: Room;
+  claimRoom: string;
 };
 
 export type AlibiOption = {
@@ -87,12 +86,19 @@ export type AlibiOption = {
 export type WeekendCase = {
   title: string;
   kicker: string;
+  question: string;
   intro: string[];
   suspects: Suspect[];
   alibis: AlibiOption[];
-  culprit: Person;
+  culprit: string;
   alibi: string;
   solution: string[];
+};
+
+export type BonusClue = {
+  title: string;
+  text: string;
+  holds: (assignment: Assignment) => boolean;
 };
 
 export type WeekPack = {
@@ -100,7 +106,14 @@ export type WeekPack = {
   label: string;
   title: string;
   season: string;
+  /** Monday of the week, YYYY-MM-DD in Europe/Stockholm. */
+  monday: string;
+  people: string[];
+  rooms: string[];
+  items: string[];
+  crimeRoom: string;
   days: DailyPuzzle[];
+  bonus: BonusClue;
   weekend: WeekendCase;
 };
 
