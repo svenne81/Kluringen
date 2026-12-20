@@ -1,16 +1,21 @@
 import { useState } from "react";
 import { copyText, shareProgress } from "../game/share";
+import { trackEvent } from "../lib/analytics";
 
 export function ShareCard({
   text,
   onToast,
   prominent = false,
   eyebrow,
+  weekId,
+  shareType,
 }: {
   text: string;
   onToast: (message: string) => void;
   prominent?: boolean;
   eyebrow?: string;
+  weekId: string;
+  shareType: "day" | "week";
 }) {
   const [copied, setCopied] = useState<"share" | "copy" | null>(null);
 
@@ -20,7 +25,12 @@ export function ShareCard({
     window.setTimeout(() => setCopied(null), 2200);
   }
 
+  function trackShare() {
+    trackEvent("share_clicked", { week_id: weekId, share_type: shareType });
+  }
+
   async function onShare() {
+    trackShare();
     const result = await shareProgress(text);
     if (result === "shared") {
       onToast("Delat");
@@ -35,6 +45,7 @@ export function ShareCard({
   }
 
   async function onCopy() {
+    trackShare();
     const ok = await copyText(text);
     if (ok) {
       markCopied("copy");

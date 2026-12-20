@@ -170,7 +170,7 @@ export function HomeView({
         </li>
       </ul>
 
-      {showShare ? <ShareCard text={game.share} onToast={onToast} /> : null}
+      {showShare ? <ShareCard text={game.share} onToast={onToast} weekId={game.week.id} shareType="week" /> : null}
     </div>
   );
 }

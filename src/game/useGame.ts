@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   allFlawlessOnTime,
+  hintWasUsed,
   isDayFailed,
   isWeekendFailed,
 } from "./attempts";
@@ -17,6 +18,7 @@ import { buildShare, clueCount, computeStreak } from "./share";
 import { emptySave, emptyWeekSave, loadSave, saveSave, weekSave } from "./storage";
 import { WEEKDAY_IDS, type Save, type Slot, type WeekdayId } from "./types";
 import { WEEKS, weekById } from "./weeks";
+import { trackEvent } from "../lib/analytics";
 
 function readPreviewMode(): boolean {
   if (typeof window === "undefined") return false;
@@ -109,6 +111,7 @@ export function useGame(now = new Date()) {
       const current = ref.current;
       const currentWeek = weekSave(current, week.id);
       if (currentWeek.days[id].hintUsed || currentWeek.days[id].usedHint) return;
+      trackEvent("hint_used", { week_id: week.id, day: id });
       commit({
         ...current,
         weeks: {
@@ -124,13 +127,66 @@ export function useGame(now = new Date()) {
       });
     },
     submitDay(id: WeekdayId, raw: string) {
+      const before = weekSave(ref.current, week.id);
       const reduced = applyDayGuess(ref.current, week.id, id, raw, now);
       commit(reduced.save);
+      const after = weekSave(reduced.save, week.id).days[id];
+      if (after.attempts > before.days[id].attempts) {
+        trackEvent("puzzle_attempt", {
+          week_id: week.id,
+          day: id,
+          attempt_number: after.attempts,
+          correct: reduced.result.ok,
+        });
+        if (reduced.result.ok) {
+          trackEvent("puzzle_solved", {
+            week_id: week.id,
+            day: id,
+            attempts_used: after.attempts,
+            used_hint: hintWasUsed(after),
+            on_time: after.onTime,
+          });
+          if (!allFlawlessOnTime(before) && allFlawlessOnTime(weekSave(reduced.save, week.id))) {
+            trackEvent("bonus_clue_unlocked", { week_id: week.id });
+          }
+        } else if (isDayFailed(after)) {
+          trackEvent("puzzle_failed", {
+            week_id: week.id,
+            day: id,
+            attempts_used: after.attempts,
+            used_hint: hintWasUsed(after),
+          });
+        }
+      }
       return reduced.result;
     },
     submitWeekend(culprit: string, alibi: string) {
+      const before = weekSave(ref.current, week.id);
       const reduced = applyWeekendGuess(ref.current, week.id, culprit, alibi);
       commit(reduced.save);
+      const afterWeek = weekSave(reduced.save, week.id);
+      const after = afterWeek.weekend;
+      if (after.attempts > before.weekend.attempts) {
+        trackEvent("mystery_attempt", {
+          week_id: week.id,
+          attempt_number: after.attempts,
+          correct: reduced.result.ok,
+        });
+        const hadBonus = allFlawlessOnTime(afterWeek);
+        if (reduced.result.ok) {
+          trackEvent("mystery_solved", {
+            week_id: week.id,
+            attempts_used: after.attempts,
+            had_bonus_clue: hadBonus,
+          });
+        } else if (isWeekendFailed(after)) {
+          trackEvent("mystery_failed", {
+            week_id: week.id,
+            attempts_used: after.attempts,
+            had_bonus_clue: hadBonus,
+          });
+        }
+      }
       return reduced.result;
     },
     reset() {

@@ -16,11 +16,22 @@ export function PrivacyView({ onBack }: { onBack: () => void }) {
         <code>localStorage</code> på din enhet. Uppgifterna skickas inte till oss. Du kan rensa dem genom att
         tömma webbplatsdata i webbläsaren.
       </p>
-      <h3>Cookies och annonser</h3>
+      <h3>Cookies, statistik och annonser</h3>
       <p>
-        Spelet sätter inga egna spårningscookies. Om Google AdSense senare kopplas in kan Google använda cookies
-        eller liknande teknik för att visa och mäta annonser, enligt Googles egen policy. Tills dess visas bara en
-        redaktionell ruta utan annonsnätverk.
+        Spelet sätter inga egna spårningscookies. Nödvändig lagring i webbläsaren används för spelresultat och för
+        att komma ihåg ditt cookieval. Icke-nödvändiga cookies används först om du godkänner dem.
+      </p>
+      <p>
+        Google Analytics 4 används för anonym besöks- och spelstatistik, till exempel att en kluring löstes eller att
+        ett resultat delades. Google Consent Mode v2 håller analys- och annonslagring avstängd tills du väljer.
+      </p>
+      <p>
+        Google AdSense kan använda cookies eller liknande teknik för att visa och mäta annonser, enligt Googles egen
+        policy. Annonser visas när en annonsenhet är inkopplad; tills dess syns en redaktionell ruta.
+      </p>
+      <p>
+        Du kan när som helst godkänna eller neka icke-nödvändiga cookies via <strong>Cookieinställningar</strong> i
+        sidfoten.
       </p>
       <h3>Affiliate-länkar</h3>
       <p>

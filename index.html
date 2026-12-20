@@ -30,6 +30,41 @@
       content="Dagens kluring måndag–fredag. Veckans deckarmysterium på helgen."
     />
     <meta name="google-adsense-account" content="ca-pub-3728781994519127" />
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      window.gtag = gtag;
+      gtag("consent", "default", {
+        ad_storage: "denied",
+        analytics_storage: "denied",
+        ad_user_data: "denied",
+        ad_personalization: "denied",
+        wait_for_update: 500,
+      });
+      try {
+        var savedConsent = localStorage.getItem("veckansfall_cookie_consent");
+        if (savedConsent === "granted" || savedConsent === "denied") {
+          gtag("consent", "update", {
+            ad_storage: savedConsent,
+            analytics_storage: savedConsent,
+            ad_user_data: savedConsent,
+            ad_personalization: savedConsent,
+          });
+        }
+      } catch (e) {}
+      var preview = false;
+      try {
+        var test = (new URLSearchParams(window.location.search).get("test") || "").trim().toLowerCase();
+        preview = test === "1" || test === "true";
+      } catch (e) {}
+      if (!preview) {
+        gtag("js", new Date());
+        gtag("config", "G-6Y4V1PQ1X6");
+      }
+    </script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-6Y4V1PQ1X6"></script>
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3728781994519127" crossorigin="anonymous"></script>
     <title>Veckans Fall</title>
     <link rel="canonical" href="https://veckansfall.se/" />

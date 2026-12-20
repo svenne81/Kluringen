@@ -25,6 +25,10 @@ npm run dev
 
 Varje vardag har ledtrådstext och en `holds`-funktion. `npm test` brute-force:ar alla fyra mysterierna och kräver en unik lösning där varje vardagsledtråd behövs. Bonusledtråden ska stämma med den unika lösningen.
 
+## Statistik och cookies
+
+Google Analytics 4 (`G-6Y4V1PQ1X6`, även i `src/config/monetization.ts`) laddas med Consent Mode v2. Analys- och annonslagring är avstängd tills besökaren väljer **Godkänn** eller **Endast nödvändiga**. Valet sparas i `localStorage` under `veckansfall_cookie_consent`. Ägarens förhandsvisning (`?test=1` / `?test=true`) skickar inga anpassade spel-händelser.
+
 ## Annonser, affiliate och klippkort
 
 Allt ligger i `src/config/monetization.ts`:

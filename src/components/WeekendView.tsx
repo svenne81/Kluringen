@@ -56,7 +56,7 @@ export function WeekendView({
           <p className="feedback is-good" role="status" data-testid="weekend-solved">
             Fallet är löst. Löst på {game.progress.weekend.attempts} försök.
           </p>
-          <ShareCard text={game.share} onToast={onToast} prominent />
+          <ShareCard text={game.share} onToast={onToast} prominent weekId={game.week.id} shareType="week" />
           <AffiliateCard />
           <section className="solution">
             <h3>Beviskedjan</h3>
@@ -71,7 +71,7 @@ export function WeekendView({
             Fallet förblev olöst. Alla 5 försöken är använda och helgmysteriet är låst.
           </p>
           <AttemptMeter used={WEEKEND_MAX_ATTEMPTS} max={WEEKEND_MAX_ATTEMPTS} />
-          <ShareCard text={game.share} onToast={onToast} prominent eyebrow="Olöst" />
+          <ShareCard text={game.share} onToast={onToast} prominent eyebrow="Olöst" weekId={game.week.id} shareType="week" />
           <PaidResetOffer failed />
         </div>
       ) : null}

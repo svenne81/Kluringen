@@ -33,6 +33,11 @@ async function expectNoPublicModeControls(page: import("@playwright/test").Page)
 
 test.beforeEach(async ({ context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await context.addInitScript(() => {
+    if (sessionStorage.getItem("e2e-keep-cookie-banner") === "1") return;
+    if (localStorage.getItem("veckansfall_cookie_consent")) return;
+    localStorage.setItem("veckansfall_cookie_consent", "denied");
+  });
 });
 
 test("spelar hela veckan på mobil, delar och nollställer", async ({ page }) => {
@@ -167,6 +172,8 @@ test("vanligt besök visar ingen lägesväxlare och följer kalendern", async ({
   await page.getByTestId("privacy-link").click();
   await expect(page.getByTestId("privacy-view")).toContainText("localStorage");
   await expect(page.getByTestId("privacy-view")).toContainText("AdSense");
+  await expect(page.getByTestId("privacy-view")).toContainText("Google Analytics 4");
+  await expect(page.getByTestId("privacy-view")).toContainText("Cookieinställningar");
   await page.getByRole("button", { name: "Till spelet" }).click();
 
   await page.setViewportSize({ width: 320, height: 700 });
@@ -412,3 +419,52 @@ test("äldre localStorage utan failed-fält behåller framsteg och låser överf
   await expect(page.getByTestId("clue-mon")).toContainText("gräddvit");
   await expect(page.getByTestId("attempt-meter")).toContainText("3 försök kvar av 5");
 });
+
+test("cookie-bannern visas första besöket, går att välja och öppnas igen från sidfoten", async ({ page }) => {
+  await page.addInitScript(() => {
+    sessionStorage.setItem("e2e-keep-cookie-banner", "1");
+    if (!sessionStorage.getItem("e2e-cookie-choice-made")) {
+      localStorage.removeItem("veckansfall_cookie_consent");
+    }
+  });
+
+  await page.goto("/");
+  const banner = page.getByTestId("cookie-banner");
+  await expect(banner).toBeVisible();
+  await expect(banner).toContainText("Vi använder cookies för att mäta statistik");
+  await expect(banner).toContainText("Dina spelresultat sparas alltid lokalt");
+  await expect(page.getByTestId("cookie-accept")).toHaveText("Godkänn");
+  await expect(page.getByTestId("cookie-necessary")).toHaveText("Endast nödvändiga");
+  await expect(page.getByTestId("cookie-privacy-link")).toHaveText("Integritetspolicy");
+  await noHorizontalScroll(page);
+
+  await page.getByTestId("cookie-privacy-link").click();
+  await expect(page.getByTestId("privacy-view")).toBeVisible();
+  await expect(banner).toBeVisible();
+  await page.getByRole("button", { name: "Till spelet" }).click();
+
+  await page.getByTestId("cookie-accept").click();
+  await page.evaluate(() => sessionStorage.setItem("e2e-cookie-choice-made", "1"));
+  await expect(banner).toHaveCount(0);
+  assertConsent(await page.evaluate(() => localStorage.getItem("veckansfall_cookie_consent")), "granted");
+
+  await page.reload();
+  await expect(page.getByTestId("cookie-banner")).toHaveCount(0);
+
+  await page.getByTestId("cookie-settings").click();
+  await expect(page.getByTestId("cookie-banner")).toBeVisible();
+  await page.getByTestId("cookie-necessary").click();
+  await expect(page.getByTestId("cookie-banner")).toHaveCount(0);
+  assertConsent(await page.evaluate(() => localStorage.getItem("veckansfall_cookie_consent")), "denied");
+
+  await page.reload();
+  await expect(page.getByTestId("cookie-banner")).toHaveCount(0);
+  await page.getByTestId("cookie-settings").click();
+  await expect(page.getByTestId("cookie-banner")).toBeVisible();
+  await page.setViewportSize({ width: 320, height: 700 });
+  await noHorizontalScroll(page);
+});
+
+function assertConsent(value: string | null, expected: "granted" | "denied") {
+  expect(value).toBe(expected);
+}
