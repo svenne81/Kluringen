@@ -332,7 +332,14 @@ function checkAttemptsAndBonus() {
   failedShare.weeks.v1.days.tue = solvedDay(1, true);
   assert.equal(
     buildShare(failedShare, week01, 0),
-    "Veckans Fall v.1 🔎\nVardagar: 🟥🟩⬜⬜⬜ (1/5 ledtråd)\nHelgmysteriet: ⬜ Olöst\nhttps://veckansfall.se",
+    [
+      "🔎 VECKANS FALL · v.1",
+      "🟥🟩⬜⬜⬜ (1/5 ledtråd)",
+      "Spikad på första försöket – ännu en ledtråd till helgens mysterium!",
+      "",
+      "Veckansfall.se – för dig som gillar små klurigheter till vardagens kafferast eller ett mysterium till helgfrukosten!",
+      "👉 https://veckansfall.se",
+    ].join("\n"),
   );
 
   const restoredFailed = normalizeSave({
@@ -466,7 +473,14 @@ function checkCalendarAndShare() {
   onTime.weeks.v1.weekend.attempts = 1;
   assert.equal(
     buildShare(onTime, week01, 5),
-    "Veckans Fall v.1 🔎\nVardagar: 🟩🟩🟩🟩🟩 (5/5 ledtrådar)\nSvit: 5\nHelgmysteriet: ✅ Löst på 1 försök\nhttps://veckansfall.se",
+    [
+      "🔎 VECKANS FALL · v.1",
+      "🟩🟩🟩🟩🟩 → ✅ Fallet uppklarat på 1 försök! · 🔥 5 i rad · ⭐ Bonusledtråd",
+      "Knäckt på första försöket! Klarar du veckans mysterium?",
+      "",
+      "Veckansfall.se – för dig som gillar små klurigheter till vardagens kafferast eller ett mysterium till helgfrukosten!",
+      "👉 https://veckansfall.se",
+    ].join("\n"),
   );
 
   const mixed = emptySave();
@@ -485,7 +499,14 @@ function checkCalendarAndShare() {
   assert.equal(allOnTimeFirstTry(lateFirstTry.weeks.v1), false);
   assert.equal(
     buildShare(mixed, week01, 0),
-    "Veckans Fall v.1 🔎\nVardagar: 🟩🟨⬜⬜⬜ (2/5 ledtrådar)\nHelgmysteriet: ❌ Inte löst (3 försök)\nhttps://veckansfall.se",
+    [
+      "🔎 VECKANS FALL · v.1",
+      "🟩🟨⬜⬜⬜ → 🔎 Jobbar på helgmysteriet (3 försök)",
+      "Spåren tätnar – klarar du helgens mysterium?",
+      "",
+      "Veckansfall.se – för dig som gillar små klurigheter till vardagens kafferast eller ett mysterium till helgfrukosten!",
+      "👉 https://veckansfall.se",
+    ].join("\n"),
   );
 
   const restored = normalizeSave({
