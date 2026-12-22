@@ -1,7 +1,13 @@
 import { expect, test } from "@playwright/test";
 
-const SHARE =
-  "Veckans Fall v.1 🔎\nVardagar: 🟨🟨🟨🟨🟨 (5/5 ledtrådar)\nHelgmysteriet: ✅ Löst på 2 försök\nhttps://veckansfall.se";
+const SHARE = [
+  "🔎 VECKANS FALL · v.1",
+  "🟨🟨🟨🟨🟨 → ✅ Fallet uppklarat på 2 försök!",
+  "Mysteriet är uppklarat! Klarar du veckans fall?",
+  "",
+  "Veckansfall.se – för dig som gillar små klurigheter till vardagens kafferast eller ett mysterium till helgfrukosten!",
+  "👉 https://veckansfall.se",
+].join("\n");
 
 const STORAGE_KEY = "veckansfall.v2";
 
@@ -68,6 +74,10 @@ test("spelar hela veckan på mobil, delar och nollställer", async ({ page }) =>
   await expect(page.getByTestId("share-card")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Dela dina framsteg" })).toBeVisible();
   await expect(page.getByTestId("share-challenge")).toHaveText("Utmana en vän");
+  await expect(page.getByTestId("share-text")).toContainText("🔎 VECKANS FALL · v.1");
+  await expect(page.getByTestId("share-text")).toContainText("Ännu en ledtråd till helgens mysterium! Spåren tätnar.");
+  await expect(page.getByTestId("share-text")).not.toContainText("Helgmysteriet:");
+  await expect(page.getByTestId("share-text")).not.toContainText("Olöst");
 
   await page.getByRole("button", { name: "Fortsätt till tisdag" }).click();
   await page.getByTestId("answer-input").fill("Det var Gustaf.");
@@ -244,9 +254,11 @@ test("vardag låses efter tre fel och visar röd ruta i delningen", async ({ pag
   await expect(page.getByTestId("submit-answer")).toHaveCount(0);
   await expect(page.getByTestId("unlocked-mon")).toHaveCount(0);
   await expect(page.getByTestId("share-card")).toBeVisible();
-  await expect(page.getByTestId("share-card")).toContainText("Olöst");
   await expect(page.getByTestId("share-card")).not.toContainText("Nyss löst");
   await expect(page.getByTestId("share-text")).toContainText("🟥");
+  await expect(page.getByTestId("share-text")).toContainText("Fick ge mig på dagens kluring");
+  await expect(page.getByTestId("share-text")).not.toContainText("Helgmysteriet:");
+  await expect(page.getByTestId("share-text")).not.toContainText("Olöst");
   await expect(page.getByTestId("share-text")).toContainText("https://veckansfall.se");
   await expect(page.getByTestId("paid-reset")).toHaveCount(0);
   await expect(page.getByText("kommer snart")).toHaveCount(0);
@@ -370,8 +382,8 @@ test("helgmysteriet låses efter fem fel och visar olöst utfall", async ({ page
   await expect(page.getByTestId("weekend-failed")).toContainText("Fallet förblev olöst");
   await expect(page.getByTestId("weekend-submit")).toHaveCount(0);
   await expect(page.getByTestId("share-card")).toBeVisible();
-  await expect(page.getByTestId("share-card")).toContainText("Olöst");
   await expect(page.getByTestId("share-text")).toContainText("Fallet förblev olöst");
+  await expect(page.getByTestId("share-text")).toContainText("Veckans fall gick mig förbi");
   await expect(page.getByTestId("paid-reset")).toHaveCount(0);
   await expect(page.getByText("kommer snart")).toHaveCount(0);
 

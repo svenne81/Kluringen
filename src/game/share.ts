@@ -1,9 +1,12 @@
 import { SITE_NAME, SITE_URL } from "../config/site";
-import { allFlawlessOnTime, isDayFailed, isWeekendFailed } from "./attempts";
+import { allFlawlessOnTime, hintWasUsed, isDayFailed, isWeekendFailed } from "./attempts";
 import { allWeekdayDates, stockholmYmd } from "./calendar";
 import { weekSave } from "./storage";
-import { WEEKDAY_IDS, type Save, type WeekPack, type WeekSave } from "./types";
+import { WEEKDAY_IDS, type DaySave, type Save, type WeekPack, type WeekSave } from "./types";
 import { WEEKS } from "./weeks";
+
+const SHARE_CATCHPHRASE =
+  "Veckansfall.se – för dig som gillar små klurigheter till vardagens kafferast eller ett mysterium till helgfrukosten!";
 
 export function clueCount(week: WeekSave): number {
   return WEEKDAY_IDS.filter((id) => week.days[id].solved).length;
@@ -52,25 +55,100 @@ function dayBox(day: WeekSave["days"][keyof WeekSave["days"]]): string {
   return day.onTime ? "🟩" : "🟨";
 }
 
+/** Compact week marker for the share header, e.g. "Vecka 52" → "v.52". */
+export function compactWeekLabel(label: string): string {
+  const vecka = label.trim().match(/^Vecka\s+(\d+)$/i);
+  if (vecka) return `v.${vecka[1]}`;
+  return label;
+}
+
+function latestPlayedDay(progress: WeekSave): DaySave | null {
+  let latest: DaySave | null = null;
+  for (const id of WEEKDAY_IDS) {
+    const day = progress.days[id];
+    if (day.solved || isDayFailed(day)) latest = day;
+  }
+  return latest;
+}
+
+function weekdayCommentary(progress: WeekSave, count: number): string {
+  if (count === 5) {
+    if (allOnTimeFirstTry(progress)) {
+      return "Full pott på första försöket – alla fem ledtrådar och bonusledtråden i hamn inför helgens mysterium!";
+    }
+    return "Alla fem ledtrådar i hamn inför helgens mysterium! Spåren tätnar.";
+  }
+  const latest = latestPlayedDay(progress);
+  if (latest && isDayFailed(latest)) {
+    return "Fick ge mig på dagens kluring… men spåren lever inför helgens mysterium. Klarar du den?";
+  }
+  if (latest && latest.solved && latest.attempts === 1 && !hintWasUsed(latest)) {
+    return "Spikad på första försöket – ännu en ledtråd till helgens mysterium!";
+  }
+  if (count > 0) {
+    return "Ännu en ledtråd till helgens mysterium! Spåren tätnar.";
+  }
+  return "Samlar ledtrådar till helgens mysterium – hänger du på?";
+}
+
+function weekendProgressLine(progress: WeekSave, boxes: string): string {
+  if (progress.weekend.solved) {
+    return `${boxes} → ✅ Fallet uppklarat på ${progress.weekend.attempts} försök!`;
+  }
+  if (isWeekendFailed(progress.weekend)) {
+    return `${boxes} → ❌ Fallet förblev olöst (${progress.weekend.attempts} försök)`;
+  }
+  return `${boxes} → 🔎 Jobbar på helgmysteriet (${progress.weekend.attempts} försök)`;
+}
+
+function weekendCommentary(progress: WeekSave): string {
+  if (progress.weekend.solved && progress.weekend.attempts === 1) {
+    return "Knäckt på första försöket! Klarar du veckans mysterium?";
+  }
+  if (progress.weekend.solved) {
+    return "Mysteriet är uppklarat! Klarar du veckans fall?";
+  }
+  if (isWeekendFailed(progress.weekend)) {
+    return "Veckans fall gick mig förbi… klarar du det?";
+  }
+  return "Spåren tätnar – klarar du helgens mysterium?";
+}
+
+function withMeta(line: string, streak: number, bonus: boolean): string {
+  let next = line;
+  if (streak > 0) next += ` · 🔥 ${streak} i rad`;
+  if (bonus) next += ` · ⭐ Bonusledtråd`;
+  return next;
+}
+
+function shareFooter(): string[] {
+  return ["", SHARE_CATCHPHRASE, `👉 ${SITE_URL}`];
+}
+
 export function buildShare(save: Save, week: WeekPack, streak: number): string {
   const progress = weekSave(save, week.id);
   const boxes = WEEKDAY_IDS.map((id) => dayBox(progress.days[id])).join("");
   const count = clueCount(progress);
   const led = count === 1 ? "1/5 ledtråd" : `${count}/5 ledtrådar`;
-  let weekend: string;
-  if (progress.weekend.solved) {
-    weekend = `Helgmysteriet: ✅ Löst på ${progress.weekend.attempts} försök`;
-  } else if (isWeekendFailed(progress.weekend)) {
-    weekend = `Helgmysteriet: ❌ Fallet förblev olöst (${progress.weekend.attempts} försök)`;
-  } else if (progress.weekend.attempts > 0) {
-    weekend = `Helgmysteriet: ❌ Inte löst (${progress.weekend.attempts} försök)`;
-  } else {
-    weekend = "Helgmysteriet: ⬜ Olöst";
+  const weekendStarted = progress.weekend.solved || progress.weekend.attempts > 0;
+  const bonus = allOnTimeFirstTry(progress);
+  const header = `🔎 VECKANS FALL · ${compactWeekLabel(week.label)}`;
+
+  if (!weekendStarted) {
+    return [
+      header,
+      withMeta(`${boxes} (${led})`, streak, bonus),
+      weekdayCommentary(progress, count),
+      ...shareFooter(),
+    ].join("\n");
   }
-  const lines = [`${SITE_NAME} ${week.label} 🔎`, `Vardagar: ${boxes} (${led})`];
-  if (streak > 0) lines.push(`Svit: ${streak}`);
-  lines.push(weekend, SITE_URL);
-  return lines.join("\n");
+
+  return [
+    header,
+    withMeta(weekendProgressLine(progress, boxes), streak, Boolean(progress.weekend.solved && bonus)),
+    weekendCommentary(progress),
+    ...shareFooter(),
+  ].join("\n");
 }
 
 export async function copyText(text: string): Promise<boolean> {
@@ -104,7 +182,7 @@ export async function copyText(text: string): Promise<boolean> {
 export async function shareProgress(text: string): Promise<"shared" | "copied" | "cancelled" | "failed"> {
   if (typeof navigator.share === "function") {
     try {
-      await navigator.share({ title: SITE_NAME, text, url: SITE_URL });
+      await navigator.share({ title: SITE_NAME, text });
       return "shared";
     } catch (error) {
       if (error instanceof DOMException && error.name === "AbortError") return "cancelled";
