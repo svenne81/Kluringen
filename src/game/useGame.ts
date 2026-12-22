@@ -16,7 +16,8 @@ import {
 import { applyDayGuess, applyWeekendGuess } from "./play";
 import { buildShare, clueCount, computeStreak } from "./share";
 import { emptySave, emptyWeekSave, loadSave, saveSave, weekSave } from "./storage";
-import { WEEKDAY_IDS, type Save, type Slot, type WeekdayId } from "./types";
+import type { Save, Slot, WeekdayId } from "./types";
+import { canSelectWeek, resolveActiveWeek } from "./weekSelection";
 import { WEEKS, weekById } from "./weeks";
 import { trackEvent } from "../lib/analytics";
 
@@ -27,6 +28,7 @@ function readPreviewMode(): boolean {
 
 export function useGame(now = new Date()) {
   const [save, setSave] = useState<Save>(() => loadSave());
+  const [manualWeekId, setManualWeekId] = useState<string | null>(null);
   const preview = readPreviewMode();
   const ref = useRef(save);
 
@@ -41,24 +43,7 @@ export function useGame(now = new Date()) {
   }
 
   const liveWeek = currentWeekPack(WEEKS, now);
-  const selected = weekById(save.selectedWeekId);
-  const selectedProgress = selected ? weekSave(save, selected.id) : null;
-  const selectedUntouched =
-    selectedProgress !== null &&
-    !selectedProgress.weekend.solved &&
-    !isWeekendFailed(selectedProgress.weekend) &&
-    WEEKDAY_IDS.every(
-      (id) =>
-        !selectedProgress.days[id].solved &&
-        !isDayFailed(selectedProgress.days[id]) &&
-        selectedProgress.days[id].attempts === 0,
-    );
-  const week =
-    !selected || (!preview && !isWeekUnlocked(selected, false, now))
-      ? liveWeek
-      : !preview && selected.id !== liveWeek.id && selectedUntouched
-        ? liveWeek
-        : selected;
+  const week = resolveActiveWeek({ save, preview, now, manualWeekId });
   const progress = weekSave(save, week.id);
 
   const streak = useMemo(() => computeStreak(save, now), [save, now]);
@@ -99,9 +84,8 @@ export function useGame(now = new Date()) {
       return !progress.days[slot].solved && !isDayFailed(progress.days[slot]) && !isPlayable(week, slot, preview, now);
     },
     selectWeek(weekId: string) {
-      const pack = weekById(weekId);
-      if (!pack) return;
-      if (!isWeekUnlocked(pack, preview, now)) return;
+      if (!canSelectWeek(weekId, preview, now)) return;
+      setManualWeekId(weekId);
       commit({ ...ref.current, selectedWeekId: weekId });
     },
     dismissIntro() {
@@ -197,6 +181,7 @@ export function useGame(now = new Date()) {
       });
     },
     resetAll() {
+      setManualWeekId(null);
       commit(emptySave());
     },
   };
