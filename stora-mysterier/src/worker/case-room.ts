@@ -3,14 +3,16 @@ import {
   applyAction,
   assignToken,
   createLobbyRoom,
+  hydrateRoom,
   joinRoom,
   markTvAudio,
   markTvSeen,
+  mergeNotes,
   normalizeName,
   refreshStatus,
   type RoomAction,
 } from "../game/engine";
-import type { RoomState } from "../game/types";
+import type { RoomState, SuspectNote } from "../game/types";
 import { buildView } from "../game/view";
 import { newId, newToken } from "../lib/ids";
 import type { Env } from "./env";
@@ -24,7 +26,28 @@ interface JoinBody {
   now: string;
 }
 
+interface NoteRow extends Record<string, SqlStorageValue> {
+  suspect_id: string;
+  text: string;
+  updated_at: string;
+  updated_by: string;
+}
+
 export class CaseRoom extends DurableObject<Env> {
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env);
+    ctx.blockConcurrencyWhile(async () => {
+      this.ctx.storage.sql.exec(`
+        CREATE TABLE IF NOT EXISTS suspect_notes (
+          suspect_id TEXT PRIMARY KEY,
+          text TEXT NOT NULL,
+          updated_at TEXT NOT NULL,
+          updated_by TEXT NOT NULL
+        )
+      `);
+    });
+  }
+
   async fetch(request: Request): Promise<Response> {
     const url = new URL(request.url);
     if (request.headers.get("Upgrade") === "websocket") {
@@ -76,20 +99,41 @@ export class CaseRoom extends DurableObject<Env> {
     ws.close();
   }
 
+  private readNotes(): Record<string, SuspectNote> {
+    const rows = this.ctx.storage.sql.exec<NoteRow>("SELECT suspect_id, text, updated_at, updated_by FROM suspect_notes").toArray();
+    const notes: Record<string, SuspectNote> = {};
+    for (const row of rows) {
+      notes[row.suspect_id] = { text: row.text, updatedAt: row.updated_at, updatedBy: row.updated_by };
+    }
+    return notes;
+  }
+
+  private writeNotes(notes: Record<string, SuspectNote>): void {
+    this.ctx.storage.sql.exec("DELETE FROM suspect_notes");
+    for (const [suspectId, note] of Object.entries(notes)) {
+      this.ctx.storage.sql.exec(
+        "INSERT INTO suspect_notes (suspect_id, text, updated_at, updated_by) VALUES (?, ?, ?, ?)",
+        suspectId,
+        note.text,
+        note.updatedAt,
+        note.updatedBy,
+      );
+    }
+  }
+
   private async load(now: Date): Promise<RoomState | null> {
     const stored = await this.ctx.storage.get<RoomState>("room");
     if (!stored) return null;
-    const room = refreshStatus(
-      { ...stored, tv: { ...stored.tv, lastSeenAt: stored.tv.lastSeenAt ?? null } },
-      now,
-    );
+    const room = refreshStatus(mergeNotes(hydrateRoom(stored), this.readNotes()), now);
     if (room.status !== stored.status) await this.save(room, false);
     return room;
   }
 
   private async save(room: RoomState, announce = true): Promise<void> {
-    await this.ctx.storage.put("room", room);
-    if (announce) this.broadcast(room.version);
+    const next = hydrateRoom(room);
+    this.writeNotes(next.suspectNotes);
+    await this.ctx.storage.put("room", next);
+    if (announce) this.broadcast(next.version);
   }
 
   private broadcast(version: number): void {

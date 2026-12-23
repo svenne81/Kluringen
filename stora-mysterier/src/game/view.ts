@@ -1,6 +1,6 @@
 import { getCase } from "../cases";
-import type { CaseEvidence, MysteryCase } from "../cases/types";
-import { connectedSlots, PRESENCE_MS, tvIsConnected } from "./engine";
+import type { CaseEvidence, CaseStage, MysteryCase } from "../cases/types";
+import { connectedSlots, hydrateRoom, PRESENCE_MS, tvIsConnected } from "./engine";
 import { fragmentIndexesForSlot } from "./split";
 import type { RoomState, Viewer } from "./types";
 
@@ -17,6 +17,10 @@ export interface EvidenceView {
   audioCaption: string | null;
   diagram: CaseEvidence["diagram"] | null;
   assembled: boolean;
+  smsThread: CaseEvidence["smsThread"] | null;
+  table: CaseEvidence["table"] | null;
+  stamp: string | null;
+  source: string | null;
 }
 
 export interface RoomView {
@@ -28,8 +32,11 @@ export interface RoomView {
   intro: string;
   location: string;
   victim: string;
+  disclaimer: string;
+  duration: string;
   playerCount: number | null;
   fragmentsReleased: boolean;
+  credibility: number;
   you: null | { slot: number; name: string; isHost: boolean; actingHost: boolean };
   players: {
     slot: number;
@@ -39,27 +46,40 @@ export interface RoomView {
   }[];
   tv: RoomState["tv"] & { connectedHint: boolean; connected: boolean };
   evidence: EvidenceView[];
-  suspects: MysteryCase["suspects"];
+  suspects: (MysteryCase["suspects"][number] & {
+    note: { text: string; updatedAt: string; updatedBy: string } | null;
+    cooldownUntil: string | null;
+  })[];
   testimonies: { id: string; suspectId: string; title: string; body: string }[];
   timeline: { id: string; time: string; title: string; detail: string }[];
   stages: {
     id: string;
     number: number;
+    kind: CaseStage["kind"];
     title: string;
     prompt: string;
-    choices: { id: string; label: string }[];
+    placeholder: string | null;
     completed: boolean;
     open: boolean;
     hints: string[];
     hintsUsed: number;
   }[];
   lastInterrogation: RoomState["lastInterrogation"];
+  lastAccusation: RoomState["lastAccusation"];
+  accusation: null | {
+    suspects: { id: string; label: string }[];
+    motives: { id: string; label: string }[];
+    decisiveOptions: { id: string; label: string }[];
+  };
   solution: null | MysteryCase["solution"];
   expiresAt: string;
   consumed: boolean;
+  missFeedback: string;
+  cooldownFeedback: string;
 }
 
-export function buildView(room: RoomState, viewer: Viewer, now: Date): RoomView {
+export function buildView(roomInput: RoomState, viewer: Viewer, now: Date): RoomView {
+  const room = hydrateRoom(roomInput);
   const mystery = getCase(room.caseId);
   const player =
     viewer.kind === "player" ? room.slots.find((slot) => slot.token === viewer.token) ?? null : null;
@@ -76,6 +96,7 @@ export function buildView(room: RoomState, viewer: Viewer, now: Date): RoomView 
 
   const openStage = mystery.stages.find((stage) => !room.completedStageIds.includes(stage.id));
   const consumed = room.status === "solved" || room.status === "revealed";
+  const accusationOpen = openStage?.kind === "accusation" && room.status === "active";
 
   return {
     code: room.code,
@@ -86,8 +107,11 @@ export function buildView(room: RoomState, viewer: Viewer, now: Date): RoomView 
     intro: mystery.intro,
     location: mystery.location,
     victim: mystery.victim,
+    disclaimer: mystery.disclaimer,
+    duration: mystery.duration,
     playerCount: room.playerCount,
     fragmentsReleased: room.fragmentsReleased,
+    credibility: room.credibility,
     you: player
       ? {
           slot: player.slot,
@@ -104,29 +128,50 @@ export function buildView(room: RoomState, viewer: Viewer, now: Date): RoomView 
     })),
     tv: { ...room.tv, connectedHint: room.tv.paired, connected: tvIsConnected(room, now) },
     evidence,
-    suspects: mystery.suspects,
+    suspects: mystery.suspects.map((suspect) => ({
+      ...suspect,
+      note: room.suspectNotes[suspect.id] ?? null,
+      cooldownUntil: room.suspectCooldowns[suspect.id] ?? null,
+    })),
     testimonies: mystery.testimonies
       .filter((item) => room.unlockedTestimonyIds.includes(item.id))
       .map((item) => ({ id: item.id, suspectId: item.suspectId, title: item.title, body: item.body })),
     timeline: mystery.timeline
       .filter((item) => room.timelineEventIds.includes(item.id))
-      .sort((a, b) => a.time.localeCompare(b.time))
+      .sort((a, b) => a.time.localeCompare(b.time, "sv"))
       .map((item) => ({ id: item.id, time: item.time, title: item.title, detail: item.detail })),
     stages: mystery.stages.map((stage) => ({
       id: stage.id,
       number: stage.number,
+      kind: stage.kind,
       title: stage.title,
       prompt: stage.prompt,
-      choices: stage.choices,
+      placeholder: stage.kind === "deduction" ? stage.placeholder : null,
       completed: room.completedStageIds.includes(stage.id),
       open: openStage?.id === stage.id && room.status === "active",
       hints: stage.hints.slice(0, room.hintsUsed[stage.id] ?? 0),
       hintsUsed: room.hintsUsed[stage.id] ?? 0,
     })),
     lastInterrogation: room.lastInterrogation,
+    lastAccusation: room.lastAccusation,
+    accusation: accusationOpen
+      ? {
+          suspects: mystery.suspects.map((suspect) => ({ id: suspect.id, label: suspect.name })),
+          motives: mystery.solution.motives,
+          decisiveOptions: mystery.solution.decisiveOptions,
+        }
+      : consumed
+        ? {
+            suspects: mystery.suspects.map((suspect) => ({ id: suspect.id, label: suspect.name })),
+            motives: mystery.solution.motives,
+            decisiveOptions: mystery.solution.decisiveOptions,
+          }
+        : null,
     solution: consumed ? mystery.solution : null,
     expiresAt: room.expiresAt,
     consumed,
+    missFeedback: mystery.missFeedback,
+    cooldownFeedback: mystery.cooldownFeedback,
   };
 }
 
@@ -187,5 +232,9 @@ function viewEvidence(
     audioCaption: item.audioCaption ?? null,
     diagram: item.diagram ?? null,
     assembled: revealBody,
+    smsThread: revealBody ? item.smsThread ?? null : null,
+    table: revealBody ? item.table ?? null : null,
+    stamp: item.stamp ?? null,
+    source: item.source ?? null,
   };
 }

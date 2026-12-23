@@ -4,6 +4,7 @@ import {
   assignToken,
   createLobbyRoom,
   FULL_LOBBY_MESSAGE,
+  hydrateRoom,
   joinRoom,
   markTvAudio,
   markTvSeen,
@@ -106,7 +107,7 @@ export async function getCode(raw: string, now = new Date()): Promise<CaseCodeRe
 async function loadRoom(code: string, now: Date): Promise<RoomState | null> {
   const stored = db().rooms.get(code);
   if (!stored) return null;
-  const room = refreshStatus(cloneRoom(stored), now);
+  const room = refreshStatus(hydrateRoom(cloneRoom(stored)), now);
   if (room.status === "expired" && stored.status !== "expired") {
     await saveRoom(room);
     const record = db().codes.get(code);

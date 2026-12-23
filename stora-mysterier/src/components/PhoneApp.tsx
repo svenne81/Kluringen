@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { PierDiagram } from "@/components/PierDiagram";
+import { EvidenceDocument } from "@/components/EvidenceDocument";
+import { SuspectDossier } from "@/components/SuspectDossier";
+import { testimonyClipId } from "@/game/audio";
 import type { RoomAction } from "@/game/engine";
 import type { RoomView } from "@/game/view";
 import { api, loadSession, saveSession, watchRoom, type Session } from "@/lib/client";
@@ -24,8 +26,14 @@ export function PhoneApp() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [tab, setTab] = useState<Tab>("bevis");
-  const [suspectId, setSuspectId] = useState("mats");
-  const [evidenceId, setEvidenceId] = useState("kvitto");
+  const [suspectId, setSuspectId] = useState("ingrid");
+  const [claimId, setClaimId] = useState("ingrid-hem");
+  const [evidenceA, setEvidenceA] = useState("sms");
+  const [evidenceB, setEvidenceB] = useState("larmlogg");
+  const [checkpointAnswer, setCheckpointAnswer] = useState("");
+  const [culpritId, setCulpritId] = useState("ingrid");
+  const [motiveId, setMotiveId] = useState("ingrid-b14");
+  const [decisiveId, setDecisiveId] = useState("pir-2142");
   const [confirmReveal, setConfirmReveal] = useState(false);
   const [hostMenu, setHostMenu] = useState(false);
   const [tvFormOpen, setTvFormOpen] = useState(false);
@@ -87,6 +95,21 @@ export function PhoneApp() {
     if (clip.playing) void audio.play().catch(() => undefined);
     else audio.pause();
   }, [view]);
+
+  const selectedSuspect = view?.suspects.find((suspect) => suspect.id === suspectId) ?? view?.suspects[0];
+
+  useEffect(() => {
+    if (!selectedSuspect) return;
+    if (!selectedSuspect.claims.some((claim) => claim.id === claimId)) {
+      setClaimId(selectedSuspect.claims[0]?.id ?? "");
+    }
+  }, [selectedSuspect, claimId]);
+
+  useEffect(() => {
+    if (!view?.evidence.length) return;
+    if (!view.evidence.some((item) => item.id === evidenceA)) setEvidenceA(view.evidence[0].id);
+    if (evidenceB && !view.evidence.some((item) => item.id === evidenceB)) setEvidenceB("");
+  }, [view, evidenceA, evidenceB]);
 
   async function lookup() {
     setError("");
@@ -161,9 +184,8 @@ export function PhoneApp() {
         body: JSON.stringify({ code: session.code, token: session.token, action }),
       });
       setView(data.view);
-      if (data.message && action.type !== "interrogate" && action.type !== "heartbeat") setNotice(data.message);
-      if (action.type === "interrogate") {
-        setNotice("");
+      if (data.message && action.type !== "heartbeat" && action.type !== "note") setNotice(data.message);
+      if (action.type === "confront") {
         window.setTimeout(() => testimonyRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
       }
     } catch (err) {
@@ -231,9 +253,7 @@ export function PhoneApp() {
               >
                 Anslut / återanslut TV
               </button>
-              {tvPaired ? (
-                <button onClick={() => void unpair()}>Koppla från TV</button>
-              ) : null}
+              {tvPaired ? <button onClick={() => void unpair()}>Koppla från TV</button> : null}
             </div>
           </>
         ) : (
@@ -243,6 +263,25 @@ export function PhoneApp() {
           </div>
         )}
       </section>
+    );
+  }
+
+  function tvControls() {
+    if (!tvPaired) return null;
+    const current = view?.tv.view;
+    return (
+      <div className="tvbar" role="group" aria-label="TV-styrning">
+        <span>{tvConnected ? "TV ansluten" : "TV frånkopplad"}</span>
+        <button className={current === "tavla" ? "active" : ""} onClick={() => void act({ type: "setTvView", view: "tavla" })}>
+          TV: tavla
+        </button>
+        <button className={current === "misstankta" ? "active" : ""} onClick={() => void act({ type: "setTvView", view: "misstankta" })}>
+          TV: misstänkta
+        </button>
+        <button className={current === "tidslinje" ? "active" : ""} onClick={() => void act({ type: "setTvView", view: "tidslinje" })}>
+          TV: tidslinje
+        </button>
+      </div>
     );
   }
 
@@ -256,7 +295,7 @@ export function PhoneApp() {
       <main className="phone">
         <p className="kicker">Veckans Fall</p>
         <h1>Stora Mysterier</h1>
-        <p className="lede">Ett pilotfall för 1–4 mobiler. TV:n är valfri. Inga köp, bara testkoder.</p>
+        <p className="lede">Ett Roslagsfall för 1–4 mobiler, 90–150 minuter. TV:n är valfri. Inga köp, bara testkoder.</p>
         <section className="card dossier">
           <p className="kicker">Aktmapp</p>
           <h2>Öppna utredningen</h2>
@@ -289,6 +328,9 @@ export function PhoneApp() {
         ) : null}
         {error ? <p className="error">{error}</p> : null}
         {notice ? <p className="note">{notice}</p> : null}
+        <p className="fine disclaimer">
+          Alla personer, företag, fartyg och händelser är påhittade. Platserna i Roslagen är verkliga.
+        </p>
         <a className="tv-link" href="/tv">Öppna TV-vyn</a>
       </main>
     );
@@ -315,11 +357,13 @@ export function PhoneApp() {
           ))}
         </ul>
         {tvHostPanel()}
+        {tvControls()}
         {view.you?.actingHost ? (
           <button className="primary" onClick={() => void act({ type: "start" })}>Alla inne – starta utredningen</button>
         ) : null}
         {error ? <p className="error">{error}</p> : null}
         {notice ? <p className="note">{notice}</p> : null}
+        <p className="fine disclaimer">{view.disclaimer}</p>
       </main>
     );
   }
@@ -329,25 +373,29 @@ export function PhoneApp() {
       <main className="phone">
         <p className="kicker">Förbrukad kod · {view.code}</p>
         <h1>Facit</h1>
-        <section className="card">
+        <section className="card dossier">
           <h2>{view.solution.culpritName}</h2>
           <p>{view.solution.summary}</p>
           <p><strong>Alibi som sprack:</strong> {view.solution.brokenAlibi}</p>
           <p><strong>Motiv:</strong> {view.solution.motive}</p>
+          <p><strong>Avgörande:</strong> {view.solution.decisive}</p>
           <ul>
             {view.solution.reveal.map((line) => <li key={line}>{line}</li>)}
           </ul>
         </section>
         <p className="fine">Koden kan inte startas om som ett nytt fall.</p>
+        <p className="fine disclaimer">{view.disclaimer}</p>
       </main>
     );
   }
+
+  const confrontEvidence = [evidenceA, evidenceB].filter(Boolean);
 
   return (
     <main className="phone game">
       <header className="top">
         <div>
-          <p className="kicker">{view.code} · Spelare {view.you?.slot}</p>
+          <p className="kicker">{view.code} · Spelare {view.you?.slot} · Tillförlitlighet {view.credibility}</p>
           <h1>{view.caseTitle}</h1>
         </div>
         {view.you?.actingHost ? <button className="ghost" onClick={() => setHostMenu((open) => !open)}>Meny</button> : null}
@@ -358,36 +406,23 @@ export function PhoneApp() {
         </div>
       ) : null}
       {tvHostPanel(true)}
+      {tvControls()}
       <nav className="tabs">
         {TABS.map((item) => (
           <button key={item.id} className={tab === item.id ? "active" : ""} onClick={() => setTab(item.id)}>{item.label}</button>
         ))}
       </nav>
-      {tvPaired ? (
-        <div className="tvbar">
-          <span>{tvConnected ? "TV ansluten" : "TV frånkopplad"}</span>
-          <button onClick={() => void act({ type: "setTvView", view: "tavla" })}>TV: tavla</button>
-          <button onClick={() => void act({ type: "setTvView", view: "misstankta" })}>TV: misstänkta</button>
-          <button onClick={() => void act({ type: "setTvView", view: "tidslinje" })}>TV: tidslinje</button>
-        </div>
-      ) : null}
 
       {tab === "bevis" ? (
         <section className="stack">
           <p>{view.intro}</p>
+          <p className="fine">Offer: {view.victim}</p>
           {view.evidence.map((item) => (
             <article className={`card dossier kind-${item.kind}`} key={item.id}>
               <p className="kicker">{item.kind}</p>
               <h2>{item.title}</h2>
               <p>{item.summary}</p>
-              {item.fragmentBadge ? <p className="badge">{item.fragmentBadge}</p> : null}
-              {item.diagram === "brygga" ? <PierDiagram /> : null}
-              {item.fragments.length > 0
-                ? item.fragments.map((fragment) => (
-                    <pre className="fragment" key={fragment.id}>{fragment.body}</pre>
-                  ))
-                : null}
-              {item.body ? <p className="body">{item.body}</p> : null}
+              <EvidenceDocument item={item} />
               {item.audioSrc ? (
                 <div className="audio">
                   <audio ref={audioRef} controls src={item.audioSrc} />
@@ -407,20 +442,44 @@ export function PhoneApp() {
       {tab === "forhor" ? (
         <section className="stack">
           <div className="card">
-            <h2>Förhör</h2>
+            <h2>Konfrontation</h2>
+            <p className="fine">Välj misstänkt, det påstående ni utmanar och den bevisning som faktiskt motsäger det. Gissningar sänker tillförlitligheten.</p>
             <label>
               Misstänkt
-              <select value={suspectId} onChange={(event) => setSuspectId(event.target.value)}>
+              <select value={selectedSuspect?.id ?? ""} onChange={(event) => setSuspectId(event.target.value)}>
                 {view.suspects.map((suspect) => <option key={suspect.id} value={suspect.id}>{suspect.name}</option>)}
               </select>
             </label>
             <label>
-              Bevis
-              <select value={evidenceId} onChange={(event) => setEvidenceId(event.target.value)}>
+              Påstående
+              <select value={claimId} onChange={(event) => setClaimId(event.target.value)}>
+                {(selectedSuspect?.claims ?? []).map((claim) => (
+                  <option key={claim.id} value={claim.id}>{claim.label}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Bevis A
+              <select value={evidenceA} onChange={(event) => setEvidenceA(event.target.value)}>
                 {view.evidence.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
               </select>
             </label>
-            <button className="primary" onClick={() => void act({ type: "interrogate", suspectId, evidenceId })}>Konfrontera</button>
+            <label>
+              Bevis B (om kombination krävs)
+              <select value={evidenceB} onChange={(event) => setEvidenceB(event.target.value)}>
+                <option value="">Inget andra bevis</option>
+                {view.evidence.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
+              </select>
+            </label>
+            <button
+              className="primary"
+              onClick={() =>
+                selectedSuspect &&
+                void act({ type: "confront", suspectId: selectedSuspect.id, claimId, evidenceIds: confrontEvidence })
+              }
+            >
+              Konfrontera
+            </button>
             {view.lastInterrogation ? <p className={view.lastInterrogation.ok ? "note" : "error"}>{view.lastInterrogation.message}</p> : null}
           </div>
           <div ref={testimonyRef}>
@@ -432,15 +491,16 @@ export function PhoneApp() {
             ))}
           </div>
           {view.suspects.map((suspect) => (
-            <article className="card suspect" key={suspect.id}>
-              <div className="mono" style={{ background: suspect.accent }}>{suspect.monogram}</div>
-              <div>
-                <h2>{suspect.name}</h2>
-                <p className="fine">{suspect.role}</p>
-                <p>{suspect.profile}</p>
-                <p><strong>Påstått alibi:</strong> {suspect.claimedAlibi}</p>
-              </div>
-            </article>
+            <SuspectDossier
+              key={suspect.id}
+              suspect={suspect}
+              editable
+              tvPaired={tvPaired && tvConnected}
+              remotePlaying={view.tv.audio.playing && view.tv.audio.clipId === testimonyClipId(suspect.id)}
+              onPlayTv={() => void act({ type: "audio", clipId: testimonyClipId(suspect.id), playing: true, offsetMs: 0 })}
+              onPauseTv={() => void act({ type: "audio", clipId: testimonyClipId(suspect.id), playing: false, offsetMs: 0 })}
+              onSave={(text) => void act({ type: "note", suspectId: suspect.id, text })}
+            />
           ))}
         </section>
       ) : null}
@@ -464,11 +524,49 @@ export function PhoneApp() {
               <h2>{stage.title}</h2>
               <p>{stage.prompt}</p>
               {stage.completed ? <p className="note">Löst.</p> : null}
-              {stage.open ? stage.choices.map((choice) => (
-                <button key={choice.id} onClick={() => void act({ type: "solveStage", stageId: stage.id, answerId: choice.id })}>
-                  {choice.label}
-                </button>
-              )) : null}
+              {stage.open && stage.kind === "deduction" ? (
+                <>
+                  <label>
+                    Ert svar
+                    <input
+                      value={checkpointAnswer}
+                      onChange={(event) => setCheckpointAnswer(event.target.value)}
+                      placeholder={stage.placeholder ?? ""}
+                    />
+                  </label>
+                  <button
+                    className="primary"
+                    onClick={() => void act({ type: "solveCheckpoint", stageId: stage.id, answer: checkpointAnswer })}
+                  >
+                    Lämna in
+                  </button>
+                </>
+              ) : null}
+              {stage.open && stage.kind === "accusation" && view.accusation ? (
+                <>
+                  <label>
+                    Mördare
+                    <select value={culpritId} onChange={(event) => setCulpritId(event.target.value)}>
+                      {view.accusation.suspects.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
+                    </select>
+                  </label>
+                  <label>
+                    Motiv
+                    <select value={motiveId} onChange={(event) => setMotiveId(event.target.value)}>
+                      {view.accusation.motives.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
+                    </select>
+                  </label>
+                  <label>
+                    Avgörande bevis / händelseförlopp
+                    <select value={decisiveId} onChange={(event) => setDecisiveId(event.target.value)}>
+                      {view.accusation.decisiveOptions.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
+                    </select>
+                  </label>
+                  <button className="primary" onClick={() => void act({ type: "accuse", culpritId, motiveId, decisiveId })}>
+                    Lämna anklagelsen
+                  </button>
+                </>
+              ) : null}
               {!stage.open && !stage.completed ? <p className="fine">Låst tills föregående etapp är löst.</p> : null}
             </article>
           ))}
@@ -495,8 +593,10 @@ export function PhoneApp() {
         </div>
       ) : null}
 
-          {error ? <p className="error">{error}</p> : null}
+      {focusedAudio ? <span className="sr-only">Ljudklipp tillgängligt</span> : null}
+      {error ? <p className="error">{error}</p> : null}
       {notice ? <p className="note">{notice}</p> : null}
+      <p className="fine disclaimer">{view.disclaimer}</p>
     </main>
   );
 }

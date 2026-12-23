@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
-import { PierDiagram } from "@/components/PierDiagram";
+import { EvidenceDocument } from "@/components/EvidenceDocument";
+import { SuspectDossier } from "@/components/SuspectDossier";
+import { parseTestimonyClipId, resolveClip, speechText } from "@/game/audio";
+import { grisslehamn } from "@/cases/grisslehamn";
 import type { RoomView } from "@/game/view";
 import { api, loadTvSession, saveTvSession, watchRoom, type TvBrowserSession } from "@/lib/client";
 
@@ -14,6 +17,15 @@ export function TvApp() {
   const [linkStatus, setLinkStatus] = useState<"ansluten" | "ateransluter">("ansluten");
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const sessionRef = useRef<TvBrowserSession | null>(null);
+
+  useEffect(() => {
+    document.documentElement.classList.add("tv-root");
+    document.body.classList.add("tv-root");
+    return () => {
+      document.documentElement.classList.remove("tv-root");
+      document.body.classList.remove("tv-root");
+    };
+  }, []);
 
   useEffect(() => {
     sessionRef.current = session;
@@ -119,18 +131,38 @@ export function TvApp() {
     const audio = audioRef.current;
     const clip = view?.tv.audio;
     if (!audio || !audioReady || !clip?.clipId || !view) return;
-    const evidence = view.evidence.find((item) => item.id === clip.clipId);
-    if (!evidence?.audioSrc) return;
-    if (!audio.src.endsWith(evidence.audioSrc)) audio.src = evidence.audioSrc;
-    const elapsed = clip.playing ? (Date.now() - new Date(clip.updatedAt).getTime()) / 1000 : 0;
+    const resolved = resolveClip(grisslehamn, clip.clipId);
+    if (!resolved) return;
+    const testimonyId = parseTestimonyClipId(clip.clipId);
+    if (!clip.playing) {
+      audio.pause();
+      window.speechSynthesis?.cancel();
+      return;
+    }
+    if (!audio.src.endsWith(resolved.url)) audio.src = resolved.url;
+    const elapsed = (Date.now() - new Date(clip.updatedAt).getTime()) / 1000;
     const target = clip.offsetMs / 1000 + elapsed;
     if (Math.abs(audio.currentTime - target) > 0.7) audio.currentTime = Math.max(0, target);
-    if (clip.playing) void audio.play().catch(() => undefined);
-    else audio.pause();
+    void audio.play().catch(() => {
+      if (!testimonyId || !resolved.transcript || !window.speechSynthesis) return;
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(speechText(resolved.transcript));
+      utterance.lang = "sv-SE";
+      window.speechSynthesis.speak(utterance);
+    });
   }, [view, audioReady]);
+
+  async function enterFullscreen() {
+    try {
+      await document.documentElement.requestFullscreen?.();
+    } catch {
+      // Some TV browsers block fullscreen; the board still works.
+    }
+  }
 
   async function unlock() {
     if (!session) return;
+    await enterFullscreen();
     const audio = audioRef.current;
     if (audio) {
       audio.src = "/audio/rostbrevlada-bryggan.wav";
@@ -170,20 +202,27 @@ export function TvApp() {
   return (
     <main className="tv board">
       <header>
-        <p className="kicker">{view.code} · {view.location}</p>
-        <h1>{view.caseTitle}</h1>
-        <p>{view.players.map((player) => player.name).join(" · ")}</p>
+        <div>
+          <p className="kicker">{view.code} · {view.location}</p>
+          <h1>{view.caseTitle}</h1>
+          <p>{view.players.map((player) => player.name).join(" · ")} · Tillförlitlighet {view.credibility}</p>
+        </div>
         {linkStatus === "ateransluter" ? <p className="tv-sound">Återansluter till utredningen…</p> : null}
       </header>
 
       {!audioReady ? (
-        <button className="tv-start" onClick={() => void unlock()}>Starta utredningen med ljud</button>
+        <button className="tv-start" onClick={() => void unlock()}>
+          <span className="fs-icon" aria-hidden="true">⛶</span> Starta ljud
+        </button>
       ) : (
-        <p className="tv-sound">Ljudet är på. Styr utredningen från mobilerna.</p>
+        <p className="tv-sound">
+          Ljudet är på. Styr utredningen från mobilerna.
+          <button className="fs-mini" onClick={() => void enterFullscreen()} aria-label="Helskärm">⛶</button>
+        </p>
       )}
 
       {view.consumed && view.solution ? (
-        <section className="tv-panel dossier">
+        <section className="tv-panel dossier tv-fill">
           <p className="kicker">Facit</p>
           <h2>{view.solution.culpritName}</h2>
           <p>{view.solution.summary}</p>
@@ -191,7 +230,7 @@ export function TvApp() {
       ) : null}
 
       {view.tv.view === "tavla" && !view.consumed ? (
-        <section className="tv-grid">
+        <section className="tv-grid tavla">
           <article className="tv-panel dossier">
             <p className="kicker">Aktmapp</p>
             <h2>Röd tråd</h2>
@@ -206,20 +245,21 @@ export function TvApp() {
           <article className="tv-panel dossier">
             <p className="kicker">Tidslinje</p>
             <h2>Senaste tidslinjen</h2>
-            <ul>{view.timeline.slice(-4).map((event) => <li key={event.id}>{event.time} · {event.title}</li>)}</ul>
+            <ul>{view.timeline.slice(-5).map((event) => <li key={event.id}>{event.time} · {event.title}</li>)}</ul>
           </article>
         </section>
       ) : null}
 
       {view.tv.view === "misstankta" ? (
-        <section className="tv-grid">
+        <section className="tv-suspects">
           {view.suspects.map((suspect) => (
-            <article className="tv-panel dossier" key={suspect.id}>
-              <div className="mono big" style={{ background: suspect.accent }}>{suspect.monogram}</div>
-              <h2>{suspect.name}</h2>
-              <p>{suspect.role}</p>
-              <p>{suspect.claimedAlibi}</p>
-            </article>
+            <SuspectDossier
+              key={suspect.id}
+              suspect={suspect}
+              compact
+              listenOnly
+              remotePlaying={view.tv.audio.playing && view.tv.audio.clipId === `testimony:${suspect.id}`}
+            />
           ))}
         </section>
       ) : null}
@@ -233,18 +273,15 @@ export function TvApp() {
       ) : null}
 
       {view.tv.view === "bevis" && focus ? (
-        <section className={`tv-panel focus dossier kind-${focus.kind}`}>
+        <section className={`tv-panel focus dossier kind-${focus.kind} tv-fill`}>
           <p className="kicker">Bevis i fokus · {focus.kind}</p>
           <h2>{focus.title}</h2>
-          {focus.fragmentBadge ? <p>{focus.fragmentBadge}</p> : null}
-          {focus.diagram === "brygga" ? <PierDiagram /> : null}
-          {focus.fragments.map((fragment) => <pre key={fragment.id}>{fragment.body}</pre>)}
-          {focus.body ? <p>{focus.body}</p> : <p>{focus.summary}</p>}
+          <EvidenceDocument item={focus} compact />
         </section>
       ) : null}
 
       {view.tv.view === "forhor" ? (
-        <section className="tv-panel dossier">
+        <section className="tv-panel dossier tv-fill">
           <p className="kicker">Förhörsprotokoll</p>
           <h2>Förhör och ljudklipp</h2>
           {view.lastInterrogation ? <p>{view.lastInterrogation.message}</p> : <p>Inget förhör har hållits än.</p>}
@@ -253,6 +290,7 @@ export function TvApp() {
         </section>
       ) : null}
 
+      <p className="tv-disclaimer">{view.disclaimer}</p>
       <audio ref={audioRef} />
     </main>
   );

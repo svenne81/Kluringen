@@ -28,7 +28,7 @@
     {
       "binding": "DB",
       "database_name": "stora-mysterier",
-      "database_id": "00000000-0000-0000-0000-000000000001",
+      "database_id": "5bfc8cd1-7e82-4910-b080-8093313830a0",
       "migrations_dir": "migrations"
     }
   ]

@@ -27,6 +27,18 @@ export interface TvState {
   lastSeenAt: string | null;
 }
 
+export interface SuspectNote {
+  text: string;
+  updatedAt: string;
+  updatedBy: string;
+}
+
+export interface AccusationPick {
+  culpritId: string;
+  motiveId: string;
+  decisiveId: string;
+}
+
 export interface RoomState {
   id: string;
   code: string;
@@ -46,7 +58,9 @@ export interface RoomState {
   timelineEventIds: string[];
   lastInterrogation: {
     suspectId: string;
-    evidenceId: string;
+    claimId?: string;
+    evidenceIds?: string[];
+    evidenceId?: string;
     ok: boolean;
     message: string;
     at: string;
@@ -54,6 +68,10 @@ export interface RoomState {
   tv: TvState;
   solvedAt: string | null;
   revealedAt: string | null;
+  credibility: number;
+  suspectCooldowns: Record<string, string>;
+  suspectNotes: Record<string, SuspectNote>;
+  lastAccusation: AccusationPick | null;
 }
 
 export interface CaseCodeRecord {
