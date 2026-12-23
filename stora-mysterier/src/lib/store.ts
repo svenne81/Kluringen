@@ -14,89 +14,67 @@ import {
 } from "../game/engine";
 import type { CaseCodeRecord, RoomState } from "../game/types";
 import { buildView, type RoomView } from "../game/view";
-import { sql } from "./db";
 import { publish } from "./hub";
 import { newId, newPairingCode, newTestCode, newToken } from "./ids";
 
 const SEED_CODES = ["ROSLAGEN-TEST", "GRISSLE-TEST", "BRYGGA-TEST"];
 
-interface CodeRow {
-  code: string;
-  case_id: string;
-  created_at: string | Date;
-  activated_at: string | Date | null;
-  expires_at: string | Date | null;
-  status: CaseCodeRecord["status"];
-  room_id: string | null;
-}
-
-interface RoomRow {
-  id: string;
-  code: string;
-  version: number;
-  state: RoomState | string;
-}
-
-interface TvRow {
-  pairing_code: string;
+interface TvSession {
+  pairingCode: string;
   token: string;
-  room_code: string | null;
-  created_at: string | Date;
-  audio_unlocked: boolean;
+  roomCode: string | null;
+  createdAt: string;
+  audioUnlocked: boolean;
+  lastSeenAt: string | null;
 }
 
-function iso(value: string | Date | null): string | null {
-  if (!value) return null;
-  return value instanceof Date ? value.toISOString() : new Date(value).toISOString();
+interface MemoryDb {
+  codes: Map<string, CaseCodeRecord>;
+  rooms: Map<string, RoomState>;
+  tv: Map<string, TvSession>;
 }
 
-function parseRoom(row: RoomRow): RoomState {
-  const room = typeof row.state === "string" ? (JSON.parse(row.state) as RoomState) : row.state;
-  return {
-    ...room,
-    tv: {
-      ...room.tv,
-      lastSeenAt: room.tv.lastSeenAt ?? null,
-    },
-  };
+const cache = globalThis as unknown as { vfMemory?: MemoryDb };
+
+function db(): MemoryDb {
+  cache.vfMemory ??= { codes: new Map(), rooms: new Map(), tv: new Map() };
+  return cache.vfMemory;
+}
+
+function cloneRoom(room: RoomState): RoomState {
+  return JSON.parse(JSON.stringify(room)) as RoomState;
 }
 
 export async function resetForTests(now = new Date()): Promise<void> {
-  await sql("delete from rooms");
-  await sql("delete from tv_sessions");
-  await sql("delete from case_codes");
+  cache.vfMemory = { codes: new Map(), rooms: new Map(), tv: new Map() };
   await ensureSeeded(now);
 }
 
 export async function ensureSeeded(now = new Date()): Promise<void> {
   for (const code of SEED_CODES) {
-    await sql(
-      `insert into case_codes (code, case_id, created_at, activated_at, expires_at, status, room_id)
-       values ($1, $2, $3, null, null, 'unused', null)
-       on conflict (code) do nothing`,
-      [code, defaultCaseId, now.toISOString()],
-    );
+    if (db().codes.has(code)) continue;
+    db().codes.set(code, {
+      code,
+      caseId: defaultCaseId,
+      createdAt: now.toISOString(),
+      activatedAt: null,
+      expiresAt: null,
+      status: "unused",
+      roomId: null,
+    });
   }
 }
 
 export async function createTestCode(now = new Date()): Promise<CaseCodeRecord> {
   await ensureSeeded(now);
-  const open = await sql<{ count: string }>(
-    "select count(*)::text as count from case_codes where status = 'unused' and code like 'TEST-%'",
-  );
-  if (Number(open[0]?.count ?? 0) >= 200) {
+  const open = [...db().codes.values()].filter((record) => record.status === "unused" && record.code.startsWith("TEST-"));
+  if (open.length >= 200) {
     throw new Error("För många oanvända testkoder. Använd en befintlig kod först.");
   }
   for (let attempt = 0; attempt < 8; attempt += 1) {
     const code = newTestCode();
-    const existing = await sql<CodeRow>("select code from case_codes where code = $1", [code]);
-    if (existing.length > 0) continue;
-    await sql(
-      `insert into case_codes (code, case_id, created_at, activated_at, expires_at, status, room_id)
-       values ($1, $2, $3, null, null, 'unused', null)`,
-      [code, defaultCaseId, now.toISOString()],
-    );
-    return {
+    if (db().codes.has(code)) continue;
+    const record: CaseCodeRecord = {
       code,
       caseId: defaultCaseId,
       createdAt: now.toISOString(),
@@ -105,6 +83,8 @@ export async function createTestCode(now = new Date()): Promise<CaseCodeRecord> 
       status: "unused",
       roomId: null,
     };
+    db().codes.set(code, record);
+    return record;
   }
   throw new Error("Kunde inte skapa testkod.");
 }
@@ -112,55 +92,41 @@ export async function createTestCode(now = new Date()): Promise<CaseCodeRecord> 
 export async function getCode(raw: string, now = new Date()): Promise<CaseCodeRecord | null> {
   await ensureSeeded(now);
   const code = normalizeCode(raw);
-  const rows = await sql<CodeRow>("select * from case_codes where code = $1", [code]);
-  if (rows.length === 0) return null;
-  const record = mapCode(rows[0]);
+  const record = db().codes.get(code);
+  if (!record) return null;
   if (record.roomId && record.activatedAt && record.status !== "solved" && record.status !== "revealed") {
     const room = await loadRoom(record.code, now);
     if (room && room.status !== record.status) {
       return { ...record, status: room.status, expiresAt: room.expiresAt };
     }
   }
-  return record;
-}
-
-function mapCode(row: CodeRow): CaseCodeRecord {
-  return {
-    code: row.code,
-    caseId: row.case_id,
-    createdAt: iso(row.created_at)!,
-    activatedAt: iso(row.activated_at),
-    expiresAt: iso(row.expires_at),
-    status: row.status,
-    roomId: row.room_id,
-  };
+  return { ...record };
 }
 
 async function loadRoom(code: string, now: Date): Promise<RoomState | null> {
-  const rows = await sql<RoomRow>("select * from rooms where code = $1", [code]);
-  if (rows.length === 0) return null;
-  const room = refreshStatus(parseRoom(rows[0]), now);
-  if (room.status === "expired" && parseRoom(rows[0]).status !== "expired") {
+  const stored = db().rooms.get(code);
+  if (!stored) return null;
+  const room = refreshStatus(cloneRoom(stored), now);
+  if (room.status === "expired" && stored.status !== "expired") {
     await saveRoom(room);
-    await sql("update case_codes set status = 'expired' where code = $1", [code]);
+    const record = db().codes.get(code);
+    if (record) db().codes.set(code, { ...record, status: "expired" });
   }
   return room;
 }
 
 async function saveRoom(room: RoomState, announce = true): Promise<void> {
-  await sql(
-    `insert into rooms (id, code, version, state, updated_at)
-     values ($1, $2, $3, $4::jsonb, $5)
-     on conflict (id) do update set version = excluded.version, state = excluded.state, updated_at = excluded.updated_at`,
-    [room.id, room.code, room.version, JSON.stringify(room), new Date().toISOString()],
-  );
-  await sql("update case_codes set status = $2, activated_at = $3, expires_at = $4, room_id = $5 where code = $1", [
-    room.code,
-    room.status,
-    room.activatedAt,
-    room.expiresAt,
-    room.id,
-  ]);
+  db().rooms.set(room.code, cloneRoom(room));
+  const record = db().codes.get(room.code);
+  if (record) {
+    db().codes.set(room.code, {
+      ...record,
+      status: room.status,
+      activatedAt: room.activatedAt,
+      expiresAt: room.expiresAt,
+      roomId: room.id,
+    });
+  }
   if (announce) publish(room.code, room.version);
 }
 
@@ -190,16 +156,12 @@ export async function join(input: {
   slot?: number;
   token?: string;
   now?: Date;
-}): Promise<
-  | { token: string; slot: number; view: RoomView }
-  | { error: string; code?: string }
-> {
+}): Promise<{ token: string; slot: number; view: RoomView } | { error: string; code?: string }> {
   const now = input.now ?? new Date();
   await ensureSeeded(now);
   const code = normalizeCode(input.code);
-  const rows = await sql<CodeRow>("select * from case_codes where code = $1", [code]);
-  if (rows.length === 0) return { error: "Okänd fallkod. Skapa en testkod eller använd ROSLAGEN-TEST." };
-  const record = mapCode(rows[0]);
+  const record = db().codes.get(code);
+  if (!record) return { error: "Okänd fallkod. Skapa en testkod eller använd ROSLAGEN-TEST." };
 
   let room = record.roomId ? await loadRoom(code, now) : null;
   if (!room) {
@@ -263,14 +225,16 @@ export async function createTvSession(now = new Date()) {
   await ensureSeeded(now);
   for (let attempt = 0; attempt < 12; attempt += 1) {
     const pairingCode = newPairingCode();
-    const existing = await sql<TvRow>("select pairing_code from tv_sessions where pairing_code = $1", [pairingCode]);
-    if (existing.length > 0) continue;
+    if (db().tv.has(pairingCode)) continue;
     const token = newToken();
-    await sql(
-      `insert into tv_sessions (pairing_code, token, room_code, created_at, audio_unlocked)
-       values ($1, $2, null, $3, false)`,
-      [pairingCode, token, now.toISOString()],
-    );
+    db().tv.set(pairingCode, {
+      pairingCode,
+      token,
+      roomCode: null,
+      createdAt: now.toISOString(),
+      audioUnlocked: false,
+      lastSeenAt: null,
+    });
     return { pairingCode, token };
   }
   throw new Error("Kunde inte skapa TV-kod.");
@@ -285,8 +249,8 @@ export async function pairTv(input: {
   const now = input.now ?? new Date();
   const pairingCode = normalizeCode(input.pairingCode);
   const roomCode = normalizeCode(input.roomCode);
-  const sessions = await sql<TvRow>("select * from tv_sessions where pairing_code = $1", [pairingCode]);
-  if (sessions.length === 0) return { error: "Ingen TV väntar på den koden." };
+  const session = db().tv.get(pairingCode);
+  if (!session) return { error: "Ingen TV väntar på den koden." };
   const room = await loadRoom(roomCode, now);
   const previousCode = room?.tv.pairingCode ?? null;
   const acted = await act({
@@ -297,13 +261,10 @@ export async function pairTv(input: {
   });
   if ("error" in acted) return acted;
   if (previousCode && previousCode !== pairingCode) {
-    await sql("update tv_sessions set room_code = null where pairing_code = $1", [previousCode]);
+    const previous = db().tv.get(previousCode);
+    if (previous) db().tv.set(previousCode, { ...previous, roomCode: null });
   }
-  await sql("update tv_sessions set room_code = $2, last_seen_at = $3 where pairing_code = $1", [
-    pairingCode,
-    roomCode,
-    now.toISOString(),
-  ]);
+  db().tv.set(pairingCode, { ...session, roomCode, lastSeenAt: now.toISOString() });
   return { view: acted.view };
 }
 
@@ -324,32 +285,27 @@ export async function unpairTv(input: {
   });
   if ("error" in acted) return acted;
   if (previousCode) {
-    await sql("update tv_sessions set room_code = null where pairing_code = $1", [previousCode]);
+    const previous = db().tv.get(previousCode);
+    if (previous) db().tv.set(previousCode, { ...previous, roomCode: null });
   }
   return acted;
 }
 
 export async function tvView(pairingCodeRaw: string, token: string, now = new Date()) {
   const pairingCode = normalizeCode(pairingCodeRaw);
-  const sessions = await sql<TvRow>("select * from tv_sessions where pairing_code = $1 and token = $2", [
-    pairingCode,
-    token,
-  ]);
-  if (sessions.length === 0) return { error: "TV-sessionen saknas." };
-  const session = sessions[0];
-  if (!session.room_code) {
+  const session = db().tv.get(pairingCode);
+  if (!session || session.token !== token) return { error: "TV-sessionen saknas." };
+  if (!session.roomCode) {
     return { pairingCode, paired: false as const, view: null };
   }
-  const room = await loadRoom(session.room_code, now);
+  const room = await loadRoom(session.roomCode, now);
   if (!room || !room.tv.paired || room.tv.pairingCode !== pairingCode) {
-    if (session.room_code) {
-      await sql("update tv_sessions set room_code = null where pairing_code = $1", [pairingCode]);
-    }
+    db().tv.set(pairingCode, { ...session, roomCode: null });
     return { pairingCode, paired: false as const, view: null };
   }
   const seen = markTvSeen(room, now);
   await saveRoom(seen, false);
-  await sql("update tv_sessions set last_seen_at = $2 where pairing_code = $1", [pairingCode, now.toISOString()]);
+  db().tv.set(pairingCode, { ...session, lastSeenAt: now.toISOString() });
   return {
     pairingCode,
     paired: true as const,
@@ -359,15 +315,11 @@ export async function tvView(pairingCodeRaw: string, token: string, now = new Da
 
 export async function unlockTvAudio(pairingCodeRaw: string, token: string, now = new Date()) {
   const pairingCode = normalizeCode(pairingCodeRaw);
-  const sessions = await sql<TvRow>("select * from tv_sessions where pairing_code = $1 and token = $2", [
-    pairingCode,
-    token,
-  ]);
-  if (sessions.length === 0) return { error: "TV-sessionen saknas." };
-  await sql("update tv_sessions set audio_unlocked = true where pairing_code = $1", [pairingCode]);
-  const roomCode = sessions[0].room_code;
-  if (roomCode) {
-    const room = await loadRoom(roomCode, now);
+  const session = db().tv.get(pairingCode);
+  if (!session || session.token !== token) return { error: "TV-sessionen saknas." };
+  db().tv.set(pairingCode, { ...session, audioUnlocked: true });
+  if (session.roomCode) {
+    const room = await loadRoom(session.roomCode, now);
     if (room) await saveRoom(markTvAudio(room, true));
   }
   return { ok: true };

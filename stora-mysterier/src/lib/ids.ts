@@ -1,11 +1,19 @@
-import { randomBytes } from "node:crypto";
+function randomBytes(length: number): Uint8Array {
+  const bytes = new Uint8Array(length);
+  crypto.getRandomValues(bytes);
+  return bytes;
+}
+
+function hex(bytes: Uint8Array): string {
+  return [...bytes].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+}
 
 export function newId(prefix: string): string {
-  return `${prefix}_${randomBytes(8).toString("hex")}`;
+  return `${prefix}_${hex(randomBytes(8))}`;
 }
 
 export function newToken(): string {
-  return randomBytes(24).toString("hex");
+  return hex(randomBytes(24));
 }
 
 export function newTestCode(): string {
@@ -17,6 +25,7 @@ export function newTestCode(): string {
 }
 
 export function newPairingCode(): string {
-  const n = 1000 + (randomBytes(2).readUInt16BE(0) % 9000);
+  const bytes = randomBytes(2);
+  const n = 1000 + (((bytes[0] << 8) | bytes[1]) % 9000);
   return `TV-${n}`;
 }

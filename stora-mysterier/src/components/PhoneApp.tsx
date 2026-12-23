@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect, useMemo, useRef, useState } from "react";
 import { PierDiagram } from "@/components/PierDiagram";
 import type { RoomAction } from "@/game/engine";

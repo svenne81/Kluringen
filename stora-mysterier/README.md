@@ -2,11 +2,14 @@
 
 Fas 1A: ett svenskt flerspelar-deckarmysterium för 1–4 mobiler, med valfri TV-vy på `/tv`. Betalning är inte inkopplad. Använd testkoder.
 
-## Köra
+Appen körs på Cloudflare Workers + Static Assets + Durable Objects + D1. Den är separat från veckansfall.se.
+
+## Köra lokalt
 
 ```bash
 npm install
 npm test
+npx wrangler d1 migrations apply DB --local
 npm run dev
 ```
 
@@ -16,6 +19,23 @@ npm run dev
 
 Pilotfallet ligger i `src/cases/grisslehamn.ts`. Nya fall läggs till som data i samma schema.
 
-## Drift
+## Cloudflare-drift
 
-Lokalt sparas rum i PGlite under `.pglite/`. Publicerad drift använder Postgres via `DATABASE_URL`. Klienterna synkar med WebSocket när `/ws` finns, annars med händelseström och kort pollning.
+Workers Free räcker: Durable Object-klassen använder `new_sqlite_classes`, och D1 finns på gratisplanen.
+
+```bash
+npx wrangler login
+npx wrangler d1 create stora-mysterier
+```
+
+Klistra in det `database_id` som kommandot skriver ut i `wrangler.jsonc`. Därefter:
+
+```bash
+npm run build
+npx wrangler d1 migrations apply DB --remote
+npx wrangler deploy
+```
+
+Testadressen blir `https://stora-mysterier.<account>.workers.dev`.
+
+Fallkoder och TV-sessioner ligger i D1. Varje aktiv utredning körs i ett Durable Object med WebSocket-synk för 1–4 mobiler och `/tv`.

@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
 import { PierDiagram } from "@/components/PierDiagram";
