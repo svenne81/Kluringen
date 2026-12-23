@@ -1,6 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type MouseEvent } from "react";
+import { ABOUT_PATH, CONTACT_PATH } from "./config/site";
+import { AboutView } from "./components/AboutView";
 import { AdSlot } from "./components/AdSlot";
 import { Archive } from "./components/Archive";
+import { ContactView } from "./components/ContactView";
 import { CookieConsentBanner } from "./components/CookieConsentBanner";
 import { DailyView } from "./components/DailyView";
 import { HomeView } from "./components/HomeView";
@@ -13,13 +16,32 @@ import { canResetWeek } from "./game/calendar";
 import { WEEKDAY_IDS } from "./game/types";
 import { useGame } from "./game/useGame";
 import { getCookieConsent, setCookieConsent } from "./lib/analytics";
+import { hrefForPath, pathForView, titleForView, viewFromPath } from "./lib/routes";
+
+const DEFAULT_TITLE = "Veckans Fall – Dagliga kluringar & veckans deckarmysterium";
 
 export function App() {
   const game = useGame();
-  const [view, setView] = useState<View>({ name: "home" });
+  const [view, setView] = useState<View>(() => viewFromPath(window.location.pathname));
   const [toast, setToast] = useState<string | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
   const [cookieBannerOpen, setCookieBannerOpen] = useState(() => getCookieConsent() === null);
+
+  function navigate(next: View) {
+    setView(next);
+    const nextUrl = hrefForPath(pathForView(next));
+    const currentPath = window.location.pathname.replace(/\/+$/, "") || "/";
+    const currentUrl = `${currentPath}${window.location.search}`;
+    if (currentUrl !== nextUrl) {
+      window.history.pushState({ view: next.name }, "", nextUrl);
+    }
+  }
+
+  function followInternalLink(event: MouseEvent<HTMLAnchorElement>, next: View) {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    navigate(next);
+  }
 
   function chooseCookies(choice: "granted" | "denied") {
     setCookieConsent(choice);
@@ -31,6 +53,23 @@ export function App() {
     const scroller = document.querySelector(".app-body");
     if (scroller instanceof HTMLElement) scroller.scrollTo(0, 0);
   }, [view, game.week.id]);
+
+  useEffect(() => {
+    document.title = titleForView(view, DEFAULT_TITLE);
+    const canonical = document.querySelector('link[rel="canonical"]');
+    if (canonical) {
+      const path = pathForView(view);
+      canonical.setAttribute("href", path === "/" ? "https://veckansfall.se/" : `https://veckansfall.se${path}`);
+    }
+  }, [view]);
+
+  useEffect(() => {
+    function onPopState() {
+      setView(viewFromPath(window.location.pathname));
+    }
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
 
   useEffect(() => {
     if (!toast) return;
@@ -48,11 +87,11 @@ export function App() {
         const puzzle = game.week.days.find((day) => day.id === next)!;
         return {
           label: `Fortsätt till ${puzzle.weekday.toLocaleLowerCase("sv-SE")}`,
-          go: () => setView({ name: "day", id: next }),
+          go: () => navigate({ name: "day", id: next }),
         };
       }
     } else if (!game.isLocked("weekend")) {
-      return { label: "Fortsätt till helgmysteriet", go: () => setView({ name: "weekend" }) };
+      return { label: "Fortsätt till helgmysteriet", go: () => navigate({ name: "weekend" }) };
     }
     return null;
   }
@@ -60,9 +99,9 @@ export function App() {
   return (
     <div className={cookieBannerOpen ? "app has-cookie-banner" : "app"}>
       <div className="app-body">
-        <Masthead game={game} view={view} onNavigate={setView} />
+        <Masthead game={game} view={view} onNavigate={navigate} />
         <main>
-          {view.name === "home" ? <HomeView game={game} onNavigate={setView} onToast={setToast} /> : null}
+          {view.name === "home" ? <HomeView game={game} onNavigate={navigate} onToast={setToast} /> : null}
           {view.name === "day" && activeDay ? (
             <DailyView
               key={activeDay.id}
@@ -72,7 +111,7 @@ export function App() {
               share={game.share}
               weekId={game.week.id}
               bonusNote={bonusStatusCopy(game.progress)}
-              onBack={() => setView({ name: "home" })}
+              onBack={() => navigate({ name: "home" })}
               onHint={() => game.markHint(activeDay.id)}
               onSubmit={(raw) => game.submitDay(activeDay.id, raw)}
               onNext={nextStep(activeDay.id)?.go ?? null}
@@ -82,15 +121,21 @@ export function App() {
             />
           ) : null}
           {view.name === "weekend" ? (
-            <WeekendView game={game} onBack={() => setView({ name: "home" })} onToast={setToast} />
+            <WeekendView game={game} onBack={() => navigate({ name: "home" })} onToast={setToast} />
           ) : null}
-          {view.name === "privacy" ? <PrivacyView onBack={() => setView({ name: "home" })} /> : null}
+          {view.name === "privacy" ? (
+            <PrivacyView onBack={() => navigate({ name: "home" })} onContact={() => navigate({ name: "contact" })} />
+          ) : null}
+          {view.name === "about" ? (
+            <AboutView onBack={() => navigate({ name: "home" })} onContact={() => navigate({ name: "contact" })} />
+          ) : null}
+          {view.name === "contact" ? <ContactView onBack={() => navigate({ name: "home" })} /> : null}
 
           {view.name === "home" ? (
             <div className="below-game">
               <AdSlot />
               <HowItWorks />
-              <Archive game={game} onPick={() => setView({ name: "home" })} />
+              <Archive game={game} onPick={() => navigate({ name: "home" })} />
             </div>
           ) : null}
         </main>
@@ -99,11 +144,27 @@ export function App() {
             {game.week.season} · {game.week.title}
           </p>
           <div className="footer-tools">
+            <a
+              className="text-button footer-link"
+              data-testid="about-link"
+              href={hrefForPath(ABOUT_PATH)}
+              onClick={(event) => followInternalLink(event, { name: "about" })}
+            >
+              Om oss
+            </a>
+            <a
+              className="text-button footer-link"
+              data-testid="contact-link"
+              href={hrefForPath(CONTACT_PATH)}
+              onClick={(event) => followInternalLink(event, { name: "contact" })}
+            >
+              Kontakta oss
+            </a>
             <button
               type="button"
               className="text-button"
               data-testid="privacy-link"
-              onClick={() => setView({ name: "privacy" })}
+              onClick={() => navigate({ name: "privacy" })}
             >
               Integritetspolicy & cookies
             </button>
@@ -150,7 +211,7 @@ export function App() {
                 onClick={() => {
                   game.reset();
                   setConfirmReset(false);
-                  setView({ name: "home" });
+                  navigate({ name: "home" });
                   setToast("Veckan är nollställd");
                 }}
               >
@@ -169,7 +230,7 @@ export function App() {
         <CookieConsentBanner
           onAccept={() => chooseCookies("granted")}
           onNecessary={() => chooseCookies("denied")}
-          onPrivacy={() => setView({ name: "privacy" })}
+          onPrivacy={() => navigate({ name: "privacy" })}
         />
       ) : null}
     </div>

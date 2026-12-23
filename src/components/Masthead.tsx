@@ -4,12 +4,15 @@ import { opensLabel } from "../game/calendar";
 import type { Game } from "../game/useGame";
 import type { Slot } from "../game/types";
 import { WEEKDAY_IDS } from "../game/types";
+import { SiteNav } from "./SiteNav";
 
 export type View =
   | { name: "home" }
   | { name: "day"; id: (typeof WEEKDAY_IDS)[number] }
   | { name: "weekend" }
-  | { name: "privacy" };
+  | { name: "privacy" }
+  | { name: "about" }
+  | { name: "contact" };
 
 export function Masthead({
   game,
@@ -36,6 +39,7 @@ export function Masthead({
         </div>
       </div>
       <p className="tagline">{SITE_TAGLINE}</p>
+      <SiteNav view={view} onNavigate={onNavigate} />
       <div className="ruleset" aria-hidden="true">
         <span />
         <span />
