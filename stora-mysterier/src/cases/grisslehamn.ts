@@ -264,10 +264,10 @@ export const grisslehamn: MysteryCase = {
         hiddenClues: [],
       },
       fragments: [
-        { id: "kvitto-1", label: "Del 1", body: "KAJENS KIÖSK\nGRISSLEHAMNS HAMNKIOSK\nKvitto nr 1842", photo: "/photos/kvitto-del-1.jpg" },
-        { id: "kvitto-2", label: "Del 2", body: "Datum: 18 september\nTid: 21:36\nKassa: Grisslehamns färjeläge", photo: "/photos/kvitto-del-2.jpg" },
-        { id: "kvitto-3", label: "Del 3", body: "Kund: Mats Ek\nVara: Kaffe, svart\nBelopp: 28 kr", photo: "/photos/kvitto-del-3.jpg" },
-        { id: "kvitto-4", label: "Del 4", body: "Anteckning i marginalen:\n\"Fartyget ligger kvar. Pumpen. Inte ombord.\"", photo: "/photos/kvitto-del-4.jpg" },
+        { id: "kvitto-1", label: "Del 1", body: "KAJENS KIÖSK\nGRISSLEHAMNS HAMNKIOSK\nKvitto nr 1842" },
+        { id: "kvitto-2", label: "Del 2", body: "Datum: 18 september\nTid: 21:36\nKassa: Grisslehamns färjeläge" },
+        { id: "kvitto-3", label: "Del 3", body: "Kund: Mats Ek\nVara: Kaffe, svart\nBelopp: 28 kr" },
+        { id: "kvitto-4", label: "Del 4", body: "Anteckning i marginalen:\n\"Fartyget ligger kvar. Pumpen. Inte ombord.\"" },
       ],
       table: {
         meta: ["Hamnkiosken", "Kvitto 1842"],

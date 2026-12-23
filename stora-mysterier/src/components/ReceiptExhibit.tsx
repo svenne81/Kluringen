@@ -12,17 +12,14 @@ export function ReceiptExhibit({
     return <PhotoInspector item={item} onFind={onFindClue} />;
   }
   return (
-    <div className="receipt-photos" aria-label="Sönderrivet kassakvitto">
-      {item.fragments.map((fragment) =>
-        fragment.photo ? (
-          <figure key={fragment.id}>
-            <img src={fragment.photo} alt={`Kvittodel ${fragment.index} av ${fragment.total}`} />
-            <figcaption>{fragment.label}</figcaption>
-          </figure>
-        ) : (
-          <pre className="fragment" key={fragment.id}>{fragment.body}</pre>
-        ),
-      )}
+    <div className="receipt-fragments" aria-label="Sönderrivet kassakvitto">
+      {item.fragments.map((fragment) => (
+        <pre className="fragment" key={fragment.id}>
+          {fragment.label}
+          {"\n"}
+          {fragment.body}
+        </pre>
+      ))}
     </div>
   );
 }
