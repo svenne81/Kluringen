@@ -30,8 +30,10 @@ export function PhoneApp() {
   const [evidenceId, setEvidenceId] = useState("kvitto");
   const [confirmReveal, setConfirmReveal] = useState(false);
   const [hostMenu, setHostMenu] = useState(false);
+  const [tvFormOpen, setTvFormOpen] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const testimonyRef = useRef<HTMLDivElement | null>(null);
+  const attemptedTv = useRef("");
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -131,8 +133,24 @@ export function PhoneApp() {
       });
       setView(data.view);
       setNotice("TV:n är kopplad.");
+      setTvCode("");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Kunde inte koppla TV:n.");
+    }
+  }
+
+  async function unpair() {
+    if (!session) return;
+    setError("");
+    try {
+      const data = await api<{ view: RoomView; message?: string }>("/api/tv/unpair", {
+        method: "POST",
+        body: JSON.stringify({ code: session.code, token: session.token }),
+      });
+      setView(data.view);
+      setNotice(data.message ?? "TV:n är frånkopplad.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Kunde inte koppla från TV:n.");
     }
   }
 
@@ -163,8 +181,72 @@ export function PhoneApp() {
     setNotice(`Ny testkod: ${data.code}`);
   }
 
-  const tvConnected = Boolean(view?.tv.paired);
+  const tvPaired = Boolean(view?.tv.paired);
+  const tvConnected = Boolean(view?.tv.connected);
   const openStage = view?.stages.find((stage) => stage.open);
+  const hostCanManageTv = Boolean(view?.you?.actingHost || view?.you?.isHost);
+
+  useEffect(() => {
+    if (!session || !view || !tvCode || !hostCanManageTv) return;
+    if (view.tv.paired && view.tv.pairingCode === tvCode) return;
+    if (attemptedTv.current === `${session.code}:${tvCode}`) return;
+    attemptedTv.current = `${session.code}:${tvCode}`;
+    void pair(session.code, session.token, tvCode);
+  }, [session, view, tvCode, hostCanManageTv]);
+
+  function tvStatusLabel() {
+    if (tvConnected) return "TV ansluten";
+    if (tvPaired) return "TV frånkopplad";
+    return "Ingen TV kopplad";
+  }
+
+  function tvHostPanel(compact = false) {
+    if (!hostCanManageTv || !session) return null;
+    const showForm = !compact || !tvConnected || tvFormOpen;
+    return (
+      <section className={`card tv-host ${compact ? "compact" : ""}`} aria-labelledby="tv-host-title">
+        <p className="kicker">Utredningstavla</p>
+        <h2 id="tv-host-title">Anslut / återanslut TV</h2>
+        <p className={`tv-status ${tvConnected ? "live" : tvPaired ? "dropped" : ""}`} role="status">
+          {tvStatusLabel()}
+          {view?.tv.pairingCode ? ` · ${view.tv.pairingCode}` : ""}
+        </p>
+        {compact ? null : (
+          <p className="fine">Skanna QR-koden på TV:n eller skriv koden. Fungerar även mitt i utredningen.</p>
+        )}
+        {showForm ? (
+          <>
+            <label>
+              TV-kod
+              <input
+                value={tvCode}
+                onChange={(event) => setTvCode(event.target.value.toUpperCase())}
+                placeholder="TV-4821"
+                autoCapitalize="characters"
+                inputMode="text"
+              />
+            </label>
+            <div className="row">
+              <button
+                className="primary"
+                onClick={() => session && tvCode && void pair(session.code, session.token, tvCode)}
+              >
+                Anslut / återanslut TV
+              </button>
+              {tvPaired ? (
+                <button onClick={() => void unpair()}>Koppla från TV</button>
+              ) : null}
+            </div>
+          </>
+        ) : (
+          <div className="row">
+            <button className="primary" onClick={() => setTvFormOpen(true)}>Anslut / återanslut TV</button>
+            <button onClick={() => void unpair()}>Koppla från TV</button>
+          </div>
+        )}
+      </section>
+    );
+  }
 
   const focusedAudio = useMemo(
     () => view?.evidence.find((item) => item.audioSrc) ?? null,
@@ -177,21 +259,25 @@ export function PhoneApp() {
         <p className="kicker">Veckans Fall</p>
         <h1>Stora Mysterier</h1>
         <p className="lede">Ett pilotfall för 1–4 mobiler. TV:n är valfri. Inga köp, bara testkoder.</p>
-        <label>
-          Fallkod
-          <input value={code} onChange={(event) => setCode(event.target.value.toUpperCase())} autoCapitalize="characters" />
-        </label>
-        <label>
-          Ditt namn
-          <input value={name} onChange={(event) => setName(event.target.value)} maxLength={24} placeholder="Anna" />
-        </label>
-        {tvCode ? <p className="note">TV-kod från skärmen: {tvCode}</p> : null}
-        <div className="row">
-          <button className="primary" onClick={() => void join()}>Gå med</button>
-          <button onClick={() => void lookup()}>Visa platser</button>
-        </div>
-        <button className="ghost" onClick={() => void createCode()}>Skapa testkod</button>
-        <p className="fine">Förifyllda testkoder: ROSLAGEN-TEST, GRISSLE-TEST, BRYGGA-TEST.</p>
+        <section className="card dossier">
+          <p className="kicker">Aktmapp</p>
+          <h2>Öppna utredningen</h2>
+          <label>
+            Fallkod
+            <input value={code} onChange={(event) => setCode(event.target.value.toUpperCase())} autoCapitalize="characters" />
+          </label>
+          <label>
+            Ditt namn
+            <input value={name} onChange={(event) => setName(event.target.value)} maxLength={24} placeholder="Anna" />
+          </label>
+          {tvCode ? <p className="note">TV-kod från skärmen: {tvCode}</p> : null}
+          <div className="row">
+            <button className="primary" onClick={() => void join()}>Gå med</button>
+            <button onClick={() => void lookup()}>Visa platser</button>
+          </div>
+          <button onClick={() => void createCode()}>Skapa testkod</button>
+          <p className="fine">Förifyllda testkoder: ROSLAGEN-TEST, GRISSLE-TEST, BRYGGA-TEST.</p>
+        </section>
         {preview ? (
           <section className="card">
             <h2>Platser i {code}</h2>
@@ -230,11 +316,7 @@ export function PhoneApp() {
             </li>
           ))}
         </ul>
-        <label>
-          TV-kod
-          <input value={tvCode} onChange={(event) => setTvCode(event.target.value.toUpperCase())} placeholder="TV-4821" />
-        </label>
-        <button onClick={() => session && tvCode && void pair(session.code, session.token, tvCode)}>Koppla TV</button>
+        {tvHostPanel()}
         {view.you?.actingHost ? (
           <button className="primary" onClick={() => void act({ type: "start" })}>Alla inne – starta utredningen</button>
         ) : null}
@@ -277,14 +359,15 @@ export function PhoneApp() {
           <button onClick={() => void act({ type: "releaseFragments" })}>Släpp loss spelares ledtrådar — visa alla delar för gruppen</button>
         </div>
       ) : null}
+      {tvHostPanel(true)}
       <nav className="tabs">
         {TABS.map((item) => (
           <button key={item.id} className={tab === item.id ? "active" : ""} onClick={() => setTab(item.id)}>{item.label}</button>
         ))}
       </nav>
-      {tvConnected ? (
+      {tvPaired ? (
         <div className="tvbar">
-          <span>TV kopplad</span>
+          <span>{tvConnected ? "TV ansluten" : "TV frånkopplad"}</span>
           <button onClick={() => void act({ type: "setTvView", view: "tavla" })}>TV: tavla</button>
           <button onClick={() => void act({ type: "setTvView", view: "misstankta" })}>TV: misstänkta</button>
           <button onClick={() => void act({ type: "setTvView", view: "tidslinje" })}>TV: tidslinje</button>
@@ -295,7 +378,7 @@ export function PhoneApp() {
         <section className="stack">
           <p>{view.intro}</p>
           {view.evidence.map((item) => (
-            <article className="card" key={item.id}>
+            <article className={`card dossier kind-${item.kind}`} key={item.id}>
               <p className="kicker">{item.kind}</p>
               <h2>{item.title}</h2>
               <p>{item.summary}</p>
@@ -315,7 +398,7 @@ export function PhoneApp() {
                   <button onClick={() => void act({ type: "audio", clipId: item.id, playing: false, offsetMs: 0 })}>Pausa</button>
                 </div>
               ) : null}
-              {tvConnected ? (
+              {tvPaired ? (
                 <button onClick={() => void act({ type: "focusEvidence", evidenceId: item.id })}>Visa på TV:n</button>
               ) : null}
             </article>

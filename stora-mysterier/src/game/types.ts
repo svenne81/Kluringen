@@ -24,6 +24,7 @@ export interface TvState {
   focusEvidenceId: string | null;
   audioUnlocked: boolean;
   audio: AudioState;
+  lastSeenAt: string | null;
 }
 
 export interface RoomState {

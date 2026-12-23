@@ -10,7 +10,7 @@ npm test
 npm run dev
 ```
 
-Öppna `http://127.0.0.1:43123`. Skapa en testkod eller använd `ROSLAGEN-TEST`. TV-vyn finns på `/tv`.
+Öppna `http://127.0.0.1:43123`. Skapa en testkod eller använd `ROSLAGEN-TEST`. TV-vyn finns på `/tv`. TV:n sparar parkopplingen i webbläsaren och återansluter automatiskt. Utredningsledaren kan ansluta eller byta TV även mitt i spelet.
 
 ## Fall
 

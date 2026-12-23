@@ -6,6 +6,7 @@ import {
   FULL_LOBBY_MESSAGE,
   joinRoom,
   markTvAudio,
+  markTvSeen,
   normalizeCode,
   normalizeName,
   refreshStatus,
@@ -50,7 +51,14 @@ function iso(value: string | Date | null): string | null {
 }
 
 function parseRoom(row: RoomRow): RoomState {
-  return typeof row.state === "string" ? (JSON.parse(row.state) as RoomState) : row.state;
+  const room = typeof row.state === "string" ? (JSON.parse(row.state) as RoomState) : row.state;
+  return {
+    ...room,
+    tv: {
+      ...room.tv,
+      lastSeenAt: room.tv.lastSeenAt ?? null,
+    },
+  };
 }
 
 export async function resetForTests(now = new Date()): Promise<void> {
@@ -139,7 +147,7 @@ async function loadRoom(code: string, now: Date): Promise<RoomState | null> {
   return room;
 }
 
-async function saveRoom(room: RoomState): Promise<void> {
+async function saveRoom(room: RoomState, announce = true): Promise<void> {
   await sql(
     `insert into rooms (id, code, version, state, updated_at)
      values ($1, $2, $3, $4::jsonb, $5)
@@ -153,7 +161,7 @@ async function saveRoom(room: RoomState): Promise<void> {
     room.expiresAt,
     room.id,
   ]);
-  publish(room.code, room.version);
+  if (announce) publish(room.code, room.version);
 }
 
 export async function previewCode(raw: string, now = new Date()) {
@@ -276,20 +284,49 @@ export async function pairTv(input: {
 }): Promise<{ view: RoomView } | { error: string }> {
   const now = input.now ?? new Date();
   const pairingCode = normalizeCode(input.pairingCode);
+  const roomCode = normalizeCode(input.roomCode);
   const sessions = await sql<TvRow>("select * from tv_sessions where pairing_code = $1", [pairingCode]);
   if (sessions.length === 0) return { error: "Ingen TV väntar på den koden." };
+  const room = await loadRoom(roomCode, now);
+  const previousCode = room?.tv.pairingCode ?? null;
   const acted = await act({
-    code: input.roomCode,
+    code: roomCode,
     token: input.playerToken,
     action: { type: "pairTv", pairingCode },
     now,
   });
   if ("error" in acted) return acted;
-  await sql("update tv_sessions set room_code = $2 where pairing_code = $1", [
+  if (previousCode && previousCode !== pairingCode) {
+    await sql("update tv_sessions set room_code = null where pairing_code = $1", [previousCode]);
+  }
+  await sql("update tv_sessions set room_code = $2, last_seen_at = $3 where pairing_code = $1", [
     pairingCode,
-    normalizeCode(input.roomCode),
+    roomCode,
+    now.toISOString(),
   ]);
   return { view: acted.view };
+}
+
+export async function unpairTv(input: {
+  roomCode: string;
+  playerToken: string;
+  now?: Date;
+}): Promise<{ view: RoomView; message?: string } | { error: string }> {
+  const now = input.now ?? new Date();
+  const roomCode = normalizeCode(input.roomCode);
+  const room = await loadRoom(roomCode, now);
+  const previousCode = room?.tv.pairingCode ?? null;
+  const acted = await act({
+    code: roomCode,
+    token: input.playerToken,
+    action: { type: "unpairTv" },
+    now,
+  });
+  if ("error" in acted) return acted;
+  if (previousCode) {
+    await sql("update tv_sessions set room_code = null where pairing_code = $1", [previousCode]);
+  }
+  return acted;
 }
 
 export async function tvView(pairingCodeRaw: string, token: string, now = new Date()) {
@@ -304,11 +341,19 @@ export async function tvView(pairingCodeRaw: string, token: string, now = new Da
     return { pairingCode, paired: false as const, view: null };
   }
   const room = await loadRoom(session.room_code, now);
-  if (!room) return { pairingCode, paired: false as const, view: null };
+  if (!room || !room.tv.paired || room.tv.pairingCode !== pairingCode) {
+    if (session.room_code) {
+      await sql("update tv_sessions set room_code = null where pairing_code = $1", [pairingCode]);
+    }
+    return { pairingCode, paired: false as const, view: null };
+  }
+  const seen = markTvSeen(room, now);
+  await saveRoom(seen, false);
+  await sql("update tv_sessions set last_seen_at = $2 where pairing_code = $1", [pairingCode, now.toISOString()]);
   return {
     pairingCode,
     paired: true as const,
-    view: buildView(room, { kind: "tv", token }, now),
+    view: buildView(seen, { kind: "tv", token }, now),
   };
 }
 

@@ -6,6 +6,7 @@ import type { GameError, PlayerSlot, RoomState, TvView } from "./types";
 export const CODE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 export const MAX_PHONES = 4;
 export const PRESENCE_MS = 20_000;
+export const TV_PRESENCE_MS = 12_000;
 export const FULL_LOBBY_MESSAGE =
   "Max 4 mobiler per utredning — hjälps åt vid en ansluten mobil!";
 
@@ -59,6 +60,7 @@ export function createLobbyRoom(input: {
       focusEvidenceId: null,
       audioUnlocked: false,
       audio: { clipId: null, playing: false, offsetMs: 0, updatedAt: input.now.toISOString() },
+      lastSeenAt: null,
     },
     solvedAt: null,
     revealedAt: null,
@@ -207,7 +209,8 @@ export type RoomAction =
   | { type: "setTvView"; view: TvView }
   | { type: "focusEvidence"; evidenceId: string }
   | { type: "audio"; clipId: string; playing: boolean; offsetMs: number }
-  | { type: "pairTv"; pairingCode: string };
+  | { type: "pairTv"; pairingCode: string }
+  | { type: "unpairTv" };
 
 export function applyAction(
   room: RoomState,
@@ -252,8 +255,13 @@ export function applyAction(
   }
 
   if (current.status === "lobby") {
-    if (action.type === "pairTv" || action.type === "setTvView" || action.type === "focusEvidence") {
-      return applyShared(current, action, now);
+    if (
+      action.type === "pairTv" ||
+      action.type === "unpairTv" ||
+      action.type === "setTvView" ||
+      action.type === "focusEvidence"
+    ) {
+      return applyShared(current, action, now, isHost);
     }
     return { error: fail("lobby", "Starta utredningen först.") };
   }
@@ -286,9 +294,10 @@ export function applyAction(
       action.type === "setTvView" ||
       action.type === "focusEvidence" ||
       action.type === "audio" ||
-      action.type === "pairTv"
+      action.type === "pairTv" ||
+      action.type === "unpairTv"
     ) {
-      return applyShared(current, action, now);
+      return applyShared(current, action, now, isHost);
     }
     return { error: fail("consumed", "Koden är förbrukad. Sammanfattningen går fortfarande att läsa.") };
   }
@@ -306,29 +315,44 @@ export function applyAction(
     action.type === "setTvView" ||
     action.type === "focusEvidence" ||
     action.type === "audio" ||
-    action.type === "pairTv"
+    action.type === "pairTv" ||
+    action.type === "unpairTv"
   ) {
-    return applyShared(current, action, now);
+    return applyShared(current, action, now, isHost);
   }
   return { error: fail("action", "Okänd handling.") };
 }
 
 function applyShared(
   room: RoomState,
-  action: Extract<RoomAction, { type: "setTvView" | "focusEvidence" | "audio" | "pairTv" }>,
+  action: Extract<RoomAction, { type: "setTvView" | "focusEvidence" | "audio" | "pairTv" | "unpairTv" }>,
   now: Date,
+  isHost: boolean,
 ): { room: RoomState; message?: string } | { error: GameError } {
   if (action.type === "pairTv") {
+    if (!isHost) return { error: fail("host", "Bara utredningsledaren kan ansluta TV:n.") };
     const pairingCode = normalizeCode(action.pairingCode);
     if (!/^TV-\d{4}$/.test(pairingCode)) {
       return { error: fail("tv", "TV-koden ska se ut som TV-4821.") };
     }
+    const replacing = Boolean(room.tv.paired && room.tv.pairingCode && room.tv.pairingCode !== pairingCode);
     return {
       room: bump({
         ...room,
-        tv: { ...room.tv, paired: true, pairingCode },
+        tv: { ...room.tv, paired: true, pairingCode, lastSeenAt: now.toISOString() },
       }),
-      message: "TV:n är kopplad.",
+      message: replacing ? "TV:n är utbytt. Utredningen fortsätter på den nya skärmen." : "TV:n är kopplad.",
+    };
+  }
+  if (action.type === "unpairTv") {
+    if (!isHost) return { error: fail("host", "Bara utredningsledaren kan koppla från TV:n.") };
+    if (!room.tv.paired) return { room, message: "Ingen TV är kopplad." };
+    return {
+      room: bump({
+        ...room,
+        tv: { ...room.tv, paired: false, pairingCode: null, lastSeenAt: null },
+      }),
+      message: "TV:n är frånkopplad. Utredningen fortsätter på mobilerna.",
     };
   }
   if (action.type === "setTvView") {
@@ -519,4 +543,14 @@ function unique(values: string[]): string[] {
 export function markTvAudio(room: RoomState, unlocked: boolean): RoomState {
   if (room.tv.audioUnlocked === unlocked) return room;
   return bump({ ...room, tv: { ...room.tv, audioUnlocked: unlocked } });
+}
+
+export function markTvSeen(room: RoomState, now: Date): RoomState {
+  if (!room.tv.paired) return room;
+  return { ...room, tv: { ...room.tv, lastSeenAt: now.toISOString() } };
+}
+
+export function tvIsConnected(room: RoomState, now: Date): boolean {
+  if (!room.tv.paired || !room.tv.lastSeenAt) return false;
+  return now.getTime() - new Date(room.tv.lastSeenAt).getTime() <= TV_PRESENCE_MS;
 }

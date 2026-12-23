@@ -1,6 +1,6 @@
 import { getCase } from "../cases";
 import type { CaseEvidence, MysteryCase } from "../cases/types";
-import { connectedSlots, PRESENCE_MS } from "./engine";
+import { connectedSlots, PRESENCE_MS, tvIsConnected } from "./engine";
 import { fragmentIndexesForSlot } from "./split";
 import type { RoomState, Viewer } from "./types";
 
@@ -37,7 +37,7 @@ export interface RoomView {
     isHost: boolean;
     connected: boolean;
   }[];
-  tv: RoomState["tv"] & { connectedHint: boolean };
+  tv: RoomState["tv"] & { connectedHint: boolean; connected: boolean };
   evidence: EvidenceView[];
   suspects: MysteryCase["suspects"];
   testimonies: { id: string; suspectId: string; title: string; body: string }[];
@@ -102,7 +102,7 @@ export function buildView(room: RoomState, viewer: Viewer, now: Date): RoomView 
       isHost: slot.isHost,
       connected: now.getTime() - new Date(slot.lastSeenAt).getTime() <= PRESENCE_MS,
     })),
-    tv: { ...room.tv, connectedHint: room.tv.paired },
+    tv: { ...room.tv, connectedHint: room.tv.paired, connected: tvIsConnected(room, now) },
     evidence,
     suspects: mystery.suspects,
     testimonies: mystery.testimonies

@@ -21,7 +21,8 @@ create table if not exists tv_sessions (
   token text not null unique,
   room_code text,
   created_at timestamptz not null,
-  audio_unlocked boolean not null default false
+  audio_unlocked boolean not null default false,
+  last_seen_at timestamptz
 );
 
 create index if not exists tv_sessions_room_code_idx on tv_sessions (room_code);

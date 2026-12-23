@@ -4,32 +4,34 @@ import { useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
 import { PierDiagram } from "@/components/PierDiagram";
 import type { RoomView } from "@/game/view";
-import { api, watchRoom } from "@/lib/client";
-
-interface TvSession {
-  pairingCode: string;
-  token: string;
-}
-
-const KEY = "vf-stora-tv";
+import { api, loadTvSession, saveTvSession, watchRoom, type TvBrowserSession } from "@/lib/client";
 
 export function TvApp() {
-  const [session, setSession] = useState<TvSession | null>(null);
+  const [session, setSession] = useState<TvBrowserSession | null>(null);
   const [qr, setQr] = useState("");
   const [view, setView] = useState<RoomView | null>(null);
   const [paired, setPaired] = useState(false);
   const [audioReady, setAudioReady] = useState(false);
   const [error, setError] = useState("");
+  const [linkStatus, setLinkStatus] = useState<"ansluten" | "ateransluter">("ansluten");
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const sessionRef = useRef<TvBrowserSession | null>(null);
 
   useEffect(() => {
-    const saved = localStorage.getItem(KEY);
-    if (saved) {
-      setSession(JSON.parse(saved) as TvSession);
+    sessionRef.current = session;
+  }, [session]);
+
+  useEffect(() => {
+    const saved = loadTvSession();
+    if (saved?.pairingCode && saved.token) {
+      setSession(saved);
+      setPaired(Boolean(saved.paired && saved.view));
+      setView(saved.view ?? null);
+      setAudioReady(Boolean(saved.audioReady));
       return;
     }
-    void api<TvSession>("/api/tv/session", { method: "POST" }).then((created) => {
-      localStorage.setItem(KEY, JSON.stringify(created));
+    void api<TvBrowserSession>("/api/tv/session", { method: "POST" }).then((created) => {
+      saveTvSession(created);
       setSession(created);
     }).catch((err: unknown) => setError(err instanceof Error ? err.message : "TV-koden kunde inte skapas."));
   }, []);
@@ -37,37 +39,83 @@ export function TvApp() {
   useEffect(() => {
     if (!session) return;
     const url = `${window.location.origin}/?tv=${encodeURIComponent(session.pairingCode)}`;
-    void QRCode.toDataURL(url, { margin: 1, width: 420, color: { dark: "#1b4332", light: "#faf6ee" } }).then(setQr);
-  }, [session]);
+    void QRCode.toDataURL(url, { margin: 1, width: 420, color: { dark: "#1a1612", light: "#f3e6c8" } }).then(setQr);
+  }, [session?.pairingCode]);
 
   useEffect(() => {
     if (!session) return;
     let alive = true;
     let stopWatch = () => {};
+    let watchingCode = "";
+    let failures = 0;
+
+    const persist = (next: TvBrowserSession) => {
+      saveTvSession(next);
+      sessionRef.current = next;
+      setSession(next);
+    };
+
     const pull = async () => {
-      const data = await api<{ paired: boolean; view: RoomView | null }>(
-        `/api/tv/state?pairingCode=${encodeURIComponent(session.pairingCode)}&token=${encodeURIComponent(session.token)}`,
-      );
-      if (!alive) return;
-      setPaired(data.paired);
-      setView(data.view);
-      if (data.view?.code) {
-        stopWatch();
-        stopWatch = watchRoom(data.view.code, () => {
-          void pull();
-        });
+      try {
+        const data = await api<{ paired: boolean; view: RoomView | null }>(
+          `/api/tv/state?pairingCode=${encodeURIComponent(session.pairingCode)}&token=${encodeURIComponent(session.token)}`,
+        );
+        if (!alive) return;
+        failures = 0;
+        setError("");
+        setLinkStatus("ansluten");
+        setPaired(data.paired);
+        setView(data.view);
+        const nextSession = {
+          pairingCode: session.pairingCode,
+          token: session.token,
+          roomCode: data.view?.code ?? null,
+          paired: data.paired,
+          audioReady: sessionRef.current?.audioReady ?? false,
+          view: data.view,
+        };
+        saveTvSession(nextSession);
+        sessionRef.current = nextSession;
+        if (data.view?.code && data.view.code !== watchingCode) {
+          stopWatch();
+          watchingCode = data.view.code;
+          stopWatch = watchRoom(data.view.code, () => {
+            void pull();
+          }, setLinkStatus);
+        }
+        if (!data.paired) {
+          stopWatch();
+          watchingCode = "";
+          stopWatch = () => {};
+        }
+      } catch (err: unknown) {
+        if (!alive) return;
+        failures += 1;
+        setLinkStatus("ateransluter");
+        const message = err instanceof Error ? err.message : "TV-vyn kunde inte läsas.";
+        if (message.includes("saknas") || message.includes("TV-sessionen")) {
+          const created = await api<TvBrowserSession>("/api/tv/session", { method: "POST" });
+          if (!alive) return;
+          persist({ ...created, paired: false, view: null, audioReady: false });
+          setPaired(false);
+          setView(null);
+          setAudioReady(false);
+          return;
+        }
+        if (failures > 1) setError("Återansluter till utredningen…");
       }
     };
-    void pull().catch((err: unknown) => setError(err instanceof Error ? err.message : "TV-vyn kunde inte läsas."));
+
+    void pull();
     const poll = window.setInterval(() => {
-      void pull().catch(() => undefined);
+      void pull();
     }, 1200);
     return () => {
       alive = false;
       stopWatch();
       window.clearInterval(poll);
     };
-  }, [session]);
+  }, [session?.pairingCode, session?.token]);
 
   useEffect(() => {
     const audio = audioRef.current;
@@ -95,6 +143,9 @@ export function TvApp() {
       body: JSON.stringify({ pairingCode: session.pairingCode, token: session.token }),
     });
     setAudioReady(true);
+    const next = { ...session, audioReady: true };
+    saveTvSession(next);
+    setSession(next);
   }
 
   if (!session) {
@@ -106,10 +157,11 @@ export function TvApp() {
       <main className="tv pair">
         <p className="kicker">Veckans Fall · Stora Mysterier</p>
         <h1>Koppla TV:n</h1>
-        <p className="tv-lead">Skanna koden med en mobil. Ingen behöver skriva fallkoden med fjärrkontrollen.</p>
+        <p className="tv-lead">Skanna koden med utredningsledarens mobil. Ingen behöver skriva fallkoden med fjärrkontrollen.</p>
         {qr ? <img className="qr" src={qr} alt={`QR-kod för ${session.pairingCode}`} /> : null}
         <p className="pair-code">{session.pairingCode}</p>
-        <p>Öppna länken på mobilen, ange fallkoden och gå med. TV:n följer sedan utredningen.</p>
+        <p>Utredningsledaren skannar QR-koden eller skriver TV-koden på mobilen. TV:n följer sedan utredningen, även om skärmen laddas om.</p>
+        {linkStatus === "ateransluter" ? <p>Återansluter…</p> : null}
         {error ? <p>{error}</p> : null}
       </main>
     );
@@ -123,6 +175,7 @@ export function TvApp() {
         <p className="kicker">{view.code} · {view.location}</p>
         <h1>{view.caseTitle}</h1>
         <p>{view.players.map((player) => player.name).join(" · ")}</p>
+        {linkStatus === "ateransluter" ? <p className="tv-sound">Återansluter till utredningen…</p> : null}
       </header>
 
       {!audioReady ? (
@@ -132,24 +185,28 @@ export function TvApp() {
       )}
 
       {view.consumed && view.solution ? (
-        <section className="tv-panel">
-          <h2>Facit · {view.solution.culpritName}</h2>
+        <section className="tv-panel dossier">
+          <p className="kicker">Facit</p>
+          <h2>{view.solution.culpritName}</h2>
           <p>{view.solution.summary}</p>
         </section>
       ) : null}
 
       {view.tv.view === "tavla" && !view.consumed ? (
         <section className="tv-grid">
-          <article className="tv-panel">
+          <article className="tv-panel dossier">
+            <p className="kicker">Aktmapp</p>
             <h2>Röd tråd</h2>
             <p>{view.intro}</p>
             <p>Offer: {view.victim}</p>
           </article>
-          <article className="tv-panel">
+          <article className="tv-panel dossier">
+            <p className="kicker">Bevisförteckning</p>
             <h2>Öppnade bevis</h2>
             <ul>{view.evidence.map((item) => <li key={item.id}>{item.title}</li>)}</ul>
           </article>
-          <article className="tv-panel">
+          <article className="tv-panel dossier">
+            <p className="kicker">Tidslinje</p>
             <h2>Senaste tidslinjen</h2>
             <ul>{view.timeline.slice(-4).map((event) => <li key={event.id}>{event.time} · {event.title}</li>)}</ul>
           </article>
@@ -159,7 +216,7 @@ export function TvApp() {
       {view.tv.view === "misstankta" ? (
         <section className="tv-grid">
           {view.suspects.map((suspect) => (
-            <article className="tv-panel" key={suspect.id}>
+            <article className="tv-panel dossier" key={suspect.id}>
               <div className="mono big" style={{ background: suspect.accent }}>{suspect.monogram}</div>
               <h2>{suspect.name}</h2>
               <p>{suspect.role}</p>
@@ -178,8 +235,8 @@ export function TvApp() {
       ) : null}
 
       {view.tv.view === "bevis" && focus ? (
-        <section className="tv-panel focus">
-          <p className="kicker">Bevis i fokus</p>
+        <section className={`tv-panel focus dossier kind-${focus.kind}`}>
+          <p className="kicker">Bevis i fokus · {focus.kind}</p>
           <h2>{focus.title}</h2>
           {focus.fragmentBadge ? <p>{focus.fragmentBadge}</p> : null}
           {focus.diagram === "brygga" ? <PierDiagram /> : null}
@@ -189,7 +246,8 @@ export function TvApp() {
       ) : null}
 
       {view.tv.view === "forhor" ? (
-        <section className="tv-panel">
+        <section className="tv-panel dossier">
+          <p className="kicker">Förhörsprotokoll</p>
           <h2>Förhör och ljudklipp</h2>
           {view.lastInterrogation ? <p>{view.lastInterrogation.message}</p> : <p>Inget förhör har hållits än.</p>}
           {view.testimonies.slice(-3).map((item) => <p key={item.id}><strong>{item.title}.</strong> {item.body}</p>)}
