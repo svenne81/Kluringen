@@ -1,0 +1,236 @@
+import { normalizeCode } from "../game/engine";
+import type { RoomAction } from "../game/engine";
+import { CaseRoom } from "./case-room";
+import {
+  createTestCode,
+  createTvSession,
+  getCode,
+  getTvSession,
+  saveCodeFromRoom,
+  setTvRoom,
+  unlockTvSessionAudio,
+} from "./d1";
+import type { Env } from "./env";
+
+export { CaseRoom };
+
+function json(data: unknown, status = 200): Response {
+  return Response.json(data, { status });
+}
+
+function roomStub(env: Env, code: string) {
+  return env.CASE_ROOM.get(env.CASE_ROOM.idFromName(normalizeCode(code)));
+}
+
+async function readJson<T>(request: Request): Promise<T | null> {
+  return (await request.json().catch(() => null)) as T | null;
+}
+
+export default {
+  async fetch(request: Request, env: Env): Promise<Response> {
+    const url = new URL(request.url);
+
+    if (url.pathname === "/ws") {
+      const code = normalizeCode(url.searchParams.get("code") ?? "");
+      if (!code) return json({ error: "Fallkod saknas." }, 400);
+      return roomStub(env, code).fetch(request);
+    }
+
+    if (url.pathname === "/api/codes" && request.method === "POST") {
+      try {
+        const created = await createTestCode(env);
+        return json({ code: created.code, status: created.status });
+      } catch (error) {
+        const message = error instanceof Error ? error.message : "Kunde inte skapa testkod.";
+        return json({ error: message }, 429);
+      }
+    }
+
+    if (url.pathname === "/api/preview" && request.method === "GET") {
+      const record = await getCode(env, url.searchParams.get("code") ?? "");
+      if (!record) return json({ error: "Okänd fallkod." }, 404);
+      if (record.status === "unused" || !record.roomId) {
+        return json({ code: record.code, status: record.status, players: [] });
+      }
+      const preview = await roomStub(env, record.code).fetch("https://case-room/preview");
+      const data = (await preview.json()) as {
+        error?: string;
+        code?: string;
+        status?: string;
+        players?: unknown;
+        consumed?: boolean;
+        room?: never;
+      };
+      if (data.error) return json({ error: data.error }, 404);
+      if (data.room) await saveCodeFromRoom(env, data.room);
+      return json({ code: data.code, status: data.status, players: data.players, consumed: data.consumed });
+    }
+
+    if (url.pathname === "/api/join" && request.method === "POST") {
+      const body = await readJson<{ code?: string; name?: string; slot?: number; token?: string }>(request);
+      if (!body?.code) return json({ error: "Fallkod saknas." }, 400);
+      const record = await getCode(env, body.code);
+      if (!record) return json({ error: "Okänd fallkod. Skapa en testkod eller använd ROSLAGEN-TEST." }, 400);
+      if (record.status !== "unused" && !record.roomId) return json({ error: "Koden kan inte startas." }, 400);
+      const response = await roomStub(env, record.code).fetch("https://case-room/join", {
+        method: "POST",
+        body: JSON.stringify({
+          code: record.code,
+          caseId: record.caseId,
+          name: body.name ?? "",
+          slot: body.slot,
+          token: body.token,
+          now: new Date().toISOString(),
+        }),
+      });
+      const result = (await response.json()) as {
+        error?: string;
+        code?: string;
+        token?: string;
+        slot?: number;
+        view?: unknown;
+        room?: never;
+      };
+      if (result.error) return json(result, result.code === "full" ? 409 : 400);
+      if (result.room) await saveCodeFromRoom(env, result.room);
+      return json({ token: result.token, slot: result.slot, view: result.view });
+    }
+
+    if (url.pathname === "/api/state" && request.method === "GET") {
+      const code = url.searchParams.get("code") ?? "";
+      const token = url.searchParams.get("token") ?? "";
+      return roomStub(env, code).fetch(
+        `https://case-room/player?token=${encodeURIComponent(token)}&now=${encodeURIComponent(new Date().toISOString())}`,
+      );
+    }
+
+    if (url.pathname === "/api/action" && request.method === "POST") {
+      const body = await readJson<{ code?: string; token?: string; action?: RoomAction }>(request);
+      if (!body?.code || !body.token || !body.action) return json({ error: "Ofullständig begäran." }, 400);
+      const response = await roomStub(env, body.code).fetch("https://case-room/act", {
+        method: "POST",
+        body: JSON.stringify({ token: body.token, action: body.action, now: new Date().toISOString() }),
+      });
+      const result = (await response.json()) as { error?: string; view?: unknown; message?: string; room?: never };
+      if (result.error) return json(result, 400);
+      if (result.room) await saveCodeFromRoom(env, result.room);
+      return json({ view: result.view, message: result.message });
+    }
+
+    if (url.pathname === "/api/tv/session" && request.method === "POST") {
+      return json(await createTvSession(env));
+    }
+
+    if (url.pathname === "/api/tv/pair" && request.method === "POST") {
+      const body = await readJson<{ code?: string; token?: string; pairingCode?: string }>(request);
+      if (!body?.code || !body.token || !body.pairingCode) return json({ error: "Ofullständig parkoppling." }, 400);
+      const session = await getTvSession(env, body.pairingCode);
+      if (!session) return json({ error: "Ingen TV väntar på den koden." }, 400);
+      const current = await roomStub(env, body.code).fetch("https://case-room/room");
+      const currentRoom = ((await current.json()) as { room: { tv?: { pairingCode?: string | null } } | null }).room;
+      const previousCode = currentRoom?.tv?.pairingCode ?? null;
+      const response = await roomStub(env, body.code).fetch("https://case-room/act", {
+        method: "POST",
+        body: JSON.stringify({
+          token: body.token,
+          action: { type: "pairTv", pairingCode: body.pairingCode },
+          now: new Date().toISOString(),
+        }),
+      });
+      const result = (await response.json()) as { error?: string; view?: unknown; room?: never };
+      if (result.error) return json(result, 400);
+      if (previousCode && previousCode !== normalizeCode(body.pairingCode)) {
+        await setTvRoom(env, previousCode, null);
+      }
+      await setTvRoom(env, body.pairingCode, normalizeCode(body.code), new Date().toISOString());
+      if (result.room) await saveCodeFromRoom(env, result.room);
+      return json({ view: result.view });
+    }
+
+    if (url.pathname === "/api/tv/unpair" && request.method === "POST") {
+      const body = await readJson<{ code?: string; token?: string }>(request);
+      if (!body?.code || !body.token) return json({ error: "Ofullständig frånkoppling." }, 400);
+      const current = await roomStub(env, body.code).fetch("https://case-room/room");
+      const currentRoom = ((await current.json()) as { room: { tv?: { pairingCode?: string | null } } | null }).room;
+      const previousCode = currentRoom?.tv?.pairingCode ?? null;
+      const response = await roomStub(env, body.code).fetch("https://case-room/act", {
+        method: "POST",
+        body: JSON.stringify({
+          token: body.token,
+          action: { type: "unpairTv" },
+          now: new Date().toISOString(),
+        }),
+      });
+      const result = (await response.json()) as { error?: string; view?: unknown; message?: string; room?: never };
+      if (result.error) return json(result, 400);
+      if (previousCode) await setTvRoom(env, previousCode, null);
+      if (result.room) await saveCodeFromRoom(env, result.room);
+      return json({ view: result.view, message: result.message });
+    }
+
+    if (url.pathname === "/api/tv/state" && request.method === "GET") {
+      const pairingCode = normalizeCode(url.searchParams.get("pairingCode") ?? "");
+      const token = url.searchParams.get("token") ?? "";
+      const session = await getTvSession(env, pairingCode, token);
+      if (!session) return json({ error: "TV-sessionen saknas." }, 404);
+      if (!session.room_code) return json({ pairingCode, paired: false, view: null });
+      const response = await roomStub(env, session.room_code).fetch(
+        `https://case-room/tv?pairingCode=${encodeURIComponent(pairingCode)}&token=${encodeURIComponent(token)}&now=${encodeURIComponent(new Date().toISOString())}`,
+      );
+      const state = (await response.json()) as { paired: boolean; view: unknown; room?: never };
+      if (!state.paired) {
+        await setTvRoom(env, pairingCode, null);
+        return json({ pairingCode, paired: false, view: null });
+      }
+      await setTvRoom(env, pairingCode, session.room_code, new Date().toISOString());
+      if (state.room) await saveCodeFromRoom(env, state.room);
+      return json({ pairingCode, paired: true, view: state.view });
+    }
+
+    if (url.pathname === "/api/tv/audio" && request.method === "POST") {
+      const body = await readJson<{ pairingCode?: string; token?: string }>(request);
+      if (!body?.pairingCode || !body.token) return json({ error: "TV-session saknas." }, 400);
+      const session = await getTvSession(env, body.pairingCode, body.token);
+      if (!session) return json({ error: "TV-session saknas." }, 404);
+      await unlockTvSessionAudio(env, body.pairingCode);
+      if (session.room_code) {
+        await roomStub(env, session.room_code).fetch("https://case-room/tv-audio", { method: "POST" });
+      }
+      return json({ ok: true });
+    }
+
+    if (url.pathname === "/api/events" && request.method === "GET") {
+      const code = normalizeCode(url.searchParams.get("code") ?? "");
+      if (!code) return json({ error: "Fallkod saknas." }, 400);
+      const encoder = new TextEncoder();
+      let lastVersion = -1;
+      const stream = new ReadableStream({
+        async start(controller) {
+          const send = async () => {
+            const response = await roomStub(env, code).fetch("https://case-room/version");
+            const data = (await response.json()) as { version: number | null };
+            if (data.version == null || data.version === lastVersion) return;
+            lastVersion = data.version;
+            controller.enqueue(encoder.encode(`data: ${JSON.stringify({ version: data.version })}\n\n`));
+          };
+          await send();
+          const started = Date.now();
+          while (Date.now() - started < 25_000 && !request.signal.aborted) {
+            await new Promise((resolve) => setTimeout(resolve, 1000));
+            if (request.signal.aborted) break;
+            await send();
+          }
+          controller.close();
+        },
+      });
+      return new Response(stream, {
+        headers: {
+          "content-type": "text/event-stream",
+          "cache-control": "no-cache, no-transform",
+        },
+      });
+    }
+
+    return env.ASSETS.fetch(request);
+  },
+};

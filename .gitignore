@@ -1,5 +1,9 @@
 node_modules
 dist
+stora-mysterier/node_modules
+stora-mysterier/.next
+stora-mysterier/.pglite
+stora-mysterier/next-env.d.ts
 .DS_Store
 playwright-report
 test-results
