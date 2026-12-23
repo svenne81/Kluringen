@@ -30,7 +30,7 @@ export const grisslehamn: MysteryCase = {
       ],
       testimonyAudio: {
         url: "/audio/testimonies/ingrid.mp3",
-        durationHint: "0:52",
+        durationHint: "0:33",
         transcript:
           "Jag låste kontoret. Larmet gick tjugofyra, det kan ni se i loggen. Sen gick jag hem. Bokslutet tar tid, jag satt med det till tio. Erik sms:ade, jag svarade, och sen var det tyst. Nej. Jag mötte honom inte vid piren. Jag hörde ingenting. Hamnen var tom när jag gick.",
         voiceDirection:
@@ -55,7 +55,7 @@ export const grisslehamn: MysteryCase = {
       ],
       testimonyAudio: {
         url: "/audio/testimonies/mats.mp3",
-        durationHint: "0:49",
+        durationHint: "0:34",
         transcript:
           "Tidtabellen säger tjugoett femton. Vi lade ut. Överfarten tar två timmar, så jag var inte tillbaka förrän efter midnatt. Jag var ombord. Hela kvällen. Kaffe? Det där kvittot... pumpen krånglade. Jag gick i land en kort stund. Men jag rörde honom inte. Fråga vem som helst som såg oss lägga ut.",
         voiceDirection:
@@ -76,7 +76,7 @@ export const grisslehamn: MysteryCase = {
       claims: [{ id: "lena-vernissage", label: "Jag lämnade inte Norrtälje under vernissagen." }],
       testimonyAudio: {
         url: "/audio/testimonies/lena.mp3",
-        durationHint: "0:46",
+        durationHint: "0:27",
         transcript:
           "Vernissagen öppnade sju. Jag stod i galleriet till elva. Folk såg mig. Det finns kvitton, ni kan titta. Erik och jag var osams om tavlan, det ska jag inte hymla med. Men jag körde inte ut till Grisslehamn. Fyrtiofem minuter, det hinner man inte fram och tillbaka på en kväll som den.",
         voiceDirection:
@@ -97,7 +97,7 @@ export const grisslehamn: MysteryCase = {
       claims: [{ id: "oskar-varv", label: "Jag lämnade inte Väddö Varv & Marina under kvällen." }],
       testimonyAudio: {
         url: "/audio/testimonies/oskar.mp3",
-        durationHint: "0:44",
+        durationHint: "0:28",
         transcript:
           "Jag stämplade in tjugo och fyrtio i Älmsta. Kameran sitter i taket, ni kan titta själva. Jag var arg på Erik, ja. Han skrev om varvet. Men jag stod i verkstaden. En kvart till Grisslehamn, och jag syns på bild tjugoett fyrtiotvå. Jag hörde om det först på radion.",
         voiceDirection:
@@ -118,7 +118,7 @@ export const grisslehamn: MysteryCase = {
       claims: [{ id: "henrik-middag", label: "Jag lämnade inte middagen i Norrtälje före 22:30." }],
       testimonyAudio: {
         url: "/audio/testimonies/henrik.mp3",
-        durationHint: "0:50",
+        durationHint: "0:34",
         transcript:
           "Middagen började sju. Jag satt kvar. Kommunens kalender, placeringslistan, notan. Tjugoett fyrtioett betalade jag, det syns. Jag ville stoppa artikeln, det medger jag. Markfrågan är känslig. Men jag ville inte se honom död. Tjugoett fyrtiotvå var jag i Norrtälje. Fyrtiofem minuter till Grisslehamn, det vet ni.",
         voiceDirection:
@@ -258,11 +258,16 @@ export const grisslehamn: MysteryCase = {
       summary: "Fyra remsor från hamnkiosken. Varje mobil får sin del.",
       body:
         "Kvittot är rivet i fyra delar. Tillsammans visar remsorna att Mats Ek stod i kiosken 21:36 och köpte kaffe, eftersom färjan ännu inte hade gått.",
+      photo: {
+        src: "/photos/kvitto-sonderrivet.jpg",
+        alt: "Fyra sönderrivna kvittodelar i en papperskorg",
+        hiddenClues: [],
+      },
       fragments: [
-        { id: "kvitto-1", label: "Del 1", body: "GRISSLEHAMNS HAMNKIOSK\nKvitto nr 1842" },
-        { id: "kvitto-2", label: "Del 2", body: "Datum: 18 september\nTid: 21:36\nKassa: Grisslehamns färjeläge" },
-        { id: "kvitto-3", label: "Del 3", body: "Kund: Mats Ek\nVara: Kaffe, svart\nBelopp: 28 kr" },
-        { id: "kvitto-4", label: "Del 4", body: "Anteckning i marginalen:\n\"Fartyget ligger kvar. Pumpen. Inte ombord.\"" },
+        { id: "kvitto-1", label: "Del 1", body: "KAJENS KIÖSK\nGRISSLEHAMNS HAMNKIOSK\nKvitto nr 1842", photo: "/photos/kvitto-del-1.jpg" },
+        { id: "kvitto-2", label: "Del 2", body: "Datum: 18 september\nTid: 21:36\nKassa: Grisslehamns färjeläge", photo: "/photos/kvitto-del-2.jpg" },
+        { id: "kvitto-3", label: "Del 3", body: "Kund: Mats Ek\nVara: Kaffe, svart\nBelopp: 28 kr", photo: "/photos/kvitto-del-3.jpg" },
+        { id: "kvitto-4", label: "Del 4", body: "Anteckning i marginalen:\n\"Fartyget ligger kvar. Pumpen. Inte ombord.\"", photo: "/photos/kvitto-del-4.jpg" },
       ],
       table: {
         meta: ["Hamnkiosken", "Kvitto 1842"],

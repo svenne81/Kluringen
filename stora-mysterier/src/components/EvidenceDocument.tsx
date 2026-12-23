@@ -23,8 +23,8 @@ export function EvidenceDocument({
       </div>
       {item.fragmentBadge ? <p className="badge">{item.fragmentBadge}</p> : null}
       {item.diagram === "brygga" ? <PierDiagram /> : null}
-      {item.photo ? <PhotoInspector item={item} onFind={onFindClue} /> : null}
-      {item.exhibit === "receipt" ? <ReceiptExhibit item={item} /> : null}
+      {item.photo && item.exhibit !== "receipt" ? <PhotoInspector item={item} onFind={onFindClue} /> : null}
+      {item.exhibit === "receipt" ? <ReceiptExhibit item={item} onFindClue={onFindClue} /> : null}
       {item.labPending ? <p className="lab-pending">{item.labPending}</p> : null}
       {item.requestableFindingId && onRequestLab ? (
         <button type="button" onClick={() => onRequestLab(item.requestableFindingId!)}>Begär labbanalys</button>

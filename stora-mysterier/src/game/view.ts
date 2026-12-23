@@ -12,7 +12,7 @@ export interface EvidenceView {
   body: string | null;
   split: boolean;
   fragmentBadge: string | null;
-  fragments: { id: string; label: string; body: string; index: number; total: number }[];
+  fragments: { id: string; label: string; body: string; photo: string | null; index: number; total: number }[];
   audioSrc: string | null;
   audioCaption: string | null;
   diagram: CaseEvidence["diagram"] | null;
@@ -244,6 +244,7 @@ function viewEvidence(
       id: fragment.id,
       label: fragment.label,
       body: fragment.body,
+      photo: fragment.photo ?? null,
       index: index + 1,
       total: fragments.length,
     })),
@@ -256,7 +257,7 @@ function viewEvidence(
     stamp: item.stamp ?? null,
     source: item.source ?? null,
     exhibit: item.exhibit ?? null,
-    photo: item.photo ?? null,
+    photo: revealBody ? item.photo ?? null : null,
     labPending:
       item.lab && !room.unlockedEvidenceIds.includes(item.lab.resultEvidenceId) ? item.lab.pendingText : null,
     requestableFindingId: item.lab?.requestableFindingId ?? null,

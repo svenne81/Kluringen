@@ -26,6 +26,7 @@ export interface CaseFragment {
   id: string;
   label: string;
   body: string;
+  photo?: string;
 }
 
 export interface SmsMessage {
