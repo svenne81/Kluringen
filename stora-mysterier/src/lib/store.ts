@@ -73,6 +73,12 @@ export async function ensureSeeded(now = new Date()): Promise<void> {
 
 export async function createTestCode(now = new Date()): Promise<CaseCodeRecord> {
   await ensureSeeded(now);
+  const open = await sql<{ count: string }>(
+    "select count(*)::text as count from case_codes where status = 'unused' and code like 'TEST-%'",
+  );
+  if (Number(open[0]?.count ?? 0) >= 200) {
+    throw new Error("För många oanvända testkoder. Använd en befintlig kod först.");
+  }
   for (let attempt = 0; attempt < 8; attempt += 1) {
     const code = newTestCode();
     const existing = await sql<CodeRow>("select code from case_codes where code = $1", [code]);
