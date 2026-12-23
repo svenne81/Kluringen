@@ -1,9 +1,53 @@
-import { defineConfig } from "vite";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
+
+const root = dirname(fileURLToPath(import.meta.url));
+
+const INFO_PAGES = [
+  {
+    dir: "om-oss",
+    title: "Om oss – Veckans Fall",
+    canonical: "https://veckansfall.se/om-oss",
+  },
+  {
+    dir: "kontakta-oss",
+    title: "Kontakta oss – Veckans Fall",
+    canonical: "https://veckansfall.se/kontakta-oss",
+  },
+] as const;
+
+function githubPagesInfoPages(): Plugin {
+  return {
+    name: "github-pages-info-pages",
+    closeBundle() {
+      const dist = resolve(root, "dist");
+      const source = readFileSync(resolve(dist, "index.html"), "utf8");
+      for (const page of INFO_PAGES) {
+        const targetDir = resolve(dist, page.dir);
+        mkdirSync(targetDir, { recursive: true });
+        const html = source
+          .replace(/\b(href|src)="\.\//g, '$1="../')
+          .replace(/<title>[^<]*<\/title>/, `<title>${page.title}</title>`)
+          .replace(
+            '<link rel="canonical" href="https://veckansfall.se/" />',
+            `<link rel="canonical" href="${page.canonical}" />`,
+          )
+          .replace(
+            '<meta property="og:url" content="https://veckansfall.se/" />',
+            `<meta property="og:url" content="${page.canonical}" />`,
+          );
+        writeFileSync(resolve(targetDir, "index.html"), html);
+      }
+    },
+  };
+}
 
 export default defineConfig({
   base: "./",
-  plugins: [react()],
+  plugins: [react(), githubPagesInfoPages()],
   server: { host: "127.0.0.1", port: 5173, strictPort: true },
   preview: { host: "127.0.0.1", port: 4173, strictPort: true },
 });

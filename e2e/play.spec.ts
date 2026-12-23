@@ -179,11 +179,18 @@ test("vanligt besök visar ingen lägesväxlare och följer kalendern", async ({
   await expect(page.getByTestId("archive")).not.toContainText("Testläge");
   await expect(page.getByTestId("archive")).toContainText("Kommande veckor öppnas på måndagen");
 
+  await expect(page.getByTestId("nav-about")).toBeVisible();
+  await expect(page.getByTestId("nav-contact")).toBeVisible();
+  await expect(page.getByTestId("about-link")).toBeVisible();
+  await expect(page.getByTestId("contact-link")).toBeVisible();
+  await expect(page.getByTestId("archive")).toBeVisible();
+
   await page.getByTestId("privacy-link").click();
   await expect(page.getByTestId("privacy-view")).toContainText("localStorage");
   await expect(page.getByTestId("privacy-view")).toContainText("AdSense");
   await expect(page.getByTestId("privacy-view")).toContainText("Google Analytics 4");
   await expect(page.getByTestId("privacy-view")).toContainText("Cookieinställningar");
+  await expect(page.getByTestId("privacy-view")).toContainText("info@veckansfall.se");
   await page.getByRole("button", { name: "Till spelet" }).click();
 
   await page.setViewportSize({ width: 320, height: 700 });
@@ -473,6 +480,43 @@ test("cookie-bannern visas första besöket, går att välja och öppnas igen fr
   await expect(page.getByTestId("cookie-banner")).toHaveCount(0);
   await page.getByTestId("cookie-settings").click();
   await expect(page.getByTestId("cookie-banner")).toBeVisible();
+  await page.setViewportSize({ width: 320, height: 700 });
+  await noHorizontalScroll(page);
+});
+
+test("om oss och kontakta oss syns från startsidan och går att öppna direkt", async ({ page }) => {
+  await page.goto("/");
+  await dismissIntro(page);
+  await expect(page.getByRole("navigation", { name: "Webbplats" })).toBeVisible();
+  await page.getByTestId("nav-about").click();
+  await expect(page).toHaveURL(/\/om-oss\/?$/);
+  await expect(page.getByTestId("about-view")).toContainText("oberoende projekt");
+  await expect(page.getByTestId("about-view")).toContainText("varje vecka");
+  await expect(page.getByTestId("about-view")).toContainText("arkivet");
+  await expect(page.getByTestId("about-view")).not.toContainText("Vanliga frågor");
+  await noHorizontalScroll(page);
+
+  await page.getByTestId("about-contact-link").click();
+  await expect(page).toHaveURL(/\/kontakta-oss\/?$/);
+  await expect(page.getByTestId("contact-view")).toContainText("tips, frågor");
+  await expect(page.getByTestId("contact-email")).toHaveAttribute("href", "mailto:info@veckansfall.se");
+  await expect(page.getByTestId("contact-email")).toHaveText("info@veckansfall.se");
+  await noHorizontalScroll(page);
+
+  await page.getByRole("button", { name: "Till spelet" }).click();
+  await expect(page).toHaveURL(/\/(\?.*)?$/);
+  await expect(page.getByTestId("archive")).toBeVisible();
+
+  await page.goto("/om-oss");
+  await expect(page.getByTestId("about-view")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Om oss" })).toBeVisible();
+
+  await page.goto("/kontakta-oss");
+  await expect(page.getByTestId("contact-view")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Kontakta oss" })).toBeVisible();
+  await page.getByTestId("contact-link").click();
+  await expect(page.getByTestId("contact-view")).toBeVisible();
+
   await page.setViewportSize({ width: 320, height: 700 });
   await noHorizontalScroll(page);
 });

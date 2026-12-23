@@ -1,4 +1,14 @@
-export function PrivacyView({ onBack }: { onBack: () => void }) {
+import type { MouseEvent } from "react";
+import { CONTACT_EMAIL, CONTACT_PATH } from "../config/site";
+import { hrefForPath } from "../lib/routes";
+
+export function PrivacyView({ onBack, onContact }: { onBack: () => void; onContact: () => void }) {
+  function openContact(event: MouseEvent<HTMLAnchorElement>) {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    onContact();
+  }
+
   return (
     <article className="puzzle privacy" data-testid="privacy-view">
       <button type="button" className="back" onClick={onBack}>
@@ -39,7 +49,17 @@ export function PrivacyView({ onBack }: { onBack: () => void }) {
         Nextory eller Live it. Om du klickar lämnar du Veckans Fall. De tjänsterna har egna integritetsvillkor.
       </p>
       <h3>Kontakt</h3>
-      <p>Frågor om integritet kan ställas via den kontaktväg som anges på veckansfall.se.</p>
+      <p>
+        Frågor om integritet kan ställas till{" "}
+        <a className="contact-email" href={`mailto:${CONTACT_EMAIL}`}>
+          {CONTACT_EMAIL}
+        </a>{" "}
+        eller via{" "}
+        <a className="inline-link" href={hrefForPath(CONTACT_PATH)} onClick={openContact}>
+          Kontakta oss
+        </a>
+        .
+      </p>
     </article>
   );
 }
