@@ -1,18 +1,26 @@
 export type EvidenceKind =
   | "rapport"
   | "obduktion"
+  | "rattslakare"
+  | "brottsplats"
   | "kvitto"
   | "sms"
   | "karta"
   | "tidtabell"
   | "foto"
+  | "cctv"
   | "ljud"
   | "anteckning"
   | "logg"
   | "bank"
   | "vittne"
   | "brev"
-  | "register";
+  | "register"
+  | "lab"
+  | "exhibit"
+  | "urklipp";
+
+export type ExhibitStyle = "receipt" | "note" | "document" | "object";
 
 export interface CaseFragment {
   id: string;
@@ -32,6 +40,28 @@ export interface EvidenceTable {
   meta?: string[];
 }
 
+export interface HiddenClue {
+  id: string;
+  label: string;
+  x: number;
+  y: number;
+  radius: number;
+}
+
+export interface PhotoExhibit {
+  src: string;
+  alt: string;
+  hiddenClues: HiddenClue[];
+}
+
+export interface LabSpec {
+  pendingText: string;
+  resultEvidenceId: string;
+  unlockAfterClues: number;
+  requestableFindingId?: string;
+  coldTrail?: boolean;
+}
+
 export interface CaseEvidence {
   id: string;
   title: string;
@@ -47,6 +77,10 @@ export interface CaseEvidence {
   table?: EvidenceTable;
   stamp?: string;
   source?: string;
+  exhibit?: ExhibitStyle;
+  photo?: PhotoExhibit;
+  lab?: LabSpec;
+  transcript?: string;
 }
 
 export interface AlibiClaim {
@@ -101,6 +135,13 @@ export interface CaseTimelineEvent {
   unlockedBy: { type: "evidence" | "testimony" | "stage"; id: string };
 }
 
+export interface RequirementPath {
+  testimonyIds?: string[];
+  evidenceIds?: string[];
+  anyEvidenceIds?: string[];
+  minUnlockedEvidence?: number;
+}
+
 export interface DeductionStage {
   id: string;
   number: number;
@@ -111,6 +152,7 @@ export interface DeductionStage {
   answers: string[];
   requiresTestimonyIds: string[];
   requiresEvidenceIds: string[];
+  paths?: RequirementPath[];
   hints: string[];
   success: string;
 }
@@ -123,6 +165,7 @@ export interface AccusationStage {
   prompt: string;
   requiresTestimonyIds: string[];
   requiresEvidenceIds: string[];
+  paths?: RequirementPath[];
   hints: string[];
   success: string;
 }
@@ -132,6 +175,15 @@ export type CaseStage = DeductionStage | AccusationStage;
 export interface AccusationOption {
   id: string;
   label: string;
+}
+
+export interface ProsecutionKey {
+  culprit: string[];
+  motive: string[];
+  weapon: string[];
+  scene: string[];
+  window: string[];
+  evidenceIds: string[];
 }
 
 export interface CaseSolution {
@@ -146,6 +198,7 @@ export interface CaseSolution {
   reveal: string[];
   motives: AccusationOption[];
   decisiveOptions: AccusationOption[];
+  prosecution: ProsecutionKey;
 }
 
 export interface MysteryCase {

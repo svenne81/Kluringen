@@ -1,12 +1,18 @@
+import { PhotoInspector } from "@/components/PhotoInspector";
 import { PierDiagram } from "@/components/PierDiagram";
+import { ReceiptExhibit } from "@/components/ReceiptExhibit";
 import type { EvidenceView } from "@/game/view";
 
 export function EvidenceDocument({
   item,
   compact = false,
+  onFindClue,
+  onRequestLab,
 }: {
   item: EvidenceView;
   compact?: boolean;
+  onFindClue?: (clueId: string) => void;
+  onRequestLab?: (findingId: string) => void;
 }) {
   const erikSide = (sender: string) => sender.toLowerCase().includes("erik");
   return (
@@ -17,9 +23,15 @@ export function EvidenceDocument({
       </div>
       {item.fragmentBadge ? <p className="badge">{item.fragmentBadge}</p> : null}
       {item.diagram === "brygga" ? <PierDiagram /> : null}
-      {item.fragments.length > 0
+      {item.photo ? <PhotoInspector item={item} onFind={onFindClue} /> : null}
+      {item.exhibit === "receipt" ? <ReceiptExhibit item={item} /> : null}
+      {item.labPending ? <p className="lab-pending">{item.labPending}</p> : null}
+      {item.requestableFindingId && onRequestLab ? (
+        <button type="button" onClick={() => onRequestLab(item.requestableFindingId!)}>Begär labbanalys</button>
+      ) : null}
+      {item.exhibit !== "receipt" && item.fragments.length > 0
         ? item.fragments.map((fragment) => (
-            <pre className="fragment" key={fragment.id}>
+            <pre className={`fragment exhibit-${item.exhibit ?? "document"}`} key={fragment.id}>
               {fragment.body}
             </pre>
           ))
@@ -61,8 +73,16 @@ export function EvidenceDocument({
           </table>
         </div>
       ) : null}
-      {item.body && !item.smsThread ? <p className="body">{item.body}</p> : null}
+      {item.body && !item.smsThread && item.exhibit !== "receipt" ? (
+        <p className={`body exhibit-${item.exhibit ?? "plain"}`}>{item.body}</p>
+      ) : null}
       {!item.body && !item.smsThread && item.fragments.length === 0 ? <p>{item.summary}</p> : null}
+      {item.audioSrc ? (
+        <div className="audio">
+          <audio controls src={item.audioSrc} />
+          {item.audioCaption ? <p className="fine">{item.audioCaption}</p> : null}
+        </div>
+      ) : null}
     </div>
   );
 }

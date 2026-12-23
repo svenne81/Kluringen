@@ -226,6 +226,13 @@ export function TvApp() {
           <p className="kicker">Facit</p>
           <h2>{view.solution.culpritName}</h2>
           <p>{view.solution.summary}</p>
+          {view.prosecutionReport ? (
+            <>
+              <p>Åtalet höll {view.prosecutionReport.score} av {view.prosecutionReport.max}.</p>
+              <p>Funna dolda ledtrådar: {view.prosecutionReport.foundClues.join(", ") || "inga"}</p>
+              <p>Missade: {view.prosecutionReport.missedClues.join(", ") || "inga"}</p>
+            </>
+          ) : null}
         </section>
       ) : null}
 

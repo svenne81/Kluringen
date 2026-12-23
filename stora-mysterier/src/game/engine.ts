@@ -35,6 +35,9 @@ export function hydrateRoom(room: RoomState): RoomState {
     suspectCooldowns: room.suspectCooldowns ?? {},
     suspectNotes: room.suspectNotes ?? {},
     lastAccusation: room.lastAccusation ?? null,
+    foundHiddenClueIds: room.foundHiddenClueIds ?? [],
+    labRequests: room.labRequests ?? [],
+    lastProsecution: room.lastProsecution ?? null,
     tv: { ...room.tv, lastSeenAt: room.tv.lastSeenAt ?? null },
   };
 }
@@ -83,6 +86,9 @@ export function createLobbyRoom(input: {
     suspectCooldowns: {},
     suspectNotes: {},
     lastAccusation: null,
+    foundHiddenClueIds: [],
+    labRequests: [],
+    lastProsecution: null,
   };
 }
 
@@ -222,6 +228,9 @@ export type RoomAction =
   | { type: "confront"; suspectId: string; claimId: string; evidenceIds: string[] }
   | { type: "solveCheckpoint"; stageId: string; answer: string }
   | { type: "accuse"; culpritId: string; motiveId: string; decisiveId: string }
+  | { type: "prosecute"; culprit: string; motive: string; weapon: string; scene: string; window: string; evidenceIds: string[] }
+  | { type: "markHiddenClue"; evidenceId: string; clueId: string }
+  | { type: "requestLab"; findingId: string }
   | { type: "hint"; stageId: string }
   | { type: "note"; suspectId: string; text: string }
   | { type: "reveal" }
@@ -333,6 +342,15 @@ export function applyAction(
   }
   if (action.type === "accuse") {
     return accuse(current, action.culpritId, action.motiveId, action.decisiveId, now);
+  }
+  if (action.type === "prosecute") {
+    return prosecute(current, action, now);
+  }
+  if (action.type === "markHiddenClue") {
+    return markHiddenClue(current, action.evidenceId, action.clueId);
+  }
+  if (action.type === "requestLab") {
+    return requestLab(current, action.findingId);
   }
   if (action.type === "hint") {
     return useHint(current, action.stageId);
@@ -524,10 +542,36 @@ function currentStage(mystery: MysteryCase, room: RoomState): CaseStage | null {
   return mystery.stages.find((stage) => !room.completedStageIds.includes(stage.id)) ?? null;
 }
 
+function pathSatisfied(room: RoomState, path: { testimonyIds?: string[]; evidenceIds?: string[]; anyEvidenceIds?: string[]; minUnlockedEvidence?: number }): boolean {
+  if ((path.testimonyIds ?? []).some((id) => !room.unlockedTestimonyIds.includes(id))) return false;
+  if ((path.evidenceIds ?? []).some((id) => !room.unlockedEvidenceIds.includes(id))) return false;
+  if (path.anyEvidenceIds?.length && !path.anyEvidenceIds.some((id) => room.unlockedEvidenceIds.includes(id))) return false;
+  if ((path.minUnlockedEvidence ?? 0) > room.unlockedEvidenceIds.length) return false;
+  return true;
+}
+
 function missingRequirements(room: RoomState, stage: CaseStage): boolean {
+  if (stage.paths?.length) return !stage.paths.some((path) => pathSatisfied(room, path));
   const missingTestimony = stage.requiresTestimonyIds.filter((id) => !room.unlockedTestimonyIds.includes(id));
   const missingEvidence = stage.requiresEvidenceIds.filter((id) => !room.unlockedEvidenceIds.includes(id));
   return missingTestimony.length > 0 || missingEvidence.length > 0;
+}
+
+function maybeAdvanceLabs(room: RoomState): RoomState {
+  const mystery = getCase(room.caseId);
+  const count = room.unlockedEvidenceIds.length + room.foundHiddenClueIds.length;
+  let unlocked = [...room.unlockedEvidenceIds];
+  const requests = room.labRequests.map((request) => {
+    const spec = mystery.evidence.find((item) => item.lab?.requestableFindingId === request.findingId)?.lab;
+    const ready = request.ready || count >= request.requestedAtCount + 3;
+    if (ready && spec) unlocked = unique([...unlocked, spec.resultEvidenceId]);
+    return { ...request, ready };
+  });
+  for (const item of mystery.evidence) {
+    if (!item.lab || item.lab.requestableFindingId) continue;
+    if (count >= item.lab.unlockAfterClues) unlocked = unique([...unlocked, item.lab.resultEvidenceId, item.id]);
+  }
+  return { ...room, unlockedEvidenceIds: unlocked, labRequests: requests };
 }
 
 function unlockAfterStage(room: RoomState, mystery: MysteryCase, stage: CaseStage, now: Date): RoomState {
@@ -548,14 +592,14 @@ function unlockAfterStage(room: RoomState, mystery: MysteryCase, stage: CaseStag
       .map((event) => event.id),
   ]);
   const solved = stage.kind === "accusation";
-  return bump({
+  return maybeAdvanceLabs(bump({
     ...room,
     completedStageIds: completed,
     unlockedEvidenceIds: unlockedEvidence,
     timelineEventIds: solved ? unique([...timeline, "t-losning"]) : timeline,
     status: solved ? "solved" : room.status,
     solvedAt: solved ? now.toISOString() : room.solvedAt,
-  });
+  }));
 }
 
 function solveCheckpoint(
@@ -578,7 +622,101 @@ function solveCheckpoint(
       message: "Det stämmer inte. Läs bevisen en gång till eller ta en ledtråd.",
     };
   }
-  return { room: unlockAfterStage(room, mystery, stage, now), message: stage.success };
+  return { room: maybeAdvanceLabs(unlockAfterStage(room, mystery, stage, now)), message: stage.success };
+}
+
+function markHiddenClue(
+  room: RoomState,
+  evidenceId: string,
+  clueId: string,
+): { room: RoomState; message?: string } | { error: GameError } {
+  const mystery = getCase(room.caseId);
+  const evidence = mystery.evidence.find((item) => item.id === evidenceId);
+  const clue = evidence?.photo?.hiddenClues.find((item) => item.id === clueId);
+  if (!evidence || !clue || !room.unlockedEvidenceIds.includes(evidenceId)) {
+    return { error: fail("clue", "Det fyndet syns inte i materialet.") };
+  }
+  if (room.foundHiddenClueIds.includes(clueId)) {
+    return { room, message: "Ni har redan noterat det fyndet." };
+  }
+  return {
+    room: maybeAdvanceLabs(bump({ ...room, foundHiddenClueIds: [...room.foundHiddenClueIds, clueId] })),
+    message: `Antecknat: ${clue.label}`,
+  };
+}
+
+function requestLab(
+  room: RoomState,
+  findingId: string,
+): { room: RoomState; message?: string } | { error: GameError } {
+  const mystery = getCase(room.caseId);
+  const item = mystery.evidence.find((entry) => entry.lab?.requestableFindingId === findingId);
+  if (!item?.lab) return { error: fail("lab", "Det fyndet går inte att skicka till labbet.") };
+  if (room.labRequests.some((request) => request.findingId === findingId)) {
+    return { room, message: "Labbet har redan fått den begäran." };
+  }
+  const next = maybeAdvanceLabs(
+    bump({
+      ...room,
+      labRequests: [
+        ...room.labRequests,
+        {
+          findingId,
+          requestedAtCount: room.unlockedEvidenceIds.length + room.foundHiddenClueIds.length,
+          ready: false,
+        },
+      ],
+    }),
+  );
+  return { room: next, message: "Labbet har tagit emot fyndet. Svaret kommer när utredningen gått vidare." };
+}
+
+function answersLoose(raw: string, accepted: string[]): boolean {
+  if (answersMatch(raw, accepted)) return true;
+  const got = raw.trim().toLowerCase();
+  return accepted.some((answer) => got.includes(answer.toLowerCase()) || answer.toLowerCase().includes(got));
+}
+
+function prosecute(
+  room: RoomState,
+  pick: { culprit: string; motive: string; weapon: string; scene: string; window: string; evidenceIds: string[] },
+  now: Date,
+): { room: RoomState; message?: string } | { error: GameError } {
+  const mystery = getCase(room.caseId);
+  const stage = currentStage(mystery, room);
+  if (!stage || stage.kind !== "accusation") {
+    return { error: fail("stage", "Åtalet är inte öppet än.") };
+  }
+  if (missingRequirements(room, stage)) {
+    return { error: fail("locked", "Ni behöver mer av materialet innan åtalet kan läggas fram.") };
+  }
+  const key = mystery.solution.prosecution;
+  const hits = [
+    answersLoose(pick.culprit, key.culprit),
+    answersLoose(pick.motive, key.motive),
+    answersLoose(pick.weapon, key.weapon),
+    answersLoose(pick.scene, key.scene),
+    answersLoose(pick.window, key.window),
+    pick.evidenceIds.filter((id) => key.evidenceIds.includes(id)).length >= 2,
+  ];
+  const score = hits.filter(Boolean).length;
+  if (score < 5) {
+    return {
+      room: bump({
+        ...room,
+        credibility: dropCredibility(room, 12),
+        lastProsecution: pick,
+      }),
+      message: `Åtalet håller inte än. ${score} av 6 punkter står sig. Gå tillbaka till fynden.`,
+    };
+  }
+  return {
+    room: {
+      ...unlockAfterStage(room, mystery, stage, now),
+      lastProsecution: pick,
+    },
+    message: stage.success,
+  };
 }
 
 function accuse(

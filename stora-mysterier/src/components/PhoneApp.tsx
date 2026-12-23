@@ -34,6 +34,14 @@ export function PhoneApp() {
   const [culpritId, setCulpritId] = useState("ingrid");
   const [motiveId, setMotiveId] = useState("ingrid-b14");
   const [decisiveId, setDecisiveId] = useState("pir-2142");
+  const [atal, setAtal] = useState({
+    culprit: "",
+    motive: "",
+    weapon: "",
+    scene: "",
+    window: "",
+    evidenceIds: [] as string[],
+  });
   const [confirmReveal, setConfirmReveal] = useState(false);
   const [hostMenu, setHostMenu] = useState(false);
   const [tvFormOpen, setTvFormOpen] = useState(false);
@@ -382,6 +390,14 @@ export function PhoneApp() {
           <ul>
             {view.solution.reveal.map((line) => <li key={line}>{line}</li>)}
           </ul>
+          {view.prosecutionReport ? (
+            <>
+              <h3>Åtalet höll {view.prosecutionReport.score} av {view.prosecutionReport.max}</h3>
+              <ul>{view.prosecutionReport.lines.map((line) => <li key={line}>{line}</li>)}</ul>
+              <p><strong>Funna dolda ledtrådar:</strong> {view.prosecutionReport.foundClues.join(", ") || "inga"}</p>
+              <p><strong>Missade dolda ledtrådar:</strong> {view.prosecutionReport.missedClues.join(", ") || "inga"}</p>
+            </>
+          ) : null}
         </section>
         <p className="fine">Koden kan inte startas om som ett nytt fall.</p>
         <p className="fine disclaimer">{view.disclaimer}</p>
@@ -422,7 +438,11 @@ export function PhoneApp() {
               <p className="kicker">{item.kind}</p>
               <h2>{item.title}</h2>
               <p>{item.summary}</p>
-              <EvidenceDocument item={item} />
+              <EvidenceDocument
+                item={item}
+                onFindClue={(clueId) => void act({ type: "markHiddenClue", evidenceId: item.id, clueId })}
+                onRequestLab={(findingId) => void act({ type: "requestLab", findingId })}
+              />
               {item.audioSrc ? (
                 <div className="audio">
                   <audio ref={audioRef} controls src={item.audioSrc} />
@@ -542,28 +562,33 @@ export function PhoneApp() {
                   </button>
                 </>
               ) : null}
-              {stage.open && stage.kind === "accusation" && view.accusation ? (
+              {stage.open && stage.kind === "accusation" ? (
                 <>
-                  <label>
-                    Mördare
-                    <select value={culpritId} onChange={(event) => setCulpritId(event.target.value)}>
-                      {view.accusation.suspects.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
-                    </select>
-                  </label>
-                  <label>
-                    Motiv
-                    <select value={motiveId} onChange={(event) => setMotiveId(event.target.value)}>
-                      {view.accusation.motives.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
-                    </select>
-                  </label>
-                  <label>
-                    Avgörande bevis / händelseförlopp
-                    <select value={decisiveId} onChange={(event) => setDecisiveId(event.target.value)}>
-                      {view.accusation.decisiveOptions.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
-                    </select>
-                  </label>
-                  <button className="primary" onClick={() => void act({ type: "accuse", culpritId, motiveId, decisiveId })}>
-                    Lämna anklagelsen
+                  <label>Gärningsperson<input value={atal.culprit} onChange={(event) => setAtal({ ...atal, culprit: event.target.value })} /></label>
+                  <label>Motiv<input value={atal.motive} onChange={(event) => setAtal({ ...atal, motive: event.target.value })} /></label>
+                  <label>Vapen eller tillvägagångssätt<input value={atal.weapon} onChange={(event) => setAtal({ ...atal, weapon: event.target.value })} /></label>
+                  <label>Verklig brottsplats<input value={atal.scene} onChange={(event) => setAtal({ ...atal, scene: event.target.value })} /></label>
+                  <label>Tidsfönster<input value={atal.window} onChange={(event) => setAtal({ ...atal, window: event.target.value })} /></label>
+                  <p className="fine">Välj minst två bevis som ni menar håller i åtalet.</p>
+                  {view.evidence.map((item) => (
+                    <label key={item.id} className="check">
+                      <input
+                        type="checkbox"
+                        checked={atal.evidenceIds.includes(item.id)}
+                        onChange={(event) =>
+                          setAtal({
+                            ...atal,
+                            evidenceIds: event.target.checked
+                              ? [...atal.evidenceIds, item.id]
+                              : atal.evidenceIds.filter((id) => id !== item.id),
+                          })
+                        }
+                      />
+                      {item.title}
+                    </label>
+                  ))}
+                  <button className="primary" onClick={() => void act({ type: "prosecute", ...atal })}>
+                    Lägg fram åtalet
                   </button>
                 </>
               ) : null}

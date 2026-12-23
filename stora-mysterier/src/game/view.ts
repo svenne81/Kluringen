@@ -21,6 +21,11 @@ export interface EvidenceView {
   table: CaseEvidence["table"] | null;
   stamp: string | null;
   source: string | null;
+  exhibit: CaseEvidence["exhibit"] | null;
+  photo: CaseEvidence["photo"] | null;
+  labPending: string | null;
+  requestableFindingId: string | null;
+  foundClueIds: string[];
 }
 
 export interface RoomView {
@@ -66,6 +71,16 @@ export interface RoomView {
   }[];
   lastInterrogation: RoomState["lastInterrogation"];
   lastAccusation: RoomState["lastAccusation"];
+  lastProsecution: RoomState["lastProsecution"];
+  foundHiddenClueIds: string[];
+  labRequests: RoomState["labRequests"];
+  prosecutionReport: null | {
+    score: number;
+    max: number;
+    lines: string[];
+    foundClues: string[];
+    missedClues: string[];
+  };
   accusation: null | {
     suspects: { id: string; label: string }[];
     motives: { id: string; label: string }[];
@@ -154,6 +169,10 @@ export function buildView(roomInput: RoomState, viewer: Viewer, now: Date): Room
     })),
     lastInterrogation: room.lastInterrogation,
     lastAccusation: room.lastAccusation,
+    lastProsecution: room.lastProsecution,
+    foundHiddenClueIds: room.foundHiddenClueIds,
+    labRequests: room.labRequests,
+    prosecutionReport: consumed ? buildProsecutionReport(mystery, room) : null,
     accusation: accusationOpen
       ? {
           suspects: mystery.suspects.map((suspect) => ({ id: suspect.id, label: suspect.name })),
@@ -236,5 +255,43 @@ function viewEvidence(
     table: revealBody ? item.table ?? null : null,
     stamp: item.stamp ?? null,
     source: item.source ?? null,
+    exhibit: item.exhibit ?? null,
+    photo: item.photo ?? null,
+    labPending:
+      item.lab && !room.unlockedEvidenceIds.includes(item.lab.resultEvidenceId) ? item.lab.pendingText : null,
+    requestableFindingId: item.lab?.requestableFindingId ?? null,
+    foundClueIds: room.foundHiddenClueIds,
+  };
+}
+
+function buildProsecutionReport(mystery: MysteryCase, room: RoomState) {
+  const pick = room.lastProsecution;
+  const key = mystery.solution.prosecution;
+  const allClues = mystery.evidence.flatMap((item) => item.photo?.hiddenClues ?? []);
+  const found = allClues.filter((clue) => room.foundHiddenClueIds.includes(clue.id)).map((clue) => clue.label);
+  const missed = allClues.filter((clue) => !room.foundHiddenClueIds.includes(clue.id)).map((clue) => clue.label);
+  if (!pick) {
+    return {
+      score: 0,
+      max: 6,
+      lines: ["Åtalet lades inte fram i sin helhet. Facit visar ändå vad som hade burit."],
+      foundClues: found,
+      missedClues: missed,
+    };
+  }
+  const checks = [
+    ["Gärningsperson", key.culprit.some((value) => pick.culprit.toLowerCase().includes(value))],
+    ["Motiv", key.motive.some((value) => pick.motive.toLowerCase().includes(value))],
+    ["Vapen eller tillvägagångssätt", key.weapon.some((value) => pick.weapon.toLowerCase().includes(value))],
+    ["Brottsplats", key.scene.some((value) => pick.scene.toLowerCase().includes(value))],
+    ["Tidsfönster", key.window.some((value) => pick.window.toLowerCase().includes(value.replace(":", "")) || pick.window.includes(value))],
+    ["Bärande bevis", pick.evidenceIds.filter((id) => key.evidenceIds.includes(id)).length >= 2],
+  ] as const;
+  return {
+    score: checks.filter((item) => item[1]).length,
+    max: 6,
+    lines: checks.map(([label, ok]) => `${label}: ${ok ? "håller" : "brister"}`),
+    foundClues: found,
+    missedClues: missed,
   };
 }

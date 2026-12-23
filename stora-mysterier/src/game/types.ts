@@ -39,6 +39,21 @@ export interface AccusationPick {
   decisiveId: string;
 }
 
+export interface ProsecutionPick {
+  culprit: string;
+  motive: string;
+  weapon: string;
+  scene: string;
+  window: string;
+  evidenceIds: string[];
+}
+
+export interface LabRequest {
+  findingId: string;
+  requestedAtCount: number;
+  ready: boolean;
+}
+
 export interface RoomState {
   id: string;
   code: string;
@@ -72,6 +87,9 @@ export interface RoomState {
   suspectCooldowns: Record<string, string>;
   suspectNotes: Record<string, SuspectNote>;
   lastAccusation: AccusationPick | null;
+  foundHiddenClueIds: string[];
+  labRequests: LabRequest[];
+  lastProsecution: ProsecutionPick | null;
 }
 
 export interface CaseCodeRecord {

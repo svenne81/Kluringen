@@ -124,13 +124,22 @@ test("targeted confrontations, typed checkpoints and accusation solve the case",
   const solved = await act({
     code: created.code,
     token: host.token,
-    action: { type: "accuse", culpritId: "ingrid", motiveId: "ingrid-b14", decisiveId: "pir-2142" },
+    action: {
+      type: "prosecute",
+      culprit: "Ingrid Holm",
+      motive: "18500 och B-14",
+      weapon: "mässingskrok",
+      scene: "södra piren",
+      window: "21:42",
+      evidenceIds: ["telefonlista", "larmlogg", "rattslakare"],
+    },
     now: later,
   });
   assert.ok(!("error" in solved));
   if ("error" in solved) return;
   assert.equal(solved.view.status, "solved");
   assert.equal(solved.view.solution?.culpritName, "Ingrid Holm");
+  assert.ok((solved.view.prosecutionReport?.score ?? 0) >= 5);
 });
 
 test("suspect notes persist on the room view", async () => {
