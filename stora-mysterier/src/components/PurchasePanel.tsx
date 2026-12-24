@@ -126,8 +126,8 @@ export function PurchasePanel() {
         <div className="coming-soon-box" role="status">
           <strong>Direktköp öppnar snart</strong>
           <p>
-            Betalning via Stripe håller på att kopplas in. Under tiden kan du spela med en befintlig spelkod
-            eller skapa en gratis testkod i aktmappen ovan.
+            Betalning via Stripe håller på att kopplas in. Har du redan en spelkod eller ett presentkort anger du
+            koden i aktmappen ovan.
           </p>
         </div>
       ) : (

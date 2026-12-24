@@ -1,6 +1,7 @@
 import { normalizeCode } from "../game/engine";
 import type { RoomAction } from "../game/engine";
 import { handleAdminRequest } from "../server/admin";
+import { handlePublicTestCodeRequest } from "../server/public-codes";
 import {
   getCatalogResponse,
   handleCheckoutStatus,
@@ -13,7 +14,6 @@ import {
 import { CaseRoom } from "./case-room";
 import {
   createD1CheckoutStore,
-  createTestCode,
   createTvSession,
   getCode,
   getTvSession,
@@ -176,14 +176,9 @@ export default {
       });
     }
 
-    if (url.pathname === "/api/codes" && request.method === "POST") {
-      try {
-        const created = await createTestCode(env);
-        return json({ code: created.code, status: created.status });
-      } catch (error) {
-        const message = error instanceof Error ? error.message : "Kunde inte skapa testkod.";
-        return json({ error: message }, 429);
-      }
+    // Publik skapning av gratis testkoder är avstängd. Koder skapas endast via /api/admin/codes (ADMIN_TOKEN).
+    if (url.pathname === "/api/codes") {
+      return handlePublicTestCodeRequest();
     }
 
     if (url.pathname === "/api/preview" && request.method === "GET") {

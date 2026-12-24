@@ -162,7 +162,7 @@ export async function join(input: {
   await ensureSeeded(now);
   const code = normalizeCode(input.code);
   const record = db().codes.get(code);
-  if (!record) return { error: "Okänd spelkod. Kontrollera koden eller skapa en testkod." };
+  if (!record) return { error: "Okänd spelkod. Kontrollera koden på ditt mejl eller presentkort." };
 
   let room = record.roomId ? await loadRoom(code, now) : null;
   if (!room) {

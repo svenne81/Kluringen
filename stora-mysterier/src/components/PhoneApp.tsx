@@ -236,14 +236,6 @@ export function PhoneApp() {
     }
   }
 
-  async function createCode() {
-    setError("");
-    const data = await api<{ code: string }>("/api/codes", { method: "POST" });
-    setCode(data.code);
-    setPreview(null);
-    setNotice(`Ny testkod: ${data.code}`);
-  }
-
   const tvPaired = Boolean(view?.tv.paired);
   const tvConnected = Boolean(view?.tv.connected);
   const openStage = view?.stages.find((stage) => stage.open);
@@ -416,8 +408,7 @@ export function PhoneApp() {
             <button className="primary" onClick={() => void join()}>Gå med</button>
             <button onClick={() => void lookup()}>Visa platser</button>
           </div>
-          <button onClick={() => void createCode()}>Skapa testkod</button>
-          <p className="fine">Skapa en gratis testkod ovan, eller ange en spelkod du fått via mejl.</p>
+          <p className="fine">Ange spelkoden du fått via mejl eller presentkort för att öppna aktmappen.</p>
         </section>
         {preview ? (
           <section className="card">

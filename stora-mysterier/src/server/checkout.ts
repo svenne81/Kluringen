@@ -70,7 +70,7 @@ export function getCatalogResponse(config: CheckoutEnvConfig) {
 
 export function validateCodeAccess(record: CaseCodeRecord | null): { ok: true; record: CaseCodeRecord } | { ok: false; status: number; error: string } {
   if (!record) {
-    return { ok: false, status: 400, error: "Okänd spelkod. Kontrollera koden eller skapa en testkod." };
+    return { ok: false, status: 400, error: "Okänd spelkod. Kontrollera koden på ditt mejl eller presentkort." };
   }
   if (record.revokedAt) {
     return { ok: false, status: 403, error: "Den här fallkoden är återkallad och kan inte längre användas." };

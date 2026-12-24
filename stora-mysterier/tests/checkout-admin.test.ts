@@ -418,3 +418,54 @@ test("Admin auth (503 without token, 401 wrong token), batch creation, revocatio
   assert.equal(overview.summary.revokedCodes, 1);
   assert.equal(overview.summary.bySource.gift, 3);
 });
+
+test("Public free test code creation is disabled (403) while /api/admin/codes with ADMIN_TOKEN still works", async () => {
+  const { handlePublicTestCodeRequest, PUBLIC_TEST_CODES_ENABLED } = await import("../src/server/public-codes");
+  const { readFileSync } = await import("node:fs");
+
+  assert.equal(PUBLIC_TEST_CODES_ENABLED, false);
+  for (const method of ["POST", "GET", "PUT"]) {
+    const res = handlePublicTestCodeRequest();
+    assert.equal(res.status, 403, method);
+    const body = (await res.json()) as { error?: string; code?: string };
+    assert.equal(body.error, "Testkoder kan bara skapas av administratör.");
+    assert.equal(body.code, undefined);
+  }
+
+  // Worker routes every /api/codes request to the disabled handler and never calls createTestCode.
+  const workerSrc = readFileSync(new URL("../src/worker/index.ts", import.meta.url), "utf8");
+  assert.match(workerSrc, /url\.pathname === "\/api\/codes"\) \{\s*return handlePublicTestCodeRequest\(\);/);
+  assert.ok(!workerSrc.includes("createTestCode"));
+
+  // Startsidan har ingen publik testkodsknapp längre.
+  const phoneSrc = readFileSync(new URL("../src/components/PhoneApp.tsx", import.meta.url), "utf8");
+  assert.ok(!phoneSrc.includes("Skapa testkod"));
+  assert.ok(!phoneSrc.includes("/api/codes"));
+
+  // Admin kan fortfarande skapa testkoder med giltig ADMIN_TOKEN.
+  const store = new MemoryCheckoutStore();
+  const adminToken = "super-secret-admin-token-2026";
+  const now = new Date("2026-12-24T22:00:00Z");
+  const adminRes = await handleAdminRequest(
+    new Request("https://local.test/api/admin/codes", {
+      method: "POST",
+      headers: { "content-type": "application/json", Authorization: `Bearer ${adminToken}` },
+      body: JSON.stringify({ count: 1, source: "test", caseId: "grisslehamn-pilot", maxPlayers: 4 }),
+    }),
+    { store, adminToken, checkoutConfig: {}, now },
+  );
+  assert.equal(adminRes.status, 201);
+  const adminBody = (await adminRes.json()) as { codes: CaseCodeRecord[] };
+  assert.equal(adminBody.codes.length, 1);
+  assert.match(adminBody.codes[0].code, /^TEST-/);
+
+  const unauth = await handleAdminRequest(
+    new Request("https://local.test/api/admin/codes", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ count: 1, source: "test" }),
+    }),
+    { store, adminToken, checkoutConfig: {}, now },
+  );
+  assert.equal(unauth.status, 401);
+});
