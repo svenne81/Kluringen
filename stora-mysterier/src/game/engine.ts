@@ -1,10 +1,10 @@
 import { getCase, requireCase } from "../cases/registry";
 import type { CaseStage, HintLevel, MysteryCase } from "../cases/types";
-import { resolveClip } from "./audio";
+import { parseStageIntroClipId, resolveClip, stageIntroClipId } from "./audio";
 import { RESOLUTION_STEP_COUNT, selectStageHint } from "./resolution";
 import { answersMatch, normalizeNote, sameEvidenceSet } from "./normalize";
 import { fragmentIndexesForSlot } from "./split";
-import type { GameError, PlayerSlot, RoomState, SuspectNote, TvView } from "./types";
+import type { BoardFilter, BoardFilterCategory, BoardLink, BoardNote, BoardNoteColor, GameError, PlayerSlot, RoomState, SoundscapeState, SuspectNote, TvView } from "./types";
 
 export const CODE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 export const MAX_PHONES = 4;
@@ -12,10 +12,81 @@ export const PRESENCE_MS = 20_000;
 export const TV_PRESENCE_MS = 12_000;
 export const COOLDOWN_MS = 40_000;
 export const START_CREDIBILITY = 100;
+export const DEFAULT_SOUNDSCAPE: SoundscapeState = {
+  ambientEnabled: true,
+  cuesEnabled: true,
+  ambientVolume: 0.2,
+};
+
+export function normalizeSoundscape(input?: Partial<SoundscapeState> | null): SoundscapeState {
+  const rawVol = typeof input?.ambientVolume === "number" && Number.isFinite(input.ambientVolume)
+    ? input.ambientVolume
+    : DEFAULT_SOUNDSCAPE.ambientVolume;
+  const ambientVolume = Math.round(Math.max(0, Math.min(1, rawVol)) * 100) / 100;
+  return {
+    ambientEnabled: typeof input?.ambientEnabled === "boolean" ? input.ambientEnabled : DEFAULT_SOUNDSCAPE.ambientEnabled,
+    cuesEnabled: typeof input?.cuesEnabled === "boolean" ? input.cuesEnabled : DEFAULT_SOUNDSCAPE.cuesEnabled,
+    ambientVolume,
+  };
+}
+
+export function applySoundscapePatch(
+  roomInput: RoomState,
+  patch: { ambientEnabled?: boolean; cuesEnabled?: boolean; ambientVolume?: number },
+): RoomState {
+  const room = hydrateRoom(roomInput);
+  const current = normalizeSoundscape(room.soundscape);
+  const next = normalizeSoundscape({
+    ambientEnabled: patch.ambientEnabled ?? current.ambientEnabled,
+    cuesEnabled: patch.cuesEnabled ?? current.cuesEnabled,
+    ambientVolume: patch.ambientVolume ?? current.ambientVolume,
+  });
+  if (
+    next.ambientEnabled === current.ambientEnabled &&
+    next.cuesEnabled === current.cuesEnabled &&
+    next.ambientVolume === current.ambientVolume
+  ) {
+    return room;
+  }
+  return bump({ ...room, soundscape: next });
+}
 export const FULL_LOBBY_MESSAGE =
   "Max 4 mobiler per utredning — hjälps åt vid en ansluten mobil!";
 
 const TV_VIEWS: TvView[] = ["tavla", "misstankta", "tidslinje", "bevis", "forhor"];
+export const MAX_BOARD_LINKS = 30;
+export const MAX_BOARD_LINK_LABEL = 40;
+export const MAX_BOARD_NOTES = 12;
+export const MAX_BOARD_NOTE_TEXT = 120;
+export const BOARD_NOTE_COLORS: BoardNoteColor[] = ["yellow", "pink", "mint"];
+export const BOARD_FILTER_CATEGORIES: BoardFilterCategory[] = ["suspects", "photos", "documents", "audio", "notes"];
+
+export function normalizeBoardFilter(raw: unknown): BoardFilter {
+  if (!raw || typeof raw !== "object") return { kind: "all" };
+  const candidate = raw as { kind?: unknown; stage?: unknown; category?: unknown };
+  if (candidate.kind === "stage" && typeof candidate.stage === "number" && Number.isFinite(candidate.stage)) {
+    const stage = Math.trunc(candidate.stage);
+    if (stage >= 1) return { kind: "stage", stage };
+  }
+  if (
+    candidate.kind === "category" &&
+    typeof candidate.category === "string" &&
+    BOARD_FILTER_CATEGORIES.includes(candidate.category as BoardFilterCategory)
+  ) {
+    return { kind: "category", category: candidate.category as BoardFilterCategory };
+  }
+  return { kind: "all" };
+}
+
+function isValidBoardCardId(room: RoomState, cardId: string): boolean {
+  if (cardId === "rod-trad" || cardId === "senaste-tidslinjen") return true;
+  if (room.unlockedEvidenceIds.includes(cardId)) return true;
+  if (cardId.startsWith("suspect:")) {
+    const suspectId = cardId.slice("suspect:".length);
+    return requireCase(room.caseId).suspects.some((suspect) => suspect.id === suspectId);
+  }
+  return (room.boardNotes ?? []).some((note) => note.id === cardId);
+}
 
 export function normalizeCode(raw: string): string {
   return raw.trim().toUpperCase().replace(/\s+/g, "");
@@ -42,6 +113,10 @@ export function hydrateRoom(room: RoomState): RoomState {
     playerTimeline: room.playerTimeline ?? [],
     revealedHints: room.revealedHints ?? {},
     resolutionStep: room.resolutionStep ?? 0,
+    boardLinks: Array.isArray(room.boardLinks) ? room.boardLinks : [],
+    boardNotes: Array.isArray(room.boardNotes) ? room.boardNotes : [],
+    boardFilter: normalizeBoardFilter(room.boardFilter),
+    soundscape: normalizeSoundscape(room.soundscape),
     tv: { ...room.tv, lastSeenAt: room.tv.lastSeenAt ?? null, boardFocusId: room.tv.boardFocusId ?? null, photoViews: room.tv.photoViews ?? {} },
   };
 }
@@ -96,6 +171,9 @@ export function createLobbyRoom(input: {
     lastProsecution: null,
     playerTimeline: [],
     resolutionStep: 0,
+    boardLinks: [],
+    boardNotes: [],
+    boardFilter: { kind: "all" },
   };
 }
 
@@ -259,8 +337,15 @@ export type RoomAction =
   | { type: "setTvView"; view: TvView }
   | { type: "focusEvidence"; evidenceId: string }
   | { type: "focusBoardCard"; cardId: string | null }
+  | { type: "addBoardLink"; fromId: string; toId: string; label?: string }
+  | { type: "removeBoardLink"; linkId: string }
+  | { type: "addBoardNote"; text: string; color?: BoardNoteColor }
+  | { type: "removeBoardNote"; noteId: string }
+  | { type: "setBoardFilter"; filter: BoardFilter }
   | { type: "photoView"; evidenceId: string; scale: number; x: number; y: number }
   | { type: "audio"; clipId: string; playing: boolean; offsetMs: number }
+  | { type: "setSoundscape"; ambientEnabled?: boolean; cuesEnabled?: boolean; ambientVolume?: number }
+  | { type: "playStageIntro"; stageNumber: number }
   | { type: "pairTv"; pairingCode: string }
   | { type: "unpairTv" };
 
@@ -316,7 +401,9 @@ export function applyAction(
       action.type === "setTvView" ||
       action.type === "focusEvidence" ||
       action.type === "focusBoardCard" ||
-      action.type === "photoView"
+      action.type === "photoView" ||
+      action.type === "setSoundscape" ||
+      action.type === "playStageIntro"
     ) {
       return applyShared(current, action, now, isHost);
     }
@@ -341,6 +428,26 @@ export function applyAction(
 
   if (action.type === "removeTimelineEntry") {
     return removeTimelineEntry(current, action.entryId);
+  }
+
+  if (action.type === "addBoardLink") {
+    return addBoardLink(current, player, action, now);
+  }
+
+  if (action.type === "removeBoardLink") {
+    return removeBoardLink(current, action.linkId);
+  }
+
+  if (action.type === "addBoardNote") {
+    return addBoardNote(current, player, action, now);
+  }
+
+  if (action.type === "removeBoardNote") {
+    return removeBoardNote(current, action.noteId);
+  }
+
+  if (action.type === "setBoardFilter") {
+    return setBoardFilter(current, action.filter);
   }
 
   if (action.type === "reveal") {
@@ -371,6 +478,8 @@ export function applyAction(
       action.type === "focusBoardCard" ||
       action.type === "photoView" ||
       action.type === "audio" ||
+      action.type === "setSoundscape" ||
+      action.type === "playStageIntro" ||
       action.type === "pairTv" ||
       action.type === "unpairTv"
     ) {
@@ -406,6 +515,8 @@ export function applyAction(
     action.type === "focusBoardCard" ||
       action.type === "photoView" ||
     action.type === "audio" ||
+    action.type === "setSoundscape" ||
+    action.type === "playStageIntro" ||
     action.type === "pairTv" ||
     action.type === "unpairTv"
   ) {
@@ -416,7 +527,7 @@ export function applyAction(
 
 function applyShared(
   room: RoomState,
-  action: Extract<RoomAction, { type: "setTvView" | "focusEvidence" | "focusBoardCard" | "photoView" | "audio" | "pairTv" | "unpairTv" }>,
+  action: Extract<RoomAction, { type: "setTvView" | "focusEvidence" | "focusBoardCard" | "photoView" | "audio" | "setSoundscape" | "playStageIntro" | "pairTv" | "unpairTv" }>,
   now: Date,
   isHost: boolean,
 ): { room: RoomState; message?: string } | { error: GameError } {
@@ -454,7 +565,7 @@ function applyShared(
   }
   if (action.type === "focusBoardCard") {
     const cardId = action.cardId === null || action.cardId === undefined ? null : String(action.cardId);
-    if (cardId !== null && cardId !== "rod-trad" && cardId !== "senaste-tidslinjen" && !room.unlockedEvidenceIds.includes(cardId)) {
+    if (cardId !== null && !isValidBoardCardId(room, cardId)) {
       return { error: fail("board", "Kortet finns inte på tavlan.") };
     }
     return { room: bump({ ...room, tv: { ...room.tv, view: "tavla", boardFocusId: cardId } }) };
@@ -498,17 +609,65 @@ function applyShared(
       }),
     };
   }
-  const clip = resolveClip(requireCase(room.caseId), action.clipId);
+  if (action.type === "setSoundscape") {
+    return { room: applySoundscapePatch(room, action) };
+  }
+  const mystery = requireCase(room.caseId);
+  const isStageUnlocked = (stageNumber: number): boolean => {
+    if (room.status === "solved" || room.status === "revealed") return true;
+    if (stageNumber <= 1) return true;
+    const stageIdx = mystery.stages.findIndex((item) => item.number === stageNumber);
+    if (stageIdx < 0) return false;
+    const prevStage = mystery.stages[stageIdx - 1];
+    return Boolean(prevStage && room.completedStageIds.includes(prevStage.id));
+  };
+  if (action.type === "playStageIntro") {
+    const stage = mystery.stages.find((item) => item.number === action.stageNumber);
+    if (!stage || !stage.introAudioUrl) {
+      return { error: fail("stage_intro", "Etappen saknar kapitel-intro.") };
+    }
+    if (!isStageUnlocked(stage.number)) {
+      return { error: fail("stage_locked", "Etappen är inte öppnad än.") };
+    }
+    return {
+      room: bump({
+        ...room,
+        tv: {
+          ...room.tv,
+          audio: {
+            clipId: stageIntroClipId(stage.number),
+            playing: true,
+            offsetMs: 0,
+            updatedAt: now.toISOString(),
+          },
+        },
+      }),
+      message: `Spelar kapitel-intro för ${stage.title}.`,
+    };
+  }
+  const clip = resolveClip(mystery, action.clipId);
   if (!clip) return { error: fail("audio", "Ljudklippet finns inte.") };
   if (clip.kind === "evidence" && !room.unlockedEvidenceIds.includes(action.clipId) && room.status === "active") {
     return { error: fail("audio", "Ljudklippet är inte öppnat än.") };
   }
+  if (clip.kind === "stage-intro" && action.playing) {
+    const stageNum = parseStageIntroClipId(action.clipId);
+    if (stageNum === null || !isStageUnlocked(stageNum)) {
+      return { error: fail("stage_locked", "Etappen är inte öppnad än.") };
+    }
+  }
+  const nextTvView =
+    action.playing && clip.kind === "testimony"
+      ? "misstankta"
+      : action.playing && clip.kind === "evidence"
+        ? "forhor"
+        : room.tv.view;
   return {
     room: bump({
       ...room,
       tv: {
         ...room.tv,
-        view: action.playing ? (clip.kind === "testimony" ? "misstankta" : "forhor") : room.tv.view,
+        view: nextTvView,
         audio: {
           clipId: action.clipId,
           playing: action.playing,
@@ -894,10 +1053,10 @@ export function parseClockTime(raw: unknown): string | null {
   return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
 }
 
-function newEntryId(): string {
+function newEntryId(prefix = "pt"): string {
   const bytes = new Uint8Array(6);
   crypto.getRandomValues(bytes);
-  return "pt-" + [...bytes].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+  return prefix + "-" + [...bytes].map((byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
 function addTimelineEntry(
@@ -954,6 +1113,156 @@ function removeTimelineEntry(
   return {
     room: bump({ ...room, playerTimeline: entries.filter((entry) => entry.id !== entryId) }),
     message: "Posten är borttagen ur tidslinjen.",
+  };
+}
+
+function addBoardLink(
+  room: RoomState,
+  player: PlayerSlot,
+  action: { fromId: string; toId: string; label?: string },
+  now: Date,
+): { room: RoomState; message?: string } | { error: GameError } {
+  const fromId = typeof action.fromId === "string" ? action.fromId.trim() : "";
+  const toId = typeof action.toId === "string" ? action.toId.trim() : "";
+  if (!fromId || !toId || !isValidBoardCardId(room, fromId) || !isValidBoardCardId(room, toId)) {
+    return { error: fail("board_link", "Välj två kort som finns på tavlan.") };
+  }
+  if (fromId === toId) {
+    return { error: fail("board_link", "Välj två olika kort för att dra en röd tråd.") };
+  }
+  const links = room.boardLinks ?? [];
+  const duplicate = links.some(
+    (link) =>
+      (link.fromId === fromId && link.toId === toId) ||
+      (link.fromId === toId && link.toId === fromId),
+  );
+  if (duplicate) {
+    return { error: fail("board_link", "De korten är redan ihopkopplade med en röd tråd.") };
+  }
+  if (links.length >= MAX_BOARD_LINKS) {
+    return { error: fail("limit", `Tavlan rymmer högst ${MAX_BOARD_LINKS} röda trådar. Ta bort någon först.`) };
+  }
+  const cleanLabel =
+    typeof action.label === "string"
+      ? action.label.replace(/\s+/g, " ").trim().slice(0, MAX_BOARD_LINK_LABEL)
+      : "";
+  const link: BoardLink = {
+    id: newEntryId("lnk"),
+    fromId,
+    toId,
+    ...(cleanLabel ? { label: cleanLabel } : {}),
+    createdBy: player.name,
+    createdAt: now.toISOString(),
+  };
+  return {
+    room: bump({ ...room, boardLinks: [...links, link] }),
+    message: "Röd tråd uppsatt på tavlan.",
+  };
+}
+
+function removeBoardLink(
+  room: RoomState,
+  linkId: string,
+): { room: RoomState; message?: string } | { error: GameError } {
+  const links = room.boardLinks ?? [];
+  if (typeof linkId !== "string" || !links.some((link) => link.id === linkId)) {
+    return { error: fail("board_link", "Tråden hittades inte.") };
+  }
+  return {
+    room: bump({ ...room, boardLinks: links.filter((link) => link.id !== linkId) }),
+    message: "Röd tråd borttagen.",
+  };
+}
+
+function addBoardNote(
+  room: RoomState,
+  player: PlayerSlot,
+  action: { text: string; color?: BoardNoteColor },
+  now: Date,
+): { room: RoomState; message?: string } | { error: GameError } {
+  const text =
+    typeof action.text === "string"
+      ? action.text.replace(/\s+/g, " ").trim().slice(0, MAX_BOARD_NOTE_TEXT)
+      : "";
+  if (!text) {
+    return { error: fail("board_note", "Skriv en kort text på notislappen.") };
+  }
+  const color: BoardNoteColor = action.color ?? "yellow";
+  if (!BOARD_NOTE_COLORS.includes(color)) {
+    return { error: fail("board_note", "Ogiltig färg på notislappen.") };
+  }
+  const notes = room.boardNotes ?? [];
+  if (notes.length >= MAX_BOARD_NOTES) {
+    return { error: fail("limit", `Tavlan rymmer högst ${MAX_BOARD_NOTES} egna notislappar. Ta bort någon först.`) };
+  }
+  const note: BoardNote = {
+    id: newEntryId("note"),
+    text,
+    color,
+    createdBy: player.name,
+    createdAt: now.toISOString(),
+  };
+  return {
+    room: bump({ ...room, boardNotes: [...notes, note] }),
+    message: "Notislappen är uppsatt på TV-tavlan.",
+  };
+}
+
+function removeBoardNote(
+  room: RoomState,
+  noteId: string,
+): { room: RoomState; message?: string } | { error: GameError } {
+  const notes = room.boardNotes ?? [];
+  if (typeof noteId !== "string" || !notes.some((note) => note.id === noteId)) {
+    return { error: fail("board_note", "Notislappen hittades inte.") };
+  }
+  const nextNotes = notes.filter((note) => note.id !== noteId);
+  const nextLinks = (room.boardLinks ?? []).filter(
+    (link) => link.fromId !== noteId && link.toId !== noteId,
+  );
+  const nextFocus = room.tv.boardFocusId === noteId ? null : room.tv.boardFocusId ?? null;
+  return {
+    room: bump({
+      ...room,
+      boardNotes: nextNotes,
+      boardLinks: nextLinks,
+      tv: { ...room.tv, boardFocusId: nextFocus },
+    }),
+    message: "Notislappen är borttagen från tavlan.",
+  };
+}
+
+function setBoardFilter(
+  room: RoomState,
+  rawFilter: BoardFilter,
+): { room: RoomState; message?: string } | { error: GameError } {
+  if (!rawFilter || typeof rawFilter !== "object") {
+    return { error: fail("board_filter", "Ogiltigt tavelfilter.") };
+  }
+  let nextFilter: BoardFilter;
+  if (rawFilter.kind === "all") {
+    nextFilter = { kind: "all" };
+  } else if (rawFilter.kind === "stage") {
+    const stageNum = typeof rawFilter.stage === "number" && Number.isFinite(rawFilter.stage) ? Math.trunc(rawFilter.stage) : -1;
+    const exists = requireCase(room.caseId).stages.some((stage) => stage.number === stageNum);
+    if (!exists) {
+      return { error: fail("board_filter", "Etappen finns inte i det här fallet.") };
+    }
+    nextFilter = { kind: "stage", stage: stageNum };
+  } else if (rawFilter.kind === "category") {
+    if (!BOARD_FILTER_CATEGORIES.includes(rawFilter.category)) {
+      return { error: fail("board_filter", "Okänd filterkategori.") };
+    }
+    nextFilter = { kind: "category", category: rawFilter.category };
+  } else {
+    return { error: fail("board_filter", "Ogiltigt tavelfilter.") };
+  }
+  return {
+    room: bump({
+      ...room,
+      boardFilter: nextFilter,
+      tv: { ...room.tv, view: "tavla", boardFocusId: null },
+    }),
   };
 }
 

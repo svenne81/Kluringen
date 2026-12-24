@@ -2,6 +2,7 @@ import { DurableObject } from "cloudflare:workers";
 import { getCase } from "../cases/registry";
 import {
   applyAction,
+  applySoundscapePatch,
   assignToken,
   createLobbyRoom,
   hydrateRoom,
@@ -82,6 +83,10 @@ export class CaseRoom extends DurableObject<Env> {
     }
     if (url.pathname === "/tv-audio" && request.method === "POST") {
       return Response.json(await this.unlockAudio(now));
+    }
+    if (url.pathname === "/tv-soundscape" && request.method === "POST") {
+      const patch = (await request.json()) as { ambientEnabled?: boolean; cuesEnabled?: boolean; ambientVolume?: number };
+      return Response.json(await this.updateSoundscape(patch, now));
     }
     if (url.pathname === "/version" && request.method === "GET") {
       const room = await this.load(now);
@@ -237,5 +242,18 @@ export class CaseRoom extends DurableObject<Env> {
     const room = await this.load(now);
     if (room) await this.save(markTvAudio(room, true));
     return { ok: true };
+  }
+
+  private async updateSoundscape(
+    patch: { ambientEnabled?: boolean; cuesEnabled?: boolean; ambientVolume?: number },
+    now: Date,
+  ) {
+    const room = await this.load(now);
+    if (!room) return { ok: false };
+    const next = applySoundscapePatch(room, patch);
+    if (next.version !== room.version) {
+      await this.save(next);
+    }
+    return { ok: true, soundscape: next.soundscape };
   }
 }

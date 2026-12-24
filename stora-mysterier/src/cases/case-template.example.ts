@@ -177,11 +177,11 @@ export const caseTemplateExample: MysteryCase = {
     locationLabel: "Plats, Landskap",
     durationLabel: "90–150 minuter",
     playersLabel: "1–4 mobiler + valfri TV",
-    priceOre: 9900,
+    priceOre: 12900,
     currency: "sek",
     teaser: "Säljande beskrivning som visas på startsidan.",
     highlights: [
-      "Engångsköp 99 kr — inget abonnemang",
+      "Engångsköp 129 kr — inget abonnemang",
       "1–4 mobiler spelar tillsammans i realtid",
       "Valfri stor utredningstavla på TV eller dator",
       "Spelkoden gäller i 7 dagar från att ni startar",

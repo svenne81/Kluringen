@@ -71,6 +71,37 @@ export interface RevealedHint {
   focusLabel?: string;
 }
 
+export type BoardNoteColor = "yellow" | "pink" | "mint";
+export type BoardFilterCategory = "suspects" | "photos" | "documents" | "audio" | "notes";
+
+export interface BoardLink {
+  id: string;
+  fromId: string;
+  toId: string;
+  label?: string;
+  createdBy: string;
+  createdAt: string;
+}
+
+export interface BoardNote {
+  id: string;
+  text: string;
+  color: BoardNoteColor;
+  createdBy: string;
+  createdAt: string;
+}
+
+export interface SoundscapeState {
+  ambientEnabled: boolean;
+  cuesEnabled: boolean;
+  ambientVolume: number;
+}
+
+export type BoardFilter =
+  | { kind: "all" }
+  | { kind: "stage"; stage: number }
+  | { kind: "category"; category: BoardFilterCategory };
+
 export interface PlayerTimelineEntry {
   id: string;
   time: string;
@@ -123,6 +154,14 @@ export interface RoomState {
   playerTimeline?: PlayerTimelineEntry[];
   /** Aktivt steg (0..7) i den dramatiska TV-upplösningen efter åtal/facit. Saknas i äldre rum. */
   resolutionStep?: number;
+  /** Synkade röda trådar mellan kort på TV-korktavlan. Saknas i äldre rum. */
+  boardLinks?: BoardLink[];
+  /** Synkade egna post-it-lappar på TV-korktavlan. Saknas i äldre rum. */
+  boardNotes?: BoardNote[];
+  /** Synkat etapp-/kategorifilter på TV-korktavlan. Saknas i äldre rum. */
+  boardFilter?: BoardFilter;
+  /** Synkade inställningar för TV-ljudlandskap (bakgrundsatmosfär & ljudsignaler). Saknas i äldre rum. */
+  soundscape?: SoundscapeState;
 }
 
 export type CodeSource = "stripe" | "gift" | "admin" | "test";

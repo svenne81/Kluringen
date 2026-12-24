@@ -208,14 +208,16 @@ function makeSyntheticCase(overrides: Partial<MysteryCase> = {}): MysteryCase {
 }
 
 test("engine, buildView and catalog run two different cases side by side without leaking Grisslehamn", () => {
+  const baselineCount = listPublishedCatalog().length;
   const synth = makeSyntheticCase();
   const unregister = registerCase(synth);
 
   try {
-    // Katalogen visar nu båda fallen dynamiskt
+    // Katalogen visar nu alla registrerade fall + syntetfallet dynamiskt
     const catalog = listPublishedCatalog();
-    assert.equal(catalog.length, 2);
+    assert.equal(catalog.length, baselineCount + 1);
     assert.ok(getCatalogCase("grisslehamn-pilot"));
+    assert.ok(getCatalogCase("siljan-langbryggan"));
     assert.ok(getCatalogCase("synth-fyr-test"));
 
     const now = new Date("2026-12-24T14:00:00.000Z");
@@ -303,7 +305,7 @@ test("engine, buildView and catalog run two different cases side by side without
   }
 
   // Efter avregistrering är produktionskatalogen tillbaka till enbart Grisslehamn
-  assert.equal(listPublishedCatalog().length, 1);
+  assert.equal(listPublishedCatalog().length, baselineCount);
   assert.equal(getCase("synth-fyr-test"), null);
 });
 

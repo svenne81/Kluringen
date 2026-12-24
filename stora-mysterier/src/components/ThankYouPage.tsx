@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { formatSek } from "@/cases/catalog";
 import { api } from "@/lib/client";
+import { buildGiftCardPath } from "@/lib/qr";
 
 interface OrderStatusResponse {
   status: "pending" | "paid" | "refunded" | "failed";
@@ -12,6 +13,8 @@ interface OrderStatusResponse {
   code: string | null;
   emailStatus: "pending" | "sent" | "skipped" | "error";
   paidAt: string | null;
+  buyerName?: string | null;
+  giftMessage?: string | null;
 }
 
 export function ThankYouPage() {
@@ -113,6 +116,20 @@ export function ThankYouPage() {
                 Öppna spelet med koden
               </a>
             </div>
+
+            <p className="gift-link-row">
+              <a
+                className="button-link"
+                href={buildGiftCardPath({
+                  kod: order.code,
+                  fall: order.caseId,
+                  fran: order.isGift ? order.buyerName ?? "" : "",
+                  halsning: order.isGift ? order.giftMessage ?? "" : "",
+                })}
+              >
+                Öppna utskrivbart presentkort (PDF)
+              </a>
+            </p>
 
             <p className="fine" style={{ marginTop: 12 }}>
               {order.emailStatus === "sent"

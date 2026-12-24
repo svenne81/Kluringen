@@ -1,3 +1,4 @@
+import { resolvePublicAppOrigin } from "./public-url";
 import { getCatalogCase, listPublishedCatalog } from "../cases/registry";
 import type { CaseCodeRecord, CodeSource, EmailStatus, OrderRecord } from "../game/types";
 import { newId } from "../lib/ids";
@@ -50,6 +51,7 @@ export interface CheckoutEnvConfig {
   resendApiKey?: string;
   emailFrom?: string;
   allowDemoCheckout?: boolean;
+  publicAppUrl?: string;
 }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -82,7 +84,7 @@ export function validateCodeAccess(record: CaseCodeRecord | null): { ok: true; r
 export async function dispatchOrderEmails(
   store: CheckoutStore,
   order: OrderRecord,
-  config: { resendApiKey?: string; emailFrom?: string },
+  config: { resendApiKey?: string; emailFrom?: string; publicAppUrl?: string },
   origin: string,
   now = new Date(),
   fetchImpl: typeof fetch = fetch,
@@ -90,6 +92,9 @@ export async function dispatchOrderEmails(
   if (!order.code) {
     return { status: "error", error: "Ordern saknar spelkod." };
   }
+  // Spelarlänkar i mejlen pekar på standardadressen (spela.veckansfall.se),
+  // eller PUBLIC_APP_URL om den är satt. Lokala adresser lämnas orörda.
+  origin = resolvePublicAppOrigin(origin, config.publicAppUrl);
   const caseItem = getCatalogCase(order.caseId);
   const caseTitle = caseItem?.title ?? order.caseId;
 
@@ -453,6 +458,8 @@ export async function handleCheckoutStatus(
       code: order.status === "paid" ? order.code : null,
       emailStatus: order.emailStatus,
       paidAt: order.paidAt,
+      buyerName: order.status === "paid" && order.isGift ? order.buyerName : null,
+      giftMessage: order.status === "paid" && order.isGift ? order.giftMessage : null,
     },
   };
 }

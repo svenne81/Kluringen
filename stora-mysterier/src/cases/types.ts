@@ -171,6 +171,8 @@ export interface DeductionStage {
   paths?: RequirementPath[];
   hints: string[];
   stageHints?: StageHint[];
+  introAudioUrl?: string;
+  introAudioTranscript?: string;
   success: string;
 }
 
@@ -185,6 +187,8 @@ export interface AccusationStage {
   paths?: RequirementPath[];
   hints: string[];
   stageHints?: StageHint[];
+  introAudioUrl?: string;
+  introAudioTranscript?: string;
   success: string;
 }
 

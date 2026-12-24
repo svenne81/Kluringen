@@ -179,7 +179,7 @@ test("Stripe webhook is strictly idempotent: 1 order, 1 code, 1 email on duplica
     data: {
       object: {
         id: "cs_test_dup_001",
-        amount_total: 9900,
+        amount_total: 12900,
         currency: "sek",
         customer_email: "kopare@example.se",
         metadata: {
@@ -237,7 +237,7 @@ test("Checkout without Stripe key returns 503 unless demo mode enabled; webhook 
     data: {
       object: {
         id: "cs_test_no_resend",
-        amount_total: 9900,
+        amount_total: 12900,
         currency: "sek",
         customer_email: "givare@example.se",
         metadata: {
@@ -270,13 +270,13 @@ test("Email templates render Swedish purchase, gift, and gift receipt HTML and p
     code: "FALL-ABCD-EFGH",
     caseTitle: "Mysteriet vid Grisslehamns färjeläge",
     origin: "https://stora.veckansfall.se",
-    amountOre: 9900,
+    amountOre: 12900,
     buyerName: "Sven",
   });
   assert.ok(purchase.subject.includes("FALL-ABCD-EFGH"));
   assert.ok(purchase.html.includes("FALL-ABCD-EFGH"));
   assert.ok(purchase.html.includes("https://stora.veckansfall.se/?kod=FALL-ABCD-EFGH"));
-  assert.ok(purchase.text.includes("99 kr"));
+  assert.ok(purchase.text.includes("129 kr"));
   assert.ok(purchase.text.includes("1–4 mobiler"));
 
   const gift = renderGiftEmail({
@@ -295,7 +295,7 @@ test("Email templates render Swedish purchase, gift, and gift receipt HTML and p
     code: "GAVA-1234-5678",
     caseTitle: "Mysteriet vid Grisslehamns färjeläge",
     recipientEmail: "mottagare@example.se",
-    amountOre: 9900,
+    amountOre: 12900,
     buyerName: "Sven",
   });
   assert.ok(receipt.html.includes("mottagare@example.se"));

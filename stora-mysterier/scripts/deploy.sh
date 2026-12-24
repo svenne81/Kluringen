@@ -12,7 +12,7 @@ cd "$(dirname "$0")/.."
 
 LIVE=0
 MIGRATE=0
-LIVE_URL="${LIVE_URL:-https://stora-mysterier.svenjanson.workers.dev}"
+LIVE_URL="${LIVE_URL:-https://spela.veckansfall.se}"
 SITE_URL="${SITE_URL:-https://veckansfall.se/}"
 
 for arg in "$@"; do

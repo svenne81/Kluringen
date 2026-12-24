@@ -3,6 +3,21 @@ import { formatSek } from "@/cases/catalog";
 import { getDefaultCaseId } from "@/cases/registry";
 import type { CaseCodeRecord, CodeSource, OrderRecord } from "@/game/types";
 import { api } from "@/lib/client";
+import { buildGiftCardPath } from "@/lib/qr";
+
+function GiftCardLink({ code, caseId }: { code: string; caseId?: string | null }) {
+  return (
+    <a
+      className="admin-gift-link"
+      href={buildGiftCardPath({ kod: code, fall: caseId || getDefaultCaseId() })}
+      target="_blank"
+      rel="noopener noreferrer"
+      title="Öppna utskrivbart presentkort"
+    >
+      Presentkort
+    </a>
+  );
+}
 
 interface OverviewResponse {
   summary: {
@@ -428,6 +443,7 @@ export function AdminApp() {
                   <button type="button" onClick={() => void copyText(c.code)}>
                     {copiedCode === c.code ? "Kopierad" : "Kopiera"}
                   </button>
+                  <GiftCardLink code={c.code} caseId={c.caseId} />
                 </li>
               ))}
             </ul>
@@ -490,6 +506,7 @@ export function AdminApp() {
                     <button type="button" onClick={() => void copyText(item.code)}>
                       {copiedCode === item.code ? "Kopierad" : "Kopiera"}
                     </button>
+                    <GiftCardLink code={item.code} caseId={item.caseId} />
                     <button
                       type="button"
                       className={item.revokedAt ? "" : "btn-warn"}
@@ -561,7 +578,14 @@ export function AdminApp() {
                       <button type="button" onClick={() => void handleResendOrder(order)}>
                         Skicka om mejl
                       </button>
-                    ) : "—"}
+                    ) : null}
+                    {order.status === "paid" && order.code ? (
+                      <>
+                        {" "}
+                        <GiftCardLink code={order.code} caseId={order.caseId} />
+                      </>
+                    ) : null}
+                    {!(order.status === "paid" && order.code) ? "—" : null}
                   </td>
                 </tr>
               ))}

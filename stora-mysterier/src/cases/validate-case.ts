@@ -647,6 +647,11 @@ export function validateCase(
     });
   }
 
+  // 8a2. Validera ev. förgenererade kapitel-intron (stage.introAudioUrl)
+  for (const stage of mystery.stages) {
+    checkAsset(stage.introAudioUrl, `stage[${stage.id}].introAudioUrl`);
+  }
+
   // 8b. Validera 3-nivås ledtrådar (stageHints)
   const hiddenClueIdSet = new Set(allHiddenClueIds);
   for (const stage of mystery.stages) {

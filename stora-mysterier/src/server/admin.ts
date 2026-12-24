@@ -3,6 +3,7 @@ import { normalizeCode } from "../game/engine";
 import type { CaseCodeRecord, CodeSource } from "../game/types";
 import { dispatchOrderEmails, isValidEmail, type CheckoutEnvConfig, type CheckoutStore } from "./checkout";
 import { renderGiftEmail, renderPurchaseEmail, sendEmailViaResend, type ResendResult } from "./email";
+import { resolvePublicAppOrigin } from "./public-url";
 import { hmacSha256Hex, timingSafeEqualText } from "./stripe";
 
 export const ADMIN_COOKIE_NAME = "sm_admin_session";
@@ -83,6 +84,7 @@ export interface AdminRequestOptions {
   checkoutConfig: CheckoutEnvConfig;
   now?: Date;
   fetchImpl?: typeof fetch;
+  publicAppUrl?: string;
 }
 
 export async function handleAdminRequest(
@@ -250,7 +252,7 @@ export async function handleAdminRequest(
           ? renderGiftEmail({
               code,
               caseTitle: caseItem.title,
-              origin: url.origin,
+              origin: resolvePublicAppOrigin(url.origin, options.publicAppUrl),
               buyerName: body?.buyerName ?? null,
               giftMessage: body?.giftMessage ?? note,
               maxPlayers,
@@ -258,7 +260,7 @@ export async function handleAdminRequest(
           : renderPurchaseEmail({
               code,
               caseTitle: caseItem.title,
-              origin: url.origin,
+              origin: resolvePublicAppOrigin(url.origin, options.publicAppUrl),
               buyerName: body?.buyerName ?? null,
               maxPlayers,
             });
@@ -301,7 +303,7 @@ export async function handleAdminRequest(
       options.store,
       order,
       options.checkoutConfig,
-      url.origin,
+      resolvePublicAppOrigin(url.origin, options.publicAppUrl),
       now,
       fetchImpl,
     );

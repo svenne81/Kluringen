@@ -58,7 +58,7 @@ Hemligheter läggs aldrig i git eller i `.env`-filer som committas.
    npm run deploy:live
    ```
    Kör samma säkerhetskedja, sedan `npx wrangler deploy`, och därefter automatiskt röktestet mot
-   `https://stora-mysterier.svenjanson.workers.dev` samt kontrollerar att `https://veckansfall.se/` svarar 200.
+   `https://spela.veckansfall.se` (egen domän; `https://stora-mysterier.svenjanson.workers.dev` fungerar också) samt kontrollerar att `https://veckansfall.se/` svarar 200.
    Adresserna kan ändras med `LIVE_URL` och `SITE_URL`.
 
 Utan `--live` gör `scripts/deploy.sh` aldrig någon riktig deploy.
@@ -70,3 +70,14 @@ Utan `--live` gör `scripts/deploy.sh` aldrig någon riktig deploy.
 
 GitHub Actions-workflowen `.github/workflows/stora-mysterier-ci.yml` kör vid push/PR som rör `stora-mysterier/**`:
 `npm ci`, `validate-cases`, `typecheck`, `test` och `build`. Den lägger aldrig ut något.
+
+## 6. Egen domän och spelarlänkar
+
+- `https://spela.veckansfall.se` är kopplad som Workers Custom Domain till `stora-mysterier` (gratis på Free-planen).
+  `https://stora-mysterier.svenjanson.workers.dev` fortsätter fungera parallellt.
+- Spelarlänkar i köp-, presentkorts- och adminmejl använder som standard `https://spela.veckansfall.se`,
+  oavsett vilken adress anropet kom in på. Sätt miljövariabeln `PUBLIC_APP_URL` (t.ex.
+  `https://stora-mysterier.svenjanson.workers.dev`) för att överstyra. Lokala adresser (`localhost`, `127.0.0.1`)
+  lämnas alltid orörda.
+- Röktestet efter skarp utläggning körs som standard mot `https://spela.veckansfall.se`
+  (ändra med `LIVE_URL=...`).

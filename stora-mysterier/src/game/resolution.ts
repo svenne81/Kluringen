@@ -277,7 +277,7 @@ export function calculateInvestigatorGrade(
       ? `Åtal: ${evaluation.score}/${evaluation.max} (${squares})`
       : `Avslutat via facit (${squares})`,
     `Tid: ${elapsedLabel} · Ledtrådar: ${hintsCount}`,
-    "Spela på veckansfall.se",
+    "Spela på spela.veckansfall.se",
   ].join("\n");
 
   return {

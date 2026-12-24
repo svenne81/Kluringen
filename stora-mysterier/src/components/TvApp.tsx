@@ -3,7 +3,8 @@ import QRCode from "qrcode";
 import { CorkBoard } from "@/components/CorkBoard";
 import { EvidenceDocument } from "@/components/EvidenceDocument";
 import { SuspectDossier } from "@/components/SuspectDossier";
-import { parseTestimonyClipId, RESOLUTION_CLIP_ID, resolveClip, speechText } from "@/game/audio";
+import { parseStageIntroClipId, parseTestimonyClipId, RESOLUTION_CLIP_ID, resolveClip, speechText } from "@/game/audio";
+import { TvSoundscape } from "@/lib/soundscape";
 import { getCase } from "@/cases/registry";
 import type { RoomView } from "@/game/view";
 import { api, loadTvSession, saveTvSession, watchRoom, type TvBrowserSession } from "@/lib/client";
@@ -18,11 +19,14 @@ export function TvApp() {
   const [view, setView] = useState<RoomView | null>(null);
   const [paired, setPaired] = useState(false);
   const [audioReady, setAudioReady] = useState(false);
+  const [audioElPlaying, setAudioElPlaying] = useState(false);
   const [error, setError] = useState("");
   const [linkStatus, setLinkStatus] = useState<"ansluten" | "ateransluter">("ansluten");
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const startedPlayback = useRef("");
   const sessionRef = useRef<TvBrowserSession | null>(null);
+  const soundscapeRef = useRef<TvSoundscape | null>(null);
+  const prevMetricsRef = useRef<{ code: string; completedStages: number; hiddenClues: number; consumed: boolean; boardPins: number } | null>(null);
 
   useEffect(() => {
     document.documentElement.classList.add("tv-root");
@@ -36,6 +40,15 @@ export function TvApp() {
   useEffect(() => {
     sessionRef.current = session;
   }, [session]);
+
+  useEffect(() => {
+    const engine = new TvSoundscape();
+    soundscapeRef.current = engine;
+    return () => {
+      engine.dispose();
+      soundscapeRef.current = null;
+    };
+  }, []);
 
   useEffect(() => {
     const saved = loadTvSession();
@@ -175,6 +188,83 @@ export function TvApp() {
     });
   }, [view, audioReady]);
 
+  useEffect(() => {
+    const engine = soundscapeRef.current;
+    if (!engine) return;
+    const sc = view?.soundscape ?? { ambientEnabled: true, cuesEnabled: true, ambientVolume: 0.2 };
+    const speechActive = Boolean(audioElPlaying || view?.tv.audio.playing);
+    engine.configureAmbient({
+      enabled: Boolean(audioReady && paired && view && sc.ambientEnabled),
+      volume: sc.ambientVolume,
+      ducked: speechActive,
+    });
+  }, [audioReady, paired, view, audioElPlaying]);
+
+  useEffect(() => {
+    if (!view) {
+      prevMetricsRef.current = null;
+      return;
+    }
+    const nextMetrics = {
+      code: view.code,
+      completedStages: view.stages.filter((s) => s.completed).length,
+      hiddenClues: view.foundHiddenClueIds.length,
+      consumed: view.consumed,
+      boardPins: (view.boardLinks?.length ?? 0) + (view.boardNotes?.length ?? 0),
+    };
+    const prev = prevMetricsRef.current;
+    prevMetricsRef.current = nextMetrics;
+    if (!prev || prev.code !== nextMetrics.code) return;
+    if (!audioReady || !view.soundscape?.cuesEnabled) return;
+    const engine = soundscapeRef.current;
+    if (!engine) return;
+
+    if (!prev.consumed && nextMetrics.consumed) {
+      engine.playCue("accusation");
+    } else if (nextMetrics.completedStages > prev.completedStages) {
+      engine.playCue("stage_unlock");
+    } else if (nextMetrics.hiddenClues > prev.hiddenClues) {
+      engine.playCue("clue_found");
+    } else if (nextMetrics.boardPins > prev.boardPins) {
+      engine.playCue("board_pin");
+    }
+  }, [view, audioReady]);
+
+  async function updateTvSoundscape(patch: {
+    ambientEnabled?: boolean;
+    cuesEnabled?: boolean;
+    ambientVolume?: number;
+  }) {
+    if (!session) return;
+    setView((prev) =>
+      prev
+        ? {
+            ...prev,
+            soundscape: {
+              ambientEnabled: patch.ambientEnabled ?? prev.soundscape.ambientEnabled,
+              cuesEnabled: patch.cuesEnabled ?? prev.soundscape.cuesEnabled,
+              ambientVolume:
+                patch.ambientVolume !== undefined
+                  ? Math.round(Math.max(0, Math.min(1, patch.ambientVolume)) * 100) / 100
+                  : prev.soundscape.ambientVolume,
+            },
+          }
+        : prev,
+    );
+    try {
+      await api("/api/tv/soundscape", {
+        method: "POST",
+        body: JSON.stringify({
+          pairingCode: session.pairingCode,
+          token: session.token,
+          ...patch,
+        }),
+      });
+    } catch {
+      // Synkas tillbaka vid nästa poll om nätet tappade ett paket.
+    }
+  }
+
   async function enterFullscreen() {
     try {
       await document.documentElement.requestFullscreen?.();
@@ -186,6 +276,7 @@ export function TvApp() {
   async function unlock() {
     if (!session) return;
     await enterFullscreen();
+    await soundscapeRef.current?.unlock();
     const audio = audioRef.current;
     if (audio) {
       audio.src = "/audio/rostbrevlada-bryggan.wav";
@@ -238,10 +329,52 @@ export function TvApp() {
           <span className="fs-icon" aria-hidden="true">⛶</span> Starta ljud
         </button>
       ) : (
-        <p className="tv-sound">
-          Ljudet är på. Styr utredningen från mobilerna.
+        <div className="tv-sound tv-sound-bar" data-testid="tv-soundscape-bar">
+          <button
+            type="button"
+            className={"tv-sc-btn" + (view.soundscape?.ambientEnabled ? " active" : "")}
+            aria-pressed={Boolean(view.soundscape?.ambientEnabled)}
+            onClick={() => void updateTvSoundscape({ ambientEnabled: !view.soundscape?.ambientEnabled })}
+          >
+            Atmosfär: {view.soundscape?.ambientEnabled ? "På" : "Av"}
+          </button>
+          <button
+            type="button"
+            className={"tv-sc-btn" + (view.soundscape?.cuesEnabled ? " active" : "")}
+            aria-pressed={Boolean(view.soundscape?.cuesEnabled)}
+            onClick={() => void updateTvSoundscape({ cuesEnabled: !view.soundscape?.cuesEnabled })}
+          >
+            Signaler: {view.soundscape?.cuesEnabled ? "På" : "Av"}
+          </button>
+          <div className="tv-sc-vol" aria-label="Atmosfärsvolym">
+            <button
+              type="button"
+              className="tv-sc-step"
+              aria-label="Sänk atmosfärsvolym"
+              onClick={() =>
+                void updateTvSoundscape({
+                  ambientVolume: Math.max(0, Math.round(((view.soundscape?.ambientVolume ?? 0.2) - 0.1) * 100) / 100),
+                })
+              }
+            >
+              −
+            </button>
+            <span className="tv-sc-pct">{Math.round((view.soundscape?.ambientVolume ?? 0.2) * 100)} %</span>
+            <button
+              type="button"
+              className="tv-sc-step"
+              aria-label="Höj atmosfärsvolym"
+              onClick={() =>
+                void updateTvSoundscape({
+                  ambientVolume: Math.min(1, Math.round(((view.soundscape?.ambientVolume ?? 0.2) + 0.1) * 100) / 100),
+                })
+              }
+            >
+              +
+            </button>
+          </div>
           <button className="fs-mini" onClick={() => void enterFullscreen()} aria-label="Helskärm">⛶</button>
-        </p>
+        </div>
       )}
 
       {view.consumed && view.solution && view.resolution ? (() => {
@@ -392,8 +525,31 @@ export function TvApp() {
         </section>
       ) : null}
 
+      {(() => {
+        const introStageNum = view.tv.audio.playing && view.tv.audio.clipId ? parseStageIntroClipId(view.tv.audio.clipId) : null;
+        if (introStageNum === null) return null;
+        const stage = view.stages.find((s) => s.number === introStageNum);
+        if (!stage) return null;
+        return (
+          <aside className="tv-stage-intro-banner" data-testid="tv-stage-intro-banner" role="status" aria-live="polite">
+            <div className="tv-stage-intro-head">
+              <span className="tv-stage-intro-badge">🔊 Kapitel-intro</span>
+              <strong>{stage.title}</strong>
+            </div>
+            {stage.introAudioTranscript ? (
+              <p className="tv-stage-intro-text">{stage.introAudioTranscript}</p>
+            ) : null}
+          </aside>
+        );
+      })()}
+
       <p className="tv-disclaimer">{view.disclaimer}</p>
-      <audio ref={audioRef} />
+      <audio
+        ref={audioRef}
+        onPlay={() => setAudioElPlaying(true)}
+        onPause={() => setAudioElPlaying(false)}
+        onEnded={() => setAudioElPlaying(false)}
+      />
     </main>
   );
 }

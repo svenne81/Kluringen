@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { formatSek, getPublishedCatalog, type CaseCatalogItem } from "@/cases/catalog";
 import { api } from "@/lib/client";
+import { buildGiftCardPath } from "@/lib/qr";
 
 interface CatalogResponse {
   cases: CaseCatalogItem[];
@@ -77,7 +78,7 @@ export function PurchasePanel() {
   }
 
   return (
-    <section className="card purchase-card" aria-labelledby="purchase-title">
+    <section id="kop" className="card purchase-card" aria-labelledby="purchase-title">
       {catalog.cases.length > 1 ? (
         <div className="case-picker" role="tablist" aria-label="Välj fall">
           {catalog.cases.map((c) => {
@@ -207,6 +208,16 @@ export function PurchasePanel() {
           </p>
         </form>
       )}
+      <p className="gift-link-row">
+        <a
+          className="gift-preview-link"
+          href={buildGiftCardPath({ kod: "FALL-EXEMPEL", fall: item.id })}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Se exempel på utskrivbart presentkort
+        </a>
+      </p>
     </section>
   );
 }

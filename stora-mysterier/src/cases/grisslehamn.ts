@@ -945,6 +945,8 @@ export const grisslehamn: MysteryCase = {
     {
       id: "etapp-1",
       number: 1,
+      introAudioUrl: "/audio/intros/grisslehamn-etapp-1.mp3",
+      introAudioTranscript: "Etapp ett. Fyndplatsen. Fredagskvällen den artonde september hittas lokaljournalisten Erik Sandell död vid Grisslehamns södra pir. Polisen kallar det först en drunkning, men detaljerna vid kajen skaver. Öppna det första kuvertet och granska fyndplatsen innan mörkret lägger sig över hamnen.",
       kind: "deduction",
       title: "Etapp 1 · Fyndplatsen",
       prompt:
@@ -996,6 +998,8 @@ export const grisslehamn: MysteryCase = {
     {
       id: "etapp-2",
       number: 2,
+      introAudioUrl: "/audio/intros/grisslehamn-etapp-2.mp3",
+      introAudioTranscript: "Etapp två. Alibin och kajen. Nu när tidsbilden skärps riktas blicken mot hamnområdet. Flera av kvällens berättelser går inte ihop med färjans turer och hamnens liggare. Någon har försökt radera spår i pappersarbetet. Jämför alibina noggrant och leta efter det som saknas.",
       kind: "deduction",
       title: "Etapp 2 · Alibin och kajen",
       prompt:
@@ -1041,6 +1045,8 @@ export const grisslehamn: MysteryCase = {
     {
       id: "etapp-3",
       number: 3,
+      introAudioUrl: "/audio/intros/grisslehamn-etapp-3.mp3",
+      introAudioTranscript: "Etapp tre. Pengarna. En struken rad i hamnens papper är sällan en slump. Erik Sandell följde ett spår av pengar som någon till varje pris ville hålla dolt från offentligheten. Följ transaktionerna, jämför med hans egna anteckningar och se vilken affär som binder hamnen samman.",
       kind: "deduction",
       title: "Etapp 3 · Pengarna",
       prompt:
@@ -1086,6 +1092,8 @@ export const grisslehamn: MysteryCase = {
     {
       id: "etapp-4",
       number: 4,
+      introAudioUrl: "/audio/intros/grisslehamn-etapp-4.mp3",
+      introAudioTranscript: "Etapp fyra. Båten vid kajen. Spåren pekar nu rakt mot vattnet. En båt som borde ha funnits i hamnens papper är spårlöst borta ur registren, men skärvor av fotografier och gamla utdrag finns kvar. Pussla ihop fragmenten och identifiera farkosten som hörde hemma i luckan.",
       kind: "deduction",
       title: "Etapp 4 · Båten på B-14",
       prompt:
@@ -1125,6 +1133,8 @@ export const grisslehamn: MysteryCase = {
     {
       id: "etapp-5",
       number: 5,
+      introAudioUrl: "/audio/intros/grisslehamn-etapp-5.mp3",
+      introAudioTranscript: "Etapp fem. Åtalet. Alla kuvert är nu öppnade och mörkret över Grisslehamn tätnar. Tre alibin går att pröva mot kvällens verkliga restider, men en berättelse spricker. Lägg pusselbitarna på bordet, väg bevisen mot varandra och förbered ert slutgiltiga åtal.",
       kind: "accusation",
       title: "Etapp 5 · Åtalet",
       prompt:
@@ -1262,12 +1272,12 @@ export const grisslehamn: MysteryCase = {
     locationLabel: "Grisslehamn, Roslagen",
     durationLabel: "90–150 minuter",
     playersLabel: "1–4 mobiler + valfri TV",
-    priceOre: 9900,
+    priceOre: 12900,
     currency: "sek",
     teaser:
       "En mörk novemberkväll hittas hamnchefen död vid färjeläget i Grisslehamn. Granska kvitton, sms, övervakningsbilder och vittnesmål — varje mobil får sina egna pusselbitar och TV:n blir er gemensamma utredningstavla.",
     highlights: [
-      "Engångsköp 99 kr — inget abonnemang",
+      "Engångsköp 129 kr — inget abonnemang",
       "1–4 mobiler spelar tillsammans i realtid",
       "Valfri stor utredningstavla på TV eller dator",
       "Spelkoden gäller i 7 dagar från att ni startar",

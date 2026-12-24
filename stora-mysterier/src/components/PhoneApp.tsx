@@ -1,15 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { boardCards } from "@/components/CorkBoard";
+import { BoardToolsPanel } from "@/components/BoardToolsPanel";
+import { boardCards, boardFilterLabel, filterBoardCards } from "@/components/CorkBoard";
 import { EvidenceDocument } from "@/components/EvidenceDocument";
 import { PurchasePanel } from "@/components/PurchasePanel";
 import { SuspectDossier } from "@/components/SuspectDossier";
 import { TimelineAdder } from "@/components/TimelineAdder";
-import { RESOLUTION_CLIP_ID, testimonyClipId } from "@/game/audio";
+import { parseStageIntroClipId, RESOLUTION_CLIP_ID, stageIntroClipId, testimonyClipId } from "@/game/audio";
 import type { RoomAction } from "@/game/engine";
 import type { RoomView } from "@/game/view";
 import { api, loadSession, saveSession, watchRoom, type Session } from "@/lib/client";
 
-type Tab = "bevis" | "forhor" | "tidslinje" | "etapp" | "ledtrad";
+type Tab = "bevis" | "forhor" | "tidslinje" | "etapp" | "ledtrad" | "tavla";
 
 const TABS: { id: Tab; label: string }[] = [
   { id: "bevis", label: "Aktmapp & Bevis" },
@@ -17,6 +18,7 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "tidslinje", label: "Tidslinje" },
   { id: "etapp", label: "Etapper & Lösning" },
   { id: "ledtrad", label: "Ledtrådstrappa" },
+  { id: "tavla", label: "Tavla & trådar" },
 ];
 
 function canSeek(media: HTMLMediaElement): boolean {
@@ -328,25 +330,36 @@ export function PhoneApp() {
 
   function boardPicker() {
     if (!tvPaired || !view || view.tv.view !== "tavla" || view.consumed) return null;
-    const cards = boardCards(view);
+    const cards = filterBoardCards(view, boardCards(view));
     const focusId = view.tv.boardFocusId ?? null;
     const focused = cards.find((card) => card.id === focusId) ?? null;
+    const activeFilter = view.boardFilter ?? { kind: "all" as const };
     return (
       <section className="board-picker" aria-label="Korten på TV-tavlan">
         <div className="board-picker-head">
           <h2>Tavlan på TV:n</h2>
-          <button
-            className={focused ? "primary" : ""}
-            disabled={!focused}
-            onClick={() => void act({ type: "focusBoardCard", cardId: null })}
-          >
-            Visa hela tavlan
-          </button>
+          <div className="board-picker-actions">
+            <button
+              type="button"
+              onClick={() => setTab("tavla")}
+            >
+              Trådar & filter
+            </button>
+            <button
+              className={focused ? "primary" : ""}
+              disabled={!focused}
+              onClick={() => void act({ type: "focusBoardCard", cardId: null })}
+            >
+              Visa hela tavlan
+            </button>
+          </div>
         </div>
         <p className="board-picker-help">
           {focused
             ? "TV:n är inzoomad på ”" + focused.title + "”. Tryck på kortet igen eller på ”Visa hela tavlan” för att se hela tavlan."
-            : "TV:n visar hela tavlan. Tryck på ett kort för att zooma in på det på TV:n."}
+            : activeFilter.kind !== "all"
+              ? "TV-tavlan är filtrerad på ”" + boardFilterLabel(activeFilter) + "” (" + cards.length + " kort). Tryck på ett kort för att zooma in."
+              : "TV:n visar hela tavlan. Tryck på ett kort för att zooma in på det på TV:n."}
         </p>
         <ul className="board-picker-list">
           {cards.map((card) => {
@@ -870,6 +883,31 @@ export function PhoneApp() {
             <article className="card" key={stage.id}>
               <h2>{stage.title}</h2>
               <p>{stage.prompt}</p>
+              {stage.introAudioUrl && (stage.open || stage.completed || stage.number === 1) ? (
+                <div className="stage-intro-inline">
+                  <button
+                    type="button"
+                    className="ghost-btn"
+                    onClick={() => {
+                      const isPlaying =
+                        view.tv.audio.playing &&
+                        view.tv.audio.clipId &&
+                        parseStageIntroClipId(view.tv.audio.clipId) === stage.number;
+                      if (isPlaying) {
+                        void act({ type: "audio", clipId: stageIntroClipId(stage.number), playing: false, offsetMs: 0 });
+                      } else {
+                        void act({ type: "playStageIntro", stageNumber: stage.number });
+                      }
+                    }}
+                  >
+                    {view.tv.audio.playing &&
+                    view.tv.audio.clipId &&
+                    parseStageIntroClipId(view.tv.audio.clipId) === stage.number
+                      ? "⏸ Pausa kapitel-intro på TV"
+                      : "🔊 Spela etapp-intro på TV"}
+                  </button>
+                </div>
+              ) : null}
               {stage.completed ? <p className="note">Löst.</p> : null}
               {stage.open && stage.kind === "deduction" ? (
                 <>
@@ -924,6 +962,10 @@ export function PhoneApp() {
           ))}
           <button className="danger" onClick={() => setConfirmReveal(true)}>Visa facit (förbrukar koden)</button>
         </section>
+      ) : null}
+
+      {tab === "tavla" ? (
+        <BoardToolsPanel view={view} act={act} />
       ) : null}
 
       {tab === "ledtrad" && openStage ? (

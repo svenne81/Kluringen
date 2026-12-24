@@ -1,4 +1,5 @@
 import { grisslehamn } from "./grisslehamn";
+import { siljan } from "./siljan";
 import type { CaseStatus, MysteryCase } from "./types";
 
 export interface CaseCatalogItem {
@@ -119,7 +120,7 @@ export function createCaseRegistry(initialCases: MysteryCase[]): CaseRegistry {
  * Enda stället där produktionsfall registreras.
  * För att lägga till ett nytt fall: importera det ovan och lägg till det i listan nedan.
  */
-const REGISTERED_CASES: MysteryCase[] = [grisslehamn];
+const REGISTERED_CASES: MysteryCase[] = [grisslehamn, siljan];
 
 export const caseRegistry: CaseRegistry = createCaseRegistry(REGISTERED_CASES);
 

@@ -1,6 +1,6 @@
 import { requireCase } from "../cases/registry";
 import type { CaseEvidence, CaseStage, HintLevel, MysteryCase } from "../cases/types";
-import { connectedSlots, hydrateRoom, PRESENCE_MS, tvIsConnected } from "./engine";
+import { connectedSlots, DEFAULT_SOUNDSCAPE, hydrateRoom, PRESENCE_MS, tvIsConnected } from "./engine";
 import { fragmentIndexesForSlot } from "./split";
 import {
   buildResolutionView,
@@ -9,12 +9,13 @@ import {
   totalHintsUsed,
   type ResolutionView,
 } from "./resolution";
-import type { RevealedHint, RoomState, Viewer } from "./types";
+import type { BoardFilter, BoardLink, BoardNote, RevealedHint, RoomState, SoundscapeState, Viewer } from "./types";
 
 export interface EvidenceView {
   id: string;
   title: string;
   kind: CaseEvidence["kind"];
+  stage: number;
   summary: string;
   body: string | null;
   split: boolean;
@@ -58,6 +59,10 @@ export interface RoomView {
     connected: boolean;
   }[];
   tv: RoomState["tv"] & { connectedHint: boolean; connected: boolean };
+  boardLinks: BoardLink[];
+  boardNotes: BoardNote[];
+  boardFilter: BoardFilter;
+  soundscape: SoundscapeState;
   evidence: EvidenceView[];
   suspects: (MysteryCase["suspects"][number] & {
     note: { text: string; updatedAt: string; updatedBy: string } | null;
@@ -80,6 +85,8 @@ export interface RoomView {
     title: string;
     prompt: string;
     placeholder: string | null;
+    introAudioUrl: string | null;
+    introAudioTranscript: string | null;
     completed: boolean;
     open: boolean;
     hints: string[];
@@ -173,6 +180,10 @@ export function buildView(roomInput: RoomState, viewer: Viewer, now: Date): Room
       connected: now.getTime() - new Date(slot.lastSeenAt).getTime() <= PRESENCE_MS,
     })),
     tv: { ...room.tv, connectedHint: room.tv.paired, connected: tvIsConnected(room, now) },
+    boardLinks: room.boardLinks ?? [],
+    boardNotes: room.boardNotes ?? [],
+    boardFilter: room.boardFilter ?? { kind: "all" },
+    soundscape: room.soundscape ?? { ...DEFAULT_SOUNDSCAPE },
     evidence,
     suspects: mystery.suspects.map((suspect) => ({
       ...suspect,
@@ -241,6 +252,8 @@ export function buildView(roomInput: RoomState, viewer: Viewer, now: Date): Room
         title: stage.title,
         prompt: stage.prompt,
         placeholder: stage.kind === "deduction" ? stage.placeholder : null,
+        introAudioUrl: stage.introAudioUrl ?? null,
+        introAudioTranscript: stage.introAudioTranscript ?? null,
         completed: room.completedStageIds.includes(stage.id),
         open: openStage?.id === stage.id && room.status === "active",
         hints: revealedHints.map((h) => h.text),
@@ -322,6 +335,7 @@ function viewEvidence(
     id: item.id,
     title: item.title,
     kind: item.kind,
+    stage: item.stage,
     summary: item.summary,
     body: revealBody ? item.body : null,
     split,

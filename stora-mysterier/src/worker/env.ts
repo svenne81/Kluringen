@@ -8,4 +8,6 @@ export interface Env {
   EMAIL_FROM?: string;
   ADMIN_TOKEN?: string;
   ALLOW_DEMO_CHECKOUT?: string;
+  /** Valfri standardadress för spelarlänkar i mejl (standard: https://spela.veckansfall.se). */
+  PUBLIC_APP_URL?: string;
 }

@@ -44,6 +44,7 @@ function checkoutConfig(env: Env): CheckoutEnvConfig {
     resendApiKey: env.RESEND_API_KEY,
     emailFrom: env.EMAIL_FROM,
     allowDemoCheckout: env.ALLOW_DEMO_CHECKOUT === "true",
+    publicAppUrl: env.PUBLIC_APP_URL,
   };
 }
 
@@ -171,6 +172,7 @@ export default {
         store,
         adminToken: env.ADMIN_TOKEN,
         checkoutConfig: checkoutConfig(env),
+        publicAppUrl: env.PUBLIC_APP_URL,
       });
     }
 
@@ -337,6 +339,30 @@ export default {
       await unlockTvSessionAudio(env, body.pairingCode);
       if (session.room_code) {
         await roomStub(env, session.room_code).fetch("https://case-room/tv-audio", { method: "POST" });
+      }
+      return json({ ok: true });
+    }
+
+    if (url.pathname === "/api/tv/soundscape" && request.method === "POST") {
+      const body = await readJson<{
+        pairingCode?: string;
+        token?: string;
+        ambientEnabled?: boolean;
+        cuesEnabled?: boolean;
+        ambientVolume?: number;
+      }>(request);
+      if (!body?.pairingCode || !body.token) return json({ error: "TV-session saknas." }, 400);
+      const session = await getTvSession(env, body.pairingCode, body.token);
+      if (!session) return json({ error: "TV-session saknas." }, 404);
+      if (session.room_code) {
+        await roomStub(env, session.room_code).fetch("https://case-room/tv-soundscape", {
+          method: "POST",
+          body: JSON.stringify({
+            ambientEnabled: body.ambientEnabled,
+            cuesEnabled: body.cuesEnabled,
+            ambientVolume: body.ambientVolume,
+          }),
+        });
       }
       return json({ ok: true });
     }

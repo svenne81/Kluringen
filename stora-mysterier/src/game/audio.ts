@@ -10,10 +10,25 @@ export function parseTestimonyClipId(clipId: string): string | null {
   return clipId.startsWith("testimony:") ? clipId.slice("testimony:".length) : null;
 }
 
+export function stageIntroClipId(stageNumber: number): string {
+  return `stage-intro:${stageNumber}`;
+}
+
+export function parseStageIntroClipId(clipId: string): number | null {
+  if (!clipId.startsWith("stage-intro:")) return null;
+  const num = Number(clipId.slice("stage-intro:".length));
+  return Number.isInteger(num) && num >= 1 ? num : null;
+}
+
 export function resolveClip(
   mystery: MysteryCase,
   clipId: string,
-): { url: string; kind: "evidence" | "testimony" | "resolution"; transcript: string | null } | null {
+): {
+  url: string;
+  kind: "evidence" | "testimony" | "resolution" | "stage-intro";
+  transcript: string | null;
+  title?: string;
+} | null {
   if (clipId === RESOLUTION_CLIP_ID) {
     const res = mystery.solution.resolution;
     if (!res?.audioUrl) return null;
@@ -21,6 +36,17 @@ export function resolveClip(
       url: res.audioUrl,
       kind: "resolution",
       transcript: res.audioTranscript ?? res.epilogue,
+    };
+  }
+  const stageNumber = parseStageIntroClipId(clipId);
+  if (stageNumber !== null) {
+    const stage = mystery.stages.find((item) => item.number === stageNumber);
+    if (!stage?.introAudioUrl) return null;
+    return {
+      url: stage.introAudioUrl,
+      kind: "stage-intro",
+      transcript: stage.introAudioTranscript ?? null,
+      title: stage.title,
     };
   }
   const suspectId = parseTestimonyClipId(clipId);
