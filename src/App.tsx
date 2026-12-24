@@ -4,6 +4,7 @@ import { AboutView } from "./components/AboutView";
 import { AdSlot } from "./components/AdSlot";
 import { Archive } from "./components/Archive";
 import { StatsPanel } from "./components/StatsPanel";
+import { StoraMysterierBridge } from "./components/StoraMysterierBridge";
 import { ContactView } from "./components/ContactView";
 import { CookieConsentBanner } from "./components/CookieConsentBanner";
 import { DailyView } from "./components/DailyView";
@@ -137,6 +138,7 @@ export function App() {
               <AdSlot />
               <StatsPanel game={game} onToast={setToast} />
               <Archive game={game} onPick={() => navigate({ name: "home" })} />
+              <StoraMysterierBridge />
               <HowItWorks />
             </div>
           ) : null}

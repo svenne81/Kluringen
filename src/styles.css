@@ -1072,3 +1072,81 @@ legend { font-family: var(--serif); font-size: 1.3rem; margin-bottom: 8px; paddi
   color: var(--muted);
   text-align: center;
 }
+
+/* === Brygga till Stora Mysterier === */
+.sm-bridge {
+  position: relative;
+  margin-top: 16px;
+  padding: 20px 18px 18px;
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--amber);
+  border-radius: 16px;
+  background:
+    linear-gradient(180deg, rgba(165, 107, 43, 0.06), rgba(165, 107, 43, 0) 120px),
+    var(--paper-2);
+  overflow: hidden;
+}
+
+.sm-bridge h2 {
+  margin: 2px 0 8px;
+  font-family: var(--serif);
+  font-size: 1.7rem;
+  line-height: 1.15;
+}
+
+.sm-bridge-lead,
+.sm-bridge-case {
+  margin: 0 0 10px;
+  line-height: 1.55;
+  color: var(--ink);
+}
+
+.sm-bridge-case { color: var(--muted); }
+.sm-bridge-case em { color: var(--ink); font-style: italic; }
+
+.sm-bridge-facts {
+  list-style: none;
+  margin: 12px 0 16px;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sm-bridge-facts li {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(27, 67, 50, 0.22);
+  background: var(--green-soft);
+  color: var(--green-deep);
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.sm-bridge-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.sm-bridge-actions a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: auto;
+  min-height: 46px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.sm-bridge-primary { flex: 1 1 220px; }
+.sm-bridge-gift {
+  flex: 0 1 auto;
+  padding: 0 18px;
+  color: var(--ink);
+}
+
+@media (max-width: 420px) {
+  .sm-bridge-actions a { flex: 1 1 100%; }
+}
