@@ -1,0 +1,182 @@
+import type { Assignment, WeekPack } from "../types";
+
+function personIn(a: Assignment, room: string): string | undefined {
+  return Object.keys(a.room).find((person) => a.room[person] === room);
+}
+
+/**
+ * Vecka 23 — Gästgiveriet vid Storsjön (Jämtland).
+ */
+export const week23: WeekPack = {
+  id: "v23",
+  label: "v.23",
+  title: "Gästgiveriet vid Storsjön",
+  season: "Vecka 23",
+  monday: "2027-05-17",
+  people: ["frida", "gustav", "hanna", "isak"],
+  rooms: ["skafferi", "matsal", "veranda", "stuga"],
+  items: ["gron", "rod", "bla", "vit"],
+  crimeRoom: "skafferi",
+  days: [
+    {
+      id: "mon",
+      weekday: "Måndag",
+      short: "Mån",
+      kind: "Ord",
+      title: "Gåtor vid Storsjön",
+      hint: "Lös varje anagram på fem bokstäver och läs den FÖRSTA bokstaven i varje löst ord uppifrån och ned.",
+      answerLabel: "Ordet av första bokstäverna",
+      placeholder: "Fem bokstäver",
+      blocks: [
+        { type: "p", text: "Fem omkastade ord från en kväll på gästgiveriet vid Storsjön i Jämtland. Ta första bokstaven i varje löst ord." },
+        {
+          type: "anagrams",
+          letterIndex: 0,
+          rows: [
+            { scramble: "GATUS", clue: "Litet timmerhus vid vattnet", answer: "stuga", near: [] },
+            { scramble: "NANUT", clue: "Träkärl i gästgiveriets källare", answer: "tunna", near: [] },
+            { scramble: "RUDJO", clue: "Sägenomspunnet väsen som sägs simma i Storsjön", answer: "odjur", near: [] },
+            { scramble: "GIKÖR", clue: "Smak av vedeldad ugn på fjällrödingen", answer: "rökig", near: [] },
+            { scramble: "RAMLA", clue: "Höga lövträd längs allén", answer: "almar", near: [{ word: "ramla", message: "Ramla är ett verb — här söks lövträd i plural." }] },
+          ],
+        },
+      ],
+      accept: { kind: "one-of", values: ["stora", "stor"] },
+      close: [{ value: "stors", message: "Femte raden ger A (almar), inte S." }],
+      reveal: "Stuga, Tunna, Odjur, Rökig och Almar ger S-T-O-R-A: stora.",
+      clueTitle: "Frida i stugan",
+      clueText: "Frida vilade i gäststugan i sin vita ylletröja.",
+      holds: (a: Assignment) => a.room.frida === "stuga" && a.item.frida === "vit",
+    },
+    {
+      id: "tue",
+      weekday: "Tisdag",
+      short: "Tis",
+      kind: "Logik",
+      title: "Middagsbordet",
+      hint: "Ove är 1, Kaj är 2 och Bea är 3. Eftersom Mia sitter efter Jon blir Jon 4 och Mia 5.",
+      answerLabel: "Ordningen från 1 till 5",
+      placeholder: "Fem namn i ordning",
+      blocks: [
+        { type: "p", text: "Fem gäster — Bea, Jon, Kaj, Mia och Ove — sitter på rad längs långbordet från vänster (1) till höger (5). Vilken ordning sitter de i?" },
+        {
+          type: "rules",
+          items: [
+            "Ove sitter längst till vänster, på plats 1.",
+            "Kaj sitter direkt till höger om Ove.",
+            "Bea sitter precis i mitten, som nummer 3.",
+            "Mia sitter till höger om Jon.",
+          ],
+        },
+      ],
+      accept: { kind: "ordered-names", names: ["ove", "kaj", "bea", "jon", "mia"] },
+      close: [],
+      reveal: "Ove (1), Kaj (2), Bea (3), Jon (4) och Mia (5).",
+      clueTitle: "Tröjan i skafferiet",
+      clueText: "Den som gick in i skafferiet bar den blå ylletröjan.",
+      holds: (a: Assignment) => {
+        const who = personIn(a, "skafferi");
+        return who !== undefined && a.item[who] === "bla";
+      },
+    },
+    {
+      id: "wed",
+      weekday: "Onsdag",
+      short: "Ons",
+      kind: "Siffra",
+      title: "Vattenståndet i sjön",
+      hint: "Lägg till 6, sedan 8, sedan 10, sedan 12. Nästa steg är +14.",
+      answerLabel: "Nästa tal i serien",
+      placeholder: "Ett tal",
+      blocks: [
+        { type: "p", text: "På bryggstolpen har någon skrivit fem mätvärden i en serie. Vilket tal följer härnäst?" },
+        { type: "cipher", numbers: [10, 16, 24, 34, 46] },
+      ],
+      accept: { kind: "one-of", values: ["60", "sextio"] },
+      close: [{ value: "58", message: "Stegen är +6, +8, +10, +12 — nästa steg är +14." }],
+      reveal: "Differensen ökar med 2 varje gång: 46 + 14 = 60.",
+      clueTitle: "Isaks runda",
+      clueText: "Isak gick inte ut på verandan, och den gröna tröjan var inte hans.",
+      holds: (a: Assignment) => a.room.isak !== "veranda" && a.item.isak !== "gron",
+    },
+    {
+      id: "thu",
+      weekday: "Torsdag",
+      short: "Tor",
+      kind: "Ord",
+      title: "Samma efterled",
+      hint: "Stort eller litet vatten i inlandet — tre bokstäver.",
+      answerLabel: "Efterledet",
+      placeholder: "Tre bokstäver",
+      blocks: [
+        { type: "p", text: "Ett enda efterled på tre bokstäver passar till vart och ett av orden." },
+        { type: "compounds", words: ["fjäll", "skogs", "in", "bad", "fiske"] },
+      ],
+      accept: { kind: "one-of", values: ["sjö", "sjön", "en sjö"] },
+      close: [{ value: "vatten", message: "Invatten är inte det vanliga ordet — det är kortare." }],
+      reveal: "Fjällsjö, skogssjö, insjö, badsjö och fiskesjö. Efterledet är sjö.",
+      clueTitle: "Gustav utanför verandan",
+      clueText: "Servitören bekräftar att Gustav aldrig gick ut på verandan.",
+      holds: (a: Assignment) => a.room.gustav !== "veranda",
+    },
+    {
+      id: "fri",
+      weekday: "Fredag",
+      short: "Fre",
+      kind: "Chiffer",
+      title: "Jämtlandskoden",
+      hint: "Dra ifrån 1 på första talet, 2 på andra, 3 på tredje och så vidare. Översätt sedan till bokstäver (A = 1).",
+      answerLabel: "Det avkodade ordet",
+      placeholder: "Sex bokstäver",
+      blocks: [
+        { type: "p", text: "På baksidan av menyn står sex tal kodade med stigande skifte (+1, +2, +3 osv.)." },
+        { type: "example", from: "DAL", to: "5 · 3 · 15" },
+        { type: "cipher", numbers: [7, 17, 21, 23, 10, 20] },
+        { type: "alphabet" },
+      ],
+      accept: { kind: "one-of", values: ["forsen", "fors"] },
+      close: [{ value: "dal", message: "DAL är exemplet." }],
+      reveal: "7−1=6 (F), 17−2=15 (O), 21−3=18 (R), 23−4=19 (S), 10−5=5 (E), 20−6=14 (N): forsen.",
+      clueTitle: "Inte blått på Isak",
+      clueText: "Isak bar inte den blå ylletröjan.",
+      holds: (a: Assignment) => a.item.isak !== "bla",
+    },
+  ],
+  bonus: {
+    title: "Hanna på verandan",
+    text: "Hanna satt ute på verandan i sin gröna ylletröja.",
+    holds: (a: Assignment) => a.room.hanna === "veranda" && a.item.hanna === "gron",
+  },
+  weekend: {
+    title: "Rödingreceptet vid Storsjön",
+    kicker: "Veckans deckarmysterium",
+    question: "Vem tog kryddburken ur skafferiet?",
+    intro: [
+      "På ett litet gästgiveri vid Storsjöns strand i Jämtland försvinner krögarens hemliga rökta kryddblandning ur skafferiet strax före lördagsmiddagen.",
+      "Endast en av de fyra gästerna gick in i skafferiet, och den personen tog kryddburken.",
+      "De fyra befann sig på var sin plats — skafferiet, matsalen, verandan och gäststugan — och bar var sin ylletröja: grön, röd, blå eller vit.",
+      "Ledtrådarna på bevistavlan är säkra fakta. Det de säger nedan är deras alibin.",
+    ],
+    suspects: [
+      { id: "frida", name: "Frida Lind", role: "Skribent", claim: "Jag låg och läste i gäststugan.", claimRoom: "stuga" },
+      { id: "gustav", name: "Gustav Ek", role: "Kock", claim: "Jag dukade borden i matsalen.", claimRoom: "matsal" },
+      { id: "hanna", name: "Hanna Vik", role: "Illustratör", claim: "Jag satt på verandan och såg ut över sjön.", claimRoom: "veranda" },
+      { id: "isak", name: "Isak Holm", role: "Fiskeguide", claim: "Jag väntade i matsalen.", claimRoom: "matsal" },
+    ],
+    alibis: [
+      { id: "fel-stuga", text: "Tjuven påstod sig vara i stugan, men var i skafferiet." },
+      { id: "fel-matsal", text: "Tjuven påstod sig vara i matsalen, men var i skafferiet." },
+      { id: "fel-veranda", text: "Tjuven påstod sig sitta på verandan, men var i skafferiet." },
+      { id: "fel-skafferi", text: "Tjuven påstod sig vara i skafferiet, men var i matsalen." },
+    ],
+    culprit: "gustav",
+    alibi: "fel-matsal",
+    solution: [
+      "Frida var i gäststugan i sin vita tröja. Hennes alibi håller.",
+      "Varken Isak eller Gustav var på verandan, så Hanna var på verandan.",
+      "Den i skafferiet bar blå tröja och Isak bar inte blått. Därför satt Isak i matsalen och Gustav var i skafferiet i blå tröja.",
+      "Isak bar inte den gröna tröjan, så han hade den röda och Hanna den gröna.",
+      "Gustav tog kryddburken. Han påstod sig duka i matsalen, men där satt Isak.",
+    ],
+  },
+};

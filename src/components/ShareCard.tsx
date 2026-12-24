@@ -1,6 +1,15 @@
 import { useState } from "react";
+import { encodeChallengeUrl } from "../game/challenge";
 import { copyText, shareProgress } from "../game/share";
+import type { Slot } from "../game/types";
 import { trackEvent } from "../lib/analytics";
+
+export type ShareChallengeInfo = {
+  weekId: string;
+  slot: Slot;
+  attempts: number;
+  seconds?: number;
+};
 
 export function ShareCard({
   text,
@@ -9,6 +18,7 @@ export function ShareCard({
   eyebrow,
   weekId,
   shareType,
+  challenge,
 }: {
   text: string;
   onToast: (message: string) => void;
@@ -16,12 +26,32 @@ export function ShareCard({
   eyebrow?: string;
   weekId: string;
   shareType: "day" | "week";
+  challenge?: ShareChallengeInfo;
 }) {
   const [copied, setCopied] = useState<"share" | "copy" | null>(null);
+  const [challengerName, setChallengerName] = useState("");
 
-  function markCopied(which: "share" | "copy") {
+  const origin =
+    typeof window !== "undefined" && window.location.origin.startsWith("http")
+      ? window.location.origin
+      : "https://veckansfall.se";
+
+  const challengeUrl = challenge
+    ? encodeChallengeUrl(
+        {
+          weekId: challenge.weekId,
+          slot: challenge.slot,
+          attempts: challenge.attempts,
+          seconds: challenge.seconds,
+          name: challengerName,
+        },
+        origin,
+      )
+    : null;
+
+  function markCopied(which: "share" | "copy", message = "Kopierat!") {
     setCopied(which);
-    onToast("Kopierat!");
+    onToast(message);
     window.setTimeout(() => setCopied(null), 2200);
   }
 
@@ -31,6 +61,15 @@ export function ShareCard({
 
   async function onShare() {
     trackShare();
+    if (challengeUrl) {
+      const ok = await copyText(challengeUrl);
+      if (ok) {
+        markCopied("share", "Utmaningslänk kopierad!");
+        return;
+      }
+      onToast("Kunde inte kopiera länken. Markera den här under.");
+      return;
+    }
     const result = await shareProgress(text);
     if (result === "shared") {
       onToast("Delat");
@@ -62,6 +101,26 @@ export function ShareCard({
         Utmana en vän med rutnätet utan spoilers. Grönt är löst på rätt dag, gult är i efterhand, rött är låst efter tre försök.
       </p>
       <pre data-testid="share-text">{text}</pre>
+      {challengeUrl ? (
+        <div className="challenge-box">
+          <label className="challenge-name-label" htmlFor={`challenge-name-${weekId}-${challenge?.slot}`}>
+            Ditt namn på utmaningen <span>(valfritt)</span>
+          </label>
+          <input
+            id={`challenge-name-${weekId}-${challenge?.slot}`}
+            className="challenge-name-input"
+            data-testid="challenge-name"
+            type="text"
+            maxLength={24}
+            placeholder="t.ex. Sven"
+            value={challengerName}
+            onChange={(event) => setChallengerName(event.target.value)}
+          />
+          <p className="challenge-url-preview" data-testid="challenge-url">
+            {challengeUrl}
+          </p>
+        </div>
+      ) : null}
       <div className="share-actions">
         <button type="button" className="primary" data-testid="share-challenge" onClick={onShare}>
           {copied === "share" ? "Kopierat!" : "Utmana en vän"}

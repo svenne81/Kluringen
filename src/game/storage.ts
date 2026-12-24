@@ -32,6 +32,7 @@ export function emptySave(): Save {
   return {
     introDismissed: false,
     selectedWeekId: "",
+    timerEnabled: false,
     weeks,
   };
 }
@@ -46,6 +47,7 @@ function sanitizeDay(value: unknown): DaySave {
   let attempts = whole(day.attempts);
   if (solved && attempts < 1) attempts = 1;
   const usedHint = Boolean(day.usedHint || day.hintUsed);
+  const solveSeconds = solved ? whole(day.solveSeconds) : 0;
   const next: DaySave = {
     solved,
     attempts,
@@ -53,6 +55,7 @@ function sanitizeDay(value: unknown): DaySave {
     usedHint,
     onTime: solved && Boolean(day.onTime),
     failed: false,
+    ...(solveSeconds > 0 ? { solveSeconds } : {}),
   };
   next.failed = isDayFailed({ ...next, failed: Boolean(day.failed) || (!solved && attempts >= WEEKDAY_MAX_ATTEMPTS) });
   return next;
@@ -63,7 +66,13 @@ function sanitizeWeekend(value: unknown): WeekendSave {
   const solved = Boolean(weekend.solved);
   let attempts = whole(weekend.attempts);
   if (solved && attempts < 1) attempts = 1;
-  const next: WeekendSave = { solved, attempts, failed: false };
+  const solveSeconds = solved ? whole(weekend.solveSeconds) : 0;
+  const next: WeekendSave = {
+    solved,
+    attempts,
+    failed: false,
+    ...(solveSeconds > 0 ? { solveSeconds } : {}),
+  };
   next.failed = isWeekendFailed({
     ...next,
     failed: Boolean(weekend.failed) || (!solved && attempts >= WEEKEND_MAX_ATTEMPTS),
@@ -105,6 +114,7 @@ export function normalizeSave(input: unknown): Save {
   return {
     introDismissed: Boolean(raw.introDismissed),
     selectedWeekId: selected,
+    timerEnabled: Boolean(raw.timerEnabled),
     weeks,
   };
 }

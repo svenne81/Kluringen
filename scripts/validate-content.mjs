@@ -151,12 +151,14 @@ const dec24 = new Date("2026-12-24T12:00:00+01:00");
 const unlockedDec24 = WEEKS.filter((w) => isWeekUnlocked(w, false, dec24)).map((w) => w.id);
 assert.deepEqual(unlockedDec24, ["v1", "v2"], `Framtidsspärr fel 2026-12-24: fick ${unlockedDec24.join(",")}`);
 
-// Kontrollera att alla 16 veckor blir öppna 2027-04-04
+// Kontrollera att 16 veckor är öppna 2027-04-04 och alla 34 veckor 2027-08-08
 const apr4 = new Date("2027-04-04T12:00:00+02:00");
-assert.equal(WEEKS.filter((w) => isWeekUnlocked(w, false, apr4)).length, WEEKS.length);
+assert.equal(WEEKS.filter((w) => isWeekUnlocked(w, false, apr4)).length, 16);
+const aug8 = new Date("2027-08-08T12:00:00+02:00");
+assert.equal(WEEKS.filter((w) => isWeekUnlocked(w, false, aug8)).length, WEEKS.length);
 
 console.log(`✅ Innehållsvalidering OK!`);
 console.log(`- Veckor: ${WEEKS.length} (${WEEKS[0].monday} – ${weekSunday(WEEKS[WEEKS.length - 1])})`);
 console.log(`- Vardagspussel: ${totalWeekdays} | Helgmysterier: ${totalWeekends}`);
 console.log(`- Kontrollerade anagram: ${totalAnagramsChecked} | akrostikon: ${totalAcrosticsChecked} | positionschiffer: ${totalPosCiphersChecked}`);
-console.log(`- Framtidsspärr (2026-12-24): endast ${unlockedDec24.join(", ")} upplåsta (14 framtida veckor dolda)`);
+console.log(`- Framtidsspärr (2026-12-24): endast ${unlockedDec24.join(", ")} upplåsta (${WEEKS.length - unlockedDec24.length} framtida veckor dolda)`);

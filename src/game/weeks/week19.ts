@@ -1,0 +1,182 @@
+import type { Assignment, WeekPack } from "../types";
+
+function personIn(a: Assignment, room: string): string | undefined {
+  return Object.keys(a.room).find((person) => a.room[person] === room);
+}
+
+/**
+ * Vecka 19 — Bageriet i Haga i Göteborg (Västergötland).
+ */
+export const week19: WeekPack = {
+  id: "v19",
+  label: "v.19",
+  title: "Bageriet i Haga i Göteborg",
+  season: "Vecka 19",
+  monday: "2027-04-19",
+  people: ["ida", "johan", "karin", "lars"],
+  rooms: ["ugnsrum", "butik", "kallare", "gard"],
+  items: ["vit", "gul", "bla", "rod"],
+  crimeRoom: "ugnsrum",
+  days: [
+    {
+      id: "mon",
+      weekday: "Måndag",
+      short: "Mån",
+      kind: "Ord",
+      title: "Doften från bageriet",
+      hint: "Lös varje fembokstavsanagram och läs sedan MITTBOKSTAVEN (den 3:e bokstaven) i varje ord uppifrån och ned.",
+      answerLabel: "Ordet av mittbokstäverna",
+      placeholder: "Fem bokstäver",
+      blocks: [
+        { type: "p", text: "Fem omkastade bageriord från ett morgonpiggt bageri i Haga. Mittbokstaven i varje löst ord bildar en krydda." },
+        {
+          type: "anagrams",
+          letterIndex: 2,
+          rows: [
+            { scramble: "ROKAK", clue: "Små bakverk på fat till kaffet", answer: "kakor", near: [] },
+            { scramble: "SNARK", clue: "Flätat vetebröd i ring", answer: "krans", near: [{ word: "snark", message: "Snark hör inte hemma i bageriet." }] },
+            { scramble: "SKAND", clue: "Kommer från grannlandet i söder, som wienerbröd", answer: "dansk", near: [] },
+            { scramble: "TKEST", clue: "Tillagad i panna tills ytan blir gyllene", answer: "stekt", near: [] },
+            { scramble: "LUBEL", clue: "Klassiskt mjukt kaffebröd", answer: "bulle", near: [] },
+          ],
+        },
+      ],
+      accept: { kind: "one-of", values: ["kanel", "kanelen"] },
+      close: [{ value: "kane", message: "Ta med L:et från bulle på slutet." }],
+      reveal: "kaKor, krAns, daNsk, stEkt och buLle ger K-A-N-E-L: kanel.",
+      clueTitle: "Ida på gården",
+      clueText: "Ida satt ute på innergården i sitt röda förkläde.",
+      holds: (a: Assignment) => a.room.ida === "gard" && a.item.ida === "rod",
+    },
+    {
+      id: "tue",
+      weekday: "Tisdag",
+      short: "Tis",
+      kind: "Logik",
+      title: "Morgonkön på Haga Nygata",
+      hint: "Lisa är 1, Nils är 2 och Kim är 3. Kvar för plats 4 och 5 är Sven och Rut — och Rut kommer efter Sven.",
+      answerLabel: "Ordningen från 1 till 5",
+      placeholder: "Fem namn i ordning",
+      blocks: [
+        { type: "p", text: "Fem morgonkunder — Kim, Lisa, Nils, Rut och Sven — står i kö före öppning kl. 07:00. Vilken ordning står de i, från 1 till 5?" },
+        {
+          type: "rules",
+          items: [
+            "Lisa står allra först i kön.",
+            "Nils står direkt efter Lisa.",
+            "Kim står precis i mitten, som nummer 3.",
+            "Rut står bakom Sven.",
+          ],
+        },
+      ],
+      accept: { kind: "ordered-names", names: ["lisa", "nils", "kim", "sven", "rut"] },
+      close: [],
+      reveal: "Lisa (1), Nils (2), Kim (3), och eftersom Rut står efter Sven blir det Sven (4) och Rut (5).",
+      clueTitle: "Förklädet i ugnsrummet",
+      clueText: "Den som var inne i ugnsrummet bar det blå förklädet.",
+      holds: (a: Assignment) => {
+        const who = personIn(a, "ugnsrum");
+        return who !== undefined && a.item[who] === "bla";
+      },
+    },
+    {
+      id: "wed",
+      weekday: "Onsdag",
+      short: "Ons",
+      kind: "Siffra",
+      title: "Jäsningsserien",
+      hint: "Varje tal är dubbelt så stort som det föregående: 3×2=6, 6×2=12, 12×2=24, 24×2=48.",
+      answerLabel: "Nästa tal i serien",
+      placeholder: "Ett tal",
+      blocks: [
+        { type: "p", text: "På recepttavlan i bageriet står fem tal i rad. Vilket tal följer härnäst?" },
+        { type: "cipher", numbers: [3, 6, 12, 24, 48] },
+      ],
+      accept: { kind: "one-of", values: ["96", "nittiosex"] },
+      close: [{ value: "72", message: "Talet fördubblas varje gång: 48 × 2." }],
+      reveal: "Varje tal dubblas: 48 × 2 = 96.",
+      clueTitle: "Lars runda",
+      clueText: "Lars gick inte ner i källaren, och det vita förklädet var inte hans.",
+      holds: (a: Assignment) => a.room.lars !== "kallare" && a.item.lars !== "vit",
+    },
+    {
+      id: "thu",
+      weekday: "Torsdag",
+      short: "Tor",
+      kind: "Ord",
+      title: "Samma efterled",
+      hint: "Ett klassiskt svenskt kaffebröd — fem bokstäver.",
+      answerLabel: "Efterledet",
+      placeholder: "Fem bokstäver",
+      blocks: [
+        { type: "p", text: "Ett enda efterled på fem bokstäver passar till vart och ett av orden." },
+        { type: "compounds", words: ["kanel", "lusse", "socker", "kaffe", "smör"] },
+      ],
+      accept: { kind: "one-of", values: ["bulle", "bullen", "en bulle"] },
+      close: [{ value: "kaka", message: "Lussekaka och kaffekaka är inte de vanliga orden." }],
+      reveal: "Kanelbulle, lussebulle, sockerbulle, kaffebulle och smörbulle. Efterledet är bulle.",
+      clueTitle: "Karin ovanför källaren",
+      clueText: "Kassörskan såg att Karin aldrig gick ner i källaren.",
+      holds: (a: Assignment) => a.room.karin !== "kallare",
+    },
+    {
+      id: "fri",
+      weekday: "Fredag",
+      short: "Fre",
+      kind: "Chiffer",
+      title: "Receptkoden",
+      hint: "Dra ifrån 1 på första talet, 2 på andra, 3 på tredje och så vidare. Översätt sedan till bokstäver (A = 1).",
+      answerLabel: "Det avkodade ordet",
+      placeholder: "Sex bokstäver",
+      blocks: [
+        { type: "p", text: "I receptboken ligger en lapp med sex tal kodade med stigande skifte (+1 på första, +2 på andra osv.)." },
+        { type: "example", from: "DEG", to: "5 · 7 · 10" },
+        { type: "cipher", numbers: [3, 23, 15, 16, 6, 24] },
+        { type: "alphabet" },
+      ],
+      accept: { kind: "one-of", values: ["bullar", "bullarna"] },
+      close: [{ value: "deg", message: "DEG är exemplet." }],
+      reveal: "3−1=2 (B), 23−2=21 (U), 15−3=12 (L), 16−4=12 (L), 6−5=1 (A), 24−6=18 (R): bullar.",
+      clueTitle: "Inte blått på Lars",
+      clueText: "Lars bar inte det blå förklädet.",
+      holds: (a: Assignment) => a.item.lars !== "bla",
+    },
+  ],
+  bonus: {
+    title: "Johan i källaren",
+    text: "Johan var i mjölkällaren och bar det vita förklädet.",
+    holds: (a: Assignment) => a.room.johan === "kallare" && a.item.johan === "vit",
+  },
+  weekend: {
+    title: "Surdegsreceptet i Haga",
+    kicker: "Veckans deckarmysterium",
+    question: "Vem tog den handskrivna receptboken?",
+    intro: [
+      "I ett klassiskt kvartersbageri i Haga i Göteborg försvinner bageriets hemliga surdegsreceptbok från hyllan i ugnsrummet strax före frukostrusningen.",
+      "Endast en av de fyra i personalen var inne i ugnsrummet under de femton minuterna, och den personen tog receptboken.",
+      "De fyra befann sig på var sin plats — ugnsrummet, butiken, källaren och innergården — och bar var sitt förkläde: vitt, gult, blått eller rött.",
+      "Ledtrådarna på bevistavlan är säkra fakta. Det de säger nedan är deras alibin.",
+    ],
+    suspects: [
+      { id: "ida", name: "Ida Holm", role: "Konditor", claim: "Jag satt på innergården och drack te.", claimRoom: "gard" },
+      { id: "johan", name: "Johan Ek", role: "Mjölnare", claim: "Jag hämtade rågmjöl i källaren.", claimRoom: "kallare" },
+      { id: "karin", name: "Karin Sjö", role: "Kallskänka", claim: "Jag stod i butiken vid disken.", claimRoom: "butik" },
+      { id: "lars", name: "Lars Lind", role: "Bagarmästare", claim: "Jag packade påsar i butiken.", claimRoom: "butik" },
+    ],
+    alibis: [
+      { id: "fel-gard", text: "Tjuven påstod sig sitta på gården, men var i ugnsrummet." },
+      { id: "fel-butik", text: "Tjuven påstod sig vara i butiken, men var i ugnsrummet." },
+      { id: "fel-kallare", text: "Tjuven påstod sig vara i källaren, men var i ugnsrummet." },
+      { id: "fel-ugnsrum", text: "Tjuven påstod sig vara i ugnsrummet, men var i butiken." },
+    ],
+    culprit: "karin",
+    alibi: "fel-butik",
+    solution: [
+      "Ida satt på innergården i rött förkläde. Hennes alibi håller.",
+      "Varken Lars eller Karin var i källaren, så Johan var i källaren.",
+      "Den i ugnsrummet bar blått förkläde och Lars bar inte blått. Därför stod Lars i butiken och Karin var i ugnsrummet i blått förkläde.",
+      "Lars bar inte det vita förklädet, så han hade det gula och Johan det vita.",
+      "Karin tog receptboken. Hon påstod sig stå i butiken, men där var Lars.",
+    ],
+  },
+};

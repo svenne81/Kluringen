@@ -1,0 +1,182 @@
+import type { Assignment, WeekPack } from "../types";
+
+function personIn(a: Assignment, room: string): string | undefined {
+  return Object.keys(a.room).find((person) => a.room[person] === room);
+}
+
+/**
+ * Vecka 31 — Sommarspecial: Fjällstugan i Abisko (Lappland).
+ */
+export const week31: WeekPack = {
+  id: "v31",
+  label: "v.31",
+  title: "Sommarspecial: Fjällstugan i Abisko",
+  season: "Vecka 31 · Sommarspecial",
+  monday: "2027-07-12",
+  people: ["rasmus", "signe", "teodor", "ylva"],
+  rooms: ["torkrum", "storstuga", "bastu", "farstu"],
+  items: ["gron", "bla", "rod", "gul"],
+  crimeRoom: "torkrum",
+  days: [
+    {
+      id: "mon",
+      weekday: "Måndag",
+      short: "Mån",
+      kind: "Ord",
+      title: "Midnattssol i fjällen",
+      hint: "Lös varje fembokstavsanagram och läs MITTBOKSTAVEN (den 3:e bokstaven) i varje löst ord uppifrån och ned.",
+      answerLabel: "Ordet av mittbokstäverna",
+      placeholder: "Fem bokstäver",
+      blocks: [
+        { type: "p", text: "Fem omkastade vandrarord från en sommartur i Abisko i Lappland. Mittbokstäverna bildar något varje fjällvandrare behöver." },
+        {
+          type: "anagrams",
+          letterIndex: 2,
+          rows: [
+            { scramble: "ROKAK", clue: "Sött energitillskott i ryggsäcken", answer: "kakor", near: [] },
+            { scramble: "TRNAB", clue: "Beskriver en stupande fjällsluttning", answer: "brant", near: [] },
+            { scramble: "RROAN", clue: "Väderstrecket mot Torneträsk", answer: "norra", near: [] },
+            { scramble: "TTASI", clue: "Vila benen på en sten längs leden", answer: "sitta", near: [] },
+            { scramble: "TSALP", clue: "Bra ställe att slå upp tältet på", answer: "plats", near: [] },
+          ],
+        },
+      ],
+      accept: { kind: "one-of", values: ["karta", "kartan", "en karta"] },
+      close: [{ value: "kart", message: "Ta med femte radens A." }],
+      reveal: "kaKor, brAnt, noRra, siTta och plAts ger K-A-R-T-A: karta.",
+      clueTitle: "Rasmus i farstun",
+      clueText: "Rasmus knöt sina kängor i farstun i sin gula skaljacka.",
+      holds: (a: Assignment) => a.room.rasmus === "farstu" && a.item.rasmus === "gul",
+    },
+    {
+      id: "tue",
+      weekday: "Tisdag",
+      short: "Tis",
+      kind: "Logik",
+      title: "Hängbron över jokken",
+      hint: "Elin är 1, Knut är 2 och Åsa är 3. Kvar för plats 4 och 5 är Dag och Tove — och Tove går efter Dag.",
+      answerLabel: "Ordningen från 1 till 5",
+      placeholder: "Fem namn i ordning",
+      blocks: [
+        { type: "p", text: "Fem fjällvandrare — Dag, Elin, Knut, Tove och Åsa — passerar hängbron en i taget från 1 till 5. Vilken ordning går de i?" },
+        {
+          type: "rules",
+          items: [
+            "Elin går över allra först, som nummer 1.",
+            "Knut går direkt efter Elin.",
+            "Åsa går precis i mitten, som nummer 3.",
+            "Tove går efter Dag.",
+          ],
+        },
+      ],
+      accept: { kind: "ordered-names", names: ["elin", "knut", "åsa", "dag", "tove"] },
+      close: [],
+      reveal: "Elin (1), Knut (2), Åsa (3), Dag (4) och Tove (5).",
+      clueTitle: "Jackan i torkrummet",
+      clueText: "Den som var inne i torkrummet bar den röda skaljackan.",
+      holds: (a: Assignment) => {
+        const who = personIn(a, "torkrum");
+        return who !== undefined && a.item[who] === "rod";
+      },
+    },
+    {
+      id: "wed",
+      weekday: "Onsdag",
+      short: "Ons",
+      kind: "Siffra",
+      title: "Dagsetapperna",
+      hint: "Talserien ökar med 3 varje gång: 12, 15, 18, 21, 24. Nästa tal är 24 + 3.",
+      answerLabel: "Nästa tal i serien",
+      placeholder: "Ett tal",
+      blocks: [
+        { type: "p", text: "I stugboken har en vandrare antecknat kilometer per dag i en jämn serie. Vilket tal kommer näst?" },
+        { type: "cipher", numbers: [12, 15, 18, 21, 24] },
+      ],
+      accept: { kind: "one-of", values: ["27", "tjugosju"] },
+      close: [{ value: "26", message: "Varje dag ökar sträckan med exakt 3 km: 24 + 3." }],
+      reveal: "Serien ökar med +3 i varje steg: 24 + 3 = 27.",
+      clueTitle: "Signes runda",
+      clueText: "Signe var inte i bastun, och den gröna skaljackan var inte hennes.",
+      holds: (a: Assignment) => a.room.signe !== "bastu" && a.item.signe !== "gron",
+    },
+    {
+      id: "thu",
+      weekday: "Torsdag",
+      short: "Tor",
+      kind: "Ord",
+      title: "Samma efterled",
+      hint: "Enkel övernattningsplats längs fjälleden — fem bokstäver.",
+      answerLabel: "Efterledet",
+      placeholder: "Fem bokstäver",
+      blocks: [
+        { type: "p", text: "Ett enda efterled på fem bokstäver passar till vart och ett av orden." },
+        { type: "compounds", words: ["fjäll", "sommar", "gäst", "bastu", "jakt"] },
+      ],
+      accept: { kind: "one-of", values: ["stuga", "stugan", "en stuga"] },
+      close: [{ value: "hytta", message: "Gästhytta och sommarhytta är inte de vanliga svenska orden." }],
+      reveal: "Fjällstuga, sommarstuga, gäststuga, bastustuga och jaktstuga. Efterledet är stuga.",
+      clueTitle: "Ylva utanför bastun",
+      clueText: "Stugvärden såg att Ylva aldrig gick in i bastun.",
+      holds: (a: Assignment) => a.room.ylva !== "bastu",
+    },
+    {
+      id: "fri",
+      weekday: "Fredag",
+      short: "Fre",
+      kind: "Chiffer",
+      title: "Ledmarkeringens kod",
+      hint: "Dra ifrån 1 på första talet, 2 på andra, 3 på tredje och så vidare. Översätt sedan till bokstäver (A = 1).",
+      answerLabel: "Det avkodade ordet",
+      placeholder: "Fem bokstäver",
+      blocks: [
+        { type: "p", text: "På kartfodralet står fem siffror kodade med stigande skifte (+1, +2, +3, +4, +5)." },
+        { type: "example", from: "LED", to: "13 · 7 · 7" },
+        { type: "cipher", numbers: [7, 12, 4, 16, 17] },
+        { type: "alphabet" },
+      ],
+      accept: { kind: "one-of", values: ["fjäll", "fjall", "fjället"] },
+      close: [{ value: "led", message: "LED är exemplet." }],
+      reveal: "7−1=6 (F), 12−2=10 (J), 4−3=1 (A), 16−4=12 (L), 17−5=12 (L): fjall (fjäll).",
+      clueTitle: "Inte rött på Signe",
+      clueText: "Signe bar inte den röda skaljackan.",
+      holds: (a: Assignment) => a.item.signe !== "rod",
+    },
+  ],
+  bonus: {
+    title: "Teodor i bastun",
+    text: "Teodor eldade i bastun i sin gröna skaljacka.",
+    holds: (a: Assignment) => a.room.teodor === "bastu" && a.item.teodor === "gron",
+  },
+  weekend: {
+    title: "Kompassen i Abisko",
+    kicker: "Sommarspecial · Veckans deckarmysterium",
+    question: "Vem tog mässingskompassen?",
+    intro: [
+      "I en fjällstuga nära Abisko i Lappland försvinner fjällguidegruppens antika spegelkompass från bänken i torkrummet medan regnet drar över dalen.",
+      "Endast en av de fyra vandrarna var inne i torkrummet under den kvarten, och den personen tog kompassen.",
+      "De fyra befann sig på var sin plats — torkrummet, storstugan, bastun och farstun — och bar var sin skaljacka: grön, blå, röd eller gul.",
+      "Ledtrådarna på bevistavlan är säkra fakta. Det de säger nedan är deras alibin.",
+    ],
+    suspects: [
+      { id: "rasmus", name: "Rasmus Norr", role: "Kartritare", claim: "Jag torkade kängorna i farstun.", claimRoom: "farstu" },
+      { id: "signe", name: "Signe Lind", role: "Biolog", claim: "Jag kokade te i storstugan.", claimRoom: "storstuga" },
+      { id: "teodor", name: "Teodor Ek", role: "Snickare", claim: "Jag högg ved till bastun.", claimRoom: "bastu" },
+      { id: "ylva", name: "Ylva Holm", role: "Skribent", claim: "Jag läste kartan i storstugan.", claimRoom: "storstuga" },
+    ],
+    alibis: [
+      { id: "fel-farstu", text: "Tjuven påstod sig vara i farstun, men var i torkrummet." },
+      { id: "fel-storstuga", text: "Tjuven påstod sig vara i storstugan, men var i torkrummet." },
+      { id: "fel-bastu", text: "Tjuven påstod sig vara i bastun, men var i torkrummet." },
+      { id: "fel-torkrum", text: "Tjuven påstod sig vara i torkrummet, men var i storstugan." },
+    ],
+    culprit: "ylva",
+    alibi: "fel-storstuga",
+    solution: [
+      "Rasmus var i farstun i sin gula skaljacka. Hans alibi håller.",
+      "Varken Signe eller Ylva var i bastun, så Teodor var i bastun.",
+      "Den i torkrummet bar röd skaljacka och Signe bar inte rött. Därför var Signe i storstugan och Ylva i torkrummet i röd skaljacka.",
+      "Signe bar inte den gröna jackan, så hon hade den blå och Teodor den gröna.",
+      "Ylva tog kompassen. Hon påstod sig läsa kartan i storstugan, men där var Signe.",
+    ],
+  },
+};

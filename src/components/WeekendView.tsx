@@ -6,16 +6,23 @@ import type { Game } from "../game/useGame";
 import { AffiliateCard } from "./AffiliateCard";
 import { AttemptMeter } from "./AttemptMeter";
 import { PaidResetOffer } from "./PaidResetOffer";
+import type { ChallengePayload } from "../game/challenge";
+import { formatDuration, formatShortDuration, usePuzzleTimer } from "../game/timer";
+import { ChallengeBanner } from "./ChallengeBanner";
 import { ShareCard } from "./ShareCard";
 
 export function WeekendView({
   game,
   onBack,
   onToast,
+  activeChallenge = null,
+  onDismissChallenge,
 }: {
   game: Game;
   onBack: () => void;
   onToast: (message: string) => void;
+  activeChallenge?: ChallengePayload | null;
+  onDismissChallenge?: () => void;
 }) {
   const mystery = game.week.weekend;
   const [culprit, setCulprit] = useState("");
@@ -25,6 +32,13 @@ export function WeekendView({
   const solved = game.progress.weekend.solved;
   const failed = isWeekendFailed(game.progress.weekend);
   const solvedAnchor = useRef<HTMLDivElement>(null);
+  const locked = game.isLocked("weekend");
+  const timerRunning = game.timerEnabled && !locked && !solved && !failed;
+  const { elapsed } = usePuzzleTimer(timerRunning, `${game.week.id}-weekend`);
+  const showChallenge =
+    activeChallenge !== null &&
+    activeChallenge.weekId === game.week.id &&
+    activeChallenge.slot === "weekend";
 
   useEffect(() => {
     if (solved || failed) solvedAnchor.current?.scrollIntoView({ block: "start" });
@@ -32,7 +46,8 @@ export function WeekendView({
 
   function submit(event: FormEvent) {
     event.preventDefault();
-    const result = game.submitWeekend(culprit, alibi);
+    const solveSeconds = game.timerEnabled ? Math.max(1, elapsed) : undefined;
+    const result = game.submitWeekend(culprit, alibi, solveSeconds);
     setFeedback(result.message);
     setShake(!result.ok);
   }
@@ -51,12 +66,57 @@ export function WeekendView({
       </button>
       <p className="eyebrow">{mystery.kicker}</p>
       <h2>{mystery.title}</h2>
+      {!locked ? (
+        <div className="timer-bar">
+          <button
+            type="button"
+            className={game.timerEnabled ? "timer-toggle is-on" : "timer-toggle"}
+            data-testid="timer-toggle"
+            aria-pressed={game.timerEnabled}
+            onClick={game.toggleTimer}
+          >
+            Tidtagning: {game.timerEnabled ? "På" : "Av"}
+          </button>
+          {timerRunning ? (
+            <span className="timer-readout" data-testid="timer-readout" aria-live="off">
+              {formatDuration(elapsed)}
+            </span>
+          ) : null}
+        </div>
+      ) : null}
+      {showChallenge && activeChallenge && onDismissChallenge ? (
+        <ChallengeBanner
+          challenge={activeChallenge}
+          solved={solved}
+          ownAttempts={game.progress.weekend.attempts}
+          ownSeconds={game.progress.weekend.solveSeconds}
+          onDismiss={onDismissChallenge}
+        />
+      ) : null}
       {solved ? (
         <div ref={solvedAnchor} className="solved-now">
           <p className="feedback is-good" role="status" data-testid="weekend-solved">
             Fallet är löst. Löst på {game.progress.weekend.attempts} försök.
+            {game.progress.weekend.solveSeconds ? (
+              <>
+                {" "}
+                <span data-testid="solve-time">Tid: {formatShortDuration(game.progress.weekend.solveSeconds)}.</span>
+              </>
+            ) : null}
           </p>
-          <ShareCard text={game.share} onToast={onToast} prominent weekId={game.week.id} shareType="week" />
+          <ShareCard
+            text={game.share}
+            onToast={onToast}
+            prominent
+            weekId={game.week.id}
+            shareType="week"
+            challenge={{
+              weekId: game.week.id,
+              slot: "weekend",
+              attempts: game.progress.weekend.attempts,
+              seconds: game.progress.weekend.solveSeconds,
+            }}
+          />
           <AffiliateCard />
           <section className="solution">
             <h3>Beviskedjan</h3>

@@ -15,6 +15,7 @@ import { PrivacyView } from "./components/PrivacyView";
 import { WeekendView } from "./components/WeekendView";
 import { bonusStatusCopy } from "./game/attempts";
 import { canResetWeek } from "./game/calendar";
+import { resolvePlayableChallenge, type ChallengePayload } from "./game/challenge";
 import { WEEKDAY_IDS } from "./game/types";
 import { useGame } from "./game/useGame";
 import { getCookieConsent, setCookieConsent } from "./lib/analytics";
@@ -24,10 +25,29 @@ const DEFAULT_TITLE = "Veckans Fall – Dagliga kluringar & veckans deckarmyster
 
 export function App() {
   const game = useGame();
-  const [view, setView] = useState<View>(() => viewFromPath(window.location.pathname));
+  const initialChallenge = resolvePlayableChallenge(window.location.search, game.preview, game.now);
+  const [activeChallenge, setActiveChallenge] = useState<ChallengePayload | null>(
+    () => initialChallenge?.challenge ?? null,
+  );
+  const [view, setView] = useState<View>(() => {
+    if (initialChallenge) {
+      return initialChallenge.challenge.slot === "weekend"
+        ? { name: "weekend" }
+        : { name: "day", id: initialChallenge.challenge.slot };
+    }
+    return viewFromPath(window.location.pathname);
+  });
   const [toast, setToast] = useState<string | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
   const [cookieBannerOpen, setCookieBannerOpen] = useState(() => getCookieConsent() === null);
+
+  useEffect(() => {
+    if (initialChallenge && game.week.id !== initialChallenge.week.id) {
+      game.selectWeek(initialChallenge.week.id);
+    }
+    // Run only once on initial mount for incoming challenge links
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   function navigate(next: View) {
     setView(next);
@@ -115,15 +135,25 @@ export function App() {
               bonusNote={bonusStatusCopy(game.progress)}
               onBack={() => navigate({ name: "home" })}
               onHint={() => game.markHint(activeDay.id)}
-              onSubmit={(raw) => game.submitDay(activeDay.id, raw)}
+              onSubmit={(raw, solveSeconds) => game.submitDay(activeDay.id, raw, solveSeconds)}
               onNext={nextStep(activeDay.id)?.go ?? null}
               nextLabel={nextStep(activeDay.id)?.label ?? null}
               onToast={setToast}
               locked={game.isLocked(activeDay.id)}
+              timerEnabled={game.timerEnabled}
+              onToggleTimer={game.toggleTimer}
+              activeChallenge={activeChallenge}
+              onDismissChallenge={() => setActiveChallenge(null)}
             />
           ) : null}
           {view.name === "weekend" ? (
-            <WeekendView game={game} onBack={() => navigate({ name: "home" })} onToast={setToast} />
+            <WeekendView
+              game={game}
+              onBack={() => navigate({ name: "home" })}
+              onToast={setToast}
+              activeChallenge={activeChallenge}
+              onDismissChallenge={() => setActiveChallenge(null)}
+            />
           ) : null}
           {view.name === "privacy" ? (
             <PrivacyView onBack={() => navigate({ name: "home" })} onContact={() => navigate({ name: "contact" })} />

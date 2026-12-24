@@ -63,6 +63,10 @@ export function useGame(now = new Date()) {
     clues,
     share,
     bonusUnlocked,
+    timerEnabled: Boolean(save.timerEnabled),
+    toggleTimer() {
+      commit({ ...ref.current, timerEnabled: !ref.current.timerEnabled });
+    },
     weekdayId: stockholmWeekdayId(now),
     status: modeStatus(week, preview, now),
     weekUnlocked(weekId: string) {
@@ -110,9 +114,9 @@ export function useGame(now = new Date()) {
         },
       });
     },
-    submitDay(id: WeekdayId, raw: string) {
+    submitDay(id: WeekdayId, raw: string, solveSeconds?: number) {
       const before = weekSave(ref.current, week.id);
-      const reduced = applyDayGuess(ref.current, week.id, id, raw, now);
+      const reduced = applyDayGuess(ref.current, week.id, id, raw, now, solveSeconds);
       commit(reduced.save);
       const after = weekSave(reduced.save, week.id).days[id];
       if (after.attempts > before.days[id].attempts) {
@@ -144,9 +148,9 @@ export function useGame(now = new Date()) {
       }
       return reduced.result;
     },
-    submitWeekend(culprit: string, alibi: string) {
+    submitWeekend(culprit: string, alibi: string, solveSeconds?: number) {
       const before = weekSave(ref.current, week.id);
-      const reduced = applyWeekendGuess(ref.current, week.id, culprit, alibi);
+      const reduced = applyWeekendGuess(ref.current, week.id, culprit, alibi, solveSeconds);
       commit(reduced.save);
       const afterWeek = weekSave(reduced.save, week.id);
       const after = afterWeek.weekend;

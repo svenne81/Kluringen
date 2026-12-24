@@ -5,6 +5,9 @@ import type { AnagramRow, Block, DailyPuzzle, DaySave } from "../game/types";
 import type { SubmitResult } from "../game/types";
 import { AttemptMeter } from "./AttemptMeter";
 import { PaidResetOffer } from "./PaidResetOffer";
+import type { ChallengePayload } from "../game/challenge";
+import { formatDuration, formatShortDuration, usePuzzleTimer } from "../game/timer";
+import { ChallengeBanner } from "./ChallengeBanner";
 import { ShareCard } from "./ShareCard";
 
 const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
@@ -164,6 +167,10 @@ export function DailyView({
   nextLabel,
   onToast,
   locked = false,
+  timerEnabled = false,
+  onToggleTimer,
+  activeChallenge = null,
+  onDismissChallenge,
 }: {
   puzzle: DailyPuzzle;
   progress: DaySave;
@@ -173,11 +180,15 @@ export function DailyView({
   bonusNote: string;
   onBack: () => void;
   onHint: () => void;
-  onSubmit: (raw: string) => SubmitResult;
+  onSubmit: (raw: string, solveSeconds?: number) => SubmitResult;
   onNext: (() => void) | null;
   nextLabel: string | null;
   onToast: (message: string) => void;
   locked?: boolean;
+  timerEnabled?: boolean;
+  onToggleTimer?: () => void;
+  activeChallenge?: ChallengePayload | null;
+  onDismissChallenge?: () => void;
 }) {
   const [value, setValue] = useState("");
   const [feedback, setFeedback] = useState<string | null>(null);
@@ -185,6 +196,12 @@ export function DailyView({
   const [hintOpen, setHintOpen] = useState(hintWasUsed(progress));
   const shareAnchor = useRef<HTMLDivElement>(null);
   const failed = isDayFailed(progress);
+  const timerRunning = timerEnabled && !locked && !progress.solved && !failed;
+  const { elapsed } = usePuzzleTimer(timerRunning, `${weekId}-${puzzle.id}`);
+  const showChallenge =
+    activeChallenge !== null &&
+    activeChallenge.weekId === weekId &&
+    activeChallenge.slot === puzzle.id;
 
   useEffect(() => {
     if (progress.solved || failed) shareAnchor.current?.scrollIntoView({ block: "start" });
@@ -192,7 +209,8 @@ export function DailyView({
 
   function submit(event: FormEvent) {
     event.preventDefault();
-    const result = onSubmit(value);
+    const solveSeconds = timerEnabled ? Math.max(1, elapsed) : undefined;
+    const result = onSubmit(value, solveSeconds);
     setFeedback(result.message);
     setShake(!result.ok);
   }
@@ -206,6 +224,33 @@ export function DailyView({
         {puzzle.weekday} · {puzzle.kind}
       </p>
       <h2>{puzzle.title}</h2>
+      {onToggleTimer && !locked ? (
+        <div className="timer-bar">
+          <button
+            type="button"
+            className={timerEnabled ? "timer-toggle is-on" : "timer-toggle"}
+            data-testid="timer-toggle"
+            aria-pressed={timerEnabled}
+            onClick={onToggleTimer}
+          >
+            Tidtagning: {timerEnabled ? "På" : "Av"}
+          </button>
+          {timerRunning ? (
+            <span className="timer-readout" data-testid="timer-readout" aria-live="off">
+              {formatDuration(elapsed)}
+            </span>
+          ) : null}
+        </div>
+      ) : null}
+      {showChallenge && activeChallenge && onDismissChallenge ? (
+        <ChallengeBanner
+          challenge={activeChallenge}
+          solved={progress.solved}
+          ownAttempts={progress.attempts}
+          ownSeconds={progress.solveSeconds}
+          onDismiss={onDismissChallenge}
+        />
+      ) : null}
 
       {locked && !progress.solved && !failed ? (
         <p className="hint">{puzzle.weekday} är låst. Kom tillbaka när dagen har infallit.</p>
@@ -214,6 +259,12 @@ export function DailyView({
           <p className="feedback is-good" role="status">
             Rätt. Löst på {progress.attempts} försök
             {progress.onTime ? " på rätt dag." : " i efterhand."}
+            {progress.solveSeconds ? (
+              <>
+                {" "}
+                <span data-testid="solve-time">Tid: {formatShortDuration(progress.solveSeconds)}.</span>
+              </>
+            ) : null}
           </p>
           <p className="hint" data-testid="solve-bonus-note">
             {progress.onTime && progress.attempts === 1 && !hintWasUsed(progress)
@@ -222,7 +273,19 @@ export function DailyView({
           </p>
           <p className="reveal">{puzzle.reveal}</p>
           <div ref={shareAnchor} className="share-anchor">
-            <ShareCard text={share} onToast={onToast} prominent weekId={weekId} shareType="day" />
+            <ShareCard
+              text={share}
+              onToast={onToast}
+              prominent
+              weekId={weekId}
+              shareType="day"
+              challenge={{
+                weekId,
+                slot: puzzle.id,
+                attempts: progress.attempts,
+                seconds: progress.solveSeconds,
+              }}
+            />
           </div>
           <section className="clue-card" data-testid={`unlocked-${puzzle.id}`}>
             <p className="eyebrow">

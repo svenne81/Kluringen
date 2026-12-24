@@ -7,7 +7,7 @@
     "dev": "vite --host 127.0.0.1 --port 5173 --strictPort",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
-    "test": "tsx src/game/verify.ts && tsx src/game/share.verify.ts && tsx src/game/weekSelection.verify.ts && tsx src/lib/analytics.verify.ts && tsx src/game/stats.verify.ts",
+    "test": "tsx src/game/verify.ts && tsx src/game/share.verify.ts && tsx src/game/weekSelection.verify.ts && tsx src/lib/analytics.verify.ts && tsx src/game/stats.verify.ts && tsx src/game/challenge.verify.ts",
     "test:e2e": "playwright test",
     "validate:content": "tsx scripts/validate-content.mjs"
   },

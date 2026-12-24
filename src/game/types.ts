@@ -18,6 +18,8 @@ export type DaySave = {
   onTime: boolean;
   /** True when all weekday attempts were used without a solve. */
   failed: boolean;
+  /** Optional solve time in seconds when timer mode was enabled. */
+  solveSeconds?: number;
 };
 
 export type WeekendSave = {
@@ -25,6 +27,8 @@ export type WeekendSave = {
   attempts: number;
   /** True when all weekend attempts were used without a solve. */
   failed: boolean;
+  /** Optional solve time in seconds when timer mode was enabled. */
+  solveSeconds?: number;
 };
 
 export type WeekSave = {
@@ -35,6 +39,7 @@ export type WeekSave = {
 export type Save = {
   introDismissed: boolean;
   selectedWeekId: string;
+  timerEnabled?: boolean;
   weeks: Record<string, WeekSave>;
 };
 

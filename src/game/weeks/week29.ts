@@ -1,0 +1,182 @@
+import type { Assignment, WeekPack } from "../types";
+
+function personIn(a: Assignment, room: string): string | undefined {
+  return Object.keys(a.room).find((person) => a.room[person] === room);
+}
+
+/**
+ * Vecka 29 — Sommarspecial: Kalkbrottet på Furillen (Gotland).
+ */
+export const week29: WeekPack = {
+  id: "v29",
+  label: "v.29",
+  title: "Sommarspecial: Kalkbrottet på Furillen",
+  season: "Vecka 29 · Sommarspecial",
+  monday: "2027-06-28",
+  people: ["ingrid", "jesper", "klara", "ludvig"],
+  rooms: ["kalkugn", "hamn", "fabrik", "strand"],
+  items: ["vit", "gra", "bla", "gul"],
+  crimeRoom: "kalkugn",
+  days: [
+    {
+      id: "mon",
+      weekday: "Måndag",
+      short: "Mån",
+      kind: "Ord",
+      title: "Klipporna på Furillen",
+      hint: "Lös varje fembokstavsanagram och läs den FÖRSTA bokstaven i varje löst ord uppifrån och ned.",
+      answerLabel: "Ordet av första bokstäverna",
+      placeholder: "Fem bokstäver",
+      blocks: [
+        { type: "p", text: "Fem omkastade sommarord från nordöstra Gotland. Ta första bokstaven i varje löst ord." },
+        {
+          type: "anagrams",
+          letterIndex: 0,
+          rows: [
+            { scramble: "SNARK", clue: "Flätad ring av sommarblommor", answer: "krans", near: [] },
+            { scramble: "TNUGL", clue: "Stilla och fridfullt i kvällssolen", answer: "lugnt", near: [] },
+            { scramble: "DNILA", clue: "Upp på torra marken från båten", answer: "iland", near: [] },
+            { scramble: "ARRON", clue: "Väderstrecket mot Fårö", answer: "norra", near: [] },
+            { scramble: "NANUT", clue: "Runt träkärl vid den gamla ugnen", answer: "tunna", near: [] },
+          ],
+        },
+      ],
+      accept: { kind: "one-of", values: ["klint", "klinten", "en klint"] },
+      close: [{ value: "klin", message: "Ta med femte radens T." }],
+      reveal: "Krans, Lugnt, Iland, Norra och Tunna ger K-L-I-N-T: klint.",
+      clueTitle: "Ingrid på stranden",
+      clueText: "Ingrid satt nere på klapperstensstranden i sin gula keps.",
+      holds: (a: Assignment) => a.room.ingrid === "strand" && a.item.ingrid === "gul",
+    },
+    {
+      id: "tue",
+      weekday: "Tisdag",
+      short: "Tis",
+      kind: "Logik",
+      title: "Cyklarna på halvön",
+      hint: "Lia är 1, Sam är 2 och Alf är 3. Kvar för plats 4 och 5 är Ida och Max — och Max kommer efter Ida.",
+      answerLabel: "Ordningen från 1 till 5",
+      placeholder: "Fem namn i ordning",
+      blocks: [
+        { type: "p", text: "Fem cyklister — Alf, Ida, Lia, Max och Sam — rullar på rad längs kalkstensvägen från 1 till 5. Vilken ordning cyklar de i?" },
+        {
+          type: "rules",
+          items: [
+            "Lia cyklar allra först, som nummer 1.",
+            "Sam ligger direkt bakom Lia.",
+            "Alf cyklar precis i mitten, som nummer 3.",
+            "Max cyklar bakom Ida.",
+          ],
+        },
+      ],
+      accept: { kind: "ordered-names", names: ["lia", "sam", "alf", "ida", "max"] },
+      close: [],
+      reveal: "Lia (1), Sam (2), Alf (3), Ida (4) och Max (5).",
+      clueTitle: "Kepsen vid kalkugnen",
+      clueText: "Den som var inne vid kalkugnen bar den blå kepsen.",
+      holds: (a: Assignment) => {
+        const who = personIn(a, "kalkugn");
+        return who !== undefined && a.item[who] === "bla";
+      },
+    },
+    {
+      id: "wed",
+      weekday: "Onsdag",
+      short: "Ons",
+      kind: "Siffra",
+      title: "Stenhögarna i brottet",
+      hint: "Skillnaden ökar med 5 varje steg: +5, +10, +15, +20. Nästa steg är +25.",
+      answerLabel: "Nästa tal i serien",
+      placeholder: "Ett tal",
+      blocks: [
+        { type: "p", text: "På en gammal skylt vid kalkbrottet står fem tal i en serie. Vilket tal följer härnäst?" },
+        { type: "cipher", numbers: [15, 20, 30, 45, 65] },
+      ],
+      accept: { kind: "one-of", values: ["90", "nittio"] },
+      close: [{ value: "85", message: "Stegen är +5, +10, +15, +20 — nästa steg är +25." }],
+      reveal: "Differensen ökar med 5 varje gång: 65 + 25 = 90.",
+      clueTitle: "Jespers runda",
+      clueText: "Jesper gick inte in i gamla fabriken, och den vita kepsen var inte hans.",
+      holds: (a: Assignment) => a.room.jesper !== "fabrik" && a.item.jesper !== "vit",
+    },
+    {
+      id: "thu",
+      weekday: "Torsdag",
+      short: "Tor",
+      kind: "Ord",
+      title: "Samma efterled",
+      hint: "Gotlands berömda bergart och byggmaterial — fyra bokstäver.",
+      answerLabel: "Efterledet",
+      placeholder: "Fyra bokstäver",
+      blocks: [
+        { type: "p", text: "Ett enda efterled på fyra bokstäver passar till vart och ett av orden." },
+        { type: "compounds", words: ["kalk", "sand", "grav", "kuller", "skor"] },
+      ],
+      accept: { kind: "one-of", values: ["sten", "stenen", "en sten"] },
+      close: [{ value: "berg", message: "Kullerberg och skorberg är inte de vanliga orden." }],
+      reveal: "Kalksten, sandsten, gravsten, kullersten och skorsten. Efterledet är sten.",
+      clueTitle: "Ludvig utanför fabriken",
+      clueText: "Fotografen vid porten såg att Ludvig aldrig gick in i fabriken.",
+      holds: (a: Assignment) => a.room.ludvig !== "fabrik",
+    },
+    {
+      id: "fri",
+      weekday: "Fredag",
+      short: "Fre",
+      kind: "Chiffer",
+      title: "Brottets kod",
+      hint: "Dra ifrån 1 på första talet, 2 på andra, 3 på tredje och så vidare. Översätt sedan till bokstäver (A = 1).",
+      answerLabel: "Det avkodade ordet",
+      placeholder: "Åtta bokstäver",
+      blocks: [
+        { type: "p", text: "På insidan av en fotoväska ligger åtta tal kodade med stigande skifte (+1, +2, +3 osv.)." },
+        { type: "example", from: "KALK", to: "12 · 3 · 15 · 15" },
+        { type: "cipher", numbers: [12, 3, 15, 15, 24, 26, 12, 22] },
+        { type: "alphabet" },
+      ],
+      accept: { kind: "one-of", values: ["kalksten", "kalkstenen"] },
+      close: [{ value: "kalk", message: "KALK är bara exemplet och första halvan av ordet." }],
+      reveal: "12−1=11 (K), 3−2=1 (A), 15−3=12 (L), 15−4=11 (K), 24−5=19 (S), 26−6=20 (T), 12−7=5 (E), 22−8=14 (N): kalksten.",
+      clueTitle: "Inte blått på Jesper",
+      clueText: "Jesper bar inte den blå kepsen.",
+      holds: (a: Assignment) => a.item.jesper !== "bla",
+    },
+  ],
+  bonus: {
+    title: "Klara i fabriken",
+    text: "Klara fotograferade inne i gamla fabriken i sin vita keps.",
+    holds: (a: Assignment) => a.room.klara === "fabrik" && a.item.klara === "vit",
+  },
+  weekend: {
+    title: "Fossilen på Furillen",
+    kicker: "Sommarspecial · Veckans deckarmysterium",
+    question: "Vem tog den sällsynta fossilen?",
+    intro: [
+      "Under en sommarexkursion vid det nedlagda kalkbrottet på Furillen på Gotland försvinner en unik fossil i kalksten från fältbordet vid kalkugnen.",
+      "Endast en av de fyra deltagarna var framme vid kalkugnen under pausen, och den personen tog fossilen.",
+      "De fyra befann sig på var sin plats — kalkugnen, hamnen, fabriken och stranden — och bar var sin keps: vit, grå, blå eller gul.",
+      "Ledtrådarna på bevistavlan är säkra fakta. Det de säger nedan är deras alibin.",
+    ],
+    suspects: [
+      { id: "ingrid", name: "Ingrid Berg", role: "Geolog", claim: "Jag gick längs stranden och letade sten.", claimRoom: "strand" },
+      { id: "jesper", name: "Jesper Vik", role: "Fotograf", claim: "Jag stod nere i hamnen.", claimRoom: "hamn" },
+      { id: "klara", name: "Klara Ek", role: "Arkitekt", claim: "Jag tittade på ljusinsläppet i fabriken.", claimRoom: "fabrik" },
+      { id: "ludvig", name: "Ludvig Holm", role: "Samlare", claim: "Jag väntade vid båtarna i hamnen.", claimRoom: "hamn" },
+    ],
+    alibis: [
+      { id: "fel-strand", text: "Tjuven påstod sig vara på stranden, men var vid kalkugnen." },
+      { id: "fel-hamn", text: "Tjuven påstod sig vara i hamnen, men var vid kalkugnen." },
+      { id: "fel-fabrik", text: "Tjuven påstod sig vara i fabriken, men var vid kalkugnen." },
+      { id: "fel-kalkugn", text: "Tjuven påstod sig vara vid kalkugnen, men var i hamnen." },
+    ],
+    culprit: "ludvig",
+    alibi: "fel-hamn",
+    solution: [
+      "Ingrid var på stranden i gul keps. Hennes alibi håller.",
+      "Varken Jesper eller Ludvig var i fabriken, så Klara var i fabriken.",
+      "Den vid kalkugnen bar blå keps och Jesper bar inte blått. Därför var Jesper i hamnen och Ludvig vid kalkugnen i blå keps.",
+      "Jesper bar inte den vita kepsen, så han hade den grå och Klara den vita.",
+      "Ludvig tog fossilen. Han påstod sig vara i hamnen, men där var Jesper.",
+    ],
+  },
+};

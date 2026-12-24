@@ -17,6 +17,7 @@ export function applyDayGuess(
   id: WeekdayId,
   raw: string,
   now: Date,
+  solveSeconds?: number,
 ): { save: Save; result: SubmitResult } {
   const week = weekById(weekId);
   const progress = weekSave(save, weekId);
@@ -58,6 +59,9 @@ export function applyDayGuess(
         solved: checked.ok,
         onTime: checked.ok ? isOnTimeSolve(week, id, now) : false,
         failed,
+        ...(checked.ok && typeof solveSeconds === "number" && solveSeconds > 0
+          ? { solveSeconds: Math.floor(solveSeconds) }
+          : {}),
       },
     },
   };
@@ -81,6 +85,7 @@ export function applyWeekendGuess(
   weekId: string,
   culprit: string,
   alibi: string,
+  solveSeconds?: number,
 ): { save: Save; result: SubmitResult } {
   const week = weekById(weekId);
   const progress = weekSave(save, weekId);
@@ -118,7 +123,20 @@ export function applyWeekendGuess(
   return {
     save: {
       ...save,
-      weeks: { ...save.weeks, [weekId]: { ...progress, weekend: { solved: ok, attempts, failed } } },
+      weeks: {
+        ...save.weeks,
+        [weekId]: {
+          ...progress,
+          weekend: {
+            solved: ok,
+            attempts,
+            failed,
+            ...(ok && typeof solveSeconds === "number" && solveSeconds > 0
+              ? { solveSeconds: Math.floor(solveSeconds) }
+              : {}),
+          },
+        },
+      },
     },
     result: {
       ok,
