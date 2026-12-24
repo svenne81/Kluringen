@@ -1,0 +1,458 @@
+import { getCatalogCase, listPublishedCatalog } from "../cases/registry";
+import type { CaseCodeRecord, CodeSource, EmailStatus, OrderRecord } from "../game/types";
+import { newId } from "../lib/ids";
+import {
+  renderGiftEmail,
+  renderGiftReceiptEmail,
+  renderPurchaseEmail,
+  sendEmailViaResend,
+  type ResendResult,
+} from "./email";
+import { createStripeCheckoutSession, verifyStripeSignature } from "./stripe";
+
+export interface CheckoutStore {
+  createOrder(order: OrderRecord): Promise<void>;
+  getOrderById(id: string): Promise<OrderRecord | null>;
+  getOrderByStripeSessionId(sessionId: string): Promise<OrderRecord | null>;
+  updateOrderStripeSession(orderId: string, stripeSessionId: string): Promise<void>;
+  markOrderPaidWithCode(input: {
+    orderId: string;
+    caseId: string;
+    source: CodeSource;
+    maxPlayers: number;
+    note: string | null;
+    paidAt: string;
+  }): Promise<{ order: OrderRecord; alreadyPaid: boolean }>;
+  updateOrderEmailStatus(
+    orderId: string,
+    status: EmailStatus,
+    error: string | null,
+    sentAt: string | null,
+  ): Promise<void>;
+  createManagedCode(input: {
+    caseId: string;
+    source: CodeSource;
+    maxPlayers: number;
+    note: string | null;
+    orderId: string | null;
+    now: Date;
+    prefix?: string;
+  }): Promise<CaseCodeRecord>;
+  getCodeRecord(code: string): Promise<CaseCodeRecord | null>;
+  setCodeRevoked(code: string, revokedAt: string | null): Promise<CaseCodeRecord | null>;
+  listCodes(limit?: number): Promise<CaseCodeRecord[]>;
+  listOrders(limit?: number): Promise<OrderRecord[]>;
+}
+
+export interface CheckoutEnvConfig {
+  stripeSecretKey?: string;
+  stripeWebhookSecret?: string;
+  resendApiKey?: string;
+  emailFrom?: string;
+  allowDemoCheckout?: boolean;
+}
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+export function isValidEmail(value: unknown): value is string {
+  return typeof value === "string" && value.trim().length <= 180 && EMAIL_RE.test(value.trim());
+}
+
+export function getCatalogResponse(config: CheckoutEnvConfig) {
+  return {
+    cases: listPublishedCatalog(),
+    checkoutEnabled: Boolean(config.stripeSecretKey?.trim()),
+    demoCheckoutEnabled: Boolean(config.allowDemoCheckout),
+  };
+}
+
+export function validateCodeAccess(record: CaseCodeRecord | null): { ok: true; record: CaseCodeRecord } | { ok: false; status: number; error: string } {
+  if (!record) {
+    return { ok: false, status: 400, error: "Okänd spelkod. Kontrollera koden eller skapa en testkod." };
+  }
+  if (record.revokedAt) {
+    return { ok: false, status: 403, error: "Den här fallkoden är återkallad och kan inte längre användas." };
+  }
+  if (record.status !== "unused" && !record.roomId) {
+    return { ok: false, status: 400, error: "Koden kan inte startas." };
+  }
+  return { ok: true, record };
+}
+
+export async function dispatchOrderEmails(
+  store: CheckoutStore,
+  order: OrderRecord,
+  config: { resendApiKey?: string; emailFrom?: string },
+  origin: string,
+  now = new Date(),
+  fetchImpl: typeof fetch = fetch,
+): Promise<ResendResult> {
+  if (!order.code) {
+    return { status: "error", error: "Ordern saknar spelkod." };
+  }
+  const caseItem = getCatalogCase(order.caseId);
+  const caseTitle = caseItem?.title ?? order.caseId;
+
+  let primaryResult: ResendResult;
+  if (order.isGift) {
+    const recipient = order.giftRecipientEmail?.trim() || order.email;
+    const giftEmail = renderGiftEmail({
+      code: order.code,
+      caseTitle,
+      origin,
+      buyerName: order.buyerName,
+      giftMessage: order.giftMessage,
+      maxPlayers: 4,
+    });
+    primaryResult = await sendEmailViaResend(
+      { apiKey: config.resendApiKey, from: config.emailFrom },
+      { to: recipient, ...giftEmail },
+      fetchImpl,
+    );
+
+    if (
+      primaryResult.status === "sent" &&
+      order.email &&
+      order.email.toLowerCase() !== recipient.toLowerCase()
+    ) {
+      const receipt = renderGiftReceiptEmail({
+        code: order.code,
+        caseTitle,
+        recipientEmail: recipient,
+        amountOre: order.amountOre,
+        buyerName: order.buyerName,
+      });
+      // Best-effort kvitto till köparen; misslyckas inte huvudleveransen.
+      await sendEmailViaResend(
+        { apiKey: config.resendApiKey, from: config.emailFrom },
+        { to: order.email, ...receipt },
+        fetchImpl,
+      );
+    }
+  } else {
+    const purchaseEmail = renderPurchaseEmail({
+      code: order.code,
+      caseTitle,
+      origin,
+      amountOre: order.amountOre,
+      buyerName: order.buyerName,
+      maxPlayers: 4,
+    });
+    primaryResult = await sendEmailViaResend(
+      { apiKey: config.resendApiKey, from: config.emailFrom },
+      { to: order.email, ...purchaseEmail },
+      fetchImpl,
+    );
+  }
+
+  const sentAt = primaryResult.status === "sent" ? now.toISOString() : null;
+  await store.updateOrderEmailStatus(
+    order.id,
+    primaryResult.status,
+    primaryResult.error ?? null,
+    sentAt,
+  );
+  return primaryResult;
+}
+
+export interface CreateCheckoutInput {
+  caseId?: string;
+  email?: string;
+  buyerName?: string;
+  isGift?: boolean;
+  recipientEmail?: string;
+  giftMessage?: string;
+}
+
+export async function handleCreateCheckoutSession(
+  store: CheckoutStore,
+  body: CreateCheckoutInput | null,
+  config: CheckoutEnvConfig,
+  origin: string,
+  now = new Date(),
+  fetchImpl: typeof fetch = fetch,
+): Promise<{ status: number; body: Record<string, unknown> }> {
+  const caseItem = getCatalogCase(body?.caseId ?? "");
+  if (!caseItem) {
+    return { status: 400, body: { error: "Okänt fall valt." } };
+  }
+  if (!isValidEmail(body?.email)) {
+    return { status: 400, body: { error: "Skriv en giltig e-postadress för kvitto och kod." } };
+  }
+  const email = body.email.trim().toLowerCase();
+  const isGift = Boolean(body?.isGift);
+  const buyerName = body?.buyerName?.trim().slice(0, 80) || null;
+  let giftRecipientEmail: string | null = null;
+  let giftMessage: string | null = null;
+
+  if (isGift) {
+    if (!isValidEmail(body?.recipientEmail)) {
+      return { status: 400, body: { error: "Skriv mottagarens e-postadress för presentkortet." } };
+    }
+    giftRecipientEmail = body.recipientEmail.trim().toLowerCase();
+    giftMessage = body?.giftMessage?.trim().slice(0, 300) || null;
+  }
+
+  const stripeKey = config.stripeSecretKey?.trim();
+  if (!stripeKey && !config.allowDemoCheckout) {
+    return {
+      status: 503,
+      body: { error: "Direktköp är inte aktiverat ännu. Återkom snart eller använd en spelkod." },
+    };
+  }
+
+  const orderId = newId("ord");
+  const createdAt = now.toISOString();
+  const order: OrderRecord = {
+    id: orderId,
+    stripeSessionId: null,
+    caseId: caseItem.id,
+    email,
+    buyerName,
+    amountOre: caseItem.priceOre,
+    currency: caseItem.currency,
+    status: "pending",
+    code: null,
+    isGift,
+    giftRecipientEmail,
+    giftMessage,
+    emailStatus: "pending",
+    emailError: null,
+    emailSentAt: null,
+    createdAt,
+    paidAt: null,
+  };
+
+  if (stripeKey) {
+    await store.createOrder(order);
+    try {
+      const session = await createStripeCheckoutSession({
+        secretKey: stripeKey,
+        orderId,
+        caseId: caseItem.id,
+        caseTitle: caseItem.title,
+        amountOre: caseItem.priceOre,
+        currency: caseItem.currency,
+        email,
+        buyerName,
+        isGift,
+        giftRecipientEmail,
+        giftMessage,
+        origin,
+        fetchImpl,
+      });
+      await store.updateOrderStripeSession(orderId, session.id);
+      return {
+        status: 200,
+        body: { url: session.url, sessionId: session.id, orderId },
+      };
+    } catch (err) {
+      return {
+        status: 502,
+        body: { error: err instanceof Error ? err.message : "Kunde inte starta Stripe Checkout." },
+      };
+    }
+  }
+
+  // Lokal simulering ENDAST när ALLOW_DEMO_CHECKOUT === "true"
+  const demoSessionId = newId("cs_demo");
+  order.stripeSessionId = demoSessionId;
+  await store.createOrder(order);
+  const completed = await store.markOrderPaidWithCode({
+    orderId,
+    caseId: caseItem.id,
+    source: isGift ? "gift" : "stripe",
+    maxPlayers: 4,
+    note: isGift ? `Presentkort (demo) till ${giftRecipientEmail}` : `Demoköp (${email})`,
+    paidAt: createdAt,
+  });
+  await dispatchOrderEmails(store, completed.order, config, origin, now, fetchImpl);
+  return {
+    status: 200,
+    body: {
+      url: `${origin}/tack?session_id=${encodeURIComponent(demoSessionId)}`,
+      sessionId: demoSessionId,
+      orderId,
+      demo: true,
+    },
+  };
+}
+
+interface StripeWebhookEvent {
+  id?: string;
+  type?: string;
+  data?: {
+    object?: {
+      id?: string;
+      client_reference_id?: string | null;
+      customer_email?: string | null;
+      customer_details?: { email?: string | null; name?: string | null } | null;
+      amount_total?: number | null;
+      currency?: string | null;
+      payment_status?: string | null;
+      metadata?: Record<string, string> | null;
+    };
+  };
+}
+
+export async function handleStripeWebhook(
+  store: CheckoutStore,
+  rawBody: string,
+  signatureHeader: string | null,
+  config: CheckoutEnvConfig,
+  origin: string,
+  now = new Date(),
+  fetchImpl: typeof fetch = fetch,
+): Promise<{ status: number; body: Record<string, unknown> }> {
+  const webhookSecret = config.stripeWebhookSecret?.trim();
+  if (!webhookSecret) {
+    return { status: 503, body: { error: "STRIPE_WEBHOOK_SECRET saknas." } };
+  }
+
+  const verified = await verifyStripeSignature(rawBody, signatureHeader, webhookSecret, now.getTime());
+  if (!verified.ok) {
+    return { status: 400, body: { error: verified.error ?? "Ogiltig webhook-signatur." } };
+  }
+
+  let event: StripeWebhookEvent;
+  try {
+    event = JSON.parse(rawBody) as StripeWebhookEvent;
+  } catch {
+    return { status: 400, body: { error: "Ogiltig JSON i webhook." } };
+  }
+
+  if (event.type !== "checkout.session.completed") {
+    return { status: 200, body: { received: true, ignored: true, type: event.type ?? null } };
+  }
+
+  const session = event.data?.object;
+  const sessionId = session?.id?.trim();
+  if (!sessionId) {
+    return { status: 400, body: { error: "Stripe-session saknar id." } };
+  }
+
+  const meta = session?.metadata ?? {};
+  let existing = await store.getOrderByStripeSessionId(sessionId);
+  if (!existing && meta.order_id) {
+    existing = await store.getOrderById(meta.order_id);
+    if (existing && !existing.stripeSessionId) {
+      await store.updateOrderStripeSession(existing.id, sessionId);
+      existing = { ...existing, stripeSessionId: sessionId };
+    }
+  }
+
+  if (!existing) {
+    const published = listPublishedCatalog();
+    const fallbackItem = published[0];
+    const caseItem = getCatalogCase(meta.case_id ?? "") ?? fallbackItem;
+    if (!caseItem) {
+      return { status: 400, body: { error: "Inget publicerat fall finns i katalogen." } };
+    }
+    const email = (
+      session?.customer_details?.email ||
+      session?.customer_email ||
+      "okand@veckansfall.se"
+    )
+      .trim()
+      .toLowerCase();
+    const isGift = meta.is_gift === "1" || meta.is_gift === "true";
+    const created: OrderRecord = {
+      id: meta.order_id || newId("ord"),
+      stripeSessionId: sessionId,
+      caseId: caseItem.id,
+      email,
+      buyerName: meta.buyer_name || session?.customer_details?.name || null,
+      amountOre: typeof session?.amount_total === "number" ? session.amount_total : caseItem.priceOre,
+      currency: (session?.currency || caseItem.currency).toLowerCase(),
+      status: "pending",
+      code: null,
+      isGift,
+      giftRecipientEmail: isGift ? meta.gift_recipient_email || email : null,
+      giftMessage: isGift ? meta.gift_message || null : null,
+      emailStatus: "pending",
+      emailError: null,
+      emailSentAt: null,
+      createdAt: now.toISOString(),
+      paidAt: null,
+    };
+    await store.createOrder(created);
+    existing = created;
+  }
+
+  if (existing.status === "paid" && existing.code) {
+    return {
+      status: 200,
+      body: { received: true, duplicate: true, orderId: existing.id, code: existing.code },
+    };
+  }
+
+  const paidAt = now.toISOString();
+  const note = existing.isGift
+    ? `Presentkort till ${existing.giftRecipientEmail ?? existing.email}`
+    : `Stripe-köp (${existing.email})`;
+
+  const result = await store.markOrderPaidWithCode({
+    orderId: existing.id,
+    caseId: existing.caseId,
+    source: existing.isGift ? "gift" : "stripe",
+    maxPlayers: 4,
+    note,
+    paidAt,
+  });
+
+  if (result.alreadyPaid) {
+    return {
+      status: 200,
+      body: { received: true, duplicate: true, orderId: result.order.id, code: result.order.code },
+    };
+  }
+
+  const emailResult = await dispatchOrderEmails(
+    store,
+    result.order,
+    config,
+    origin,
+    now,
+    fetchImpl,
+  );
+
+  return {
+    status: 200,
+    body: {
+      received: true,
+      duplicate: false,
+      orderId: result.order.id,
+      code: result.order.code,
+      emailStatus: emailResult.status,
+    },
+  };
+}
+
+export async function handleCheckoutStatus(
+  store: CheckoutStore,
+  sessionId: string | null,
+): Promise<{ status: number; body: Record<string, unknown> }> {
+  const clean = sessionId?.trim();
+  if (!clean) {
+    return { status: 400, body: { error: "session_id saknas." } };
+  }
+  const order = await store.getOrderByStripeSessionId(clean);
+  if (!order) {
+    return { status: 404, body: { error: "Hittade ingen beställning för den sessionen." } };
+  }
+  const caseItem = getCatalogCase(order.caseId);
+  return {
+    status: 200,
+    body: {
+      status: order.status,
+      caseId: order.caseId,
+      caseTitle: caseItem?.title ?? order.caseId,
+      amountOre: order.amountOre,
+      currency: order.currency,
+      isGift: order.isGift,
+      code: order.status === "paid" ? order.code : null,
+      emailStatus: order.emailStatus,
+      paidAt: order.paidAt,
+    },
+  };
+}

@@ -1,0 +1,43 @@
+{
+  "name": "stora-mysterier",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "npm run build && wrangler dev --ip 127.0.0.1 --port 43123",
+    "build": "vite build",
+    "start": "npm run build && wrangler dev --ip 127.0.0.1 --port 43123",
+    "test": "tsx --test --test-concurrency=1 tests/*.test.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.worker.json",
+    "deploy": "npm run build && wrangler d1 migrations apply DB --remote && wrangler deploy",
+    "audio": "python3 scripts/generate-audio.py",
+    "validate-cases": "tsx scripts/validate-cases.ts",
+    "test:smoke": "node scripts/smoke.mjs",
+    "test:e2e": "node scripts/e2e.mjs",
+    "verify:all": "npm run validate-cases && npm run typecheck && npm test && npm run build && npx wrangler deploy --dry-run",
+    "deploy:dry": "bash scripts/deploy.sh --dry-run",
+    "deploy:live": "bash scripts/deploy.sh --live"
+  },
+  "dependencies": {
+    "@fontsource-variable/fraunces": "^5.3.2",
+    "@fontsource-variable/source-sans-3": "^5.3.2",
+    "@fontsource/caveat": "^5.3.1",
+    "qrcode": "^1.5.4",
+    "react": "^19.2.3",
+    "react-dom": "^19.2.3"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261217.1",
+    "@types/node": "^22.20.8",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/ws": "^8.18.2",
+    "@vitejs/plugin-react": "^6.4.0",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.5",
+    "wrangler": "^4.177.0",
+    "ws": "^8.23.4"
+  }
+}

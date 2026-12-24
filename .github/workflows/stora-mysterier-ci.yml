@@ -1,0 +1,46 @@
+name: Stora Mysterier CI
+
+on:
+  push:
+    paths:
+      - "stora-mysterier/**"
+      - ".github/workflows/stora-mysterier-ci.yml"
+  pull_request:
+    paths:
+      - "stora-mysterier/**"
+      - ".github/workflows/stora-mysterier-ci.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: stora-mysterier
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: stora-mysterier/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Validate cases
+        run: npm run validate-cases
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Build
+        run: npm run build
