@@ -161,7 +161,7 @@ test("vanligt besök visar ingen lägesväxlare och följer kalendern", async ({
   if (week === "v1" && today === "sun") {
     await expect(page.getByTestId("day-weekend")).toBeEnabled();
     await expect(page.getByTestId("day-mon")).toBeEnabled();
-    await expect(page.getByTestId("archive-v2")).toBeDisabled();
+    await expect(page.getByTestId("archive-v2")).toHaveCount(0);
   } else if (today === "fri") {
     await expect(page.getByTestId("day-mon")).toBeEnabled();
     await expect(page.getByTestId("day-fri")).toBeEnabled();
@@ -221,7 +221,7 @@ test("sparat testläge i localStorage lämnar inte besökaren i förhandsvisning
   const liveIndex = order.indexOf(week ?? "");
   expect(liveIndex).toBeGreaterThanOrEqual(0);
   for (const future of order.slice(liveIndex + 1)) {
-    await expect(page.getByTestId(`archive-${future}`)).toBeDisabled();
+    await expect(page.getByTestId(`archive-${future}`)).toHaveCount(0);
   }
 });
 

@@ -16,6 +16,7 @@ export default defineConfig({
     hasTouch: true,
     userAgent: iphone.userAgent,
     deviceScaleFactor: iphone.deviceScaleFactor,
+    ...(process.env.CHROME_PATH ? { launchOptions: { executablePath: process.env.CHROME_PATH } } : {}),
   },
   webServer: {
     command: "npm run dev",

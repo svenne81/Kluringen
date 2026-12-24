@@ -3,6 +3,7 @@ import { ABOUT_PATH, CONTACT_PATH } from "./config/site";
 import { AboutView } from "./components/AboutView";
 import { AdSlot } from "./components/AdSlot";
 import { Archive } from "./components/Archive";
+import { StatsPanel } from "./components/StatsPanel";
 import { ContactView } from "./components/ContactView";
 import { CookieConsentBanner } from "./components/CookieConsentBanner";
 import { DailyView } from "./components/DailyView";
@@ -134,8 +135,9 @@ export function App() {
           {view.name === "home" ? (
             <div className="below-game">
               <AdSlot />
-              <HowItWorks />
+              <StatsPanel game={game} onToast={setToast} />
               <Archive game={game} onPick={() => navigate({ name: "home" })} />
+              <HowItWorks />
             </div>
           ) : null}
         </main>
