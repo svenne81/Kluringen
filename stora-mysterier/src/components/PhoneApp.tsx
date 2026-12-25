@@ -8,6 +8,7 @@ import { TimelineAdder } from "@/components/TimelineAdder";
 import { parseStageIntroClipId, RESOLUTION_CLIP_ID, stageIntroClipId, testimonyClipId } from "@/game/audio";
 import type { RoomAction } from "@/game/engine";
 import type { RoomView } from "@/game/view";
+import { t, useLocale } from "@/i18n";
 import { api, loadSession, saveSession, watchRoom, type Session } from "@/lib/client";
 
 type Tab = "bevis" | "forhor" | "tidslinje" | "etapp" | "ledtrad" | "tavla";
@@ -51,6 +52,8 @@ export function PhoneApp() {
   const [confirmReveal, setConfirmReveal] = useState(false);
   const [confirmHintLevel, setConfirmHintLevel] = useState<number | null>(null);
   const [copiedShare, setCopiedShare] = useState(false);
+  const [locale] = useLocale();
+  const [demoStarting, setDemoStarting] = useState(false);
   const [hostMenu, setHostMenu] = useState(false);
   const [tvFormOpen, setTvFormOpen] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -185,6 +188,48 @@ export function PhoneApp() {
     } catch (err) {
       setError(err instanceof Error ? err.message : "Kunde inte gå med.");
     }
+  }
+
+  async function startDemo() {
+    if (demoStarting) return;
+    setError("");
+    setNotice("");
+    setDemoStarting(true);
+    try {
+      const created = await api<{ roomCode: string; caseId: string; isDemo: boolean }>("/api/demo/start", {
+        method: "POST",
+        body: JSON.stringify({}),
+      });
+      const playerName = name.trim() || t("demo.defaultPlayerName", undefined, locale);
+      const data = await api<{ token: string; slot: number; view: RoomView }>("/api/join", {
+        method: "POST",
+        body: JSON.stringify({ code: created.roomCode, name: playerName }),
+      });
+      const next: Session = { code: data.view.code, token: data.token, slot: data.slot, name: playerName };
+      saveSession(next);
+      setSession(next);
+      setCode(data.view.code);
+      setName(playerName);
+      setView(data.view);
+      if (tvCode) await pair(data.view.code, data.token, tvCode);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t("demo.errorStart", undefined, locale));
+    } finally {
+      setDemoStarting(false);
+    }
+  }
+
+  function leaveToCatalog() {
+    saveSession(null);
+    setSession(null);
+    setView(null);
+    setCode("");
+    setPreview(null);
+    setError("");
+    setNotice("");
+    window.setTimeout(() => {
+      document.getElementById("katalog")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 60);
   }
 
   async function pair(roomCode: string, token: string, pairingCode: string) {
@@ -392,6 +437,23 @@ export function PhoneApp() {
         <p className="kicker">Veckans Fall</p>
         <h1>Stora Mysterier</h1>
         <p className="lede">Ett svenskt deckarmysterium för 1–4 mobiler, 90–150 minuter. TV:n är valfri.</p>
+        <section className="card demo-card" data-testid="demo-card">
+          <p className="kicker">{t("demo.kicker", undefined, locale)}</p>
+          <h2>{t("demo.title", undefined, locale)}</h2>
+          <p>{t("demo.subtitle", undefined, locale)}</p>
+          <p className="demo-meta">{t("demo.meta", undefined, locale)}</p>
+          <div className="row">
+            <button
+              type="button"
+              className="primary"
+              data-testid="start-demo-btn"
+              disabled={demoStarting}
+              onClick={() => void startDemo()}
+            >
+              {demoStarting ? t("demo.starting", undefined, locale) : t("demo.cta", undefined, locale)}
+            </button>
+          </div>
+        </section>
         <section className="card dossier">
           <p className="kicker">Har du redan en spelkod?</p>
           <h2>Öppna utredningen</h2>
@@ -442,6 +504,12 @@ export function PhoneApp() {
           </div>
           <button className="ghost" onClick={() => { saveSession(null); setSession(null); setView(null); }}>Lämna</button>
         </header>
+        {view.isDemo ? (
+          <div className="demo-banner" data-testid="demo-banner">
+            <span className="demo-banner-badge">{t("demo.bannerBadge", undefined, locale)}</span>
+            <p>{t("demo.bannerText", { code: view.code }, locale)}</p>
+          </div>
+        ) : null}
         <p>{view.you?.isHost ? "Du är utredningsledare." : "Vänta tills utredningsledaren startar."}</p>
         <ul className="players">
           {view.players.map((player) => (
@@ -621,6 +689,22 @@ export function PhoneApp() {
                 </div>
               ) : null}
             </section>
+
+            {view.isDemo ? (
+              <section className="card demo-cta-card" data-testid="demo-conversion-cta">
+                <p className="kicker">{t("demo.ctaKicker", undefined, locale)}</p>
+                <h2>{t("demo.ctaTitle", undefined, locale)}</h2>
+                <p>{t("demo.ctaBody", undefined, locale)}</p>
+                <div className="row">
+                  <button type="button" className="primary" onClick={leaveToCatalog}>
+                    {t("demo.ctaButton", undefined, locale)}
+                  </button>
+                  <button type="button" onClick={leaveToCatalog}>
+                    {t("demo.ctaSecondary", undefined, locale)}
+                  </button>
+                </div>
+              </section>
+            ) : null}
 
             <section className="card diploma-card" data-testid="investigator-diploma">
               <p className="kicker">Delbart utredarbetyg</p>

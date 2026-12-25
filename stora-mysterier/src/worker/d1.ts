@@ -10,6 +10,7 @@ import type {
 } from "../game/types";
 import { newGameCode, newPairingCode, newTestCode, newToken } from "../lib/ids";
 import type { CheckoutStore } from "../server/checkout";
+import type { DemoStore } from "../server/demo";
 import type { Env } from "./env";
 
 const SEED_CODES = ["ROSLAGEN-TEST", "GRISSLE-TEST", "BRYGGA-TEST"];
@@ -397,4 +398,33 @@ export async function unlockTvSessionAudio(env: Env, pairingCode: string) {
   await env.DB.prepare("update tv_sessions set audio_unlocked = 1 where pairing_code = ?")
     .bind(normalizeCode(pairingCode))
     .run();
+}
+
+export function createD1DemoStore(env: Env): DemoStore {
+  return {
+    async createDemoCode(input): Promise<CaseCodeRecord> {
+      const createdAt = input.now.toISOString();
+      const maxPlayers = Math.min(4, Math.max(1, Math.floor(input.maxPlayers)));
+      await env.DB.prepare(
+        `insert into case_codes (code, case_id, created_at, activated_at, expires_at, status, room_id, source, max_players, note, order_id, revoked_at)
+         values (?, ?, ?, null, null, 'unused', null, 'test', ?, ?, null, null)`,
+      )
+        .bind(input.code, input.caseId, createdAt, maxPlayers, input.note)
+        .run();
+      return {
+        code: input.code,
+        caseId: input.caseId,
+        createdAt,
+        activatedAt: null,
+        expiresAt: null,
+        status: "unused",
+        roomId: null,
+        source: "test",
+        maxPlayers,
+        note: input.note,
+        orderId: null,
+        revokedAt: null,
+      };
+    },
+  };
 }

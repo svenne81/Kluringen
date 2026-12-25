@@ -29,6 +29,10 @@ export function newTestCode(): string {
   return `TEST-${randomCodePart(4)}`;
 }
 
+export function newDemoCode(): string {
+  return `DEMO-${randomCodePart(4)}`;
+}
+
 export function newGameCode(prefix = "FALL"): string {
   return `${prefix}-${randomCodePart(4)}-${randomCodePart(4)}`;
 }

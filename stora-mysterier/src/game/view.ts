@@ -1,4 +1,4 @@
-import { requireCase } from "../cases/registry";
+import { isCaseDemo, requireCase } from "../cases/registry";
 import type { CaseEvidence, CaseStage, HintLevel, MysteryCase } from "../cases/types";
 import { connectedSlots, DEFAULT_SOUNDSCAPE, hydrateRoom, PRESENCE_MS, tvIsConnected } from "./engine";
 import { fragmentIndexesForSlot } from "./split";
@@ -39,6 +39,7 @@ export interface EvidenceView {
 export interface RoomView {
   code: string;
   caseId: string;
+  isDemo: boolean;
   status: RoomState["status"];
   version: number;
   caseTitle: string;
@@ -153,6 +154,7 @@ export function buildView(roomInput: RoomState, viewer: Viewer, now: Date): Room
   return {
     code: room.code,
     caseId: mystery.id,
+    isDemo: isCaseDemo(mystery),
     status: room.status,
     version: room.version,
     caseTitle: mystery.title,

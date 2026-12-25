@@ -10,6 +10,7 @@ import { hogakusten } from "./hogakusten";
 import { orebro } from "./orebro";
 import { karlskrona } from "./karlskrona";
 import { sigtuna } from "./sigtuna";
+import { vaxholmDemo } from "./vaxholm-demo";
 import type { CaseStatus, MysteryCase, PublicationStatus } from "./types";
 
 export interface CaseCatalogItem {
@@ -37,6 +38,12 @@ export function resolveCasePublicationStatus(mystery: MysteryCase): CaseStatus {
   return mystery.catalog.status;
 }
 
+export const DEMO_CASE_ID = "smakprov-vaxholm";
+
+export function isCaseDemo(mystery: MysteryCase): boolean {
+  return Boolean(mystery.isDemo) || resolveCasePublicationStatus(mystery) === "demo";
+}
+
 export function isCasePublished(mystery: MysteryCase): boolean {
   return (
     resolveCasePublicationStatus(mystery) === "published" &&
@@ -45,7 +52,7 @@ export function isCasePublished(mystery: MysteryCase): boolean {
 }
 
 export function caseToCatalogItem(mystery: MysteryCase): CaseCatalogItem {
-  const pubStatus: PublicationStatus = isCasePublished(mystery) ? "published" : "upcoming";
+  const pubStatus: PublicationStatus = isCasePublished(mystery) ? "published" : isCaseDemo(mystery) ? "demo" : "upcoming";
   return {
     id: mystery.id,
     title: mystery.title,
@@ -144,7 +151,7 @@ export function createCaseRegistry(initialCases: MysteryCase[]): CaseRegistry {
  * Enda stället där produktionsfall registreras.
  * För att lägga till ett nytt fall: importera det ovan och lägg till det i listan nedan.
  */
-const REGISTERED_CASES: MysteryCase[] = [grisslehamn, siljan, visby, marstrand, abisko, kalmar, are, ystad, hogakusten, orebro, karlskrona, sigtuna];
+const REGISTERED_CASES: MysteryCase[] = [grisslehamn, siljan, visby, marstrand, abisko, kalmar, are, ystad, hogakusten, orebro, karlskrona, sigtuna, vaxholmDemo];
 
 export const caseRegistry: CaseRegistry = createCaseRegistry(REGISTERED_CASES);
 
@@ -157,3 +164,4 @@ export const getCatalogCase = (caseId: string): CaseCatalogItem | null =>
 export const getDefaultCaseId = (): string => caseRegistry.getDefaultCaseId();
 export const registerCase = (mystery: MysteryCase): (() => void) =>
   caseRegistry.registerCase(mystery);
+export const getDemoCase = (): MysteryCase | null => caseRegistry.getCase(DEMO_CASE_ID);

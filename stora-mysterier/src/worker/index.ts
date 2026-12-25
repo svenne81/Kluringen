@@ -1,6 +1,7 @@
 import { normalizeCode } from "../game/engine";
 import type { RoomAction } from "../game/engine";
 import { handleAdminRequest } from "../server/admin";
+import { createDemoRateLimiter, handleDemoStart } from "../server/demo";
 import { handlePublicTestCodeRequest } from "../server/public-codes";
 import {
   getCatalogResponse,
@@ -14,6 +15,7 @@ import {
 import { CaseRoom } from "./case-room";
 import {
   createD1CheckoutStore,
+  createD1DemoStore,
   createTvSession,
   getCode,
   getTvSession,
@@ -24,6 +26,8 @@ import {
 import type { Env } from "./env";
 
 export { CaseRoom };
+
+const demoRateLimiter = createDemoRateLimiter({ maxPerWindow: 10, windowMs: 15 * 60_000 });
 
 function json(data: unknown, status = 200): Response {
   return Response.json(data, { status });
@@ -179,6 +183,21 @@ export default {
     // Publik skapning av gratis testkoder är avstängd. Koder skapas endast via /api/admin/codes (ADMIN_TOKEN).
     if (url.pathname === "/api/codes") {
       return handlePublicTestCodeRequest();
+    }
+
+    // Dedikerad endpoint för kostnadsfritt 10-minuters smakprov — strikt låst till smakprov-vaxholm, kan aldrig starta betalda fall.
+    if (url.pathname === "/api/demo/start" && request.method === "POST") {
+      const clientIp =
+        request.headers.get("CF-Connecting-IP") ??
+        request.headers.get("X-Forwarded-For")?.split(",")[0]?.trim() ??
+        "unknown";
+      const res = await handleDemoStart({
+        store: createD1DemoStore(env),
+        rateLimiter: demoRateLimiter,
+        clientIp,
+        now: new Date(),
+      });
+      return json(res.body, res.status);
     }
 
     if (url.pathname === "/api/preview" && request.method === "GET") {

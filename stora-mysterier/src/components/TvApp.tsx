@@ -7,6 +7,7 @@ import { parseStageIntroClipId, parseTestimonyClipId, RESOLUTION_CLIP_ID, resolv
 import { TvSoundscape } from "@/lib/soundscape";
 import { getCase } from "@/cases/registry";
 import type { RoomView } from "@/game/view";
+import { t, useLocale } from "@/i18n";
 import { api, loadTvSession, saveTvSession, watchRoom, type TvBrowserSession } from "@/lib/client";
 
 function canSeek(media: HTMLMediaElement): boolean {
@@ -14,6 +15,7 @@ function canSeek(media: HTMLMediaElement): boolean {
 }
 
 export function TvApp() {
+  const [locale] = useLocale();
   const [session, setSession] = useState<TvBrowserSession | null>(null);
   const [qr, setQr] = useState("");
   const [view, setView] = useState<RoomView | null>(null);
@@ -373,6 +375,11 @@ export function TvApp() {
               +
             </button>
           </div>
+          {view.isDemo ? (
+            <span className="tv-demo-badge" data-testid="tv-demo-badge">
+              {t("demo.tvBadge", { code: view.code }, locale)}
+            </span>
+          ) : null}
           <button className="fs-mini" onClick={() => void enterFullscreen()} aria-label="Helskärm">⛶</button>
         </div>
       )}
@@ -434,6 +441,14 @@ export function TvApp() {
                     <p className="tv-res-audio-live">🔊 Uppläst sammanfattning spelas…</p>
                   ) : res.audioUrl ? (
                     <p className="tv-res-audio-hint">Starta den upplästa epilogen från mobilen.</p>
+                  ) : null}
+                  {view.isDemo ? (
+                    <div className="tv-demo-cta" data-testid="tv-demo-cta">
+                      <p className="kicker">{t("demo.tvCtaKicker", undefined, locale)}</p>
+                      <h3>{t("demo.tvCtaTitle", undefined, locale)}</h3>
+                      <p>{t("demo.tvCtaBody", undefined, locale)}</p>
+                      <span className="tv-demo-cta-hint">{t("demo.tvCtaHint", undefined, locale)}</span>
+                    </div>
                   ) : null}
                 </div>
               ) : step.groupAnswer !== null && step.correctAnswer !== null ? (

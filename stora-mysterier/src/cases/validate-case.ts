@@ -5,7 +5,7 @@ import {
   joinRoom,
 } from "../game/engine";
 import { buildView } from "../game/view";
-import { registerCase } from "./registry";
+import { isCaseDemo, registerCase } from "./registry";
 import type { CaseStage, MysteryCase } from "./types";
 
 export interface ValidationIssue {
@@ -342,7 +342,12 @@ export function validateCase(
   if (!mystery.catalog) {
     errors.push({ level: "error", code: "missing_catalog", message: "Fallet saknar catalog-metadata." });
   } else {
-    if (mystery.catalog.priceOre <= 0) {
+    const demo = isCaseDemo(mystery);
+    if (demo) {
+      if (mystery.catalog.priceOre !== 0) {
+        errors.push({ level: "error", code: "invalid_demo_price", message: "Demo-fall måste ha catalog.priceOre === 0." });
+      }
+    } else if (mystery.catalog.priceOre <= 0) {
       errors.push({ level: "error", code: "invalid_price", message: "catalog.priceOre måste vara > 0." });
     }
     if (!mystery.catalog.teaser?.trim()) {
