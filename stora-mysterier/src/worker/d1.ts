@@ -8,6 +8,7 @@ import type {
   OrderStatus,
   RoomState,
 } from "../game/types";
+import { computeStartExpiresAt } from "../lib/code-validity";
 import { newGameCode, newPairingCode, newTestCode, newToken } from "../lib/ids";
 import type { CheckoutStore } from "../server/checkout";
 import type { DemoStore } from "../server/demo";
@@ -28,6 +29,7 @@ interface CodeRow {
   note?: string | null;
   order_id?: string | null;
   revoked_at?: string | null;
+  start_expires_at?: string | null;
 }
 
 interface OrderRow {
@@ -73,6 +75,7 @@ function mapCode(row: CodeRow): CaseCodeRecord {
     note: row.note ?? null,
     orderId: row.order_id ?? null,
     revokedAt: row.revoked_at ?? null,
+    startExpiresAt: row.start_expires_at ?? null,
   };
 }
 
@@ -175,15 +178,19 @@ async function insertUniqueCode(
 ): Promise<CaseCodeRecord> {
   const createdAt = input.now.toISOString();
   const maxPlayers = Math.min(4, Math.max(1, Math.floor(input.maxPlayers)));
+  // Betalda koder (Stripe-köp och presentkort) får 90 dagars giltighet för spelstart.
+  // Admin- och testkoder behåller ingen startgräns.
+  const startExpiresAt =
+    input.source === "stripe" || input.source === "gift" ? computeStartExpiresAt(input.now) : null;
   for (let attempt = 0; attempt < 16; attempt += 1) {
     const code = input.prefix === "TEST" ? newTestCode() : newGameCode(input.prefix ?? "FALL");
     const existing = await env.DB.prepare("select code from case_codes where code = ?").bind(code).first();
     if (existing) continue;
     await env.DB.prepare(
-      `insert into case_codes (code, case_id, created_at, activated_at, expires_at, status, room_id, source, max_players, note, order_id, revoked_at)
-       values (?, ?, ?, null, null, 'unused', null, ?, ?, ?, ?, null)`,
+      `insert into case_codes (code, case_id, created_at, activated_at, expires_at, status, room_id, source, max_players, note, order_id, revoked_at, start_expires_at)
+       values (?, ?, ?, null, null, 'unused', null, ?, ?, ?, ?, null, ?)`,
     )
-      .bind(code, input.caseId, createdAt, input.source, maxPlayers, input.note, input.orderId)
+      .bind(code, input.caseId, createdAt, input.source, maxPlayers, input.note, input.orderId, startExpiresAt)
       .run();
     return {
       code,
@@ -198,6 +205,7 @@ async function insertUniqueCode(
       note: input.note,
       orderId: input.orderId,
       revokedAt: null,
+      startExpiresAt,
     };
   }
   throw new Error("Kunde inte generera en unik spelkod.");

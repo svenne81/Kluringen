@@ -93,6 +93,7 @@ export function GiftCardPage() {
   const [from, setFrom] = useState(initial.fran);
   const [greeting, setGreeting] = useState(initial.halsning);
   const [format, setFormat] = useState<GiftCardFormat>(initial.format);
+  const validUntil = initial.giltig;
   const [copied, setCopied] = useState(false);
 
   const caseItem = published.find((c) => c.id === caseId) ?? getCatalogCase(caseId) ?? published[0] ?? null;
@@ -106,6 +107,7 @@ export function GiftCardPage() {
     fran: from,
     halsning: greeting,
     format,
+    giltig: validUntil,
   });
 
   useEffect(() => {
@@ -165,6 +167,11 @@ export function GiftCardPage() {
               {displayCode}
             </strong>
             <span className="gift-code-note">Ange koden i spelet för att låsa upp aktmappen.</span>
+            {validUntil ? (
+              <span className="gift-code-note gift-valid-until" data-testid="gift-valid-until">
+                {t("gift.validUntil", { date: validUntil }, locale)}
+              </span>
+            ) : null}
           </div>
           <figure className="gift-qr">
             <QrCodeSvg value={playUrl} size={format === "a5" ? 118 : 150} />

@@ -142,6 +142,9 @@ export function PurchasePanel() {
       <p className="purchase-meta">
         {item.playersLabel} · {item.durationLabel} · {t("purchase.oneTime", undefined, locale)}
       </p>
+      <p className="purchase-validity fine" data-testid="purchase-validity">
+        {t("purchase.validity", undefined, locale)}
+      </p>
       <p className="purchase-teaser">{item.teaser}</p>
 
       <ul className="purchase-highlights">
@@ -239,6 +242,9 @@ export function PurchasePanel() {
                 : t("purchase.buySelf", { price: priceLabel }, locale)}
           </button>
           <p className="fine purchase-footnote">{t("purchase.footnote", undefined, locale)}</p>
+          <p className="fine purchase-validity" data-testid="checkout-validity">
+            {t("purchase.validity", undefined, locale)}
+          </p>
         </form>
       )}
       <p className="gift-link-row">

@@ -1,4 +1,5 @@
 import { formatSek } from "../cases/catalog";
+import { validityLine, type EmailLocale } from "../lib/validity-text";
 
 export const DEFAULT_EMAIL_FROM = "Veckans Fall <info@veckansfall.se>";
 
@@ -15,6 +16,8 @@ export interface PurchaseEmailInput {
   amountOre?: number;
   buyerName?: string | null;
   maxPlayers?: number;
+  expiresAt?: string | null;
+  locale?: EmailLocale;
 }
 
 export interface GiftEmailInput {
@@ -24,6 +27,8 @@ export interface GiftEmailInput {
   buyerName?: string | null;
   giftMessage?: string | null;
   maxPlayers?: number;
+  expiresAt?: string | null;
+  locale?: EmailLocale;
 }
 
 export interface GiftReceiptEmailInput {
@@ -32,6 +37,8 @@ export interface GiftReceiptEmailInput {
   recipientEmail: string;
   amountOre: number;
   buyerName?: string | null;
+  expiresAt?: string | null;
+  locale?: EmailLocale;
 }
 
 function escapeHtml(value: string): string {
@@ -80,6 +87,10 @@ function wrapLayout(kicker: string, title: string, bodyHtml: string): string {
 }
 
 export function renderPurchaseEmail(input: PurchaseEmailInput): RenderedEmail {
+  const validity = validityLine(input.expiresAt, input.locale ?? "sv");
+  const validityHtml = validity
+    ? `<p style="margin:10px 0 0;font-size:13px;color:#5a4a33;font-weight:600;">${escapeHtml(validity)}</p>`
+    : "";
   const link = playLink(input.origin, input.code);
   const maxPlayers = input.maxPlayers ?? 4;
   const greeting = input.buyerName ? `Hej ${input.buyerName}!` : "Hej!";
@@ -93,6 +104,7 @@ export function renderPurchaseEmail(input: PurchaseEmailInput): RenderedEmail {
       <p style="margin:0 0 6px;font-size:12px;letter-spacing:0.1em;text-transform:uppercase;color:#8a6423;font-weight:700;">Din spelkod</p>
       <p style="margin:0;font-family:'Courier New',monospace;font-size:26px;letter-spacing:0.08em;font-weight:700;color:#1a1612;">${escapeHtml(input.code)}</p>
       <p style="margin:8px 0 0;font-size:13px;color:#5a4a33;">Gäller för 1–${maxPlayers} mobiler + valfri TV · aktiv i 7 dagar från start</p>
+      ${validityHtml}
     </div>
     <p style="margin:0 0 18px;text-align:center;">
       <a href="${escapeHtml(link)}" style="display:inline-block;background:#d4ae62;color:#1a1612;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:10px;">Öppna spelet med koden ifylld</a>
@@ -111,6 +123,7 @@ export function renderPurchaseEmail(input: PurchaseEmailInput): RenderedEmail {
     "",
     `DIN SPELKOD: ${input.code}`,
     `Gäller för 1–${maxPlayers} mobiler + valfri TV, aktiv i 7 dagar från start.`,
+    ...(validity ? [validity] : []),
     "",
     `Öppna spelet direkt med koden ifylld:`,
     link,
@@ -132,6 +145,10 @@ export function renderPurchaseEmail(input: PurchaseEmailInput): RenderedEmail {
 }
 
 export function renderGiftEmail(input: GiftEmailInput): RenderedEmail {
+  const validity = validityLine(input.expiresAt, input.locale ?? "sv");
+  const validityHtml = validity
+    ? `<p style="margin:10px 0 0;font-size:13px;color:#5a4a33;font-weight:600;">${escapeHtml(validity)}</p>`
+    : "";
   const link = playLink(input.origin, input.code);
   const maxPlayers = input.maxPlayers ?? 4;
   const senderLabel = input.buyerName?.trim() || "någon som gillar kluriga deckarmysterier";
@@ -148,6 +165,7 @@ export function renderGiftEmail(input: GiftEmailInput): RenderedEmail {
       <p style="margin:0 0 6px;font-size:12px;letter-spacing:0.1em;text-transform:uppercase;color:#8a6423;font-weight:700;">Presentkort · Spelkod</p>
       <p style="margin:0;font-family:'Courier New',monospace;font-size:26px;letter-spacing:0.08em;font-weight:700;color:#1a1612;">${escapeHtml(input.code)}</p>
       <p style="margin:8px 0 0;font-size:13px;color:#5a4a33;">1–${maxPlayers} mobiler + valfri TV · aktiv i 7 dagar när ni startar</p>
+      ${validityHtml}
     </div>
     <p style="margin:0 0 18px;text-align:center;">
       <a href="${escapeHtml(link)}" style="display:inline-block;background:#d4ae62;color:#1a1612;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:10px;">Lös in presentkortet &amp; starta</a>
@@ -165,6 +183,7 @@ export function renderGiftEmail(input: GiftEmailInput): RenderedEmail {
     "",
     `PRESENTKORT · SPELKOD: ${input.code}`,
     `Gäller för 1–${maxPlayers} mobiler + valfri TV, aktiv i 7 dagar när ni startar.`,
+    ...(validity ? [validity] : []),
     "",
     "Starta mysteriet direkt med koden ifylld:",
     link,
@@ -180,6 +199,7 @@ export function renderGiftEmail(input: GiftEmailInput): RenderedEmail {
 }
 
 export function renderGiftReceiptEmail(input: GiftReceiptEmailInput): RenderedEmail {
+  const validity = validityLine(input.expiresAt, input.locale ?? "sv");
   const greeting = input.buyerName ? `Hej ${input.buyerName}!` : "Hej!";
   const subject = `Kvitto på ditt presentkort: ${input.caseTitle}`;
 
@@ -188,6 +208,7 @@ export function renderGiftReceiptEmail(input: GiftReceiptEmailInput): RenderedEm
     <p style="margin:0 0 12px;">För säkerhets skull sparar vi även presentkortets spelkod här i ditt kvitto:</p>
     <div style="margin:14px 0;padding:14px;background:#fff8ea;border:1px dashed #a67c32;border-radius:10px;text-align:center;">
       <p style="margin:0;font-family:'Courier New',monospace;font-size:20px;font-weight:700;color:#1a1612;">${escapeHtml(input.code)}</p>
+      ${validity ? `<p style="margin:8px 0 0;font-size:13px;color:#5a4a33;font-weight:600;">${escapeHtml(validity)}</p>` : ""}
     </div>
     <p style="margin:0;font-size:14px;color:#5a4a33;">Tack för att du ger bort ett mysterium!</p>
   `;
@@ -196,6 +217,7 @@ export function renderGiftReceiptEmail(input: GiftReceiptEmailInput): RenderedEm
     `${greeting} Ditt presentkort på ${input.caseTitle} (${formatSek(input.amountOre)}) är skapat och skickat till ${input.recipientEmail}.`,
     "",
     `Spelkod (kopia till dig): ${input.code}`,
+    ...(validity ? [validity] : []),
     "",
     "Tack för ditt köp!",
     "Veckans Fall – Stora Mysterier",

@@ -186,6 +186,7 @@ export const en: Record<TranslationKey, string> = {
   "purchase.buyGift": "Buy gift card · {price}",
   "purchase.buySelf": "Buy game code · {price}",
   "purchase.footnote": "Secure one-time payment via Stripe. Your game code appears right after checkout and is also emailed to you.",
+  "purchase.validity": "Valid for 90 days to start playing",
   "purchase.giftPreviewLink": "Preview printable gift card",
   "purchase.errorStart": "Could not start checkout.",
 
@@ -205,6 +206,7 @@ export const en: Record<TranslationKey, string> = {
   "thankYou.paidMeta": "Paid · {price} · 1–4 phones + optional TV",
   "thankYou.codeRegion": "Your game code",
   "thankYou.codeLabel": "Game code",
+  "thankYou.validUntil": "Valid until {date}",
   "thankYou.copied": "Copied!",
   "thankYou.copyCode": "Copy code",
   "thankYou.openWithCode": "Open game with code",
@@ -246,6 +248,7 @@ export const en: Record<TranslationKey, string> = {
   "gift.cardTo": "To",
   "gift.cardFrom": "From",
   "gift.cardCodeLabel": "Your game code",
+  "gift.validUntil": "Valid until {date}",
   "gift.cardScanHint": "Scan or visit {host}",
 
   // EvidenceDocument & PhotoInspector

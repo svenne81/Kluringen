@@ -224,10 +224,10 @@ export default {
     }
 
     if (url.pathname === "/api/join" && request.method === "POST") {
-      const body = await readJson<{ code?: string; name?: string; slot?: number; token?: string }>(request);
+      const body = await readJson<{ code?: string; name?: string; slot?: number; token?: string; locale?: string }>(request);
       if (!body?.code) return json({ error: "Fallkod saknas." }, 400);
       const record = await getCode(env, body.code);
-      const access = validateCodeAccess(record);
+      const access = validateCodeAccess(record, { locale: body.locale === "en" ? "en" : "sv" });
       if (!access.ok) return json({ error: access.error }, access.status);
       const response = await roomStub(env, access.record.code).fetch("https://case-room/join", {
         method: "POST",

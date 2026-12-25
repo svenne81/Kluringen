@@ -145,8 +145,8 @@ export async function createStripeCheckoutSession(
   params.set(
     "line_items[0][price_data][product_data][description]",
     stripeLocale === "en"
-      ? "Game code for 1–4 phones + optional TV board. Valid for 7 days from start."
-      : "Spelkod för 1–4 mobiler + valfri TV-tavla. Gäller i 7 dagar från spelstart.",
+      ? "Game code for 1–4 phones + optional TV board. Valid for 90 days to start playing; once started, the game stays active for 7 days."
+      : "Spelkod för 1–4 mobiler + valfri TV-tavla. Giltig i 90 dagar för spelstart; efter start är spelet aktivt i 7 dagar.",
   );
   params.set("metadata[order_id]", input.orderId);
   params.set("metadata[case_id]", input.caseId);

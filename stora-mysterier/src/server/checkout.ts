@@ -2,6 +2,7 @@ import { resolvePublicAppOrigin } from "./public-url";
 import { getLocalizedCase } from "../cases/localize";
 import { getCatalogCase, listPublishedCatalog } from "../cases/registry";
 import type { CaseCodeRecord, CodeSource, EmailStatus, OrderRecord } from "../game/types";
+import { isStartExpired, START_EXPIRED_MESSAGES } from "../lib/code-validity";
 import { newId } from "../lib/ids";
 import {
   renderGiftEmail,
@@ -70,12 +71,20 @@ export function getCatalogResponse(config: CheckoutEnvConfig) {
   };
 }
 
-export function validateCodeAccess(record: CaseCodeRecord | null): { ok: true; record: CaseCodeRecord } | { ok: false; status: number; error: string } {
+export function validateCodeAccess(
+  record: CaseCodeRecord | null,
+  options: { now?: Date; locale?: "sv" | "en" } = {},
+): { ok: true; record: CaseCodeRecord } | { ok: false; status: number; error: string } {
   if (!record) {
     return { ok: false, status: 400, error: "Okänd spelkod. Kontrollera koden på ditt mejl eller presentkort." };
   }
   if (record.revokedAt) {
     return { ok: false, status: 403, error: "Den här fallkoden är återkallad och kan inte längre användas." };
+  }
+  // 90 dagars startgiltighet gäller bara koder som ännu inte har startats. Har rummet
+  // redan skapats (lobby, pågående, löst eller upplöst) påverkas spelarna inte.
+  if (isStartExpired(record, options.now ?? new Date())) {
+    return { ok: false, status: 410, error: START_EXPIRED_MESSAGES[options.locale === "en" ? "en" : "sv"] };
   }
   if (record.status !== "unused" && !record.roomId) {
     return { ok: false, status: 400, error: "Koden kan inte startas." };
@@ -99,6 +108,10 @@ export async function dispatchOrderEmails(
   origin = resolvePublicAppOrigin(origin, config.publicAppUrl);
   const caseItem = getCatalogCase(order.caseId);
   const caseTitle = caseItem?.title ?? order.caseId;
+  const codeRecord = await store.getCodeRecord(order.code);
+  const expiresAt = codeRecord?.startExpiresAt ?? null;
+  // Köpspråket sparas inte på ordern; valutan följer språket i kassan (sv → SEK, en → EUR/USD).
+  const emailLocale: "sv" | "en" = order.currency.toLowerCase() === "sek" ? "sv" : "en";
 
   let primaryResult: ResendResult;
   if (order.isGift) {
@@ -110,6 +123,8 @@ export async function dispatchOrderEmails(
       buyerName: order.buyerName,
       giftMessage: order.giftMessage,
       maxPlayers: 4,
+      expiresAt,
+      locale: emailLocale,
     });
     primaryResult = await sendEmailViaResend(
       { apiKey: config.resendApiKey, from: config.emailFrom },
@@ -128,6 +143,8 @@ export async function dispatchOrderEmails(
         recipientEmail: recipient,
         amountOre: order.amountOre,
         buyerName: order.buyerName,
+        expiresAt,
+        locale: emailLocale,
       });
       // Best-effort kvitto till köparen; misslyckas inte huvudleveransen.
       await sendEmailViaResend(
@@ -144,6 +161,8 @@ export async function dispatchOrderEmails(
       amountOre: order.amountOre,
       buyerName: order.buyerName,
       maxPlayers: 4,
+      expiresAt,
+      locale: emailLocale,
     });
     primaryResult = await sendEmailViaResend(
       { apiKey: config.resendApiKey, from: config.emailFrom },
@@ -477,9 +496,15 @@ export async function handleCheckoutStatus(
     return { status: 404, body: { error: "Hittade ingen beställning för den sessionen." } };
   }
   const caseItem = getCatalogCase(order.caseId);
+  let expiresAt: string | null = null;
+  if (order.status === "paid" && order.code) {
+    const record = await store.getCodeRecord(order.code);
+    expiresAt = record?.startExpiresAt ?? null;
+  }
   return {
     status: 200,
     body: {
+      expiresAt,
       status: order.status,
       caseId: order.caseId,
       caseTitle: caseItem?.title ?? order.caseId,

@@ -114,6 +114,7 @@ test("buildGiftCardUrl kodar åäö och sanerar/trunkerar indata", () => {
     fran: "Sven",
     halsning: "God jul! Samla gänget och lös mysteriet tillsammans.",
     format: "a4",
+    giltig: "",
   });
 
   const long = new URL(

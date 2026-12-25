@@ -147,6 +147,8 @@ export interface GiftCardParams {
   halsning?: string | null;
   format?: GiftCardFormat | string | null;
   origin?: string | null;
+  /** Sista startdatum YYYY-MM-DD (90 dagar från köp). Utelämnas för koder utan startgräns. */
+  giltig?: string | null;
 }
 
 /** Länk till det utskrivbara presentkortet med sanerade, URL-kodade parametrar. */
@@ -163,6 +165,8 @@ export function buildGiftCardUrl(params: GiftCardParams): string {
   if (fran) url.searchParams.set("fran", fran);
   if (halsning) url.searchParams.set("halsning", halsning);
   if (params.format === "a5") url.searchParams.set("format", "a5");
+  const giltig = sanitizeExpiryDate(params.giltig);
+  if (giltig) url.searchParams.set("giltig", giltig);
   return url.toString();
 }
 
@@ -171,6 +175,12 @@ export function buildGiftCardPath(params: Omit<GiftCardParams, "origin">): strin
   const absolute = buildGiftCardUrl({ ...params, origin: PUBLIC_PLAY_ORIGIN });
   const u = new URL(absolute);
   return u.pathname + u.search;
+}
+
+/** Endast datum på formen YYYY-MM-DD släpps igenom. */
+export function sanitizeExpiryDate(raw: string | null | undefined): string {
+  const value = (raw ?? "").trim();
+  return /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : "";
 }
 
 /** Läser och sanerar presentkortsparametrar från en query-sträng. */
@@ -183,5 +193,6 @@ export function parseGiftCardSearch(search: string) {
     fran: sanitizeGiftText(p.get("fran") ?? "", GIFT_NAME_MAX),
     halsning: sanitizeGiftText(p.get("halsning") ?? "", GIFT_GREETING_MAX),
     format: (p.get("format") === "a5" ? "a5" : "a4") as GiftCardFormat,
+    giltig: sanitizeExpiryDate(p.get("giltig")),
   };
 }

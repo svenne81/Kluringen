@@ -184,6 +184,7 @@ export const sv = {
   "purchase.buyGift": "Köp presentkort · {price}",
   "purchase.buySelf": "Köp spelkod · {price}",
   "purchase.footnote": "Säker engångsbetalning via Stripe. Spelkoden visas direkt efter köp och skickas även med e-post.",
+  "purchase.validity": "Giltig i 90 dagar för spelstart",
   "purchase.giftPreviewLink": "Se exempel på utskrivbart presentkort",
   "purchase.errorStart": "Kunde inte starta betalningen.",
 
@@ -203,6 +204,7 @@ export const sv = {
   "thankYou.paidMeta": "Betald · {price} · 1–4 mobiler + valfri TV",
   "thankYou.codeRegion": "Din spelkod",
   "thankYou.codeLabel": "Spelkod",
+  "thankYou.validUntil": "Giltig t.o.m. {date}",
   "thankYou.copied": "Kopierad!",
   "thankYou.copyCode": "Kopiera kod",
   "thankYou.openWithCode": "Öppna spelet med koden",
@@ -244,6 +246,7 @@ export const sv = {
   "gift.cardTo": "Till",
   "gift.cardFrom": "Från",
   "gift.cardCodeLabel": "Er spelkod",
+  "gift.validUntil": "Giltig t.o.m. {date}",
   "gift.cardScanHint": "Skanna eller gå till {host}",
 
   // Bevis & fotoinspektör (EvidenceDocument, PhotoInspector)

@@ -181,6 +181,8 @@ export interface CaseCodeRecord {
   note?: string | null;
   orderId?: string | null;
   revokedAt?: string | null;
+  /** Sista tidpunkt då koden får användas för att STARTA spelet (betalda koder: köp + 90 dagar). NULL/saknas = ingen gräns. */
+  startExpiresAt?: string | null;
 }
 
 export interface OrderRecord {

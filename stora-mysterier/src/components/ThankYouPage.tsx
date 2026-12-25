@@ -4,6 +4,7 @@ import { LocaleSwitcher } from "@/components/LocaleSwitcher";
 import { t, useLocale } from "@/i18n";
 import { api } from "@/lib/client";
 import { buildGiftCardPath } from "@/lib/qr";
+import { formatExpiryDate } from "@/lib/code-validity";
 
 interface OrderStatusResponse {
   status: "pending" | "paid" | "refunded" | "failed";
@@ -17,6 +18,7 @@ interface OrderStatusResponse {
   paidAt: string | null;
   buyerName?: string | null;
   giftMessage?: string | null;
+  expiresAt?: string | null;
 }
 
 function formatOrderAmount(amountOre: number, currency: string): string {
@@ -133,6 +135,11 @@ export function ThankYouPage() {
               <span className="code-box-label">{t("thankYou.codeLabel", undefined, locale)}</span>
               <strong className="code-box-value">{order.code}</strong>
             </div>
+            {order.expiresAt && formatExpiryDate(order.expiresAt) ? (
+              <p className="fine code-validity" data-testid="receipt-validity">
+                {t("thankYou.validUntil", { date: formatExpiryDate(order.expiresAt) }, locale)}
+              </p>
+            ) : null}
 
             <div className="row">
               <button className="primary" onClick={() => void copyCode()}>
@@ -151,6 +158,7 @@ export function ThankYouPage() {
                   fall: order.caseId,
                   fran: order.isGift ? order.buyerName ?? "" : "",
                   halsning: order.isGift ? order.giftMessage ?? "" : "",
+                  giltig: order.expiresAt ? formatExpiryDate(order.expiresAt) : "",
                 })}
               >
                 {t("thankYou.openGiftCard", undefined, locale)}

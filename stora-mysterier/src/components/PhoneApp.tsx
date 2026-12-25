@@ -304,6 +304,7 @@ export function PhoneApp() {
           name: joinName ?? name,
           slot,
           token: session?.token,
+          locale,
         }),
       });
       const next = { code: data.view.code, token: data.token, slot: data.slot, name: joinName ?? name };
@@ -330,7 +331,7 @@ export function PhoneApp() {
       const playerName = name.trim() || t("demo.defaultPlayerName", undefined, locale);
       const data = await api<{ token: string; slot: number; view: RoomView }>("/api/join", {
         method: "POST",
-        body: JSON.stringify({ code: created.roomCode, name: playerName }),
+        body: JSON.stringify({ code: created.roomCode, name: playerName, locale }),
       });
       const next: Session = { code: data.view.code, token: data.token, slot: data.slot, name: playerName };
       saveSession(next);
