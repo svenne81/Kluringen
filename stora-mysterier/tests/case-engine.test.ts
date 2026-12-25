@@ -370,3 +370,16 @@ test("unknown caseId is handled safely with clear Swedish error message", () => 
   assert.equal(res.error.code, "unknown_case");
   assert.match(res.error.message, /Okänt fall: "borttaget-fall"/);
 });
+
+test("publicationStatus: public catalog exposes only published cases while listCases includes upcoming", async () => {
+  const { listCases, listPublishedCatalog, getCatalogCase } = await import("../src/cases/registry");
+  const all = listCases();
+  const pub = listPublishedCatalog();
+  assert.equal(pub.length, 2);
+  assert.deepEqual(pub.map((c) => c.id), ["grisslehamn-pilot", "siljan-langbryggan"]);
+  assert.ok(all.length >= 4);
+  assert.equal(getCatalogCase("visby-ringmur"), null);
+  assert.equal(getCatalogCase("marstrand-fastning"), null);
+  assert.ok(getCatalogCase("grisslehamn-pilot"));
+  assert.ok(getCatalogCase("siljan-langbryggan"));
+});

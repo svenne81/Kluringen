@@ -2,6 +2,7 @@ import type { MysteryCase } from "./types";
 
 export const grisslehamn: MysteryCase = {
   id: "grisslehamn-pilot",
+  publicationStatus: "published",
   title: "Mysteriet vid Grisslehamns färjeläge",
   subtitle: "Ett fall ur Roslagens aktarkiv",
   location: "Grisslehamns färjeläge, Roslagen",

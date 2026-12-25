@@ -248,10 +248,12 @@ export interface CaseSolution {
   resolution?: CaseResolution;
 }
 
-export type CaseStatus = "published" | "draft";
+export type PublicationStatus = "published" | "upcoming";
+export type CaseStatus = "published" | "upcoming" | "draft";
 
 export interface CaseCatalogMeta {
   status: CaseStatus;
+  publicationStatus?: PublicationStatus;
   locationLabel: string;
   durationLabel: string;
   playersLabel: string;
@@ -266,6 +268,7 @@ export interface CaseCatalogMeta {
 
 export interface MysteryCase {
   id: string;
+  publicationStatus?: PublicationStatus;
   title: string;
   subtitle: string;
   location: string;

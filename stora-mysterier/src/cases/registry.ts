@@ -1,12 +1,15 @@
 import { grisslehamn } from "./grisslehamn";
 import { siljan } from "./siljan";
-import type { CaseStatus, MysteryCase } from "./types";
+import { visby } from "./visby";
+import { marstrand } from "./marstrand";
+import type { CaseStatus, MysteryCase, PublicationStatus } from "./types";
 
 export interface CaseCatalogItem {
   id: string;
   title: string;
   subtitle: string;
   status: CaseStatus;
+  publicationStatus: PublicationStatus;
   locationLabel: string;
   durationLabel: string;
   playersLabel: string;
@@ -20,12 +23,27 @@ export interface CaseCatalogItem {
   giftPlaceholder?: string;
 }
 
+export function resolveCasePublicationStatus(mystery: MysteryCase): CaseStatus {
+  if (mystery.publicationStatus) return mystery.publicationStatus;
+  if (mystery.catalog.publicationStatus) return mystery.catalog.publicationStatus;
+  return mystery.catalog.status;
+}
+
+export function isCasePublished(mystery: MysteryCase): boolean {
+  return (
+    resolveCasePublicationStatus(mystery) === "published" &&
+    mystery.catalog.status === "published"
+  );
+}
+
 export function caseToCatalogItem(mystery: MysteryCase): CaseCatalogItem {
+  const pubStatus: PublicationStatus = isCasePublished(mystery) ? "published" : "upcoming";
   return {
     id: mystery.id,
     title: mystery.title,
     subtitle: mystery.subtitle,
     status: mystery.catalog.status,
+    publicationStatus: pubStatus,
     locationLabel: mystery.catalog.locationLabel,
     durationLabel: mystery.catalog.durationLabel,
     playersLabel: mystery.catalog.playersLabel,
@@ -73,19 +91,17 @@ export function createCaseRegistry(initialCases: MysteryCase[]): CaseRegistry {
   }
 
   function listPublishedCatalog(): CaseCatalogItem[] {
-    return listCases()
-      .filter((item) => item.catalog.status === "published")
-      .map(caseToCatalogItem);
+    return listCases().filter(isCasePublished).map(caseToCatalogItem);
   }
 
   function getCatalogCase(caseId: string): CaseCatalogItem | null {
     const found = store.get(caseId);
-    if (!found || found.catalog.status !== "published") return null;
+    if (!found || !isCasePublished(found)) return null;
     return caseToCatalogItem(found);
   }
 
   function getDefaultCaseId(): string {
-    const published = listCases().find((item) => item.catalog.status === "published");
+    const published = listCases().find(isCasePublished);
     const first = published ?? listCases()[0];
     if (!first) {
       throw new Error("Inga fall är registrerade i fallregistret.");
@@ -120,7 +136,7 @@ export function createCaseRegistry(initialCases: MysteryCase[]): CaseRegistry {
  * Enda stället där produktionsfall registreras.
  * För att lägga till ett nytt fall: importera det ovan och lägg till det i listan nedan.
  */
-const REGISTERED_CASES: MysteryCase[] = [grisslehamn, siljan];
+const REGISTERED_CASES: MysteryCase[] = [grisslehamn, siljan, visby, marstrand];
 
 export const caseRegistry: CaseRegistry = createCaseRegistry(REGISTERED_CASES);
 

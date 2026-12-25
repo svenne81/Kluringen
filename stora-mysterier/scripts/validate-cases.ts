@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { listCases } from "../src/cases/registry";
+import { listCases, resolveCasePublicationStatus } from "../src/cases/registry";
 import { validateCase } from "../src/cases/validate-case";
 
 const publicDir = path.resolve(import.meta.dirname, "..", "public");
@@ -22,7 +22,7 @@ for (const mystery of allCases) {
   const result = validateCase(mystery, { fileExists, runPlaythrough: true });
   const status = result.ok ? "OK" : "FEL";
   console.log(
-    `[${status}] ${result.caseId} — ${result.title} (${result.stats.suspects} misstänkta, ${result.stats.evidence} bevis, ${result.stats.stages} etapper, ${result.stats.hiddenClues} dolda ledtrådar, ${result.stats.checkedAssets} filer kontrollerade, genomspelning: ${result.stats.playthroughSolved ? "löst" : "ej löst"})`,
+    `[${status}] [${resolveCasePublicationStatus(mystery)}] ${result.caseId} — ${result.title} (${result.stats.suspects} misstänkta, ${result.stats.evidence} bevis, ${result.stats.stages} etapper, ${result.stats.hiddenClues} dolda ledtrådar, ${result.stats.checkedAssets} filer kontrollerade, genomspelning: ${result.stats.playthroughSolved ? "löst" : "ej löst"})`,
   );
   for (const warn of result.warnings) {
     console.warn(`  [VARNING] (${warn.code}) ${warn.message}`);
