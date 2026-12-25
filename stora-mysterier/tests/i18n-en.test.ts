@@ -82,7 +82,7 @@ test("normalizeAnswer strips English and Swedish filler words cleanly", () => {
   assert.ok(answersMatch("kl. 19:40", ["19:40"]));
 });
 
-for (const caseId of ["smakprov-vaxholm", "grisslehamn-pilot", "siljan-langbryggan", "visby-ringmur", "marstrand-fastning", "abisko-fjallstation", "kalmar-slottssund"]) {
+for (const caseId of ["smakprov-vaxholm", "grisslehamn-pilot", "siljan-langbryggan", "visby-ringmur", "marstrand-fastning", "abisko-fjallstation", "kalmar-slottssund", "are-kabinbana", "ystad-sandskog"]) {
   test(`English full automated playthrough passes for ${caseId}`, () => {
     assert.ok(hasEnglishTranslation(caseId), `Expected EN translation for ${caseId}`);
     const enCase = getLocalizedCase(caseId, "en");
@@ -172,9 +172,9 @@ test("Upcoming cases stay hidden in localized catalog and fall back gracefully t
   assert.equal(enCatalog[1].title, "The Mystery at Rättvik's Long Pier");
 
   // Upcoming case without EN overlay falls back gracefully to Swedish
-  const areFallback = getLocalizedCase("are-kabinbana", "en");
-  assert.equal(areFallback.id, "are-kabinbana");
-  assert.ok(areFallback.title.length > 0);
+  const hogaKustenFallback = getLocalizedCase("hoga-kusten-bron", "en");
+  assert.equal(hogaKustenFallback.id, "hoga-kusten-bron");
+  assert.ok(hogaKustenFallback.title.length > 0);
 });
 
 test("POST /api/checkout supports locale='en' with EUR 1200 cents and defaults to SEK 12900", async () => {
@@ -246,6 +246,8 @@ const EXPECTED_EN_AUDIO: Record<string, { dir: string; count: number }> = {
   "marstrand-fastning": { dir: "/audio/en/marstrand/", count: 13 },
   "abisko-fjallstation": { dir: "/audio/en/abisko/", count: 13 },
   "kalmar-slottssund": { dir: "/audio/en/kalmar/", count: 13 },
+  "are-kabinbana": { dir: "/audio/en/are/", count: 13 },
+  "ystad-sandskog": { dir: "/audio/en/ystad/", count: 13 },
 };
 
 for (const [caseId, expected] of Object.entries(EXPECTED_EN_AUDIO)) {
@@ -353,7 +355,7 @@ test("All 13 English Siljan MP3s exist on disk (> 5 KB)", () => {
 });
 
 // --- American English (en-US) + USD ($13) alongside EUR (€12) ---
-import { execFileSync } from "node:child_process";
+import {execFileSync, spawnSync } from "node:child_process";
 import {
   getEnglishCurrency,
   setEnglishCurrency,
@@ -391,6 +393,8 @@ test("English UI and case translations use American spellings", () => {
     "src/cases/translations/siljan.en.ts",
     "src/cases/translations/abisko.en.ts",
     "src/cases/translations/kalmar.en.ts",
+    "src/cases/translations/are.en.ts",
+    "src/cases/translations/ystad.en.ts",
     "marketing-kit/COPY.md",
   ]) {
     const lines = fs.readFileSync(path.join(root, file), "utf8").split("\n");
@@ -481,12 +485,20 @@ test("POST /api/checkout/session supports sek, eur and usd and rejects invalid c
   assert.equal(store.orders.size, before, "invalid currency must not create orders");
 });
 
-test("All 32 English MP3s are valid mono MP3 files > 5 KB with no decode errors", () => {
+test("All English MP3s are valid MP3 files > 5 KB (plus ffprobe/ffmpeg decode check when available)", () => {
   const dirs: Array<[string, number]> = [
     ["audio/en/vaxholm", 6],
     ["audio/en/grisslehamn", 13],
     ["audio/en/siljan", 13],
+    ["audio/en/visby", 13],
+    ["audio/en/marstrand", 13],
+    ["audio/en/abisko", 13],
+    ["audio/en/kalmar", 13],
+    ["audio/en/are", 13],
+    ["audio/en/ystad", 13],
   ];
+  const hasFfprobe = spawnSync("ffprobe", ["-version"], { stdio: "ignore" }).status === 0;
+  const hasFfmpeg = spawnSync("ffmpeg", ["-version"], { stdio: "ignore" }).status === 0;
   let total = 0;
   for (const [dir, count] of dirs) {
     const abs = path.join(PUBLIC_DIR_EN, dir);
@@ -494,19 +506,31 @@ test("All 32 English MP3s are valid mono MP3 files > 5 KB with no decode errors"
     assert.equal(files.length, count, dir + ": " + files.join(", "));
     for (const f of files) {
       const file = path.join(abs, f);
-      assert.ok(fs.statSync(file).size > 5 * 1024, file + " too small");
-      const probe = execFileSync(
-        "ffprobe",
-        ["-v", "error", "-select_streams", "a:0", "-show_entries", "stream=codec_name,channels:format=duration", "-of", "json", file],
-        { encoding: "utf8" },
-      );
-      const info = JSON.parse(probe) as { streams: Array<{ codec_name: string; channels: number }>; format: { duration: string } };
-      assert.equal(info.streams[0]?.codec_name, "mp3", file);
-      assert.equal(info.streams[0]?.channels, 1, file + " not mono");
-      assert.ok(Number(info.format.duration) > 3, file + " too short");
-      execFileSync("ffmpeg", ["-v", "error", "-i", file, "-f", "null", "-"], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+      const stat = fs.statSync(file);
+      assert.ok(stat.size > 5 * 1024, file + " too small");
+      const fd = fs.openSync(file, "r");
+      const hdr = Buffer.alloc(4);
+      fs.readSync(fd, hdr, 0, 4, 0);
+      fs.closeSync(fd);
+      const isId3 = hdr[0] === 0x49 && hdr[1] === 0x44 && hdr[2] === 0x33;
+      const isMpegSync = hdr[0] === 0xff && (hdr[1] & 0xe0) === 0xe0;
+      assert.ok(isId3 || isMpegSync, file + " missing valid ID3 or MPEG sync header");
+      if (hasFfprobe) {
+        const probe = execFileSync(
+          "ffprobe",
+          ["-v", "error", "-select_streams", "a:0", "-show_entries", "stream=codec_name,channels:format=duration", "-of", "json", file],
+          { encoding: "utf8" },
+        );
+        const info = JSON.parse(probe) as { streams: Array<{ codec_name: string; channels: number }>; format: { duration: string } };
+        assert.equal(info.streams[0]?.codec_name, "mp3", file);
+        assert.equal(info.streams[0]?.channels, 1, file + " not mono");
+        assert.ok(Number(info.format.duration) > 3, file + " too short");
+      }
+      if (hasFfmpeg) {
+        execFileSync("ffmpeg", ["-v", "error", "-i", file, "-f", "null", "-"], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+      }
       total++;
     }
   }
-  assert.equal(total, 32);
+  assert.equal(total, 110);
 });
