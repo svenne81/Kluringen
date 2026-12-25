@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { localizeRoomView } from "@/cases/localize";
 import { BoardToolsPanel } from "@/components/BoardToolsPanel";
+import { LocaleSwitcher } from "@/components/LocaleSwitcher";
 import { CaseMapTimeline } from "@/components/CaseMapTimeline";
 import { boardCards, boardFilterLabel, filterBoardCards } from "@/components/CorkBoard";
 import { EvidenceDocument } from "@/components/EvidenceDocument";
@@ -14,14 +16,26 @@ import { api, loadSession, saveSession, watchRoom, type Session } from "@/lib/cl
 
 type Tab = "bevis" | "forhor" | "tidslinje" | "etapp" | "ledtrad" | "tavla";
 
-const TABS: { id: Tab; label: string }[] = [
-  { id: "bevis", label: "Aktmapp & Bevis" },
-  { id: "forhor", label: "Misstänkta & Förhör" },
-  { id: "tidslinje", label: "Tidslinje" },
-  { id: "etapp", label: "Etapper & Lösning" },
-  { id: "ledtrad", label: "Ledtrådstrappa" },
-  { id: "tavla", label: "Tavla & trådar" },
-];
+function getTabs(locale: "sv" | "en"): { id: Tab; label: string }[] {
+  if (locale === "en") {
+    return [
+      { id: "bevis", label: "Dossier & Evidence" },
+      { id: "forhor", label: "Suspects & Interviews" },
+      { id: "tidslinje", label: "Timeline" },
+      { id: "etapp", label: "Stages & Prosecution" },
+      { id: "ledtrad", label: "Hint Ladder" },
+      { id: "tavla", label: "Board & Threads" },
+    ];
+  }
+  return [
+    { id: "bevis", label: "Aktmapp & Bevis" },
+    { id: "forhor", label: "Misstänkta & Förhör" },
+    { id: "tidslinje", label: "Tidslinje" },
+    { id: "etapp", label: "Etapper & Lösning" },
+    { id: "ledtrad", label: "Ledtrådstrappa" },
+    { id: "tavla", label: "Tavla & trådar" },
+  ];
+}
 
 function canSeek(media: HTMLMediaElement): boolean {
   return media.seekable.length > 0 && media.seekable.end(media.seekable.length - 1) > 0;
@@ -32,7 +46,7 @@ export function PhoneApp() {
   const [name, setName] = useState("");
   const [tvCode, setTvCode] = useState("");
   const [session, setSession] = useState<Session | null>(null);
-  const [view, setView] = useState<RoomView | null>(null);
+  const [rawView, setView] = useState<RoomView | null>(null);
   const [preview, setPreview] = useState<{ players: { slot: number; name: string }[]; status: string } | null>(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -55,6 +69,8 @@ export function PhoneApp() {
   const [confirmHintLevel, setConfirmHintLevel] = useState<number | null>(null);
   const [copiedShare, setCopiedShare] = useState(false);
   const [locale] = useLocale();
+  const view = useMemo(() => (rawView ? localizeRoomView(rawView, locale) : null), [rawView, locale]);
+  const tabs = useMemo(() => getTabs(locale), [locale]);
   const [demoStarting, setDemoStarting] = useState(false);
   const [hostMenu, setHostMenu] = useState(false);
   const [tvFormOpen, setTvFormOpen] = useState(false);
@@ -439,9 +455,12 @@ export function PhoneApp() {
   if (!session || !view) {
     return (
       <main className="phone">
-        <p className="kicker">Veckans Fall</p>
-        <h1>Stora Mysterier</h1>
-        <p className="lede">Ett svenskt deckarmysterium för 1–4 mobiler, 90–150 minuter. TV:n är valfri.</p>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+          <p className="kicker" style={{ margin: 0 }}>{t("common.brand", undefined, locale)}</p>
+          <LocaleSwitcher compact />
+        </div>
+        <h1>{t("common.appTitle", undefined, locale)}</h1>
+        <p className="lede">{t("phone.heroSubtitle", undefined, locale)}</p>
         <a className="how-it-works-link" href="/sa-funkar-det" data-testid="how-it-works-link">
           <span>{t("how.landingLink", undefined, locale)}</span>
           <span aria-hidden="true">→</span>
@@ -464,19 +483,19 @@ export function PhoneApp() {
           </div>
         </section>
         <section className="card dossier">
-          <p className="kicker">Har du redan en spelkod?</p>
-          <h2>Öppna utredningen</h2>
+          <p className="kicker">{t("phone.joinKicker", undefined, locale)}</p>
+          <h2>{t("phone.joinTitle", undefined, locale)}</h2>
           <label>
-            Fallkod
-            <input value={code} onChange={(event) => setCode(event.target.value.toUpperCase())} autoCapitalize="characters" placeholder="T.ex. FALL-XXXX-XXXX" />
+            {t("phone.codeLabel", undefined, locale)}
+            <input value={code} onChange={(event) => setCode(event.target.value.toUpperCase())} autoCapitalize="characters" placeholder={t("phone.codePlaceholder", undefined, locale)} />
           </label>
           <label>
-            Ditt namn
+            {t("phone.nameLabel", undefined, locale)}
             <input value={name} onChange={(event) => setName(event.target.value)} maxLength={24} placeholder="Anna" />
           </label>
           {tvCode ? <p className="note">TV-kod från skärmen: {tvCode}</p> : null}
           <div className="row">
-            <button className="primary" onClick={() => void join()}>Gå med</button>
+            <button className="primary" onClick={() => void join()}>{t("phone.joinBtn", undefined, locale)}</button>
             <button onClick={() => void lookup()}>Visa platser</button>
           </div>
           <p className="fine">Ange spelkoden du fått via mejl eller presentkort för att öppna aktmappen.</p>
@@ -498,7 +517,7 @@ export function PhoneApp() {
         <p className="fine disclaimer">
           Alla personer, företag, fartyg och händelser i fallen är påhittade. Geografiska platser är verkliga.
         </p>
-        <a className="tv-link" href="/tv">Öppna TV-vyn</a>
+        <a className="tv-link" href="/tv">{t("phone.tvLink", undefined, locale)}</a>
       </main>
     );
   }
@@ -509,9 +528,12 @@ export function PhoneApp() {
         <header className="top">
           <div>
             <p className="kicker">{view.code}</p>
-            <h1>Väntrum</h1>
+            <h1>{t("phone.lobbyKicker", undefined, locale)}</h1>
           </div>
-          <button className="ghost" onClick={() => { saveSession(null); setSession(null); setView(null); }}>Lämna</button>
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <LocaleSwitcher compact />
+            <button className="ghost" onClick={() => { saveSession(null); setSession(null); setView(null); }}>{t("common.leave", undefined, locale)}</button>
+          </div>
         </header>
         {view.isDemo ? (
           <div className="demo-banner" data-testid="demo-banner">
@@ -533,7 +555,7 @@ export function PhoneApp() {
         {tvControls()}
       {boardPicker()}
         {view.you?.actingHost ? (
-          <button className="primary" onClick={() => void act({ type: "start" })}>Alla inne – starta utredningen</button>
+          <button className="primary" onClick={() => void act({ type: "start" })}>{t("phone.lobbyStart", undefined, locale)}</button>
         ) : null}
         {error ? <p className="error">{error}</p> : null}
         {notice ? <p className="note">{notice}</p> : null}
@@ -583,9 +605,14 @@ export function PhoneApp() {
 
     return (
       <main className="phone resolution-phone">
-        <p className="kicker">
-          {view.status === "solved" ? "Fallet löst" : "Facit öppnat"} · {view.code}
-        </p>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+          <p className="kicker" style={{ margin: 0 }}>
+            {view.status === "solved"
+              ? (locale === "en" ? "Case solved" : "Fallet löst")
+              : (locale === "en" ? "Answer key opened" : "Facit öppnat")} · {view.code}
+          </p>
+          <LocaleSwitcher compact />
+        </div>
         <h1>{view.caseTitle}</h1>
 
         {res && activeStep ? (
@@ -614,18 +641,18 @@ export function PhoneApp() {
 
                 {activeStep.hit !== null ? (
                   <span className={activeStep.hit ? "verdict-pill hit" : "verdict-pill miss"}>
-                    {activeStep.hit ? "✓ Träff" : "✕ Miss"}
+                    {activeStep.hit ? (locale === "en" ? "✓ Hit" : "✓ Träff") : (locale === "en" ? "✕ Miss" : "✕ Miss")}
                   </span>
                 ) : null}
 
                 {activeStep.groupAnswer !== null && activeStep.correctAnswer !== null ? (
                   <div className="res-compare-phone">
                     <div className="res-box">
-                      <span className="res-box-label">Ert svar</span>
+                      <span className="res-box-label">{locale === "en" ? "Your answer" : "Ert svar"}</span>
                       <p>{activeStep.groupAnswer || "Inget svar inlämnat"}</p>
                     </div>
                     <div className="res-box correct">
-                      <span className="res-box-label">Rätt svar</span>
+                      <span className="res-box-label">{locale === "en" ? "Correct answer" : "Rätt svar"}</span>
                       <p>{activeStep.correctAnswer}</p>
                     </div>
                   </div>
@@ -801,10 +828,15 @@ export function PhoneApp() {
     <main className="phone game">
       <header className="top">
         <div>
-          <p className="kicker">{view.code} · Spelare {view.you?.slot} · Tillförlitlighet {view.credibility}</p>
+          <p className="kicker">
+            {view.code} · {locale === "en" ? "Player" : "Spelare"} {view.you?.slot} · {locale === "en" ? "Credibility" : "Tillförlitlighet"} {view.credibility}
+          </p>
           <h1>{view.caseTitle}</h1>
         </div>
-        {view.you?.actingHost ? <button className="ghost" onClick={() => setHostMenu((open) => !open)}>Meny</button> : null}
+        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          <LocaleSwitcher compact />
+          {view.you?.actingHost ? <button className="ghost" onClick={() => setHostMenu((open) => !open)}>{locale === "en" ? "Menu" : "Meny"}</button> : null}
+        </div>
       </header>
       {hostMenu ? (
         <div className="card">
@@ -815,7 +847,7 @@ export function PhoneApp() {
       {tvControls()}
       {boardPicker()}
       <nav className="tabs">
-        {TABS.map((item) => (
+        {tabs.map((item) => (
           <button key={item.id} className={tab === item.id ? "active" : ""} onClick={() => setTab(item.id)}>{item.label}</button>
         ))}
       </nav>
@@ -823,7 +855,7 @@ export function PhoneApp() {
       {tab === "bevis" ? (
         <section className="stack">
           <p>{view.intro}</p>
-          <p className="fine">Offer: {view.victim}</p>
+          <p className="fine">{locale === "en" ? "Victim:" : "Offer:"} {view.victim}</p>
           {view.evidence.map((item) => (
             <article className={`card dossier kind-${item.kind}`} key={item.id}>
               <p className="kicker">{item.kind}</p>
@@ -867,7 +899,7 @@ export function PhoneApp() {
       {tab === "forhor" ? (
         <section className="stack">
           <div className="card">
-            <h2>Konfrontation</h2>
+            <h2>{locale === "en" ? "Confrontation" : "Konfrontation"}</h2>
             <p className="fine">Välj misstänkt, det påstående ni utmanar och den bevisning som faktiskt motsäger det. Gissningar sänker tillförlitligheten.</p>
             <label>
               Misstänkt
@@ -1068,7 +1100,7 @@ export function PhoneApp() {
         <section className="card hint-panel" data-testid="hint-panel">
           <div className="hint-panel-head">
             <div>
-              <p className="kicker">Ledtrådstrappa · 3 nivåer</p>
+              <p className="kicker">{locale === "en" ? "Hint Ladder · 3 levels" : "Ledtrådstrappa · 3 nivåer"}</p>
               <h2>{openStage.title}</h2>
             </div>
             <span className="hint-counter" data-testid="room-hints-count">
@@ -1151,7 +1183,7 @@ export function PhoneApp() {
       {confirmReveal ? (
         <div className="modal" role="dialog" aria-modal="true">
           <div className="card">
-            <h2>Visa facit?</h2>
+            <h2>{locale === "en" ? "Reveal answer key?" : "Visa facit?"}</h2>
             <p>Koden förbrukas och kan inte startas om som ett nytt fall. Sammanfattningen går fortfarande att läsa.</p>
             <button className="danger" onClick={() => { setConfirmReveal(false); void act({ type: "reveal" }); }}>Ja, visa facit</button>
             <button onClick={() => setConfirmReveal(false)}>Avbryt</button>

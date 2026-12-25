@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { getCatalogCase, getPublishedCatalog } from "@/cases/catalog";
+import { getLocalizedCatalog } from "@/cases/localize";
+import { LocaleSwitcher } from "@/components/LocaleSwitcher";
+import { t, useLocale, type Locale } from "@/i18n";
 import { getDefaultCaseId } from "@/cases/registry";
 import {
   buildGiftCardUrl,
@@ -61,24 +64,26 @@ const HOST_GUIDE_STEPS = [
   "Koden gäller i 7 dagar från att ni startar — ingen app eller konto krävs!",
 ];
 
-function HostGuide({ compact }: { compact?: boolean }) {
+function HostGuide({ compact, locale }: { compact?: boolean; locale: Locale }) {
   return (
     <div className={`gift-guide ${compact ? "gift-guide-compact" : ""}`}>
-      <p className="gift-kicker">Värdguide · 1 minut</p>
-      <h2 className="gift-guide-title">Så startar ni utredningen</h2>
+      <p className="gift-kicker">{t("gift.guideKicker", undefined, locale)}</p>
+      <h2 className="gift-guide-title">{t("gift.guideTitle", undefined, locale)}</h2>
       <ol className="gift-guide-list">
-        {HOST_GUIDE_STEPS.map((step) => (
-          <li key={step}>{step}</li>
-        ))}
+        <li>{t("gift.guideStep1", undefined, locale)}</li>
+        <li>{t("gift.guideStep2", { host: PUBLIC_PLAY_HOST_LABEL }, locale)}</li>
+        <li>{t("gift.guideStep3", { host: PUBLIC_PLAY_HOST_LABEL }, locale)}</li>
+        <li>{t("gift.guideStep4", undefined, locale)}</li>
       </ol>
-      <p className="gift-guide-foot">Lycka till, detektiver!</p>
+      <p className="gift-guide-foot">{t("gift.guideFoot", undefined, locale)}</p>
     </div>
   );
 }
 
 export function GiftCardPage() {
+  const [locale] = useLocale();
   const initial = useMemo(() => parseGiftCardSearch(window.location.search), []);
-  const published = useMemo(() => getPublishedCatalog(), []);
+  const published = useMemo(() => getLocalizedCatalog(locale), [locale]);
   const [code, setCode] = useState(initial.kod);
   const [caseId, setCaseId] = useState(() => {
     if (initial.fall && getCatalogCase(initial.fall)) return initial.fall;
@@ -90,7 +95,7 @@ export function GiftCardPage() {
   const [format, setFormat] = useState<GiftCardFormat>(initial.format);
   const [copied, setCopied] = useState(false);
 
-  const caseItem = getCatalogCase(caseId) ?? published[0] ?? null;
+  const caseItem = published.find((c) => c.id === caseId) ?? getCatalogCase(caseId) ?? published[0] ?? null;
   const cleanCode = sanitizeGiftCode(code);
   const displayCode = cleanCode || "FALL-XXXX-XXXX";
   const playUrl = buildPlayUrl(displayCode);
@@ -132,7 +137,7 @@ export function GiftCardPage() {
       <div className="gift-face-inner">
         <header className="gift-head">
           <Seal />
-          <p className="gift-kicker">Stora Mysterier · Aktpresentkort</p>
+          <p className="gift-kicker">{t("gift.cardKicker", undefined, locale)}</p>
           <h1 className="gift-title">{caseItem?.title ?? "Stora Mysterier"}</h1>
           {caseItem?.locationLabel ? <p className="gift-location">{caseItem.locationLabel}</p> : null}
           <p className="gift-meta">
@@ -142,11 +147,11 @@ export function GiftCardPage() {
 
         <div className="gift-names">
           <div className="gift-name">
-            <span className="gift-label">Till</span>
+            <span className="gift-label">{t("gift.cardTo", undefined, locale)}</span>
             <span className="gift-hand">{to || " "}</span>
           </div>
           <div className="gift-name">
-            <span className="gift-label">Från</span>
+            <span className="gift-label">{t("gift.cardFrom", undefined, locale)}</span>
             <span className="gift-hand">{from || " "}</span>
           </div>
         </div>
@@ -155,7 +160,7 @@ export function GiftCardPage() {
 
         <div className="gift-bottom">
           <div className="gift-code" role="group" aria-label="Spelkod">
-            <span className="gift-label">Spelkod</span>
+            <span className="gift-label">{t("gift.cardCodeLabel", undefined, locale)}</span>
             <strong className="gift-code-value" data-testid="gift-code">
               {displayCode}
             </strong>
@@ -178,12 +183,15 @@ export function GiftCardPage() {
       <section className="gift-editor no-print" aria-label="Redigera presentkort">
         <div className="gift-editor-head">
           <div>
-            <p className="kicker">Stora Mysterier · Presentkort</p>
-            <h1>Utskrivbart presentkort</h1>
+            <p className="kicker">{t("gift.kicker", undefined, locale)}</p>
+            <h1>{t("gift.title", undefined, locale)}</h1>
           </div>
-          <a className="button-link" href="/">
-            Tillbaka till spelet
-          </a>
+          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <LocaleSwitcher compact />
+            <a className="button-link" href="/">
+              {t("common.backToCatalog", undefined, locale)}
+            </a>
+          </div>
         </div>
         <div className="gift-editor-grid">
           <label>
@@ -243,10 +251,10 @@ export function GiftCardPage() {
         </div>
         <div className="gift-editor-actions">
           <button className="primary" type="button" onClick={() => window.print()}>
-            Skriv ut / Spara som PDF
+            {t("gift.printBtn", undefined, locale)}
           </button>
           <button type="button" onClick={() => void copyLink()}>
-            {copied ? "Länken kopierad!" : "Kopiera presentkortslänk"}
+            {copied ? t("gift.copiedLink", undefined, locale) : t("gift.copyLink", undefined, locale)}
           </button>
         </div>
         <p className="fine">
@@ -262,9 +270,9 @@ export function GiftCardPage() {
           </div>
           <section className="gift-back" aria-label="Värdguide">
             <div className="gift-face-inner">
-              <HostGuide />
+              <HostGuide locale={locale} />
               <div className="gift-back-code">
-                <span className="gift-label">Spelkod</span>
+                <span className="gift-label">{t("gift.cardCodeLabel", undefined, locale)}</span>
                 <strong>{displayCode}</strong>
                 <span className="gift-back-host">{PUBLIC_PLAY_HOST_LABEL}</span>
               </div>
@@ -276,7 +284,7 @@ export function GiftCardPage() {
           {cardFace}
           <section className="gift-back gift-back-a5" aria-label="Värdguide">
             <div className="gift-face-inner">
-              <HostGuide compact />
+              <HostGuide compact locale={locale} />
             </div>
           </section>
         </div>

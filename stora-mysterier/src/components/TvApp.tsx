@@ -1,6 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useMemo, useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
+import { localizeRoomView } from "@/cases/localize";
 import { CaseMapTimeline } from "@/components/CaseMapTimeline";
+import { LocaleSwitcher } from "@/components/LocaleSwitcher";
 import { CorkBoard } from "@/components/CorkBoard";
 import { EvidenceDocument } from "@/components/EvidenceDocument";
 import { SuspectDossier } from "@/components/SuspectDossier";
@@ -19,7 +21,8 @@ export function TvApp() {
   const [locale] = useLocale();
   const [session, setSession] = useState<TvBrowserSession | null>(null);
   const [qr, setQr] = useState("");
-  const [view, setView] = useState<RoomView | null>(null);
+  const [rawView, setView] = useState<RoomView | null>(null);
+  const view = useMemo(() => (rawView ? localizeRoomView(rawView, locale) : null), [rawView, locale]);
   const [paired, setPaired] = useState(false);
   const [audioReady, setAudioReady] = useState(false);
   const [audioElPlaying, setAudioElPlaying] = useState(false);
@@ -302,9 +305,12 @@ export function TvApp() {
   if (!paired || !view) {
     return (
       <main className="tv pair">
-        <p className="kicker">Veckans Fall · Stora Mysterier</p>
-        <h1>Koppla TV:n</h1>
-        <p className="tv-lead">Skanna koden med utredningsledarens mobil. Ingen behöver skriva fallkoden med fjärrkontrollen.</p>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, width: "100%", maxWidth: 680 }}>
+          <p className="kicker" style={{ margin: 0 }}>{t("tv.pairKicker", undefined, locale)}</p>
+          <LocaleSwitcher compact />
+        </div>
+        <h1>{t("tv.pairTitle", undefined, locale)}</h1>
+        <p className="tv-lead">{t("tv.pairStep2", undefined, locale)}</p>
         {qr ? <img className="qr" src={qr} alt={`QR-kod för ${session.pairingCode}`} /> : null}
         <p className="pair-code">{session.pairingCode}</p>
         <p>Utredningsledaren skannar QR-koden eller skriver TV-koden på mobilen. TV:n följer sedan utredningen, även om skärmen laddas om.</p>
@@ -322,14 +328,17 @@ export function TvApp() {
         <div>
           <p className="kicker">{view.code} · {view.location}</p>
           <h1>{view.caseTitle}</h1>
-          <p>{view.players.map((player) => player.name).join(" · ")} · Tillförlitlighet {view.credibility}</p>
+          <p>{view.players.map((player) => player.name).join(" · ")} · {locale === "en" ? "Credibility" : "Tillförlitlighet"} {view.credibility}</p>
         </div>
-        {linkStatus === "ateransluter" ? <p className="tv-sound">Återansluter till utredningen…</p> : null}
+        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+          {linkStatus === "ateransluter" ? <p className="tv-sound">{t("tv.statusReconnecting", undefined, locale)}</p> : null}
+          <LocaleSwitcher compact />
+        </div>
       </header>
 
       {!audioReady ? (
         <button className="tv-start" onClick={() => void unlock()}>
-          <span className="fs-icon" aria-hidden="true">⛶</span> Starta ljud
+          <span className="fs-icon" aria-hidden="true">⛶</span> {t("tv.audioEnable", undefined, locale)}
         </button>
       ) : (
         <div className="tv-sound tv-sound-bar" data-testid="tv-soundscape-bar">
@@ -339,7 +348,7 @@ export function TvApp() {
             aria-pressed={Boolean(view.soundscape?.ambientEnabled)}
             onClick={() => void updateTvSoundscape({ ambientEnabled: !view.soundscape?.ambientEnabled })}
           >
-            Atmosfär: {view.soundscape?.ambientEnabled ? "På" : "Av"}
+            {t("phone.soundscapeAmbient", undefined, locale)}: {view.soundscape?.ambientEnabled ? (locale === "en" ? "On" : "På") : (locale === "en" ? "Off" : "Av")}
           </button>
           <button
             type="button"
@@ -537,8 +546,8 @@ export function TvApp() {
 
       {view.tv.view === "forhor" && !view.consumed ? (
         <section className="tv-panel dossier tv-fill">
-          <p className="kicker">Förhörsprotokoll</p>
-          <h2>Förhör och ljudklipp</h2>
+          <p className="kicker">{locale === "en" ? "Interrogation Log" : "Förhörsprotokoll"}</p>
+          <h2>{locale === "en" ? "Interviews & Audio" : "Förhör och ljudklipp"}</h2>
           {view.lastInterrogation ? <p>{view.lastInterrogation.message}</p> : <p>Inget förhör har hållits än.</p>}
           {view.testimonies.slice(-3).map((item) => <p key={item.id}><strong>{item.title}.</strong> {item.body}</p>)}
           <p>{view.tv.audio.playing ? "Ljudklippet spelas." : "Ljudklippet är pausat."}</p>

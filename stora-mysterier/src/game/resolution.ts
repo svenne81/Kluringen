@@ -1,3 +1,4 @@
+import { getCombinedProsecutionKey } from "../cases/localize";
 import type { CaseStage, HintLevel, MysteryCase, StageHint } from "../cases/types";
 import { normalizeAnswer } from "./normalize";
 import type { RevealedHint, RoomState } from "./types";
@@ -147,7 +148,7 @@ export function totalHintsUsed(room: RoomState): number {
 
 export function evaluateProsecution(mystery: MysteryCase, room: RoomState): ProsecutionEvaluation {
   const pick = room.lastProsecution;
-  const key = mystery.solution.prosecution;
+  const key = getCombinedProsecutionKey(mystery.id, mystery.solution.prosecution);
   const allClues = mystery.evidence.flatMap((item) => item.photo?.hiddenClues ?? []);
   const foundClues = allClues.filter((clue) => room.foundHiddenClueIds.includes(clue.id)).map((clue) => clue.label);
   const missedClues = allClues.filter((clue) => !room.foundHiddenClueIds.includes(clue.id)).map((clue) => clue.label);

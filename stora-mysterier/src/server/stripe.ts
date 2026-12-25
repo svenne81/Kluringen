@@ -110,6 +110,7 @@ export interface CreateStripeSessionInput {
   giftRecipientEmail?: string | null;
   giftMessage?: string | null;
   origin: string;
+  locale?: "sv" | "en";
   fetchImpl?: typeof fetch;
 }
 
@@ -129,17 +130,24 @@ export async function createStripeCheckoutSession(
   params.set("client_reference_id", input.orderId);
   params.set("success_url", `${input.origin}/tack?session_id={CHECKOUT_SESSION_ID}`);
   params.set("cancel_url", `${input.origin}/?kop=avbrutet`);
-  params.set("locale", "sv");
+  const stripeLocale = input.locale === "en" ? "en" : "sv";
+  params.set("locale", stripeLocale);
   params.set("line_items[0][quantity]", "1");
   params.set("line_items[0][price_data][currency]", input.currency.toLowerCase());
   params.set("line_items[0][price_data][unit_amount]", String(input.amountOre));
   params.set(
     "line_items[0][price_data][product_data][name]",
-    input.isGift ? `Presentkort: ${input.caseTitle}` : input.caseTitle,
+    input.isGift
+      ? stripeLocale === "en"
+        ? `Gift Card: ${input.caseTitle}`
+        : `Presentkort: ${input.caseTitle}`
+      : input.caseTitle,
   );
   params.set(
     "line_items[0][price_data][product_data][description]",
-    "Spelkod för 1–4 mobiler + valfri TV-tavla. Gäller i 7 dagar från spelstart.",
+    stripeLocale === "en"
+      ? "Game code for 1–4 phones + optional TV board. Valid for 7 days from start."
+      : "Spelkod för 1–4 mobiler + valfri TV-tavla. Gäller i 7 dagar från spelstart.",
   );
   params.set("metadata[order_id]", input.orderId);
   params.set("metadata[case_id]", input.caseId);

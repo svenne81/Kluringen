@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { speechText } from "@/game/audio";
 import type { TestimonyAudio } from "@/cases/types";
+import { t, useLocale } from "@/i18n";
 
 export function TestimonyPlayer({
   audio,
@@ -19,6 +20,7 @@ export function TestimonyPlayer({
   onPlayTv?: () => void;
   onPauseTv?: () => void;
 }) {
+  const [locale] = useLocale();
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [fileReady, setFileReady] = useState<boolean | null>(null);
   const [playing, setPlaying] = useState(false);
@@ -65,7 +67,7 @@ export function TestimonyPlayer({
       return;
     }
     const utterance = new SpeechSynthesisUtterance(speechText(audio.transcript));
-    utterance.lang = "sv-SE";
+    utterance.lang = locale === "en" ? "en-GB" : "sv-SE";
     utterance.rate = 0.96;
     utterance.onend = () => {
       setPlaying(false);
@@ -81,7 +83,7 @@ export function TestimonyPlayer({
   return (
     <div className={`recorder ${compact ? "compact" : ""} ${live ? "live" : ""}`}>
       <div className="recorder-top">
-        <span className="recorder-label">{listenOnly ? "Vittnesmål" : "Lyssna på vittnesmål"}</span>
+        <span className="recorder-label">{listenOnly ? t("testimony.labelListenOnly", undefined, locale) : t("testimony.labelPlay", undefined, locale)}</span>
         <span className="recorder-time">{audio.durationHint}</span>
       </div>
       <audio
@@ -92,26 +94,26 @@ export function TestimonyPlayer({
         onError={() => setFileReady(false)}
       />
       {listenOnly ? (
-        <p className="recorder-fallback">{live ? "Vittnesmålet spelas." : "Startas från mobilen."}</p>
+        <p className="recorder-fallback">{live ? t("testimony.playing", undefined, locale) : t("testimony.startFromPhone", undefined, locale)}</p>
       ) : (
       <div className="recorder-actions">
         {tvPaired ? (
           <>
-            <button type="button" onClick={() => onPlayTv?.()}>Spela upp på TV</button>
-            <button type="button" onClick={() => { stopLocal(); onPauseTv?.(); }}>Pausa</button>
+            <button type="button" onClick={() => onPlayTv?.()}>{t("testimony.playOnTv", undefined, locale)}</button>
+            <button type="button" onClick={() => { stopLocal(); onPauseTv?.(); }}>{t("testimony.pause", undefined, locale)}</button>
           </>
         ) : (
           <>
-            <button type="button" onClick={() => void playLocal()}>Spela upp</button>
-            <button type="button" onClick={stopLocal}>Pausa</button>
+            <button type="button" onClick={() => void playLocal()}>{t("testimony.play", undefined, locale)}</button>
+            <button type="button" onClick={stopLocal}>{t("testimony.pause", undefined, locale)}</button>
           </>
         )}
       </div>
       )}
       {fileReady === false && !listenOnly ? (
         <p className="recorder-fallback">
-          Förinspelat röstspår kopplas in här. Tills dess läses utskriften upp lokalt som förhandsvisning.
-          {usingSpeech ? " Förhandsvisningen spelas." : ""}
+          {t("testimony.fallback", undefined, locale)}
+          {usingSpeech ? t("testimony.fallbackPlaying", undefined, locale) : ""}
         </p>
       ) : null}
       {compact ? null : <p className="recorder-transcript">{audio.transcript}</p>}

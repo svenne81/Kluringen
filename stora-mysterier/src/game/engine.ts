@@ -1,3 +1,4 @@
+import { getCombinedProsecutionKey, getCombinedStageAnswers } from "../cases/localize";
 import { getCase, requireCase } from "../cases/registry";
 import type { CaseStage, HintLevel, MysteryCase } from "../cases/types";
 import { parseStageIntroClipId, resolveClip, stageIntroClipId } from "./audio";
@@ -862,7 +863,8 @@ function solveCheckpoint(
   if (missingRequirements(room, stage)) {
     return { error: fail("locked", "Ni behöver läsa bevisen och hålla rätt förhör innan etappen kan lösas.") };
   }
-  if (!answersMatch(answer, stage.answers)) {
+  const combinedAnswers = getCombinedStageAnswers(mystery.id, stage.id, stage.answers);
+  if (!answersMatch(answer, combinedAnswers)) {
     return {
       room: bump({ ...room, credibility: dropCredibility(room, 5) }),
       message: "Det stämmer inte. Läs bevisen en gång till eller ta en ledtråd.",
@@ -936,7 +938,7 @@ function prosecute(
   if (missingRequirements(room, stage)) {
     return { error: fail("locked", "Ni behöver mer av materialet innan åtalet kan läggas fram.") };
   }
-  const key = mystery.solution.prosecution;
+  const key = getCombinedProsecutionKey(mystery.id, mystery.solution.prosecution);
   const hits = [
     answersLoose(pick.culprit, key.culprit),
     answersLoose(pick.motive, key.motive),

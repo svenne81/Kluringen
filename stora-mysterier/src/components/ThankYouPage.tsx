@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { formatSek } from "@/cases/catalog";
+import { LocaleSwitcher } from "@/components/LocaleSwitcher";
+import { t, useLocale } from "@/i18n";
 import { api } from "@/lib/client";
 import { buildGiftCardPath } from "@/lib/qr";
 
@@ -17,7 +19,15 @@ interface OrderStatusResponse {
   giftMessage?: string | null;
 }
 
+function formatOrderAmount(amountOre: number, currency: string): string {
+  if (currency.toLowerCase() === "eur") {
+    return `€${(amountOre / 100).toFixed(amountOre % 100 === 0 ? 0 : 2)}`;
+  }
+  return formatSek(amountOre);
+}
+
 export function ThankYouPage() {
+  const [locale] = useLocale();
   const [sessionId] = useState(() => new URLSearchParams(window.location.search).get("session_id") ?? "");
   const [order, setOrder] = useState<OrderStatusResponse | null>(null);
   const [error, setError] = useState("");
@@ -26,7 +36,7 @@ export function ThankYouPage() {
 
   async function fetchStatus() {
     if (!sessionId) {
-      setError("Saknar sessions-id i länken. Kontrollera länken i ditt bekräftelsemejl.");
+      setError(t("thankYou.errorMissing", undefined, locale));
       return;
     }
     try {
@@ -36,7 +46,7 @@ export function ThankYouPage() {
       setOrder(data);
       setError("");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Kunde inte hämta beställningen.");
+      setError(err instanceof Error ? err.message : t("thankYou.errorFetch", undefined, locale));
     }
   }
 
@@ -66,30 +76,39 @@ export function ThankYouPage() {
 
   return (
     <main className="phone thank-you-page">
-      <p className="kicker">Veckans Fall · Stora Mysterier</p>
-      <h1>{order?.status === "paid" ? "Tack för ditt köp!" : "Bekräftar din beställning"}</h1>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+        <p className="kicker" style={{ margin: 0 }}>
+          {t("common.brand", undefined, locale)} · {t("common.appTitle", undefined, locale)}
+        </p>
+        <LocaleSwitcher compact />
+      </div>
+      <h1>
+        {order?.status === "paid"
+          ? t("thankYou.titlePaid", undefined, locale)
+          : t("thankYou.titlePending", undefined, locale)}
+      </h1>
 
       {error ? (
         <section className="card">
-          <h2>Kunde inte hämta beställningen</h2>
+          <h2>{t("thankYou.errorTitle", undefined, locale)}</h2>
           <p className="error">{error}</p>
-          <a className="button-link" href="/">Tillbaka till startsidan</a>
+          <a className="button-link" href="/">{t("common.backToCatalog", undefined, locale)}</a>
         </section>
       ) : null}
 
       {!error && !order ? (
         <section className="card">
-          <p>Hämtar din spelkod…</p>
+          <p>{t("thankYou.loading", undefined, locale)}</p>
         </section>
       ) : null}
 
       {order && order.status === "pending" ? (
         <section className="card">
-          <p className="kicker">Väntar på Stripe</p>
-          <h2>Betalningen bearbetas</h2>
-          <p>Så fort betalningen är bekräftad visas din spelkod direkt här på sidan.</p>
+          <p className="kicker">{t("thankYou.pendingKicker", undefined, locale)}</p>
+          <h2>{t("thankYou.pendingTitle", undefined, locale)}</h2>
+          <p>{t("thankYou.pendingBody", undefined, locale)}</p>
           <button className="primary" onClick={() => void fetchStatus()}>
-            Kontrollera igen
+            {t("thankYou.checkAgain", undefined, locale)}
           </button>
         </section>
       ) : null}
@@ -97,23 +116,27 @@ export function ThankYouPage() {
       {order && order.status === "paid" && order.code ? (
         <>
           <section className="card dossier">
-            <p className="kicker">{order.isGift ? "Presentkort klart" : "Aktmapp upplåst"}</p>
+            <p className="kicker">
+              {order.isGift
+                ? t("thankYou.giftReady", undefined, locale)
+                : t("thankYou.dossierUnlocked", undefined, locale)}
+            </p>
             <h2>{order.caseTitle}</h2>
             <p className="fine">
-              Betald · {formatSek(order.amountOre)} · 1–4 mobiler + valfri TV
+              {t("thankYou.paidMeta", { price: formatOrderAmount(order.amountOre, order.currency) }, locale)}
             </p>
 
-            <div className="code-box" role="region" aria-label="Din spelkod">
-              <span className="code-box-label">Spelkod</span>
+            <div className="code-box" role="region" aria-label={t("thankYou.codeRegion", undefined, locale)}>
+              <span className="code-box-label">{t("thankYou.codeLabel", undefined, locale)}</span>
               <strong className="code-box-value">{order.code}</strong>
             </div>
 
             <div className="row">
               <button className="primary" onClick={() => void copyCode()}>
-                {copied ? "Kopierad!" : "Kopiera kod"}
+                {copied ? t("thankYou.copied", undefined, locale) : t("thankYou.copyCode", undefined, locale)}
               </button>
               <a className="button-link" href={`/?kod=${encodeURIComponent(order.code)}`}>
-                Öppna spelet med koden
+                {t("thankYou.openWithCode", undefined, locale)}
               </a>
             </div>
 
@@ -127,35 +150,35 @@ export function ThankYouPage() {
                   halsning: order.isGift ? order.giftMessage ?? "" : "",
                 })}
               >
-                Öppna utskrivbart presentkort (PDF)
+                {t("thankYou.openGiftCard", undefined, locale)}
               </a>
             </p>
 
             <p className="fine" style={{ marginTop: 12 }}>
               {order.emailStatus === "sent"
                 ? order.isGift
-                  ? "Presentkortet har även skickats via e-post till mottagaren."
-                  : "Koden har även skickats till din e-postadress."
+                  ? t("thankYou.emailSentGift", undefined, locale)
+                  : t("thankYou.emailSentSelf", undefined, locale)
                 : order.emailStatus === "skipped"
-                  ? "Spara koden ovan (e-postutskick är avstängt i den här miljön)."
-                  : "Spara koden ovan som säkerhetskopia."}
+                  ? t("thankYou.emailSkipped", undefined, locale)
+                  : t("thankYou.emailBackup", undefined, locale)}
             </p>
           </section>
 
           <section className="card">
-            <p className="kicker">Snabbguide</p>
-            <h2>Så startar ni utredningen</h2>
+            <p className="kicker">{t("thankYou.guideKicker", undefined, locale)}</p>
+            <h2>{t("thankYou.guideTitle", undefined, locale)}</h2>
             <ol className="guide-list">
-              <li>Öppna spelet på 1–4 mobiler och skriv in spelkoden <strong>{order.code}</strong>.</li>
-              <li>Vill ni ha en gemensam utredningstavla? Öppna <strong>/tv</strong> på en TV eller dator.</li>
-              <li>När alla är inne i väntrummet startar utredningsledaren fallet. Koden gäller i 7 dagar från start.</li>
+              <li>{t("thankYou.guideStep1", { code: order.code }, locale)}</li>
+              <li>{t("thankYou.guideStep2", undefined, locale)}</li>
+              <li>{t("thankYou.guideStep3", undefined, locale)}</li>
             </ol>
           </section>
         </>
       ) : null}
 
       <p className="fine disclaimer">
-        <a className="tv-link" href="/">Tillbaka till Stora Mysterier</a>
+        <a className="tv-link" href="/">{t("thankYou.backLink", undefined, locale)}</a>
       </p>
     </main>
   );

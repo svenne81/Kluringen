@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { RoomAction } from "@/game/engine";
+import { t, useLocale } from "@/i18n";
 
 const NOTE_MAX = 120;
 
@@ -15,6 +16,7 @@ export function TimelineAdder({
   sourceTitle: string;
   act: (action: RoomAction) => Promise<boolean>;
 }) {
+  const [locale] = useLocale();
   const [open, setOpen] = useState(false);
   const [time, setTime] = useState("");
   const [note, setNote] = useState("");
@@ -23,7 +25,7 @@ export function TimelineAdder({
   if (!open) {
     return (
       <button type="button" className="tl-add-toggle" onClick={() => setOpen(true)}>
-        + Lägg till i tidslinjen
+        {t("timeline.addToggle", undefined, locale)}
       </button>
     );
   }
@@ -43,16 +45,16 @@ export function TimelineAdder({
   return (
     <form
       className="tl-add"
-      aria-label={`Lägg till i tidslinjen från ${sourceTitle}`}
+      aria-label={t("timeline.addAria", { title: sourceTitle }, locale)}
       onSubmit={(event) => {
         event.preventDefault();
         void submit();
       }}
     >
-      <p className="tl-add-title">Lägg till i tidslinjen <span>· sparas som overifierad</span></p>
+      <p className="tl-add-title">{t("timeline.addTitle", undefined, locale)} <span>{t("timeline.addUnverified", undefined, locale)}</span></p>
       <div className="tl-add-row">
         <label className="tl-add-time">
-          Klockslag
+          {t("timeline.timeLabel", undefined, locale)}
           <input
             value={time}
             onChange={(event) => setTime(event.target.value)}
@@ -63,19 +65,19 @@ export function TimelineAdder({
           />
         </label>
         <label className="tl-add-note">
-          Notering
+          {t("timeline.noteLabel", undefined, locale)}
           <input
             value={note}
             onChange={(event) => setNote(event.target.value)}
-            placeholder="Vad står det här?"
+            placeholder={t("timeline.notePlaceholder", undefined, locale)}
             maxLength={NOTE_MAX}
             autoComplete="off"
           />
         </label>
       </div>
       <div className="row tl-add-buttons">
-        <button type="submit" className="primary" disabled={busy}>Spara i tidslinjen</button>
-        <button type="button" onClick={() => setOpen(false)}>Avbryt</button>
+        <button type="submit" className="primary" disabled={busy}>{t("timeline.save", undefined, locale)}</button>
+        <button type="button" onClick={() => setOpen(false)}>{t("timeline.cancel", undefined, locale)}</button>
       </div>
     </form>
   );

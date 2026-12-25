@@ -1,4 +1,4 @@
-/** Forgiving Swedish normalization for typed deduction answers. */
+/** Forgiving Swedish & English normalization for typed deduction answers. */
 export function normalizeAnswer(raw: string): string {
   return raw
     .trim()
@@ -8,9 +8,12 @@ export function normalizeAnswer(raw: string): string {
     .replace(/ö/g, "o")
     .replace(/é/g, "e")
     .replace(/(?:(?<=\d)|\b)kr(?:onor)?\b/g, "")
-    .replace(/sek/g, "")
-    .replace(/klockan/g, "")
-    .replace(/kl\.?/g, "")
+    .replace(/(?:(?<=\d)|\b)(?:sek|eur|usd)\b/g, "")
+    .replace(/(?<=\d)\s*(?:am|pm)\b/g, "")
+    .replace(/\bo'?clock\b/g, "")
+    .replace(/\bklockan\b/g, "")
+    .replace(/\bkl\.?(?=\s|\d|$)/g, "")
+    .replace(/\b(?:the|an|a)\b/g, "")
     .replace(/[^a-z0-9]/g, "");
 }
 

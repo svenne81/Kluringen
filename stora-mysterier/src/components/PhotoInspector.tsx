@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { PhotoView } from "@/game/types";
 import type { EvidenceView } from "@/game/view";
+import { t, useLocale } from "@/i18n";
 
 export interface PhotoViewReport extends PhotoView {
   evidenceId: string;
@@ -33,6 +34,7 @@ export function PhotoInspector({
    */
   sharedView?: PhotoView | null;
 }) {
+  const [locale] = useLocale();
   const photo = item.photo;
   const following = follow !== undefined;
   const [scale, setScale] = useState(1);
@@ -209,8 +211,8 @@ export function PhotoInspector({
     <div className={"photo-inspector" + (following ? " is-following" : "")}>
       {following ? null : (
         <div className="photo-tools">
-          <button type="button" onClick={() => zoom(0.25)}>Zooma in</button>
-          <button type="button" onClick={() => zoom(-0.25)}>Zooma ut</button>
+          <button type="button" onClick={() => zoom(0.25)}>{t("photo.zoomIn", undefined, locale)}</button>
+          <button type="button" onClick={() => zoom(-0.25)}>{t("photo.zoomOut", undefined, locale)}</button>
         </div>
       )}
       <div
@@ -250,11 +252,11 @@ export function PhotoInspector({
           style={{ transform }}
         />
       </div>
-      {following ? null : <p className="fine">Dra för att panorera. Zooma om ni behöver se en detalj. Inget är utmärkt i förväg.</p>}
+      {following ? null : <p className="fine">{t("photo.hint", undefined, locale)}</p>}
       {photo.hiddenClues
         .filter((clue) => item.foundClueIds.includes(clue.id))
         .map((clue) => (
-          <p className="note" key={clue.id}>Noterat fynd: {clue.label}</p>
+          <p className="note" key={clue.id}>{t("photo.notedClue", { label: clue.label }, locale)}</p>
         ))}
     </div>
   );

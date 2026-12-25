@@ -1,5 +1,7 @@
 import { buildVisibleCaseMap, getCaseMap, type VisibleCaseMap } from "../cases/maps";
+import { localizeRoomView } from "../cases/localize";
 import { isCaseDemo, requireCase } from "../cases/registry";
+import type { Locale } from "../i18n";
 import type { CaseEvidence, CaseStage, HintLevel, MysteryCase } from "../cases/types";
 import { connectedSlots, DEFAULT_SOUNDSCAPE, hydrateRoom, PRESENCE_MS, tvIsConnected } from "./engine";
 import { fragmentIndexesForSlot } from "./split";
@@ -133,7 +135,7 @@ export interface RoomView {
   cooldownFeedback: string;
 }
 
-export function buildView(roomInput: RoomState, viewer: Viewer, now: Date): RoomView {
+export function buildView(roomInput: RoomState, viewer: Viewer, now: Date, locale: Locale = "sv"): RoomView {
   const room = hydrateRoom(roomInput);
   const mystery = requireCase(room.caseId);
   const player =
@@ -155,7 +157,7 @@ export function buildView(roomInput: RoomState, viewer: Viewer, now: Date): Room
   const visibleMap = mapSpec ? buildVisibleCaseMap(mapSpec, room.unlockedEvidenceIds, consumed) : null;
   const accusationOpen = openStage?.kind === "accusation" && room.status === "active";
 
-  return {
+  const result: RoomView = {
     code: room.code,
     caseId: mystery.id,
     isDemo: isCaseDemo(mystery),
@@ -298,6 +300,7 @@ export function buildView(roomInput: RoomState, viewer: Viewer, now: Date): Room
     missFeedback: mystery.missFeedback,
     cooldownFeedback: mystery.cooldownFeedback,
   };
+  return locale === "en" ? localizeRoomView(result, locale) : result;
 }
 
 function actingHostSlot(room: RoomState, now: Date): number {

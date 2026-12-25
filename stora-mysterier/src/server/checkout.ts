@@ -1,4 +1,5 @@
 import { resolvePublicAppOrigin } from "./public-url";
+import { getLocalizedCase } from "../cases/localize";
 import { getCatalogCase, listPublishedCatalog } from "../cases/registry";
 import type { CaseCodeRecord, CodeSource, EmailStatus, OrderRecord } from "../game/types";
 import { newId } from "../lib/ids";
@@ -167,6 +168,7 @@ export interface CreateCheckoutInput {
   isGift?: boolean;
   recipientEmail?: string;
   giftMessage?: string;
+  locale?: "sv" | "en";
 }
 
 export async function handleCreateCheckoutSession(
@@ -206,6 +208,12 @@ export async function handleCreateCheckoutSession(
     };
   }
 
+  const checkoutLocale = body?.locale === "en" ? "en" : "sv";
+  const checkoutCurrency = checkoutLocale === "en" ? "eur" : caseItem.currency;
+  const checkoutAmount = checkoutLocale === "en" ? 1200 : caseItem.priceOre;
+  const localizedTitle =
+    checkoutLocale === "en" ? getLocalizedCase(caseItem.id, "en").title : caseItem.title;
+
   const orderId = newId("ord");
   const createdAt = now.toISOString();
   const order: OrderRecord = {
@@ -214,8 +222,8 @@ export async function handleCreateCheckoutSession(
     caseId: caseItem.id,
     email,
     buyerName,
-    amountOre: caseItem.priceOre,
-    currency: caseItem.currency,
+    amountOre: checkoutAmount,
+    currency: checkoutCurrency,
     status: "pending",
     code: null,
     isGift,
@@ -235,9 +243,10 @@ export async function handleCreateCheckoutSession(
         secretKey: stripeKey,
         orderId,
         caseId: caseItem.id,
-        caseTitle: caseItem.title,
-        amountOre: caseItem.priceOre,
-        currency: caseItem.currency,
+        caseTitle: localizedTitle,
+        amountOre: checkoutAmount,
+        currency: checkoutCurrency,
+        locale: checkoutLocale,
         email,
         buyerName,
         isGift,

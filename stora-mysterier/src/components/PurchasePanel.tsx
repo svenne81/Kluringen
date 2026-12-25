@@ -1,5 +1,7 @@
-import { useEffect, useState } from "react";
-import { formatSek, getPublishedCatalog, type CaseCatalogItem } from "@/cases/catalog";
+import { useEffect, useMemo, useState } from "react";
+import { getPublishedCatalog, type CaseCatalogItem } from "@/cases/catalog";
+import { getLocalizedCatalog } from "@/cases/localize";
+import { formatCasePrice, t, useLocale } from "@/i18n";
 import { api } from "@/lib/client";
 import { buildGiftCardPath } from "@/lib/qr";
 
@@ -10,6 +12,7 @@ interface CatalogResponse {
 }
 
 export function PurchasePanel() {
+  const [locale] = useLocale();
   const initialCases = getPublishedCatalog();
   const [catalog, setCatalog] = useState<CatalogResponse>({
     cases: initialCases,
@@ -46,12 +49,19 @@ export function PurchasePanel() {
     };
   }, []);
 
+  const localizedCases = useMemo(() => {
+    const locMap = new Map(getLocalizedCatalog(locale).map((c) => [c.id, c]));
+    return catalog.cases.map((c) => locMap.get(c.id) ?? c);
+  }, [catalog.cases, locale]);
+
   const item =
-    catalog.cases.find((c) => c.id === selectedCaseId) ?? catalog.cases[0] ?? initialCases[0];
+    localizedCases.find((c) => c.id === selectedCaseId) ?? localizedCases[0] ?? initialCases[0];
   const canPay = catalog.checkoutEnabled || catalog.demoCheckoutEnabled;
   if (!item) return null;
 
-  const giftPlaceholder = item.giftPlaceholder ?? `Samla gänget och lös ${item.title}!`;
+  const priceLabel = formatCasePrice(item.priceOre, locale);
+  const giftPlaceholder =
+    item.giftPlaceholder ?? t("purchase.giftPlaceholderFallback", { title: item.title }, locale);
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
@@ -68,20 +78,21 @@ export function PurchasePanel() {
           isGift,
           recipientEmail: isGift ? recipientEmail : undefined,
           giftMessage: isGift ? giftMessage : undefined,
+          locale,
         }),
       });
       window.location.href = res.url;
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Kunde inte starta betalningen.");
+      setError(err instanceof Error ? err.message : t("purchase.errorStart", undefined, locale));
       setSubmitting(false);
     }
   }
 
   return (
     <section id="kop" className="card purchase-card" aria-labelledby="purchase-title">
-      {catalog.cases.length > 1 ? (
-        <div className="case-picker" role="tablist" aria-label="Välj fall">
-          {catalog.cases.map((c) => {
+      {localizedCases.length > 1 ? (
+        <div className="case-picker" role="tablist" aria-label={t("purchase.selectCase", undefined, locale)}>
+          {localizedCases.map((c) => {
             const active = c.id === item.id;
             return (
               <button
@@ -94,7 +105,7 @@ export function PurchasePanel() {
               >
                 <span className="case-picker-sub">{c.badge ?? c.subtitle}</span>
                 <strong className="case-picker-title">{c.title}</strong>
-                <span className="case-picker-price">{formatSek(c.priceOre)}</span>
+                <span className="case-picker-price">{formatCasePrice(c.priceOre, locale)}</span>
               </button>
             );
           })}
@@ -106,11 +117,11 @@ export function PurchasePanel() {
           <p className="kicker">{item.subtitle}</p>
           <h2 id="purchase-title">{item.title}</h2>
         </div>
-        <span className="price-stamp">{formatSek(item.priceOre)}</span>
+        <span className="price-stamp">{priceLabel}</span>
       </div>
 
       <p className="purchase-meta">
-        {item.playersLabel} · {item.durationLabel} · Engångsköp
+        {item.playersLabel} · {item.durationLabel} · {t("purchase.oneTime", undefined, locale)}
       </p>
       <p className="purchase-teaser">{item.teaser}</p>
 
@@ -121,19 +132,16 @@ export function PurchasePanel() {
       </ul>
 
       {!loaded ? (
-        <p className="fine">Laddar köpalternativ…</p>
+        <p className="fine">{t("purchase.loading", undefined, locale)}</p>
       ) : !canPay ? (
         <div className="coming-soon-box" role="status">
-          <strong>Direktköp öppnar snart</strong>
-          <p>
-            Betalning via Stripe håller på att kopplas in. Har du redan en spelkod eller ett presentkort anger du
-            koden i aktmappen ovan.
-          </p>
+          <strong>{t("purchase.comingSoonTitle", undefined, locale)}</strong>
+          <p>{t("purchase.comingSoonBody", undefined, locale)}</p>
         </div>
       ) : (
         <form className="purchase-form" onSubmit={(e) => void handleSubmit(e)}>
           {catalog.demoCheckoutEnabled && !catalog.checkoutEnabled ? (
-            <p className="demo-badge">Lokal demobetalning aktiverad (ingen riktig debitering)</p>
+            <p className="demo-badge">{t("purchase.demoBadge", undefined, locale)}</p>
           ) : null}
 
           <label className="gift-toggle">
@@ -142,29 +150,35 @@ export function PurchasePanel() {
               checked={isGift}
               onChange={(event) => setIsGift(event.target.checked)}
             />
-            <span>Ge bort som presentkort</span>
+            <span>{t("purchase.giftToggle", undefined, locale)}</span>
           </label>
 
           <label>
-            {isGift ? "Din e-post (för kvitto)" : "Din e-post (här skickas spelkoden)"}
+            {isGift ? t("purchase.emailGift", undefined, locale) : t("purchase.emailSelf", undefined, locale)}
             <input
               type="email"
               required
               value={email}
               onChange={(event) => setEmail(event.target.value)}
-              placeholder="namn@exempel.se"
+              placeholder={t("purchase.emailPlaceholder", undefined, locale)}
               autoComplete="email"
             />
           </label>
 
           <label>
-            {isGift ? "Ditt namn (givare)" : "Ditt namn (valfritt)"}
+            {isGift
+              ? t("purchase.buyerNameGift", undefined, locale)
+              : t("purchase.buyerNameSelf", undefined, locale)}
             <input
               type="text"
               maxLength={80}
               value={buyerName}
               onChange={(event) => setBuyerName(event.target.value)}
-              placeholder={isGift ? "t.ex. Familjen Lind" : "Anna"}
+              placeholder={
+                isGift
+                  ? t("purchase.buyerNameGiftPlaceholder", undefined, locale)
+                  : t("purchase.buyerNameSelfPlaceholder", undefined, locale)
+              }
               autoComplete="name"
             />
           </label>
@@ -172,17 +186,17 @@ export function PurchasePanel() {
           {isGift ? (
             <div className="gift-fields">
               <label>
-                Mottagarens e-post
+                {t("purchase.recipientEmail", undefined, locale)}
                 <input
                   type="email"
                   required
                   value={recipientEmail}
                   onChange={(event) => setRecipientEmail(event.target.value)}
-                  placeholder="mottagare@exempel.se"
+                  placeholder={t("purchase.recipientEmailPlaceholder", undefined, locale)}
                 />
               </label>
               <label>
-                Personlig hälsning (valfritt)
+                {t("purchase.giftMessage", undefined, locale)}
                 <textarea
                   rows={3}
                   maxLength={300}
@@ -198,14 +212,12 @@ export function PurchasePanel() {
 
           <button className="primary" type="submit" disabled={submitting || !loaded}>
             {submitting
-              ? "Öppnar betalning…"
+              ? t("purchase.submitting", undefined, locale)
               : isGift
-                ? `Köp presentkort · ${formatSek(item.priceOre)}`
-                : `Köp spelkod · ${formatSek(item.priceOre)}`}
+                ? t("purchase.buyGift", { price: priceLabel }, locale)
+                : t("purchase.buySelf", { price: priceLabel }, locale)}
           </button>
-          <p className="fine purchase-footnote">
-            Säker engångsbetalning via Stripe. Spelkoden visas direkt efter köp och skickas även med e-post.
-          </p>
+          <p className="fine purchase-footnote">{t("purchase.footnote", undefined, locale)}</p>
         </form>
       )}
       <p className="gift-link-row">
@@ -215,7 +227,7 @@ export function PurchasePanel() {
           target="_blank"
           rel="noopener noreferrer"
         >
-          Se exempel på utskrivbart presentkort
+          {t("purchase.giftPreviewLink", undefined, locale)}
         </a>
       </p>
     </section>

@@ -1,3 +1,4 @@
+import { t, useLocale } from "@/i18n";
 import { useMemo, useState } from "react";
 import { boardCards, boardFilterLabel, type BoardCard } from "@/components/CorkBoard";
 import { parseStageIntroClipId, stageIntroClipId } from "@/game/audio";
@@ -34,6 +35,7 @@ export function BoardToolsPanel({
   act: (action: RoomAction) => Promise<boolean>;
 }) {
   const cards = useMemo(() => boardCards(view), [view]);
+  const [locale] = useLocale();
   const [fromId, setFromId] = useState("");
   const [toId, setToId] = useState("");
   const [linkLabel, setLinkLabel] = useState("");

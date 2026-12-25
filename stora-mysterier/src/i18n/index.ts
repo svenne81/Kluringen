@@ -10,22 +10,90 @@ export const LOCALE_STORAGE_KEY = "vf-stora-locale";
 
 const DICTIONARIES: Record<Locale, Record<TranslationKey, string>> = { sv, en };
 
+interface BrowserGlobals {
+  document?: { documentElement?: { lang: string } };
+  window?: { location?: { search?: string } };
+  localStorage?: {
+    getItem(key: string): string | null;
+    setItem(key: string, value: string): void;
+  };
+}
+
+const env = globalThis as unknown as BrowserGlobals;
+
 let memoryLocale: Locale = "sv";
+let urlInitialized = false;
 const listeners = new Set<() => void>();
 
 function normalizeLocale(raw: string | null | undefined): Locale {
-  return raw === "en" ? "en" : "sv";
+  return raw?.toLowerCase() === "en" ? "en" : "sv";
+}
+
+function syncDocumentLang(locale: Locale): void {
+  try {
+    if (env.document?.documentElement) {
+      env.document.documentElement.lang = locale;
+    }
+  } catch {
+    // Ignore DOM errors in worker/SSR contexts.
+  }
+}
+
+export function initLocaleFromUrl(search?: string): Locale {
+  try {
+    const query = typeof search === "string" ? search : env.window?.location?.search ?? "";
+    if (query) {
+      const params = new URLSearchParams(query);
+      const param = params.get("lang")?.toLowerCase();
+      if (param === "en" || param === "sv") {
+        memoryLocale = param;
+        try {
+          env.localStorage?.setItem(LOCALE_STORAGE_KEY, param);
+        } catch {
+          // Ignore storage errors.
+        }
+        syncDocumentLang(param);
+        return param;
+      }
+    }
+  } catch {
+    // Ignore URL parsing errors.
+  }
+  const current = readStoredLocale();
+  syncDocumentLang(current);
+  return current;
 }
 
 function readStoredLocale(): Locale {
+  if (!urlInitialized && env.window?.location?.search) {
+    urlInitialized = true;
+    try {
+      const params = new URLSearchParams(env.window.location.search);
+      const param = params.get("lang")?.toLowerCase();
+      if (param === "en" || param === "sv") {
+        memoryLocale = param;
+        try {
+          env.localStorage?.setItem(LOCALE_STORAGE_KEY, param);
+        } catch {
+          // Ignore storage errors.
+        }
+        syncDocumentLang(param);
+        return param;
+      }
+    } catch {
+      // Ignore URL errors.
+    }
+  }
   try {
-    if (typeof localStorage !== "undefined") {
-      const stored = localStorage.getItem(LOCALE_STORAGE_KEY);
-      if (stored === "sv" || stored === "en") return stored;
+    const stored = env.localStorage?.getItem(LOCALE_STORAGE_KEY);
+    if (stored === "sv" || stored === "en") {
+      syncDocumentLang(stored);
+      return stored;
     }
   } catch {
     // Ignore storage access errors in private browsing or SSR/worker contexts.
   }
+  syncDocumentLang(memoryLocale);
   return memoryLocale;
 }
 
@@ -36,13 +104,13 @@ export function getLocale(): Locale {
 export function setLocale(next: Locale): void {
   const normalized = normalizeLocale(next);
   memoryLocale = normalized;
+  urlInitialized = true;
   try {
-    if (typeof localStorage !== "undefined") {
-      localStorage.setItem(LOCALE_STORAGE_KEY, normalized);
-    }
+    env.localStorage?.setItem(LOCALE_STORAGE_KEY, normalized);
   } catch {
     // Ignore storage access errors.
   }
+  syncDocumentLang(normalized);
   for (const listener of listeners) {
     listener();
   }
@@ -80,4 +148,11 @@ export function pickLocalized(value: LocalizedString, locale?: Locale): string {
   if (typeof value === "string") return value;
   const active = locale ?? getLocale();
   return value[active] ?? value.sv;
+}
+
+export function formatCasePrice(priceOre: number, locale?: Locale): string {
+  const active = locale ?? getLocale();
+  if (priceOre <= 0) return active === "en" ? "Free" : "Gratis";
+  if (active === "en") return "€12";
+  return `${Math.round(priceOre / 100)} kr`;
 }

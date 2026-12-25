@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { RoomView } from "@/game/view";
+import { LocaleSwitcher } from "@/components/LocaleSwitcher";
 import { t, useLocale } from "@/i18n";
 import { api, saveSession, type Session } from "@/lib/client";
 import { AUDIO_SAMPLES, type AudioSampleSpec } from "@/lib/how-it-works";
@@ -156,6 +157,7 @@ export function HowItWorksPage() {
         <a className="how-back-link" href="/">
           ← {t("common.backToCatalog", undefined, locale)}
         </a>
+        <LocaleSwitcher compact />
         <span className="how-brand-tag">
           {t("common.brand", undefined, locale)} · {t("common.appTitle", undefined, locale)}
         </span>

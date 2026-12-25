@@ -3,6 +3,7 @@ import type { PhotoView } from "@/game/types";
 import { PierDiagram } from "@/components/PierDiagram";
 import { ReceiptExhibit } from "@/components/ReceiptExhibit";
 import type { EvidenceView } from "@/game/view";
+import { t, useLocale } from "@/i18n";
 
 export function EvidenceDocument({
   item,
@@ -23,6 +24,7 @@ export function EvidenceDocument({
   /** Mobil: rummets sparade utsnitt för bilden (se PhotoInspector). */
   photoShared?: PhotoView | null;
 }) {
+  const [locale] = useLocale();
   const primarySender = item.smsThread?.[0]?.sender;
   const isOutgoing = (message: { sender: string; align?: "in" | "out" }) =>
     message.align ? message.align === "out" : message.sender === primarySender;
@@ -38,7 +40,7 @@ export function EvidenceDocument({
       {item.exhibit === "receipt" ? <ReceiptExhibit item={item} onFindClue={onFindClue} /> : null}
       {item.labPending ? <p className="lab-pending">{item.labPending}</p> : null}
       {item.requestableFindingId && onRequestLab ? (
-        <button type="button" onClick={() => onRequestLab(item.requestableFindingId!)}>Begär labbanalys</button>
+        <button type="button" onClick={() => onRequestLab(item.requestableFindingId!)}>{t("evidence.requestLab", undefined, locale)}</button>
       ) : null}
       {item.exhibit !== "receipt" && item.fragments.length > 0
         ? item.fragments.map((fragment) => (
