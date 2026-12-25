@@ -39,6 +39,11 @@ export const sv = {
   "common.leave": "Lämna",
   "common.free": "Gratis",
 
+  // Avslutat fall: banner på startsidan när en löst aktmapp finns sparad
+  "completed.banner": "Du har löst {title}",
+  "completed.showAgain": "Visa upplösningen igen",
+  "completed.dismiss": "Stäng",
+
   // TV-styrning (#4 karta & tidslinje)
   "tv.controlsLabel": "TV-styrning",
   "tv.connected": "TV ansluten",

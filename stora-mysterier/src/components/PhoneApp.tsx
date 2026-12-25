@@ -23,6 +23,7 @@ import {
   markGameIntroSeen,
   saveSeenEvidenceIds,
 } from "@/lib/playtest-ux";
+import { decideRestoredSessionPlacement } from "@/lib/session-resume";
 
 type Tab = "bevis" | "forhor" | "tidslinje" | "etapp" | "ledtrad" | "tavla";
 
@@ -94,6 +95,10 @@ export function PhoneApp() {
   const [collapsedEvidence, setCollapsedEvidence] = useState<Record<string, boolean>>({});
   const [collapsedTestimonies, setCollapsedTestimonies] = useState<Record<string, boolean>>({});
   const [collapsedSuspects, setCollapsedSuspects] = useState<Record<string, boolean>>({});
+  // Restored saved session: "pending" until the room state is known, then "parked" if the
+  // case is already finished (home + banner instead of trapping the player on the resolution).
+  const [restoredVisit, setRestoredVisit] = useState<"none" | "pending" | "parked">("none");
+  const [completedBannerDismissed, setCompletedBannerDismissed] = useState(false);
   const [newEvidenceToast, setNewEvidenceToast] = useState<{ count: number; stage: number | null } | null>(null);
   const prevRoomEvidenceRef = useRef<{ code: string; ids: string[] } | null>(null);
 
@@ -171,6 +176,7 @@ export function PhoneApp() {
       if (saved && saved.code === kodParam) {
         setSession(saved);
         setName(saved.name);
+        setRestoredVisit("none");
       } else {
         setNotice((prev) => prev || `Spelkoden ${kodParam} är ifylld. Skriv ditt namn och gå med!`);
       }
@@ -180,8 +186,32 @@ export function PhoneApp() {
       setSession(saved);
       setCode(saved.code);
       setName(saved.name);
+      setRestoredVisit("pending");
     }
   }, []);
+
+  useEffect(() => {
+    if (restoredVisit !== "pending" || !view) return;
+    const placement = decideRestoredSessionPlacement({
+      restoredFromStorage: true,
+      explicitCodeLink: false,
+      view,
+    });
+    setRestoredVisit(placement === "home-completed-banner" ? "parked" : "none");
+  }, [restoredVisit, view]);
+
+  const completedCaseParked =
+    Boolean(session && view) &&
+    (restoredVisit === "parked" ||
+      (restoredVisit === "pending" &&
+        decideRestoredSessionPlacement({ restoredFromStorage: true, explicitCodeLink: false, view }) ===
+          "home-completed-banner"));
+
+  function reopenCompletedResolution() {
+    setRestoredVisit("none");
+    setCompletedBannerDismissed(false);
+    window.scrollTo({ top: 0 });
+  }
 
   useEffect(() => {
     if (!session) return;
@@ -278,6 +308,7 @@ export function PhoneApp() {
       });
       const next = { code: data.view.code, token: data.token, slot: data.slot, name: joinName ?? name };
       saveSession(next);
+      setRestoredVisit("none");
       setSession(next);
       setView(data.view);
       if (tvCode) await pair(data.view.code, data.token, tvCode);
@@ -303,6 +334,7 @@ export function PhoneApp() {
       });
       const next: Session = { code: data.view.code, token: data.token, slot: data.slot, name: playerName };
       saveSession(next);
+      setRestoredVisit("none");
       setSession(next);
       setCode(data.view.code);
       setName(playerName);
@@ -316,6 +348,8 @@ export function PhoneApp() {
   }
 
   function leaveToCatalog() {
+    setRestoredVisit("none");
+    setCompletedBannerDismissed(false);
     saveSession(null);
     setSession(null);
     setView(null);
@@ -530,9 +564,35 @@ export function PhoneApp() {
     [view],
   );
 
-  if (!session || !view) {
+  if (!session || !view || completedCaseParked) {
     return (
       <main className="phone">
+        {completedCaseParked && view && !completedBannerDismissed ? (
+          <div className="completed-case-banner" role="status" data-testid="completed-case-banner">
+            <p className="completed-case-banner-text">
+              {t("completed.banner", { title: view.caseTitle }, locale)}
+            </p>
+            <div className="completed-case-banner-actions">
+              <button
+                type="button"
+                className="primary"
+                data-testid="completed-case-show-again"
+                onClick={reopenCompletedResolution}
+              >
+                {t("completed.showAgain", undefined, locale)}
+              </button>
+              <button
+                type="button"
+                className="ghost"
+                data-testid="completed-case-dismiss"
+                aria-label={t("completed.dismiss", undefined, locale)}
+                onClick={() => setCompletedBannerDismissed(true)}
+              >
+                {t("completed.dismiss", undefined, locale)}
+              </button>
+            </div>
+          </div>
+        ) : null}
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
           <p className="kicker" style={{ margin: 0 }}>{t("common.brand", undefined, locale)}</p>
           <LocaleSwitcher compact />
@@ -689,7 +749,17 @@ export function PhoneApp() {
               ? (locale === "en" ? "Case solved" : "Fallet löst")
               : (locale === "en" ? "Answer key opened" : "Facit öppnat")} · {view.code}
           </p>
-          <LocaleSwitcher compact />
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <LocaleSwitcher compact />
+            <button
+              type="button"
+              className="ghost"
+              data-testid="resolution-header-home"
+              onClick={leaveToCatalog}
+            >
+              {t("common.backToCatalog", undefined, locale)}
+            </button>
+          </div>
         </div>
         <h1>{view.caseTitle}</h1>
 
@@ -892,6 +962,17 @@ export function PhoneApp() {
             </>
           ) : null}
         </details>
+
+        <div className="resolution-home-cta">
+          <button
+            type="button"
+            className="primary full-width"
+            data-testid="resolution-back-home"
+            onClick={leaveToCatalog}
+          >
+            {t("common.backToCatalog", undefined, locale)}
+          </button>
+        </div>
 
         {error ? <p className="error">{error}</p> : null}
         <p className="fine">Koden kan inte startas om som ett nytt fall.</p>

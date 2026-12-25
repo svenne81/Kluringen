@@ -41,6 +41,11 @@ export const en: Record<TranslationKey, string> = {
   "common.leave": "Leave",
   "common.free": "Free",
 
+  // Finished case: banner on the home page when a solved case file is still saved
+  "completed.banner": "You solved {title}",
+  "completed.showAgain": "Show the resolution again",
+  "completed.dismiss": "Close",
+
   // TV remote controls (#4 map & timeline)
   "tv.controlsLabel": "TV controls",
   "tv.connected": "TV connected",
