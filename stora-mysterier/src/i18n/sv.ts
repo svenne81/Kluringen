@@ -345,6 +345,52 @@ export const sv = {
   "tv.resolutionNext": "Nästa steg",
   "tv.resolutionPrev": "Föregående steg",
 
+  // Snabbintro / spelguide (GameIntroModal)
+  "intro.dialogLabel": "Snabbguide till utredningen",
+  "intro.kicker": "Snabbguide · Steg {step} av {total}",
+  "intro.skip": "Hoppa över",
+  "intro.back": "Tillbaka",
+  "intro.next": "Nästa",
+  "intro.start": "Kom igång",
+  "intro.guideBtn": "Guide",
+  "intro.guideBtnTitle": "Öppna snabbguiden igen",
+  "intro.reopenHint": "Du kan alltid öppna guiden igen via ?-knappen högst upp.",
+  "intro.step1Title": "Flikarna & knapparna",
+  "intro.step1Body": "Växla mellan Aktmapp & Bevis, Misstänkta & Förhör, Tidslinje, Etapper & Lösning, Ledtrådstrappa samt Tavla & trådar. Utredningsledaren styr även TV-skärmen högst upp.",
+  "intro.step2Title": "Bevis & nya ledtrådar",
+  "intro.step2Body": "Nya bevis låses upp allt eftersom ni klarar etapper och märks med Etapp X och NYTT. Tryck på ett beviskorts rubrik för att fälla ihop eller öppna det — perfekt när listan växer.",
+  "intro.step3Title": "Dolda ledtrådar i foton",
+  "intro.step3Body": "Många fotobevis innehåller dolda detaljer. Öppna ett foto och tryck direkt på misstänkta detaljer i bilden (zooma gärna in!) för att markera dolda ledtrådar och samla poäng.",
+  "intro.step4Title": "TV-skärmen som anslagstavla",
+  "intro.step4Body": "Skicka bevis till TV:n, tänd upp kartan och klockslagslinjen, spela upp vittnesmål och sätt röda trådar mellan misstänkta och bevis så hela rummet ser sambanden.",
+
+  // Bevislista, nya bevis & hopfällning
+  "evidence.stageBadge": "Etapp {stage}",
+  "evidence.newBadge": "NYTT",
+  "evidence.collapseAll": "Fäll ihop alla",
+  "evidence.expandAll": "Visa alla",
+  "evidence.markAllRead": "Markera alla lästa",
+  "evidence.countSummary": "{total} bevis",
+  "evidence.countSummaryUnread": "{total} bevis · {unread} nya",
+  "evidence.tabNewCount": "{count} nya",
+  "evidence.newToastSingle": "1 nytt bevis inkommet ({stage})",
+  "evidence.newToastPlural": "{count} nya bevis inkomna ({stage})",
+  "evidence.newToastAction": "Visa",
+  "evidence.newToastDismiss": "Stäng notis",
+  "evidence.playAudio": "Spela upp",
+  "evidence.pauseAudio": "Pausa",
+  "evidence.showOnTv": "Visa på TV:n",
+  "evidence.testimoniesHeading": "Vittnesmål ({count})",
+
+  // Dolda ledtrådar på foton
+  "photo.cluesPrompt": "Tryck direkt på misstänkta detaljer i bilden för att markera dolda ledtrådar",
+  "photo.cluesProgress": "{found} av {total} funna",
+  "photo.cluesBadgePending": "🔍 {found}/{total} dolda ledtrådar — tryck i fotot",
+  "photo.cluesBadgeDone": "✓ {found}/{total} dolda ledtrådar",
+
+  // TV ljud-overlay
+  "tv.stageIntroBadge": "🔊 Kapitel-intro",
+
 } as const;
 
 export type TranslationKey = keyof typeof sv;

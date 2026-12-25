@@ -13,6 +13,7 @@ export function EvidenceDocument({
   photoFollow,
   onPhotoView,
   photoShared,
+  hideAudio = false,
 }: {
   item: EvidenceView;
   compact?: boolean;
@@ -23,6 +24,8 @@ export function EvidenceDocument({
   onPhotoView?: (view: PhotoViewReport) => void;
   /** Mobil: rummets sparade utsnitt för bilden (se PhotoInspector). */
   photoShared?: PhotoView | null;
+  /** Dölj inbyggd <audio>-spelare när föräldern (t.ex. PhoneApp eller TV) hanterar ljudet. */
+  hideAudio?: boolean;
 }) {
   const [locale] = useLocale();
   const primarySender = item.smsThread?.[0]?.sender;
@@ -93,7 +96,7 @@ export function EvidenceDocument({
         <p className={`body exhibit-${item.exhibit ?? "plain"}`}>{item.body}</p>
       ) : null}
       {!item.body && !item.smsThread && item.fragments.length === 0 ? <p>{item.summary}</p> : null}
-      {item.audioSrc ? (
+      {!hideAudio && item.audioSrc ? (
         <div className="audio">
           <audio controls src={item.audioSrc} />
           {item.audioCaption ? <p className="fine">{item.audioCaption}</p> : null}

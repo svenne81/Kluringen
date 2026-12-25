@@ -15,6 +15,9 @@ export function SuspectDossier({
   listenOnly = false,
   onPlayTv,
   onPauseTv,
+  collapsible = false,
+  collapsed = false,
+  onToggleCollapse,
 }: {
   suspect: Suspect;
   compact?: boolean;
@@ -25,6 +28,9 @@ export function SuspectDossier({
   listenOnly?: boolean;
   onPlayTv?: () => void;
   onPauseTv?: () => void;
+  collapsible?: boolean;
+  collapsed?: boolean;
+  onToggleCollapse?: () => void;
 }) {
   const [locale] = useLocale();
   const [draft, setDraft] = useState(suspect.note?.text ?? "");
@@ -32,8 +38,44 @@ export function SuspectDossier({
     setDraft(suspect.note?.text ?? "");
   }, [suspect.note?.text, suspect.id]);
 
+  if (collapsible && collapsed) {
+    return (
+      <article className="personmapp personmapp-collapsed">
+        <button
+          type="button"
+          className="collapsible-header-btn"
+          aria-expanded={false}
+          onClick={() => onToggleCollapse?.()}
+        >
+          <span className="collapsible-header-main">
+            <span className="kicker">{t("suspect.dossierKicker", undefined, locale)}</span>
+            <strong>{suspect.name}</strong>
+            <span className="fine">
+              {t("suspect.ageYears", { age: suspect.age }, locale)} · {suspect.role}
+            </span>
+          </span>
+          <span className="collapsible-chevron" aria-hidden="true">▸</span>
+        </button>
+      </article>
+    );
+  }
+
   return (
     <article className={`personmapp ${compact ? "compact" : ""}`}>
+      {collapsible ? (
+        <button
+          type="button"
+          className="collapsible-header-btn personmapp-collapse-top"
+          aria-expanded={true}
+          onClick={() => onToggleCollapse?.()}
+        >
+          <span className="collapsible-header-main">
+            <span className="kicker">{t("suspect.dossierKicker", undefined, locale)}</span>
+            <strong>{suspect.name}</strong>
+          </span>
+          <span className="collapsible-chevron" aria-hidden="true">▾</span>
+        </button>
+      ) : null}
       <div className="person-side">
         <div className="photo-frame">
           <span className="paperclip" aria-hidden="true" />

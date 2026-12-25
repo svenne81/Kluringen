@@ -347,4 +347,50 @@ export const en: Record<TranslationKey, string> = {
   "tv.resolutionNext": "Next step",
   "tv.resolutionPrev": "Previous step",
 
+  // Quick intro / game guide (GameIntroModal)
+  "intro.dialogLabel": "Quick investigation guide",
+  "intro.kicker": "Quick Guide · Step {step} of {total}",
+  "intro.skip": "Skip",
+  "intro.back": "Back",
+  "intro.next": "Next",
+  "intro.start": "Start investigating",
+  "intro.guideBtn": "Guide",
+  "intro.guideBtnTitle": "Reopen the quick guide",
+  "intro.reopenHint": "You can reopen this guide anytime using the ? button at the top.",
+  "intro.step1Title": "Tabs & controls",
+  "intro.step1Body": "Switch between Dossier & Evidence, Suspects & Interviews, Timeline, Stages & Prosecution, Hint Ladder, and Board & Threads. The lead investigator also controls the TV screen from the top bar.",
+  "intro.step2Title": "Evidence & new clues",
+  "intro.step2Body": "New evidence unlocks as you clear stages and is labeled with Stage X and NEW. Tap any evidence header to collapse or expand it so your list stays easy to scan.",
+  "intro.step3Title": "Hidden clues in photos",
+  "intro.step3Body": "Photo exhibits hide key details. Open any photo and tap directly on suspicious details in the image (zoom in for a closer look!) to mark hidden clues and earn extra credit.",
+  "intro.step4Title": "Your TV evidence board",
+  "intro.step4Body": "Send exhibits to the TV, light up the map and timeline, play audio testimonies, and pin red threads between suspects and evidence so the whole room can spot the cracks.",
+
+  // Evidence list, new evidence & collapsing
+  "evidence.stageBadge": "Stage {stage}",
+  "evidence.newBadge": "NEW",
+  "evidence.collapseAll": "Collapse all",
+  "evidence.expandAll": "Expand all",
+  "evidence.markAllRead": "Mark all read",
+  "evidence.countSummary": "{total} exhibits",
+  "evidence.countSummaryUnread": "{total} exhibits · {unread} new",
+  "evidence.tabNewCount": "{count} new",
+  "evidence.newToastSingle": "1 new exhibit arrived ({stage})",
+  "evidence.newToastPlural": "{count} new exhibits arrived ({stage})",
+  "evidence.newToastAction": "View",
+  "evidence.newToastDismiss": "Dismiss notification",
+  "evidence.playAudio": "Play",
+  "evidence.pauseAudio": "Pause",
+  "evidence.showOnTv": "Show on TV",
+  "evidence.testimoniesHeading": "Testimonies ({count})",
+
+  // Hidden clues on photos
+  "photo.cluesPrompt": "Tap directly on suspicious details in the photo to mark hidden clues",
+  "photo.cluesProgress": "{found} of {total} found",
+  "photo.cluesBadgePending": "🔍 {found}/{total} hidden clues — tap photo",
+  "photo.cluesBadgeDone": "✓ {found}/{total} hidden clues",
+
+  // TV audio overlay
+  "tv.stageIntroBadge": "🔊 Chapter intro",
+
 };

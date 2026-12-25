@@ -5,6 +5,7 @@ import { LocaleSwitcher } from "@/components/LocaleSwitcher";
 import { CaseMapTimeline } from "@/components/CaseMapTimeline";
 import { boardCards, boardFilterLabel, filterBoardCards } from "@/components/CorkBoard";
 import { EvidenceDocument } from "@/components/EvidenceDocument";
+import { GameIntroModal } from "@/components/GameIntroModal";
 import { PurchasePanel } from "@/components/PurchasePanel";
 import { SuspectDossier } from "@/components/SuspectDossier";
 import { TimelineAdder } from "@/components/TimelineAdder";
@@ -13,6 +14,14 @@ import type { RoomAction } from "@/game/engine";
 import type { RoomView } from "@/game/view";
 import { t, useLocale } from "@/i18n";
 import { api, loadSession, saveSession, watchRoom, type Session } from "@/lib/client";
+import {
+  computePhotoClueStats,
+  computeUnreadEvidence,
+  hasSeenGameIntro,
+  loadSeenEvidenceIds,
+  markGameIntroSeen,
+  saveSeenEvidenceIds,
+} from "@/lib/playtest-ux";
 
 type Tab = "bevis" | "forhor" | "tidslinje" | "etapp" | "ledtrad" | "tavla";
 
@@ -78,6 +87,74 @@ export function PhoneApp() {
   const startedPlayback = useRef("");
   const testimonyRef = useRef<HTMLDivElement | null>(null);
   const attemptedTv = useRef("");
+  const [introOpen, setIntroOpen] = useState(false);
+  const introAutoChecked = useRef(false);
+  const [seenEvidenceIds, setSeenEvidenceIds] = useState<string[]>([]);
+  const [collapsedEvidence, setCollapsedEvidence] = useState<Record<string, boolean>>({});
+  const [collapsedTestimonies, setCollapsedTestimonies] = useState<Record<string, boolean>>({});
+  const [collapsedSuspects, setCollapsedSuspects] = useState<Record<string, boolean>>({});
+  const [newEvidenceToast, setNewEvidenceToast] = useState<{ count: number; stage: number | null } | null>(null);
+  const prevRoomEvidenceRef = useRef<{ code: string; ids: string[] } | null>(null);
+
+  useEffect(() => {
+    if (view?.status === "active" && !introAutoChecked.current) {
+      introAutoChecked.current = true;
+      if (!hasSeenGameIntro()) {
+        setIntroOpen(true);
+      }
+    }
+  }, [view?.status]);
+
+  useEffect(() => {
+    if (!view?.code) return;
+    setSeenEvidenceIds(loadSeenEvidenceIds(view.code));
+  }, [view?.code]);
+
+  useEffect(() => {
+    if (!view?.code || view.status !== "active") return;
+    const currentIds = view.evidence.map((e) => e.id);
+    const prev = prevRoomEvidenceRef.current;
+    if (prev && prev.code === view.code) {
+      const prevSet = new Set(prev.ids);
+      const newlyAdded = view.evidence.filter((e) => !prevSet.has(e.id));
+      if (newlyAdded.length > 0) {
+        const maxStage = newlyAdded.reduce<number | null>(
+          (max, item) => (max === null || item.stage > max ? item.stage : max),
+          null,
+        );
+        setNewEvidenceToast({ count: newlyAdded.length, stage: maxStage });
+        // Ensure newly arrived evidence is expanded so players see it right away.
+        setCollapsedEvidence((old) => {
+          const next = { ...old };
+          for (const item of newlyAdded) next[item.id] = false;
+          return next;
+        });
+      }
+    }
+    prevRoomEvidenceRef.current = { code: view.code, ids: currentIds };
+  }, [view?.code, view?.status, view?.evidence]);
+
+  function markEvidenceSeen(id: string) {
+    if (!view?.code) return;
+    setSeenEvidenceIds((prev) => {
+      if (prev.includes(id)) return prev;
+      const next = [...prev, id];
+      saveSeenEvidenceIds(view.code, next);
+      return next;
+    });
+  }
+
+  function markAllEvidenceSeen() {
+    if (!view?.code) return;
+    const allIds = view.evidence.map((e) => e.id);
+    setSeenEvidenceIds(allIds);
+    saveSeenEvidenceIds(view.code, allIds);
+  }
+
+  function closeIntro() {
+    markGameIntroSeen();
+    setIntroOpen(false);
+  }
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -834,10 +911,62 @@ export function PhoneApp() {
           <h1>{view.caseTitle}</h1>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          <button
+            type="button"
+            className="ghost intro-guide-btn"
+            onClick={() => setIntroOpen(true)}
+            title={t("intro.guideBtnTitle", undefined, locale)}
+            aria-label={t("intro.guideBtnTitle", undefined, locale)}
+            data-testid="open-intro-btn"
+          >
+            ? {t("intro.guideBtn", undefined, locale)}
+          </button>
           <LocaleSwitcher compact />
           {view.you?.actingHost ? <button className="ghost" onClick={() => setHostMenu((open) => !open)}>{locale === "en" ? "Menu" : "Meny"}</button> : null}
         </div>
       </header>
+      <GameIntroModal open={introOpen} onClose={closeIntro} />
+      {newEvidenceToast ? (
+        <div className="new-evidence-toast" role="status" aria-live="polite" data-testid="new-evidence-toast">
+          <span className="new-evidence-toast-msg">
+            🆕{" "}
+            {newEvidenceToast.count === 1
+              ? t(
+                  "evidence.newToastSingle",
+                  { stage: t("evidence.stageBadge", { stage: newEvidenceToast.stage ?? 1 }, locale) },
+                  locale,
+                )
+              : t(
+                  "evidence.newToastPlural",
+                  {
+                    count: newEvidenceToast.count,
+                    stage: t("evidence.stageBadge", { stage: newEvidenceToast.stage ?? 1 }, locale),
+                  },
+                  locale,
+                )}
+          </span>
+          <div className="new-evidence-toast-actions">
+            <button
+              type="button"
+              className="primary"
+              onClick={() => {
+                setTab("bevis");
+                setNewEvidenceToast(null);
+              }}
+            >
+              {t("evidence.newToastAction", undefined, locale)}
+            </button>
+            <button
+              type="button"
+              className="ghost"
+              aria-label={t("evidence.newToastDismiss", undefined, locale)}
+              onClick={() => setNewEvidenceToast(null)}
+            >
+              ×
+            </button>
+          </div>
+        </div>
+      ) : null}
       {hostMenu ? (
         <div className="card">
           <button onClick={() => void act({ type: "releaseFragments" })}>Släpp loss spelares ledtrådar — visa alla delar för gruppen</button>
@@ -847,54 +976,174 @@ export function PhoneApp() {
       {tvControls()}
       {boardPicker()}
       <nav className="tabs">
-        {tabs.map((item) => (
-          <button key={item.id} className={tab === item.id ? "active" : ""} onClick={() => setTab(item.id)}>{item.label}</button>
-        ))}
+        {tabs.map((item) => {
+          const unreadCount = item.id === "bevis" ? computeUnreadEvidence(view.evidence, seenEvidenceIds).unreadCount : 0;
+          return (
+            <button key={item.id} className={tab === item.id ? "active" : ""} onClick={() => setTab(item.id)}>
+              {item.label}
+              {unreadCount > 0 ? (
+                <span className="tab-new-pill" data-testid="tab-new-pill">
+                  {t("evidence.tabNewCount", { count: unreadCount }, locale)}
+                </span>
+              ) : null}
+            </button>
+          );
+        })}
       </nav>
 
-      {tab === "bevis" ? (
-        <section className="stack">
-          <p>{view.intro}</p>
-          <p className="fine">{locale === "en" ? "Victim:" : "Offer:"} {view.victim}</p>
-          {view.evidence.map((item) => (
-            <article className={`card dossier kind-${item.kind}`} key={item.id}>
-              <p className="kicker">{item.kind}</p>
-              <h2>{item.title}</h2>
-              <p>{item.summary}</p>
-              <EvidenceDocument
-                item={item}
-                onFindClue={(clueId) => void act({ type: "markHiddenClue", evidenceId: item.id, clueId })}
-                onRequestLab={(findingId) => void act({ type: "requestLab", findingId })}
-                photoShared={view.tv.photoViews?.[item.id] ?? null}
-                onPhotoView={
-                  tvPaired
-                    ? (photoView) =>
-                        void act({
-                          type: "photoView",
-                          evidenceId: photoView.evidenceId,
-                          scale: photoView.scale,
-                          x: photoView.x,
-                          y: photoView.y,
-                        })
-                    : undefined
-                }
-              />
-              {item.audioSrc ? (
-                <div className="audio">
-                  <audio ref={audioRef} controls src={item.audioSrc} />
-                  <p className="fine">{item.audioCaption}</p>
-                  <button onClick={() => void act({ type: "audio", clipId: item.id, playing: true, offsetMs: 0 })}>Spela upp</button>
-                  <button onClick={() => void act({ type: "audio", clipId: item.id, playing: false, offsetMs: 0 })}>Pausa</button>
+      {tab === "bevis" ? (() => {
+        const unreadInfo = computeUnreadEvidence(view.evidence, seenEvidenceIds);
+        const seenSet = new Set(seenEvidenceIds);
+        const allCollapsed =
+          view.evidence.length > 0 && view.evidence.every((item) => Boolean(collapsedEvidence[item.id]));
+        return (
+          <section className="stack">
+            <p>{view.intro}</p>
+            <p className="fine">{locale === "en" ? "Victim:" : "Offer:"} {view.victim}</p>
+            {view.evidence.length > 0 ? (
+              <div className="evidence-toolbar" data-testid="evidence-toolbar">
+                <span className="fine">
+                  {unreadInfo.unreadCount > 0
+                    ? t("evidence.countSummaryUnread", { total: view.evidence.length, unread: unreadInfo.unreadCount }, locale)
+                    : t("evidence.countSummary", { total: view.evidence.length }, locale)}
+                </span>
+                <div className="evidence-toolbar-actions">
+                  {unreadInfo.unreadCount > 0 ? (
+                    <button type="button" className="ghost" onClick={markAllEvidenceSeen}>
+                      {t("evidence.markAllRead", undefined, locale)}
+                    </button>
+                  ) : null}
+                  <button
+                    type="button"
+                    className="ghost"
+                    data-testid="toggle-all-evidence-btn"
+                    onClick={() => {
+                      const nextState: Record<string, boolean> = {};
+                      for (const item of view.evidence) nextState[item.id] = !allCollapsed;
+                      setCollapsedEvidence(nextState);
+                    }}
+                  >
+                    {allCollapsed
+                      ? t("evidence.expandAll", undefined, locale)
+                      : t("evidence.collapseAll", undefined, locale)}
+                  </button>
                 </div>
-              ) : null}
-              {tvPaired ? (
-                <button onClick={() => void act({ type: "focusEvidence", evidenceId: item.id })}>Visa på TV:n</button>
-              ) : null}
-              <TimelineAdder sourceKind="evidence" sourceId={item.id} sourceTitle={item.title} act={act} />
-            </article>
-          ))}
-        </section>
-      ) : null}
+              </div>
+            ) : null}
+            {view.evidence.map((item) => {
+              const isCollapsed = Boolean(collapsedEvidence[item.id]);
+              const isUnread = !seenSet.has(item.id);
+              const photoStats = computePhotoClueStats(item);
+              return (
+                <article
+                  className={`card dossier kind-${item.kind}${isCollapsed ? " is-collapsed" : ""}${isUnread ? " is-unread" : ""}`}
+                  key={item.id}
+                >
+                  <button
+                    type="button"
+                    className="collapsible-header-btn"
+                    aria-expanded={!isCollapsed}
+                    onClick={() => {
+                      setCollapsedEvidence((prev) => ({ ...prev, [item.id]: !isCollapsed }));
+                      if (isUnread) markEvidenceSeen(item.id);
+                    }}
+                  >
+                    <span className="collapsible-header-main">
+                      <span className="evidence-badge-row">
+                        <span className="kicker">{item.kind}</span>
+                        <span className="stage-badge" data-testid="evidence-stage-badge">
+                          {t("evidence.stageBadge", { stage: item.stage }, locale)}
+                        </span>
+                        {isUnread ? (
+                          <span className="new-badge" data-testid="evidence-new-badge">
+                            {t("evidence.newBadge", undefined, locale)}
+                          </span>
+                        ) : null}
+                        {photoStats ? (
+                          <span
+                            className={`photo-clue-badge ${photoStats.allFound ? "done" : "pending"}`}
+                            data-testid="photo-clue-badge"
+                          >
+                            {photoStats.allFound
+                              ? t("photo.cluesBadgeDone", { found: photoStats.found, total: photoStats.total }, locale)
+                              : t("photo.cluesBadgePending", { found: photoStats.found, total: photoStats.total }, locale)}
+                          </span>
+                        ) : null}
+                      </span>
+                      <span className="collapsible-title">{item.title}</span>
+                    </span>
+                    <span className="collapsible-chevron" aria-hidden="true">
+                      {isCollapsed ? "▸" : "▾"}
+                    </span>
+                  </button>
+                  {!isCollapsed ? (
+                    <div
+                      className="collapsible-body"
+                      onClick={() => {
+                        if (isUnread) markEvidenceSeen(item.id);
+                      }}
+                    >
+                      <p>{item.summary}</p>
+                      <EvidenceDocument
+                        item={item}
+                        hideAudio
+                        onFindClue={(clueId) => {
+                          markEvidenceSeen(item.id);
+                          void act({ type: "markHiddenClue", evidenceId: item.id, clueId });
+                        }}
+                        onRequestLab={(findingId) => void act({ type: "requestLab", findingId })}
+                        photoShared={view.tv.photoViews?.[item.id] ?? null}
+                        onPhotoView={
+                          tvPaired
+                            ? (photoView) =>
+                                void act({
+                                  type: "photoView",
+                                  evidenceId: photoView.evidenceId,
+                                  scale: photoView.scale,
+                                  x: photoView.x,
+                                  y: photoView.y,
+                                })
+                            : undefined
+                        }
+                      />
+                      {item.audioSrc ? (
+                        <div className="audio" data-testid="evidence-audio-block">
+                          <audio
+                            ref={view.tv.audio.clipId === item.id ? audioRef : undefined}
+                            controls
+                            src={item.audioSrc}
+                          />
+                          {item.audioCaption ? <p className="fine">{item.audioCaption}</p> : null}
+                          <div className="row">
+                            <button
+                              type="button"
+                              onClick={() => void act({ type: "audio", clipId: item.id, playing: true, offsetMs: 0 })}
+                            >
+                              {t("evidence.playAudio", undefined, locale)}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => void act({ type: "audio", clipId: item.id, playing: false, offsetMs: 0 })}
+                            >
+                              {t("evidence.pauseAudio", undefined, locale)}
+                            </button>
+                          </div>
+                        </div>
+                      ) : null}
+                      {tvPaired ? (
+                        <button type="button" onClick={() => void act({ type: "focusEvidence", evidenceId: item.id })}>
+                          {t("evidence.showOnTv", undefined, locale)}
+                        </button>
+                      ) : null}
+                      <TimelineAdder sourceKind="evidence" sourceId={item.id} sourceTitle={item.title} act={act} />
+                    </div>
+                  ) : null}
+                </article>
+              );
+            })}
+          </section>
+        );
+      })() : null}
 
       {tab === "forhor" ? (
         <section className="stack">
@@ -939,20 +1188,67 @@ export function PhoneApp() {
             </button>
             {view.lastInterrogation ? <p className={view.lastInterrogation.ok ? "note" : "error"}>{view.lastInterrogation.message}</p> : null}
           </div>
-          <div ref={testimonyRef}>
-            {view.testimonies.map((item) => (
-              <article className="card" key={item.id}>
-                <h3>{item.title}</h3>
-                <p>{item.body}</p>
-                <TimelineAdder sourceKind="testimony" sourceId={item.id} sourceTitle={item.title} act={act} />
-              </article>
-            ))}
+          <div ref={testimonyRef} className="stack">
+            {view.testimonies.length > 1 ? (() => {
+              const allTestimoniesCollapsed = view.testimonies.every((item) => Boolean(collapsedTestimonies[item.id]));
+              return (
+                <div className="evidence-toolbar">
+                  <span className="fine">
+                    {t("evidence.testimoniesHeading", { count: view.testimonies.length }, locale)}
+                  </span>
+                  <button
+                    type="button"
+                    className="ghost"
+                    onClick={() => {
+                      const nextState: Record<string, boolean> = {};
+                      for (const item of view.testimonies) nextState[item.id] = !allTestimoniesCollapsed;
+                      setCollapsedTestimonies(nextState);
+                    }}
+                  >
+                    {allTestimoniesCollapsed
+                      ? t("evidence.expandAll", undefined, locale)
+                      : t("evidence.collapseAll", undefined, locale)}
+                  </button>
+                </div>
+              );
+            })() : null}
+            {view.testimonies.map((item) => {
+              const isCollapsed = Boolean(collapsedTestimonies[item.id]);
+              return (
+                <article className={`card${isCollapsed ? " is-collapsed" : ""}`} key={item.id}>
+                  <button
+                    type="button"
+                    className="collapsible-header-btn"
+                    aria-expanded={!isCollapsed}
+                    onClick={() => setCollapsedTestimonies((prev) => ({ ...prev, [item.id]: !isCollapsed }))}
+                  >
+                    <span className="collapsible-header-main">
+                      <span className="collapsible-title">{item.title}</span>
+                    </span>
+                    <span className="collapsible-chevron" aria-hidden="true">
+                      {isCollapsed ? "▸" : "▾"}
+                    </span>
+                  </button>
+                  {!isCollapsed ? (
+                    <div className="collapsible-body">
+                      <p>{item.body}</p>
+                      <TimelineAdder sourceKind="testimony" sourceId={item.id} sourceTitle={item.title} act={act} />
+                    </div>
+                  ) : null}
+                </article>
+              );
+            })}
           </div>
           {view.suspects.map((suspect) => (
             <SuspectDossier
               key={suspect.id}
               suspect={suspect}
               editable
+              collapsible
+              collapsed={Boolean(collapsedSuspects[suspect.id])}
+              onToggleCollapse={() =>
+                setCollapsedSuspects((prev) => ({ ...prev, [suspect.id]: !prev[suspect.id] }))
+              }
               tvPaired={tvPaired && tvConnected}
               remotePlaying={view.tv.audio.playing && view.tv.audio.clipId === testimonyClipId(suspect.id)}
               onPlayTv={() => void act({ type: "audio", clipId: testimonyClipId(suspect.id), playing: true, offsetMs: 0 })}

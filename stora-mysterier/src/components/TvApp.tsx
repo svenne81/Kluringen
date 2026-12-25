@@ -11,6 +11,7 @@ import { TvSoundscape } from "@/lib/soundscape";
 import { getCase } from "@/cases/registry";
 import type { RoomView } from "@/game/view";
 import { t, useLocale } from "@/i18n";
+import { getVisibleTvStageIntro, isTvClipActive, tvAudioPlaybackKey } from "@/lib/playtest-ux";
 import { api, loadTvSession, saveTvSession, watchRoom, type TvBrowserSession } from "@/lib/client";
 
 function canSeek(media: HTMLMediaElement): boolean {
@@ -26,6 +27,7 @@ export function TvApp() {
   const [paired, setPaired] = useState(false);
   const [audioReady, setAudioReady] = useState(false);
   const [audioElPlaying, setAudioElPlaying] = useState(false);
+  const [finishedPlaybackKey, setFinishedPlaybackKey] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [linkStatus, setLinkStatus] = useState<"ansluten" | "ateransluter">("ansluten");
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -164,6 +166,7 @@ export function TvApp() {
     if (!clip.playing) {
       audio.pause();
       window.speechSynthesis?.cancel();
+      setAudioElPlaying(false);
       return;
     }
     if (!audio.src.endsWith(resolved.url)) audio.src = resolved.url;
@@ -174,10 +177,12 @@ export function TvApp() {
     if (clip.offsetMs === 0) {
       if (startedPlayback.current !== playbackKey) {
         startedPlayback.current = playbackKey;
+        setFinishedPlaybackKey((prev) => (prev === playbackKey ? null : prev));
         if (canSeek(audio)) audio.currentTime = 0;
-      } else if (audio.ended) {
+      } else if (audio.ended || finishedPlaybackKey === playbackKey) {
         // The room still says playing after the clip ends. Calling play()
         // again would restart it from the beginning.
+        setFinishedPlaybackKey(playbackKey);
         return;
       }
     } else {
@@ -186,25 +191,38 @@ export function TvApp() {
       if (canSeek(audio) && Math.abs(audio.currentTime - target) > 0.7) audio.currentTime = Math.max(0, target);
     }
     void audio.play().catch(() => {
-      if (!testimonyId || !resolved.transcript || !window.speechSynthesis) return;
+      if (!testimonyId || !resolved.transcript || !window.speechSynthesis) {
+        setAudioElPlaying(false);
+        setFinishedPlaybackKey(playbackKey);
+        return;
+      }
       window.speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(speechText(resolved.transcript));
       utterance.lang = locale === "en" ? "en-US" : "sv-SE";
+      utterance.onstart = () => setAudioElPlaying(true);
+      utterance.onend = () => {
+        setAudioElPlaying(false);
+        setFinishedPlaybackKey(playbackKey);
+      };
+      utterance.onerror = () => {
+        setAudioElPlaying(false);
+        setFinishedPlaybackKey(playbackKey);
+      };
       window.speechSynthesis.speak(utterance);
     });
-  }, [view, audioReady]);
+  }, [view, audioReady, finishedPlaybackKey, locale]);
 
   useEffect(() => {
     const engine = soundscapeRef.current;
     if (!engine) return;
     const sc = view?.soundscape ?? { ambientEnabled: true, cuesEnabled: true, ambientVolume: 0.2 };
-    const speechActive = Boolean(audioElPlaying || view?.tv.audio.playing);
+    const speechActive = Boolean(audioElPlaying || isTvClipActive(view?.tv.audio, finishedPlaybackKey));
     engine.configureAmbient({
       enabled: Boolean(audioReady && paired && view && sc.ambientEnabled),
       volume: sc.ambientVolume,
       ducked: speechActive,
     });
-  }, [audioReady, paired, view, audioElPlaying]);
+  }, [audioReady, paired, view, audioElPlaying, finishedPlaybackKey]);
 
   useEffect(() => {
     if (!view) {
@@ -517,7 +535,7 @@ export function TvApp() {
               suspect={suspect}
               compact
               listenOnly
-              remotePlaying={view.tv.audio.playing && view.tv.audio.clipId === `testimony:${suspect.id}`}
+              remotePlaying={isTvClipActive(view.tv.audio, finishedPlaybackKey) && view.tv.audio.clipId === `testimony:${suspect.id}`}
             />
           ))}
         </section>
@@ -540,7 +558,7 @@ export function TvApp() {
           <span className="pushpin" aria-hidden="true" />
           <p className="kicker">Bevis i fokus · {focus.kind}</p>
           <h2>{focus.title}</h2>
-          <EvidenceDocument item={focus} compact photoFollow={view.tv.photoViews?.[focus.id] ?? null} />
+          <EvidenceDocument item={focus} compact hideAudio photoFollow={view.tv.photoViews?.[focus.id] ?? null} />
         </section>
       ) : null}
 
@@ -550,19 +568,19 @@ export function TvApp() {
           <h2>{locale === "en" ? "Interviews & Audio" : "Förhör och ljudklipp"}</h2>
           {view.lastInterrogation ? <p>{view.lastInterrogation.message}</p> : <p>Inget förhör har hållits än.</p>}
           {view.testimonies.slice(-3).map((item) => <p key={item.id}><strong>{item.title}.</strong> {item.body}</p>)}
-          <p>{view.tv.audio.playing ? "Ljudklippet spelas." : "Ljudklippet är pausat."}</p>
+          <p>{isTvClipActive(view.tv.audio, finishedPlaybackKey) ? "Ljudklippet spelas." : "Ljudklippet är pausat."}</p>
         </section>
       ) : null}
 
       {(() => {
-        const introStageNum = view.tv.audio.playing && view.tv.audio.clipId ? parseStageIntroClipId(view.tv.audio.clipId) : null;
+        const introStageNum = getVisibleTvStageIntro(view.tv.audio, finishedPlaybackKey, parseStageIntroClipId);
         if (introStageNum === null) return null;
         const stage = view.stages.find((s) => s.number === introStageNum);
         if (!stage) return null;
         return (
           <aside className="tv-stage-intro-banner" data-testid="tv-stage-intro-banner" role="status" aria-live="polite">
             <div className="tv-stage-intro-head">
-              <span className="tv-stage-intro-badge">🔊 Kapitel-intro</span>
+              <span className="tv-stage-intro-badge">{t("tv.stageIntroBadge", undefined, locale)}</span>
               <strong>{stage.title}</strong>
             </div>
             {stage.introAudioTranscript ? (
@@ -575,9 +593,22 @@ export function TvApp() {
       <p className="tv-disclaimer">{view.disclaimer}</p>
       <audio
         ref={audioRef}
-        onPlay={() => setAudioElPlaying(true)}
+        onPlay={() => {
+          setAudioElPlaying(true);
+          const key = tvAudioPlaybackKey(view?.tv.audio);
+          if (key && finishedPlaybackKey === key) setFinishedPlaybackKey(null);
+        }}
         onPause={() => setAudioElPlaying(false)}
-        onEnded={() => setAudioElPlaying(false)}
+        onEnded={() => {
+          setAudioElPlaying(false);
+          const key = tvAudioPlaybackKey(view?.tv.audio);
+          if (key) setFinishedPlaybackKey(key);
+        }}
+        onError={() => {
+          setAudioElPlaying(false);
+          const key = tvAudioPlaybackKey(view?.tv.audio);
+          if (key) setFinishedPlaybackKey(key);
+        }}
       />
     </main>
   );
