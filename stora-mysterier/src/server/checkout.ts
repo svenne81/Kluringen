@@ -8,11 +8,14 @@ import {
   renderGiftEmail,
   renderGiftReceiptEmail,
   renderPurchaseEmail,
+  renderBundleEmail,
   sendEmailViaResend,
   type ResendResult,
 } from "./email";
 import { createStripeCheckoutSession, verifyStripeSignature } from "./stripe";
 import { CHECKOUT_AMOUNTS, isCheckoutCurrency, type CheckoutCurrency } from "../lib/currency";
+import { bundleAmount, isBundleSize, listBundleOffers } from "../lib/bundles";
+import type { OrderCodeEntry } from "../game/types";
 
 export interface CheckoutStore {
   createOrder(order: OrderRecord): Promise<void>;
@@ -68,6 +71,7 @@ export function getCatalogResponse(config: CheckoutEnvConfig) {
     cases: listPublishedCatalog(),
     checkoutEnabled: Boolean(config.stripeSecretKey?.trim()),
     demoCheckoutEnabled: Boolean(config.allowDemoCheckout),
+    bundles: listBundleOffers(listPublishedCatalog().length),
   };
 }
 
@@ -112,6 +116,52 @@ export async function dispatchOrderEmails(
   const expiresAt = codeRecord?.startExpiresAt ?? null;
   // Köpspråket sparas inte på ordern; valutan följer språket i kassan (sv → SEK, en → EUR/USD).
   const emailLocale: "sv" | "en" = order.currency.toLowerCase() === "sek" ? "sv" : "en";
+
+  const bundleEntries = orderCodeEntries(order);
+  if (bundleEntries.length > 1) {
+    const items = await describeOrderCodes(store, order, emailLocale);
+    const bundle = renderBundleEmail({
+      items,
+      origin,
+      amountOre: order.amountOre,
+      currency: order.currency,
+      buyerName: order.buyerName,
+      isGift: order.isGift,
+      giftMessage: order.giftMessage,
+      locale: emailLocale,
+    });
+    const recipient = order.isGift ? order.giftRecipientEmail?.trim() || order.email : order.email;
+    const bundleResult = await sendEmailViaResend(
+      { apiKey: config.resendApiKey, from: config.emailFrom },
+      { to: recipient, ...bundle },
+      fetchImpl,
+    );
+    if (
+      order.isGift &&
+      bundleResult.status === "sent" &&
+      order.email &&
+      order.email.toLowerCase() !== recipient.toLowerCase()
+    ) {
+      const receipt = renderBundleEmail({
+        items,
+        origin,
+        amountOre: order.amountOre,
+        currency: order.currency,
+        buyerName: order.buyerName,
+        isGift: true,
+        receiptFor: recipient,
+        locale: emailLocale,
+      });
+      await sendEmailViaResend(
+        { apiKey: config.resendApiKey, from: config.emailFrom },
+        { to: order.email, ...receipt },
+        fetchImpl,
+      );
+    }
+    const bundleSentAt = bundleResult.status === "sent" ? now.toISOString() : null;
+    await store.updateOrderEmailStatus(order.id, bundleResult.status, bundleResult.error ?? null, bundleSentAt);
+    return bundleResult;
+  }
 
   let primaryResult: ResendResult;
   if (order.isGift) {
@@ -181,8 +231,78 @@ export async function dispatchOrderEmails(
   return primaryResult;
 }
 
+
+export type BundleSelection =
+  | { ok: true; caseIds: string[] }
+  | { ok: false; error: string };
+
+/** Strikt servervalidering av paketval: 2 eller 3 olika, publicerade fall. */
+export function validateBundleSelection(value: unknown, locale: "sv" | "en" = "sv"): BundleSelection {
+  const en = locale === "en";
+  if (!Array.isArray(value)) {
+    return { ok: false, error: en ? "caseIds must be a list of case IDs." : "caseIds måste vara en lista med fall-id." };
+  }
+  const ids: string[] = [];
+  for (const item of value) {
+    if (typeof item !== "string" || !item.trim()) {
+      return { ok: false, error: en ? "Each case ID must be text." : "Varje fall-id måste vara text." };
+    }
+    ids.push(item.trim());
+  }
+  if (!isBundleSize(ids.length)) {
+    return {
+      ok: false,
+      error: en ? "A bundle contains exactly 2 or 3 cases." : "Ett spelpaket innehåller exakt 2 eller 3 fall.",
+    };
+  }
+  if (new Set(ids).size !== ids.length) {
+    return {
+      ok: false,
+      error: en ? "Choose different cases for the bundle." : "Välj olika fall till spelpaketet.",
+    };
+  }
+  for (const id of ids) {
+    const item = getCatalogCase(id);
+    if (!item || item.publicationStatus !== "published") {
+      return {
+        ok: false,
+        error: en
+          ? "One of the chosen cases is not available for purchase."
+          : "Ett av de valda fallen går inte att köpa.",
+      };
+    }
+  }
+  return { ok: true, caseIds: ids };
+}
+
+/** Alla koder på en betald order (paket: en per fall, annars den enda koden). */
+export function orderCodeEntries(order: OrderRecord): OrderCodeEntry[] {
+  if (order.codes && order.codes.length > 0) return order.codes;
+  return order.code ? [{ caseId: order.caseId, code: order.code }] : [];
+}
+
+export async function describeOrderCodes(store: CheckoutStore, order: OrderRecord, locale: "sv" | "en") {
+  const out: Array<{ caseId: string; caseTitle: string; code: string; startExpiresAt: string | null }> = [];
+  for (const entry of orderCodeEntries(order)) {
+    const record = await store.getCodeRecord(entry.code);
+    const base = getCatalogCase(entry.caseId);
+    let title = base?.title ?? entry.caseId;
+    if (locale === "en") {
+      try {
+        title = getLocalizedCase(entry.caseId, "en").title;
+      } catch {
+        // behåll svensk titel
+      }
+    }
+    out.push({ caseId: entry.caseId, caseTitle: title, code: entry.code, startExpiresAt: record?.startExpiresAt ?? null });
+  }
+  return out;
+}
+
 export interface CreateCheckoutInput {
   caseId?: string;
+  /** Spelpaket: 2 eller 3 olika publicerade fall. Utelämnas för enstaka köp. */
+  caseIds?: unknown;
   email?: string;
   buyerName?: string;
   isGift?: boolean;
@@ -201,7 +321,14 @@ export async function handleCreateCheckoutSession(
   now = new Date(),
   fetchImpl: typeof fetch = fetch,
 ): Promise<{ status: number; body: Record<string, unknown> }> {
-  const caseItem = getCatalogCase(body?.caseId ?? "");
+  const requestedLocale = body?.locale === "en" ? "en" : "sv";
+  let bundleCaseIds: string[] | null = null;
+  if (body?.caseIds !== undefined && body?.caseIds !== null) {
+    const selection = validateBundleSelection(body.caseIds, requestedLocale);
+    if (!selection.ok) return { status: 400, body: { error: selection.error } };
+    bundleCaseIds = selection.caseIds;
+  }
+  const caseItem = getCatalogCase(bundleCaseIds ? bundleCaseIds[0] : (body?.caseId ?? ""));
   if (!caseItem) {
     return { status: 400, body: { error: "Okänt fall valt." } };
   }
@@ -251,9 +378,15 @@ export async function handleCreateCheckoutSession(
   } else if (checkoutLocale === "sv" && caseItem.currency !== "sek") {
     checkoutCurrency = "sek";
   }
-  const checkoutAmount = checkoutCurrency === "sek" ? caseItem.priceOre : CHECKOUT_AMOUNTS[checkoutCurrency];
-  const localizedTitle =
-    checkoutLocale === "en" ? getLocalizedCase(caseItem.id, "en").title : caseItem.title;
+  // Paketpriset räknas alltid fram på servern utifrån antal fall och valuta.
+  const checkoutAmount = bundleCaseIds
+    ? bundleAmount(bundleCaseIds.length as 2 | 3, checkoutCurrency)
+    : checkoutCurrency === "sek"
+      ? caseItem.priceOre
+      : CHECKOUT_AMOUNTS[checkoutCurrency];
+  const titleFor = (id: string) => (checkoutLocale === "en" ? getLocalizedCase(id, "en").title : (getCatalogCase(id)?.title ?? id));
+  const localizedTitle = titleFor(caseItem.id);
+  const bundleTitles = bundleCaseIds ? bundleCaseIds.map(titleFor) : null;
 
   const orderId = newId("ord");
   const createdAt = now.toISOString();
@@ -261,6 +394,8 @@ export async function handleCreateCheckoutSession(
     id: orderId,
     stripeSessionId: null,
     caseId: caseItem.id,
+    caseIds: bundleCaseIds,
+    codes: null,
     email,
     buyerName,
     amountOre: checkoutAmount,
@@ -285,6 +420,8 @@ export async function handleCreateCheckoutSession(
         orderId,
         caseId: caseItem.id,
         caseTitle: localizedTitle,
+        bundleTitles,
+        bundleCaseIds,
         amountOre: checkoutAmount,
         currency: checkoutCurrency,
         locale: checkoutLocale,
@@ -411,10 +548,12 @@ export async function handleStripeWebhook(
       .trim()
       .toLowerCase();
     const isGift = meta.is_gift === "1" || meta.is_gift === "true";
+    const metaBundle = typeof meta.case_ids === "string" ? validateBundleSelection(meta.case_ids.split(",")) : null;
     const created: OrderRecord = {
       id: meta.order_id || newId("ord"),
       stripeSessionId: sessionId,
-      caseId: caseItem.id,
+      caseId: metaBundle?.ok ? metaBundle.caseIds[0] : caseItem.id,
+      caseIds: metaBundle?.ok ? metaBundle.caseIds : null,
       email,
       buyerName: meta.buyer_name || session?.customer_details?.name || null,
       amountOre: typeof session?.amount_total === "number" ? session.amount_total : caseItem.priceOre,
@@ -501,6 +640,11 @@ export async function handleCheckoutStatus(
     const record = await store.getCodeRecord(order.code);
     expiresAt = record?.startExpiresAt ?? null;
   }
+  const codes =
+    order.status === "paid"
+      ? await describeOrderCodes(store, order, order.currency.toLowerCase() === "sek" ? "sv" : "en")
+      : [];
+  const caseIds = order.caseIds && order.caseIds.length > 0 ? order.caseIds : [order.caseId];
   return {
     status: 200,
     body: {
@@ -512,6 +656,9 @@ export async function handleCheckoutStatus(
       currency: order.currency,
       isGift: order.isGift,
       code: order.status === "paid" ? order.code : null,
+      caseIds,
+      codes,
+      isBundle: caseIds.length > 1,
       emailStatus: order.emailStatus,
       paidAt: order.paidAt,
       buyerName: order.status === "paid" && order.isGift ? order.buyerName : null,

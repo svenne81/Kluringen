@@ -4,6 +4,7 @@ import type {
   CaseCodeRecord,
   CodeSource,
   EmailStatus,
+  OrderCodeEntry,
   OrderRecord,
   OrderStatus,
   RoomState,
@@ -50,6 +51,8 @@ interface OrderRow {
   email_sent_at: string | null;
   created_at: string;
   paid_at: string | null;
+  case_ids_json?: string | null;
+  codes_json?: string | null;
 }
 
 export interface TvSessionRow {
@@ -79,6 +82,33 @@ function mapCode(row: CodeRow): CaseCodeRecord {
   };
 }
 
+function parseJsonArray(value: string | null | undefined): unknown[] | null {
+  if (!value) return null;
+  try {
+    const parsed = JSON.parse(value);
+    return Array.isArray(parsed) ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+function parseCaseIds(value: string | null | undefined): string[] | null {
+  const arr = parseJsonArray(value);
+  if (!arr) return null;
+  const ids = arr.filter((x): x is string => typeof x === 'string' && x.length > 0);
+  return ids.length > 0 ? ids : null;
+}
+
+function parseOrderCodes(value: string | null | undefined): OrderCodeEntry[] | null {
+  const arr = parseJsonArray(value);
+  if (!arr) return null;
+  const codes = arr.filter(
+    (x): x is OrderCodeEntry =>
+      Boolean(x) && typeof x === 'object' && typeof (x as OrderCodeEntry).caseId === 'string' && typeof (x as OrderCodeEntry).code === 'string',
+  );
+  return codes.length > 0 ? codes.map((c) => ({ caseId: c.caseId, code: c.code })) : null;
+}
+
 function mapOrder(row: OrderRow): OrderRecord {
   return {
     id: row.id,
@@ -98,6 +128,8 @@ function mapOrder(row: OrderRow): OrderRecord {
     emailSentAt: row.email_sent_at,
     createdAt: row.created_at,
     paidAt: row.paid_at,
+    caseIds: parseCaseIds(row.case_ids_json),
+    codes: parseOrderCodes(row.codes_json),
   };
 }
 
@@ -218,8 +250,9 @@ export function createD1CheckoutStore(env: Env): CheckoutStore {
         `insert into orders (
           id, stripe_session_id, case_id, email, buyer_name, amount_ore, currency,
           status, code, is_gift, gift_recipient_email, gift_message,
-          email_status, email_error, email_sent_at, created_at, paid_at
-        ) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          email_status, email_error, email_sent_at, created_at, paid_at,
+          case_ids_json
+        ) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
         .bind(
           order.id,
@@ -239,6 +272,7 @@ export function createD1CheckoutStore(env: Env): CheckoutStore {
           order.emailSentAt,
           order.createdAt,
           order.paidAt,
+          order.caseIds && order.caseIds.length > 1 ? JSON.stringify(order.caseIds) : null,
         )
         .run();
     },
@@ -262,44 +296,62 @@ export function createD1CheckoutStore(env: Env): CheckoutStore {
     },
 
     async markOrderPaidWithCode(input): Promise<{ order: OrderRecord; alreadyPaid: boolean }> {
-      const existing = await env.DB.prepare("select * from orders where id = ?")
+      const existing = await env.DB.prepare('select * from orders where id = ?')
         .bind(input.orderId)
         .first<OrderRow>();
       if (!existing) throw new Error(`Order saknas: ${input.orderId}`);
-      if (existing.status === "paid" && existing.code) {
+      if (existing.status === 'paid' && existing.code) {
         return { order: mapOrder(existing), alreadyPaid: true };
       }
 
-      const generated = await insertUniqueCode(env, {
-        caseId: input.caseId,
-        source: input.source,
-        maxPlayers: input.maxPlayers,
-        note: input.note,
-        orderId: input.orderId,
-        now: new Date(input.paidAt),
-        prefix: input.source === "gift" ? "GAVA" : "FALL",
-      });
+      // Spelpaket: en egen spelkod per fall. Enstaka köp: exakt en kod som tidigare.
+      const bundleIds = parseCaseIds(existing.case_ids_json);
+      const caseIds = bundleIds && bundleIds.length > 1 ? bundleIds : [input.caseId];
+      const generatedCodes: CaseCodeRecord[] = [];
+      const cleanup = async () => {
+        for (const g of generatedCodes) {
+          await env.DB.prepare("delete from case_codes where code = ? and status = 'unused'").bind(g.code).run();
+        }
+      };
+      try {
+        for (const caseId of caseIds) {
+          generatedCodes.push(
+            await insertUniqueCode(env, {
+              caseId,
+              source: input.source,
+              maxPlayers: input.maxPlayers,
+              note: input.note,
+              orderId: input.orderId,
+              now: new Date(input.paidAt),
+              prefix: input.source === 'gift' ? 'GAVA' : 'FALL',
+            }),
+          );
+        }
+      } catch (err) {
+        await cleanup();
+        throw err;
+      }
+      const entries: OrderCodeEntry[] = generatedCodes.map((g) => ({ caseId: g.caseId, code: g.code }));
+      const codesJson = caseIds.length > 1 ? JSON.stringify(entries) : null;
 
       const updateResult = await env.DB.prepare(
-        "update orders set status = 'paid', code = ?, paid_at = ? where id = ? and status != 'paid'",
+        "update orders set status = 'paid', code = ?, codes_json = ?, paid_at = ? where id = ? and status != 'paid'",
       )
-        .bind(generated.code, input.paidAt, input.orderId)
+        .bind(generatedCodes[0].code, codesJson, input.paidAt, input.orderId)
         .run();
 
       const changes = Number(updateResult.meta?.changes ?? 0);
       if (changes === 0) {
-        // En annan samtida webhook vann racet: städa bort dubblettkoden och returnera befintlig order.
-        await env.DB.prepare("delete from case_codes where code = ? and status = 'unused'")
-          .bind(generated.code)
-          .run();
-        const winner = await env.DB.prepare("select * from orders where id = ?")
+        // En annan samtida webhook vann racet: städa bort dubblettkoderna och returnera befintlig order.
+        await cleanup();
+        const winner = await env.DB.prepare('select * from orders where id = ?')
           .bind(input.orderId)
           .first<OrderRow>();
         if (!winner) throw new Error(`Order försvann: ${input.orderId}`);
         return { order: mapOrder(winner), alreadyPaid: true };
       }
 
-      const updated = await env.DB.prepare("select * from orders where id = ?")
+      const updated = await env.DB.prepare('select * from orders where id = ?')
         .bind(input.orderId)
         .first<OrderRow>();
       if (!updated) throw new Error(`Kunde inte läsa uppdaterad order: ${input.orderId}`);

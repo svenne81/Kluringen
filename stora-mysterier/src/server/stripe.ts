@@ -111,6 +111,9 @@ export interface CreateStripeSessionInput {
   giftMessage?: string | null;
   origin: string;
   locale?: "sv" | "en";
+  /** Spelpaket: alla falltitlar i paketet (2 eller 3). Utelämnas för enstaka köp. */
+  bundleTitles?: string[] | null;
+  bundleCaseIds?: string[] | null;
   fetchImpl?: typeof fetch;
 }
 
@@ -125,6 +128,8 @@ export async function createStripeCheckoutSession(
   const fetchFn = input.fetchImpl ?? fetch;
   const params = new URLSearchParams();
   params.set("mode", "payment");
+  // Rabattkoder: visar rutan "Lägg till kampanjkod" i Stripe Checkout. Koderna skapas och styrs i Stripe Dashboard.
+  params.set("allow_promotion_codes", "true");
   params.set("customer_email", input.email);
   params.set("client_reference_id", input.orderId);
   params.set("success_url", `${input.origin}/tack?session_id={CHECKOUT_SESSION_ID}`);
@@ -134,9 +139,19 @@ export async function createStripeCheckoutSession(
   params.set("line_items[0][quantity]", "1");
   params.set("line_items[0][price_data][currency]", input.currency.toLowerCase());
   params.set("line_items[0][price_data][unit_amount]", String(input.amountOre));
+  const bundleTitles = input.bundleTitles && input.bundleTitles.length > 1 ? input.bundleTitles : null;
+  const bundleName = bundleTitles
+    ? stripeLocale === "en"
+      ? `Case bundle (${bundleTitles.length} cases): ${bundleTitles.join(" + ")}`
+      : `Spelpaket ${bundleTitles.length} fall: ${bundleTitles.join(" + ")}`
+    : null;
   params.set(
     "line_items[0][price_data][product_data][name]",
-    input.isGift
+    bundleName
+      ? input.isGift
+        ? (stripeLocale === "en" ? "Gift Card: " : "Presentkort: ") + bundleName
+        : bundleName
+      : input.isGift
       ? stripeLocale === "en"
         ? `Gift Card: ${input.caseTitle}`
         : `Presentkort: ${input.caseTitle}`
@@ -148,8 +163,19 @@ export async function createStripeCheckoutSession(
       ? "Game code for 1–4 phones + optional TV board. Valid for 90 days to start playing; once started, the game stays active for 7 days."
       : "Spelkod för 1–4 mobiler + valfri TV-tavla. Giltig i 90 dagar för spelstart; efter start är spelet aktivt i 7 dagar.",
   );
+  if (bundleTitles) {
+    params.set(
+      "line_items[0][price_data][product_data][description]",
+      stripeLocale === "en"
+        ? `${bundleTitles.length} separate game codes, one per case, for 1–4 phones + optional TV board. Each code is valid for 90 days to start playing; once started, the game stays active for 7 days.`
+        : `${bundleTitles.length} separata spelkoder, en per fall, för 1–4 mobiler + valfri TV-tavla. Varje kod är giltig i 90 dagar för spelstart; efter start är spelet aktivt i 7 dagar.`,
+    );
+  }
   params.set("metadata[order_id]", input.orderId);
   params.set("metadata[case_id]", input.caseId);
+  if (input.bundleCaseIds && input.bundleCaseIds.length > 1) {
+    params.set("metadata[case_ids]", input.bundleCaseIds.join(",").slice(0, 480));
+  }
   params.set("metadata[is_gift]", input.isGift ? "1" : "0");
   if (input.buyerName) params.set("metadata[buyer_name]", input.buyerName.slice(0, 120));
   if (input.giftRecipientEmail) {

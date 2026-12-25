@@ -3868,3 +3868,15 @@ textarea {
 .resolution-home-cta .full-width {
   width: 100%;
 }
+
+/* Spelpaket på köpsidan och kvittot */
+.bundle-card { margin-top: 18px; }
+.bundle-offer { margin-top: 14px; padding: 14px; border: 1px solid rgba(181, 146, 79, 0.45); border-radius: 12px; }
+.bundle-offer-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.bundle-offer-title { font-family: Georgia, 'Times New Roman', serif; font-size: 1.2rem; }
+.bundle-save { font-size: 0.85rem; font-weight: 700; color: #8a6423; background: #fff3d6; border-radius: 999px; padding: 2px 10px; }
+.bundle-case-list { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 8px; }
+.bundle-case-btn { border: 1px solid rgba(181, 146, 79, 0.6); background: transparent; border-radius: 999px; padding: 8px 14px; cursor: pointer; font: inherit; }
+.bundle-case-btn.active { background: #d4ae62; color: #1a1612; font-weight: 700; }
+.bundle-coming-soon { width: 100%; margin-top: 6px; padding: 12px; border-radius: 10px; border: 1px dashed rgba(181, 146, 79, 0.7); background: transparent; font: inherit; font-weight: 700; opacity: 0.8; }
+.bundle-receipt-code { margin-top: 14px; }

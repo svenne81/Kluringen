@@ -4,6 +4,7 @@ import { getLocalizedCatalog } from "@/cases/localize";
 import { formatCasePrice, t, useEnglishCurrency, useLocale, type EnglishCurrency } from "@/i18n";
 import { api } from "@/lib/client";
 import { buildGiftCardPath } from "@/lib/qr";
+import { BundleSection } from "@/components/BundleSection";
 
 interface CatalogResponse {
   cases: CaseCatalogItem[];
@@ -91,6 +92,7 @@ export function PurchasePanel() {
   }
 
   return (
+    <>
     <section id="kop" className="card purchase-card" aria-labelledby="purchase-title">
       {localizedCases.length > 1 ? (
         <div className="case-picker" role="tablist" aria-label={t("purchase.selectCase", undefined, locale)}>
@@ -258,5 +260,13 @@ export function PurchasePanel() {
         </a>
       </p>
     </section>
+    <BundleSection
+      cases={localizedCases}
+      locale={locale}
+      englishCurrency={englishCurrency}
+      canPay={canPay}
+      loaded={loaded}
+    />
+    </>
   );
 }

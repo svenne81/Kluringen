@@ -203,6 +203,15 @@ export interface OrderRecord {
   emailSentAt: string | null;
   createdAt: string;
   paidAt: string | null;
+  /** Spelpaket: alla fall i ordern (2 eller 3). NULL/saknas = enstaka köp (orders.case_id). */
+  caseIds?: string[] | null;
+  /** Spelpaket: alla genererade koder, en per fall. NULL/saknas = enstaka köp (orders.code). */
+  codes?: OrderCodeEntry[] | null;
+}
+
+export interface OrderCodeEntry {
+  caseId: string;
+  code: string;
 }
 
 export type Viewer =

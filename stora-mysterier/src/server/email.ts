@@ -280,3 +280,113 @@ export async function sendEmailViaResend(
     };
   }
 }
+
+export interface BundleEmailItem {
+  caseTitle: string;
+  code: string;
+  startExpiresAt?: string | null;
+}
+
+export interface BundleEmailInput {
+  items: BundleEmailItem[];
+  origin: string;
+  amountOre?: number;
+  currency?: string;
+  buyerName?: string | null;
+  isGift?: boolean;
+  giftMessage?: string | null;
+  /** Satt när mejlet är köparens kvitto på ett presentkortspaket som skickats till mottagaren. */
+  receiptFor?: string | null;
+  locale?: EmailLocale;
+}
+
+function formatBundleAmount(amountOre: number, currency?: string): string {
+  const cur = (currency ?? "sek").toLowerCase();
+  const whole = amountOre % 100 === 0;
+  const value = (amountOre / 100).toFixed(whole ? 0 : 2);
+  if (cur === "usd") return "$" + value;
+  if (cur === "eur") return "€" + value;
+  return formatSek(amountOre);
+}
+
+/** Ett mejl för ett spelpaket: varje fall med egen spelkod, eget utgångsdatum och egen spellänk. */
+export function renderBundleEmail(input: BundleEmailInput): RenderedEmail {
+  const en = input.locale === "en";
+  const count = input.items.length;
+  const greeting = input.buyerName ? (en ? `Hello ${input.buyerName}!` : `Hej ${input.buyerName}!`) : en ? "Hello!" : "Hej!";
+  const price = input.amountOre ? ` (${formatBundleAmount(input.amountOre, input.currency)})` : "";
+  const titles = input.items.map((i) => i.caseTitle).join(" + ");
+
+  let intro: string;
+  let subject: string;
+  if (input.receiptFor) {
+    intro = en
+      ? `${greeting} Your gift card bundle with ${count} cases${price} has been created and sent to ${input.receiptFor}. Here is a copy of the game codes:`
+      : `${greeting} Ditt presentkortspaket med ${count} fall${price} är skapat och skickat till ${input.receiptFor}. Här är en kopia av spelkoderna:`;
+    subject = en ? `Receipt: gift card bundle with ${count} cases` : `Kvitto på ditt presentkortspaket med ${count} fall`;
+  } else if (input.isGift) {
+    const sender = input.buyerName?.trim() || (en ? "someone who loves clever mysteries" : "någon som gillar kluriga deckarmysterier");
+    intro = en
+      ? `You have received a gift card for ${count} mystery cases (${titles}) from ${sender}!`
+      : `Du har fått ett presentkort på ${count} deckarmysterier (${titles}) från ${sender}!`;
+    subject = en ? `Gift card: ${count} mystery cases (Stora Mysterier)` : `Presentkort: spelpaket med ${count} fall (Stora Mysterier)`;
+  } else {
+    intro = en
+      ? `${greeting} Thank you for buying a bundle of ${count} cases${price}. You get one separate game code per case.`
+      : `${greeting} Tack för ditt köp av ett spelpaket med ${count} fall${price}. Du får en egen spelkod per fall.`;
+    subject = en ? `Your ${count} game codes – case bundle` : `Dina ${count} spelkoder till spelpaketet`;
+  }
+
+  const messageBlock =
+    input.isGift && !input.receiptFor && input.giftMessage?.trim()
+      ? `<blockquote style="margin:16px 0;padding:14px 16px;background:#fff8ea;border-left:4px solid #a67c32;border-radius:8px;font-style:italic;color:#2b2319;">“${escapeHtml(input.giftMessage.trim())}”</blockquote>`
+      : "";
+
+  const blocks = input.items
+    .map((item) => {
+      const validity = validityLine(item.startExpiresAt, input.locale ?? "sv");
+      const link = playLink(input.origin, item.code);
+      return `
+    <div style="margin:16px 0;padding:16px;background:#fff8ea;border:2px dashed #a67c32;border-radius:12px;text-align:center;">
+      <p style="margin:0 0 6px;font-size:14px;font-weight:700;color:#1a1612;">${escapeHtml(item.caseTitle)}</p>
+      <p style="margin:0 0 4px;font-size:12px;letter-spacing:0.1em;text-transform:uppercase;color:#8a6423;font-weight:700;">${en ? "Game code" : "Spelkod"}</p>
+      <p style="margin:0;font-family:'Courier New',monospace;font-size:24px;letter-spacing:0.08em;font-weight:700;color:#1a1612;">${escapeHtml(item.code)}</p>
+      ${validity ? `<p style="margin:8px 0 0;font-size:13px;color:#5a4a33;font-weight:600;">${escapeHtml(validity)}</p>` : ""}
+      <p style="margin:10px 0 0;"><a href="${escapeHtml(link)}" style="color:#8a6423;font-weight:700;">${en ? "Open the game with this code" : "Öppna spelet med koden ifylld"}</a></p>
+    </div>`;
+    })
+    .join("");
+
+  const note = en
+    ? "Each code works for 1–4 phones + optional TV and stays active for 7 days from start. Each code unlocks its own case."
+    : "Varje kod gäller för 1–4 mobiler + valfri TV och är aktiv i 7 dagar från start. Varje kod öppnar sitt eget fall.";
+
+  const bodyHtml = `
+    <p style="margin:0 0 12px;">${escapeHtml(intro)}</p>
+    ${messageBlock}
+    ${blocks}
+    <p style="margin:14px 0 0;font-size:14px;color:#3d3428;">${escapeHtml(note)}</p>
+  `;
+
+  const textLines = [intro];
+  if (input.isGift && !input.receiptFor && input.giftMessage?.trim()) {
+    textLines.push("", (en ? "Greeting: " : "Hälsning: ") + `"${input.giftMessage.trim()}"`);
+  }
+  for (const item of input.items) {
+    const validity = validityLine(item.startExpiresAt, input.locale ?? "sv");
+    textLines.push("", `${item.caseTitle}`, `${en ? "GAME CODE" : "SPELKOD"}: ${item.code}`);
+    if (validity) textLines.push(validity);
+    textLines.push(`${en ? "Open the game" : "Öppna spelet"}: ${playLink(input.origin, item.code)}`);
+  }
+  textLines.push("", note, "", "Veckans Fall – Stora Mysterier");
+
+  return {
+    subject,
+    html: wrapLayout(
+      input.isGift ? "Presentkort · Veckans Fall" : "Veckans Fall · Stora Mysterier",
+      input.receiptFor ? (en ? "Your gift card is delivered" : "Ditt presentkort är levererat") : en ? "Your case bundle is ready" : "Ditt spelpaket är klart",
+      bodyHtml,
+    ),
+    text: textLines.join("\n"),
+  };
+}
