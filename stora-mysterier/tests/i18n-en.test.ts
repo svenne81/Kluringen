@@ -82,7 +82,7 @@ test("normalizeAnswer strips English and Swedish filler words cleanly", () => {
   assert.ok(answersMatch("kl. 19:40", ["19:40"]));
 });
 
-for (const caseId of ["smakprov-vaxholm", "grisslehamn-pilot", "siljan-langbryggan"]) {
+for (const caseId of ["smakprov-vaxholm", "grisslehamn-pilot", "siljan-langbryggan", "visby-ringmur", "marstrand-fastning"]) {
   test(`English full automated playthrough passes for ${caseId}`, () => {
     assert.ok(hasEnglishTranslation(caseId), `Expected EN translation for ${caseId}`);
     const enCase = getLocalizedCase(caseId, "en");
@@ -172,9 +172,9 @@ test("Upcoming cases stay hidden in localized catalog and fall back gracefully t
   assert.equal(enCatalog[1].title, "The Mystery at Rättvik's Long Pier");
 
   // Upcoming case without EN overlay falls back gracefully to Swedish
-  const visbyFallback = getLocalizedCase("visby-ringmur", "en");
-  assert.equal(visbyFallback.id, "visby-ringmur");
-  assert.ok(visbyFallback.title.length > 0);
+  const abiskoFallback = getLocalizedCase("abisko-fjallstation", "en");
+  assert.equal(abiskoFallback.id, "abisko-fjallstation");
+  assert.ok(abiskoFallback.title.length > 0);
 });
 
 test("POST /api/checkout supports locale='en' with EUR 1200 cents and defaults to SEK 12900", async () => {
@@ -242,6 +242,8 @@ const EXPECTED_EN_AUDIO: Record<string, { dir: string; count: number }> = {
   "smakprov-vaxholm": { dir: "/audio/en/vaxholm/", count: 6 },
   "grisslehamn-pilot": { dir: "/audio/en/grisslehamn/", count: 13 },
   "siljan-langbryggan": { dir: "/audio/en/siljan/", count: 13 },
+  "visby-ringmur": { dir: "/audio/en/visby/", count: 13 },
+  "marstrand-fastning": { dir: "/audio/en/marstrand/", count: 13 },
 };
 
 for (const [caseId, expected] of Object.entries(EXPECTED_EN_AUDIO)) {
