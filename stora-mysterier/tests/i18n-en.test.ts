@@ -82,7 +82,7 @@ test("normalizeAnswer strips English and Swedish filler words cleanly", () => {
   assert.ok(answersMatch("kl. 19:40", ["19:40"]));
 });
 
-for (const caseId of ["smakprov-vaxholm", "grisslehamn-pilot", "siljan-langbryggan", "visby-ringmur", "marstrand-fastning", "abisko-fjallstation", "kalmar-slottssund", "are-kabinbana", "ystad-sandskog"]) {
+for (const caseId of ["smakprov-vaxholm", "grisslehamn-pilot", "siljan-langbryggan", "visby-ringmur", "marstrand-fastning", "abisko-fjallstation", "kalmar-slottssund", "are-kabinbana", "ystad-sandskog", "hoga-kusten-bron", "orebro-slott"]) {
   test(`English full automated playthrough passes for ${caseId}`, () => {
     assert.ok(hasEnglishTranslation(caseId), `Expected EN translation for ${caseId}`);
     const enCase = getLocalizedCase(caseId, "en");
@@ -172,9 +172,9 @@ test("Upcoming cases stay hidden in localized catalog and fall back gracefully t
   assert.equal(enCatalog[1].title, "The Mystery at Rättvik's Long Pier");
 
   // Upcoming case without EN overlay falls back gracefully to Swedish
-  const hogaKustenFallback = getLocalizedCase("hoga-kusten-bron", "en");
-  assert.equal(hogaKustenFallback.id, "hoga-kusten-bron");
-  assert.ok(hogaKustenFallback.title.length > 0);
+  const karlskronaFallback = getLocalizedCase("karlskrona-orlogsstad", "en");
+  assert.equal(karlskronaFallback.id, "karlskrona-orlogsstad");
+  assert.ok(karlskronaFallback.title.length > 0);
 });
 
 test("POST /api/checkout supports locale='en' with EUR 1200 cents and defaults to SEK 12900", async () => {
@@ -248,6 +248,8 @@ const EXPECTED_EN_AUDIO: Record<string, { dir: string; count: number }> = {
   "kalmar-slottssund": { dir: "/audio/en/kalmar/", count: 13 },
   "are-kabinbana": { dir: "/audio/en/are/", count: 13 },
   "ystad-sandskog": { dir: "/audio/en/ystad/", count: 13 },
+  "hoga-kusten-bron": { dir: "/audio/en/hogakusten/", count: 13 },
+  "orebro-slott": { dir: "/audio/en/orebro/", count: 13 },
 };
 
 for (const [caseId, expected] of Object.entries(EXPECTED_EN_AUDIO)) {
@@ -395,6 +397,8 @@ test("English UI and case translations use American spellings", () => {
     "src/cases/translations/kalmar.en.ts",
     "src/cases/translations/are.en.ts",
     "src/cases/translations/ystad.en.ts",
+    "src/cases/translations/hogakusten.en.ts",
+    "src/cases/translations/orebro.en.ts",
     "marketing-kit/COPY.md",
   ]) {
     const lines = fs.readFileSync(path.join(root, file), "utf8").split("\n");
@@ -496,6 +500,8 @@ test("All English MP3s are valid MP3 files > 5 KB (plus ffprobe/ffmpeg decode ch
     ["audio/en/kalmar", 13],
     ["audio/en/are", 13],
     ["audio/en/ystad", 13],
+    ["audio/en/hogakusten", 13],
+    ["audio/en/orebro", 13],
   ];
   const hasFfprobe = spawnSync("ffprobe", ["-version"], { stdio: "ignore" }).status === 0;
   const hasFfmpeg = spawnSync("ffmpeg", ["-version"], { stdio: "ignore" }).status === 0;
@@ -532,5 +538,5 @@ test("All English MP3s are valid MP3 files > 5 KB (plus ffprobe/ffmpeg decode ch
       total++;
     }
   }
-  assert.equal(total, 110);
+  assert.equal(total, 136);
 });
