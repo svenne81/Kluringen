@@ -220,3 +220,107 @@ test("POST /api/checkout supports locale='en' with EUR 1200 cents and defaults t
   assert.equal(svParams.get("line_items[0][price_data][currency]"), "sek");
   assert.equal(svParams.get("line_items[0][price_data][unit_amount]"), "12900");
 });
+
+// --- English neural audio (en-GB) for the Vaxholm taster and Grisslehamn ---
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { resolveClip, stageIntroClipId, testimonyClipId, RESOLUTION_CLIP_ID } from "../src/game/audio";
+import { AUDIO_SAMPLES, audioSampleSrc } from "../src/lib/how-it-works";
+
+const PUBLIC_DIR_EN = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "public");
+
+function assertEnglishAudioOnDisk(url: string, label: string) {
+  assert.ok(url.startsWith("/audio/en/"), `${label}: expected English audio URL, got ${url}`);
+  const abs = path.join(PUBLIC_DIR_EN, url.replace(/^\//, ""));
+  assert.ok(fs.existsSync(abs), `${label}: missing English audio on disk: ${url}`);
+  assert.ok(fs.statSync(abs).size > 5 * 1024, `${label}: English audio too small: ${url}`);
+}
+
+const EXPECTED_EN_AUDIO: Record<string, { dir: string; count: number }> = {
+  "smakprov-vaxholm": { dir: "/audio/en/vaxholm/", count: 6 },
+  "grisslehamn-pilot": { dir: "/audio/en/grisslehamn/", count: 13 },
+};
+
+for (const [caseId, expected] of Object.entries(EXPECTED_EN_AUDIO)) {
+  test(`English audio URLs for ${caseId} point to /audio/en and exist on disk (> 5 KB)`, () => {
+    const svCase = getLocalizedCase(caseId, "sv");
+    const enCase = getLocalizedCase(caseId, "en");
+    const urls: string[] = [];
+
+    for (const suspect of enCase.suspects) {
+      const sv = svCase.suspects.find((s) => s.id === suspect.id)!;
+      assert.ok(!sv.testimonyAudio.url.startsWith("/audio/en/"), `sv testimony changed for ${suspect.id}`);
+      assertEnglishAudioOnDisk(suspect.testimonyAudio.url, `${caseId} testimony ${suspect.id}`);
+      urls.push(suspect.testimonyAudio.url);
+      const clip = resolveClip(enCase, testimonyClipId(suspect.id));
+      assert.equal(clip?.url, suspect.testimonyAudio.url);
+    }
+    for (const stage of enCase.stages) {
+      if (!stage.introAudioUrl) continue;
+      const sv = svCase.stages.find((s) => s.id === stage.id)!;
+      assert.ok(!sv.introAudioUrl?.startsWith("/audio/en/"), `sv intro changed for ${stage.id}`);
+      assertEnglishAudioOnDisk(stage.introAudioUrl, `${caseId} intro ${stage.id}`);
+      urls.push(stage.introAudioUrl);
+      assert.equal(resolveClip(enCase, stageIntroClipId(stage.number))?.url, stage.introAudioUrl);
+    }
+    for (const ev of enCase.evidence) {
+      if (!ev.audioSrc || ev.audioSrc.endsWith(".wav")) continue; // Morse/tone voicemail is language-neutral
+      const sv = svCase.evidence.find((e) => e.id === ev.id)!;
+      assert.ok(!sv.audioSrc?.startsWith("/audio/en/"), `sv evidence audio changed for ${ev.id}`);
+      assertEnglishAudioOnDisk(ev.audioSrc, `${caseId} evidence ${ev.id}`);
+      urls.push(ev.audioSrc);
+    }
+    const enRes = enCase.solution.resolution;
+    if (enRes?.audioUrl) {
+      assert.ok(!svCase.solution.resolution?.audioUrl?.startsWith("/audio/en/"));
+      assertEnglishAudioOnDisk(enRes.audioUrl, `${caseId} resolution`);
+      urls.push(enRes.audioUrl);
+      assert.equal(resolveClip(enCase, RESOLUTION_CLIP_ID)?.url, enRes.audioUrl);
+    }
+
+    assert.equal(urls.length, expected.count, `${caseId}: unexpected English audio clip count`);
+    for (const url of urls) assert.ok(url.startsWith(expected.dir), `${url} not in ${expected.dir}`);
+    assert.equal(new Set(urls).size, urls.length, `${caseId}: duplicate English audio URLs`);
+  });
+
+  test(`Localized room view for ${caseId} serves English audio only when locale is en`, () => {
+    const now = new Date("2026-12-25T18:00:00.000Z");
+    let room = createLobbyRoom({ id: `audio_${caseId}`, code: "AUDIO-EN", caseId, now });
+    const joined = joinRoom(room, { name: "Listener", now });
+    assert.ok(!("error" in joined));
+    room = assignToken(joined.room, joined.slot.slot, "tok-a");
+    const started = applyAction(room, "tok-a", { type: "start" }, now);
+    assert.ok(!("error" in started));
+    room = started.room;
+
+    const svView = buildView(room, { kind: "player", slot: joined.slot.slot, token: "tok-a" }, now, "sv");
+    const enView = localizeRoomView(svView, "en");
+
+    for (const s of enView.suspects) {
+      assertEnglishAudioOnDisk(s.testimonyAudio.url, `${caseId} view testimony ${s.id}`);
+    }
+    for (const s of svView.suspects) {
+      assert.ok(!s.testimonyAudio.url.startsWith("/audio/en/"));
+    }
+    const enIntros = enView.stages.filter((s) => s.introAudioUrl);
+    assert.ok(enIntros.length > 0);
+    for (const st of enIntros) assertEnglishAudioOnDisk(st.introAudioUrl!, `${caseId} view intro ${st.id}`);
+    for (const st of svView.stages) {
+      if (st.introAudioUrl) assert.ok(!st.introAudioUrl.startsWith("/audio/en/"));
+    }
+    const svAgain = localizeRoomView(svView, "sv");
+    assert.deepEqual(
+      svAgain.suspects.map((s) => s.testimonyAudio.url),
+      svView.suspects.map((s) => s.testimonyAudio.url),
+    );
+  });
+}
+
+test("How-it-works Grisslehamn stage-1 sample plays the English MP3 when locale is en", () => {
+  const sample = AUDIO_SAMPLES.find((s) => s.id === "grisslehamn-intro")!;
+  assert.ok(sample);
+  assert.equal(audioSampleSrc(sample, "sv"), "/audio/intros/grisslehamn-etapp-1.mp3");
+  assert.equal(audioSampleSrc(sample, "en"), "/audio/en/grisslehamn/grisslehamn-etapp-1.mp3");
+  assertEnglishAudioOnDisk(audioSampleSrc(sample, "en"), "how-it-works grisslehamn sample");
+});

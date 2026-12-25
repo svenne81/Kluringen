@@ -1,6 +1,6 @@
 import { useMemo, useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
-import { localizeRoomView } from "@/cases/localize";
+import { getLocalizedCase, localizeRoomView } from "@/cases/localize";
 import { CaseMapTimeline } from "@/components/CaseMapTimeline";
 import { LocaleSwitcher } from "@/components/LocaleSwitcher";
 import { CorkBoard } from "@/components/CorkBoard";
@@ -156,7 +156,7 @@ export function TvApp() {
     const audio = audioRef.current;
     const clip = view?.tv.audio;
     if (!audio || !audioReady || !clip?.clipId || !view) return;
-    const mystery = getCase(view.caseId);
+    const mystery = getCase(view.caseId) ? getLocalizedCase(view.caseId, locale) : null;
     if (!mystery) return;
     const resolved = resolveClip(mystery, clip.clipId);
     if (!resolved) return;
@@ -189,7 +189,7 @@ export function TvApp() {
       if (!testimonyId || !resolved.transcript || !window.speechSynthesis) return;
       window.speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(speechText(resolved.transcript));
-      utterance.lang = "sv-SE";
+      utterance.lang = locale === "en" ? "en-GB" : "sv-SE";
       window.speechSynthesis.speak(utterance);
     });
   }, [view, audioReady]);

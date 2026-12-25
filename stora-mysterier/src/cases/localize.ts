@@ -221,6 +221,7 @@ export function applyCaseTranslation(mystery: MysteryCase, tr: CaseTranslation):
           durationHint: st.testimonyAudio.durationHint,
           transcript: st.testimonyAudio.transcript,
           voiceDirection: st.testimonyAudio.voiceDirection,
+          url: st.testimonyAudio.englishAudioUrl ?? s.testimonyAudio.url,
         },
       };
     }),
@@ -236,6 +237,7 @@ export function applyCaseTranslation(mystery: MysteryCase, tr: CaseTranslation):
         source: et.source ?? ev.source,
         audioCaption: et.audioCaption ?? ev.audioCaption,
         transcript: et.transcript ?? ev.transcript,
+        audioSrc: et.englishAudioUrl && ev.audioSrc ? et.englishAudioUrl : ev.audioSrc,
         fragments: ev.fragments?.map((frag) => {
           const ft = et.fragments?.[frag.id];
           return ft ? { ...frag, label: ft.label, body: ft.body } : frag;
@@ -306,6 +308,7 @@ export function applyCaseTranslation(mystery: MysteryCase, tr: CaseTranslation):
           hints: st.hints.length ? [...st.hints] : stage.hints,
           stageHints,
           introAudioTranscript: st.introAudioTranscript ?? stage.introAudioTranscript,
+          introAudioUrl: st.englishIntroAudioUrl && stage.introAudioUrl ? st.englishIntroAudioUrl : stage.introAudioUrl,
           success: st.success,
         };
       }
@@ -316,6 +319,7 @@ export function applyCaseTranslation(mystery: MysteryCase, tr: CaseTranslation):
         hints: st.hints.length ? [...st.hints] : stage.hints,
         stageHints,
         introAudioTranscript: st.introAudioTranscript ?? stage.introAudioTranscript,
+        introAudioUrl: st.englishIntroAudioUrl && stage.introAudioUrl ? st.englishIntroAudioUrl : stage.introAudioUrl,
         success: st.success,
       };
     }),
@@ -356,6 +360,10 @@ export function applyCaseTranslation(mystery: MysteryCase, tr: CaseTranslation):
               epilogue: tr.solution.resolution.epilogue,
               audioTranscript:
                 tr.solution.resolution.audioTranscript ?? mystery.solution.resolution.audioTranscript,
+              audioUrl:
+                tr.solution.resolution.englishAudioUrl && mystery.solution.resolution.audioUrl
+                  ? tr.solution.resolution.englishAudioUrl
+                  : mystery.solution.resolution.audioUrl,
             }
           : mystery.solution.resolution,
     },
@@ -548,6 +556,7 @@ export function localizeRoomView(view: RoomView, locale: Locale): RoomView {
           return fl ? { ...f, label: fl.label, body: fl.body } : f;
         }),
         audioCaption: ev.audioCaption !== null ? (loc.audioCaption ?? ev.audioCaption) : null,
+        audioSrc: ev.audioSrc !== null ? (loc?.audioSrc ?? ev.audioSrc) : null,
         smsThread: ev.smsThread !== null ? (loc.smsThread ?? ev.smsThread) : null,
         table: ev.table !== null ? (loc.table ?? ev.table) : null,
         stamp: ev.stamp !== null ? (loc.stamp ?? ev.stamp) : null,
@@ -604,6 +613,8 @@ export function localizeRoomView(view: RoomView, locale: Locale): RoomView {
           st.introAudioTranscript !== null
             ? (loc?.introAudioTranscript ?? st.introAudioTranscript)
             : null,
+        introAudioUrl:
+          st.introAudioUrl !== null ? (loc?.introAudioUrl ?? st.introAudioUrl) : null,
         hints: st.hints.map((h, idx) => mapHintText(h, (Math.min(3, idx + 1) as HintLevel)).text),
         revealedHints: st.revealedHints.map((rh) => {
           const mapped = mapHintText(rh.text, rh.level);
@@ -687,6 +698,10 @@ export function localizeRoomView(view: RoomView, locale: Locale): RoomView {
           return {
             ...view.resolution,
             audioTranscript: resTr?.audioTranscript ?? view.resolution.audioTranscript,
+            audioUrl:
+              view.resolution.audioUrl !== null
+                ? (localizedCase?.solution.resolution?.audioUrl ?? view.resolution.audioUrl)
+                : null,
             grade: {
               ...grade,
               subtitle: subtitleEn,

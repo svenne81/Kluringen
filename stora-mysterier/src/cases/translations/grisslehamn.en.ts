@@ -48,6 +48,7 @@ export const grisslehamnEn: CaseTranslation = {
           "I locked the office. The alarm went on at twenty-four past, you can check the log. Then I went home. Closing the books takes time, I worked on it until ten. Erik texted, I replied, and then it went quiet. No. I didn't meet him at the pier. I heard nothing. The harbor was empty when I left.",
         voiceDirection:
           "Low, controlled harbor-master voice. Clear throat before 'twenty-four past', then rush the timestamp. Pause and flatten on 'No'. Defensive spike on 'I didn't meet him at the pier'. Do not sound theatrical.",
+        englishAudioUrl: "/audio/en/grisslehamn/ingrid.mp3",
       },
     },
     mats: {
@@ -66,6 +67,7 @@ export const grisslehamnEn: CaseTranslation = {
           "The timetable says twenty-one fifteen. We cast off. The crossing takes two hours, so I wasn't back until after midnight. I was aboard. All evening. Coffee? That receipt... the pump was acting up. I stepped ashore for a minute. But I never touched him. Ask anyone who saw us leave.",
         voiceDirection:
           "Gruff, impatient first mate. Recite the timetable too cleanly, almost rehearsed. Stumble on 'Coffee?' and drop volume on 'the pump'. Sharp denial on 'I never touched him'.",
+        englishAudioUrl: "/audio/en/grisslehamn/mats.mp3",
       },
     },
     lena: {
@@ -82,6 +84,7 @@ export const grisslehamnEn: CaseTranslation = {
           "The opening started at seven. I stood in the gallery until eleven. People saw me. There are receipts, go look. Erik and I disagreed about the painting, I won't pretend otherwise. But I didn't drive out to Grisslehamn. Forty-five minutes each way — you don't slip out and back on a night like that.",
         voiceDirection:
           "Cool, precise gallerist. Slight dryness on 'disagreed about the painting'. No panic. Stress 'didn't drive out' and the forty-five minutes as a practical fact, not a plea.",
+        englishAudioUrl: "/audio/en/grisslehamn/lena.mp3",
       },
     },
     oskar: {
@@ -99,6 +102,7 @@ export const grisslehamnEn: CaseTranslation = {
           "I clocked in at twenty forty in Älmsta. There's a camera on the ceiling, check it yourself. I was angry with Erik, sure. He wrote about the yard. But I stayed in the workshop. It's fifteen minutes to Grisslehamn, and I'm on camera at twenty-one forty-two. I only heard about it on the radio.",
         voiceDirection:
           "Young, tired mechanic. Honest irritation on 'angry with Erik'. Then slower, almost relieved, when pointing to the camera timestamp. No swagger.",
+        englishAudioUrl: "/audio/en/grisslehamn/oskar.mp3",
       },
     },
     henrik: {
@@ -116,6 +120,7 @@ export const grisslehamnEn: CaseTranslation = {
           "Dinner started at seven. I stayed put. The municipal calendar, the seating chart, the bill. Twenty-one forty-one I paid, it's right there. I wanted to stop the article, I admit that. Land development is sensitive. But I didn't want him dead. At twenty-one forty-two I was in Norrtälje. Forty-five minutes to Grisslehamn — you know that.",
         voiceDirection:
           "Soft-spoken municipal politician. Even pace, almost bored, until 'wanted to stop the article' where the voice tightens. Recover composure on the travel time. Never raise the volume.",
+        englishAudioUrl: "/audio/en/grisslehamn/henrik.mp3",
       },
     },
   },
@@ -462,6 +467,7 @@ export const grisslehamnEn: CaseTranslation = {
       body:
         "Erik Sandell, age 58. Cause of death: blunt-force trauma to the left temple, followed by drowning. The injury is not consistent with a simple fall into the water. Traces of brass and tar were found in the wound. The wristwatch stopped at 21:42. Time of death lies between 21:35 and 21:50. The initial drowning classification does not hold.",
       audioCaption: "Voiced medical examiner's statement.",
+      englishAudioUrl: "/audio/en/grisslehamn/rattslakare.mp3",
       transcript:
         "Medical examiner's statement. Erik Sandell, fifty-eight years old. Cause of death: blunt-force trauma to the left temple, followed by drowning.",
     },
@@ -473,6 +479,7 @@ export const grisslehamnEn: CaseTranslation = {
       body:
         "Scene Grisslehamn South Pier, 21:58. Body located in the water at the pier head. No drag marks indicate the body was moved from elsewhere. A fresh scrape appears in the tar along the quay edge. A brass boat hook is missing from the harbor office wall. A torn cash receipt was recovered from the bin by the kiosk. Fibers, the boat hook, and cell tower logs are sent to the lab.",
       audioCaption: "Voiced crime scene report.",
+      englishAudioUrl: "/audio/en/grisslehamn/brottsplats.mp3",
     },
     "fynd-krok": {
       title: "Exhibit, Brass Boat Hook",
@@ -736,6 +743,7 @@ export const grisslehamnEn: CaseTranslation = {
       ],
       introAudioTranscript:
         "Stage one. The crime scene. On Friday evening, September 18, local journalist Erik Sandell is found dead by Grisslehamn's South Pier. Police initially call it a drowning, but details along the quay don't add up. Open the first envelope and examine the scene before darkness settles over the harbor.",
+      englishIntroAudioUrl: "/audio/en/grisslehamn/grisslehamn-etapp-1.mp3",
       success: "The minute of death is 21:42. The next envelope is now open.",
     },
     "etapp-2": {
@@ -769,6 +777,7 @@ export const grisslehamnEn: CaseTranslation = {
       ],
       introAudioTranscript:
         "Stage two. Alibis and the quay. With the timeline sharpening, attention turns to the harbor itself. Several stories clash with the ferry sailings and the harbor ledgers. Someone has tried to erase traces in the paperwork. Test the alibis carefully and look for what's missing.",
+      englishIntroAudioUrl: "/audio/en/grisslehamn/grisslehamn-etapp-2.mp3",
       success: "Berth B-14 is the erased line. The next envelope is now open.",
     },
     "etapp-3": {
@@ -802,6 +811,7 @@ export const grisslehamnEn: CaseTranslation = {
       ],
       introAudioTranscript:
         "Stage three. The money. An erased line in the harbor books is rarely an accident. Erik Sandell was following a money trail someone wanted kept out of the public eye at any cost. Trace the transfers, compare them with his own notes, and uncover the deal tying the harbor together.",
+      englishIntroAudioUrl: "/audio/en/grisslehamn/grisslehamn-etapp-3.mp3",
       success: "18,500 SEK is unaccounted for. The next envelope is now open.",
     },
     "etapp-4": {
@@ -831,6 +841,7 @@ export const grisslehamnEn: CaseTranslation = {
       ],
       introAudioTranscript:
         "Stage four. The boat at the quay. The trail now points straight to the water. A vessel that should have appeared in the harbor books has vanished from the logs, yet fragments of photographs and registry extracts remain. Piece the shards together and identify the craft that filled the gap.",
+      englishIntroAudioUrl: "/audio/en/grisslehamn/grisslehamn-etapp-4.mp3",
       success: "The boat is SE-Ö 418. Now only the prosecution remains.",
     },
     "etapp-5": {
@@ -866,6 +877,7 @@ export const grisslehamnEn: CaseTranslation = {
       ],
       introAudioTranscript:
         "Stage five. The prosecution. Every envelope is now open and darkness deepens over Grisslehamn. Three alibis hold up against real driving times, but one story breaks apart. Lay the pieces on the table, weigh the evidence, and prepare your final prosecution.",
+      englishIntroAudioUrl: "/audio/en/grisslehamn/grisslehamn-etapp-5.mp3",
       success: "Case solved.",
     },
   },
@@ -943,6 +955,7 @@ export const grisslehamnEn: CaseTranslation = {
         "Justice has been served at Grisslehamn Ferry Terminal. Ingrid Holm is tied to the assault on the South Pier at 21:42, and Dossier 01 can be closed.",
       audioTranscript:
         "The investigation at Grisslehamn Ferry Terminal is closed. That dark autumn evening was no accident. At 21:42 Erik Sandell's wristwatch stopped on the South Pier after a blow with the harbor office's brass boat hook. Behind it stood Ingrid Holm. Erik had traced 18,500 SEK from Roslagen Kustutveckling to Ingrid and uncovered how berth B-14 and the boat SE-Ö 418 were erased from the harbor ledgers. She armed the alarm at 21:24 to build an alibi, but the harbor cell tower at 21:41 and the motion sensor exposed her. Mats Ek, Lena Vinter, Henrik Lind, and Oskar Berg were all cleared by real travel times. Justice is done, and Dossier One can be filed away.",
+      englishAudioUrl: "/audio/en/grisslehamn/grisslehamn-upplosning.mp3",
     },
   },
   map: {

@@ -46,6 +46,7 @@ export const vaxholmDemoEn: CaseTranslation = {
       testimonyAudio: {
         durationHint: "0:28",
         voiceDirection: "Composed, matter-of-fact antiquarian voice hurrying past the timestamps.",
+        englishAudioUrl: "/audio/en/vaxholm/testimony-henrik.mp3",
         transcript:
           "I said goodbye at half past six, 18:30, after going through the appraisal binder with Folke. Then I drove straight down to the ferry slip and just caught the 18:40 ferry across Vaxholmsleden to Rindö — the crossing only takes six minutes, after all. Hearing someone unlocked Kajmagasin 4 an hour later is terrible, but by then I was far away on Rindö.",
       },
@@ -63,6 +64,7 @@ export const vaxholmDemoEn: CaseTranslation = {
       testimonyAudio: {
         durationHint: "0:26",
         voiceDirection: "Blunt, down-to-earth, slightly irritated archipelago voice.",
+        englishAudioUrl: "/audio/en/vaxholm/testimony-astrid.mp3",
         transcript:
           "Sure, Folke and I argued about the quay rent this afternoon, I won't hide that. But at 18:50 I stepped onto the shuttle boat from Berth 7 out to the Fortress — it's barely four minutes across the sound — and the skipper can vouch that I didn't come back until ten to eight. Why on earth would I rob my own tenant?",
       },
@@ -80,6 +82,7 @@ export const vaxholmDemoEn: CaseTranslation = {
       testimonyAudio: {
         durationHint: "0:26",
         voiceDirection: "Quick, slightly defensive but sincere young man's voice.",
+        englishAudioUrl: "/audio/en/vaxholm/testimony-jonas.mp3",
         transcript:
           "Yeah, I was annoyed about the invoice, but that doesn't mean I knock out a seventy-one-year-old. I packed my camera bag at quarter to seven, walked four minutes up Hamngatan to Rådhustorget, and sat there with my laptop until quarter to eight. I uploaded the files on the café Wi-Fi and even texted Folke at quarter past seven.",
       },
@@ -316,6 +319,7 @@ export const vaxholmDemoEn: CaseTranslation = {
       ],
       introAudioTranscript:
         "Welcome to Vaxholm and the taster case The Key at Vaxholm Quay. Folke Bergman has been knocked unconscious inside Kajmagasin 4 and the valuable Kastellatlasen is missing — without a single pry mark on the door. Review the exhibits in the dossier, zoom into the photos for hidden clues, listen to the three suspects, and test their alibis in interrogation. Start by uncovering which ferry departure exposes the lie.",
+      englishIntroAudioUrl: "/audio/en/vaxholm/intro-etapp-1.mp3",
       success:
         "Bullseye! KAX 418 boarded the 19:40 ferry to Rindö — not 18:40. New motive evidence and the lab results are now unlocked for your final prosecution!",
     },
@@ -348,6 +352,7 @@ export const vaxholmDemoEn: CaseTranslation = {
       ],
       introAudioTranscript:
         "Great work — the ferry alibi has shattered and the motive is coming into focus. Examine the cancelled brokerage agreement, make sure the wax lab report is complete, and piece together the timeline. When you're confident, file your prosecution and watch the dramatic resolution unfold on screen.",
+      englishIntroAudioUrl: "/audio/en/vaxholm/intro-etapp-2.mp3",
       success: "Your prosecution is airtight and holds up in court — watch the resolution step by step!",
     },
   },
@@ -444,6 +449,7 @@ export const vaxholmDemoEn: CaseTranslation = {
         "Folke Bergman is already recovering at the hospital and Kastellatlasen is safely back at Söderhamnen. And this was only a ten-minute taster — Dossier 01 awaits with a full 2-hour Nordic Noir mystery night at Grisslehamn Ferry Terminal!",
       audioTranscript:
         "Brilliantly solved — the case at Vaxholm Quay is closed! Henrik Solberg claimed he took the 18:40 ferry across Vaxholmsleden to Rindö, but in reality he stayed behind in Vaxholm after Folke cancelled the sale of Kastellatlasen. Facing 380,000 SEK in tax debt, Henrik stole spare key #4 from the key cabinet, bought coffee at Rådhustorget at 19:02, and returned to Kajmagasin 4 at dusk. Surprised by Folke, Henrik struck him with a brass paperweight, hid the sea chart in a grey document tube, and fled aboard the 19:40 ferry — only to be exposed by red bookbinder's wax and the dropped key by the bollard. Folke is safe and Kastellatlasen has been recovered. Enjoyed the taster? A full mystery night awaits in Dossier 01: The Mystery at Grisslehamn Ferry Terminal!",
+      englishAudioUrl: "/audio/en/vaxholm/resolution.mp3",
     },
   },
   map: {

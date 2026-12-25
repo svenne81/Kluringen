@@ -3,7 +3,7 @@ import type { RoomView } from "@/game/view";
 import { LocaleSwitcher } from "@/components/LocaleSwitcher";
 import { t, useLocale } from "@/i18n";
 import { api, saveSession, type Session } from "@/lib/client";
-import { AUDIO_SAMPLES, type AudioSampleSpec } from "@/lib/how-it-works";
+import { AUDIO_SAMPLES, audioSampleSrc, type AudioSampleSpec } from "@/lib/how-it-works";
 
 type TvPreviewTab = "board" | "map";
 
@@ -263,7 +263,7 @@ export function HowItWorksPage() {
                   ref={(el) => {
                     audioRefs.current[sample.id] = el;
                   }}
-                  src={sample.audioSrc}
+                  src={audioSampleSrc(sample, locale)}
                   preload="metadata"
                   onLoadedMetadata={(event) => {
                     const dur = event.currentTarget.duration;

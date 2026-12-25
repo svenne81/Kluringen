@@ -29,6 +29,8 @@ export interface AudioSampleSpec {
   titleKey: TranslationKey;
   captionKey: TranslationKey;
   audioSrc: string;
+  /** English clip used when the visitor has chosen EN. Falls back to audioSrc. */
+  audioSrcEn?: string;
   photoSrc: string;
 }
 
@@ -39,6 +41,7 @@ export const AUDIO_SAMPLES: readonly AudioSampleSpec[] = [
     titleKey: "how.sample1Title",
     captionKey: "how.sample1Caption",
     audioSrc: "/audio/intros/grisslehamn-etapp-1.mp3",
+    audioSrcEn: "/audio/en/grisslehamn/grisslehamn-etapp-1.mp3",
     photoSrc: "/photos/sodra-piren.jpg",
   },
   {
@@ -50,3 +53,7 @@ export const AUDIO_SAMPLES: readonly AudioSampleSpec[] = [
     photoSrc: "/cases/siljan/photo-bryggan.jpg",
   },
 ] as const;
+
+export function audioSampleSrc(sample: AudioSampleSpec, locale: "sv" | "en"): string {
+  return locale === "en" && sample.audioSrcEn ? sample.audioSrcEn : sample.audioSrc;
+}
