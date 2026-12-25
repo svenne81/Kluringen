@@ -7,14 +7,17 @@ import "@fontsource/caveat/700.css";
 import "../app/globals.css";
 import { AdminApp } from "../components/AdminApp";
 import { GiftCardPage } from "../components/GiftCardPage";
+import { HowItWorksPage } from "../components/HowItWorksPage";
 import { PhoneApp } from "../components/PhoneApp";
 import { ThankYouPage } from "../components/ThankYouPage";
+import { resolveAppRoute } from "../lib/how-it-works";
 
 function Root() {
-  const path = window.location.pathname.replace(/\/+$/, "") || "/";
-  if (path === "/admin") return <AdminApp />;
-  if (path === "/tack") return <ThankYouPage />;
-  if (path === "/presentkort") return <GiftCardPage />;
+  const route = resolveAppRoute(window.location.pathname);
+  if (route === "admin") return <AdminApp />;
+  if (route === "tack") return <ThankYouPage />;
+  if (route === "presentkort") return <GiftCardPage />;
+  if (route === "how-it-works") return <HowItWorksPage />;
   return <PhoneApp />;
 }
 

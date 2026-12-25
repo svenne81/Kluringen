@@ -442,6 +442,10 @@ export function PhoneApp() {
         <p className="kicker">Veckans Fall</p>
         <h1>Stora Mysterier</h1>
         <p className="lede">Ett svenskt deckarmysterium för 1–4 mobiler, 90–150 minuter. TV:n är valfri.</p>
+        <a className="how-it-works-link" href="/sa-funkar-det" data-testid="how-it-works-link">
+          <span>{t("how.landingLink", undefined, locale)}</span>
+          <span aria-hidden="true">→</span>
+        </a>
         <section className="card demo-card" data-testid="demo-card">
           <p className="kicker">{t("demo.kicker", undefined, locale)}</p>
           <h2>{t("demo.title", undefined, locale)}</h2>
