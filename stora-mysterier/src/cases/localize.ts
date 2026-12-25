@@ -124,8 +124,10 @@ import { areEn } from "./translations/are.en";
 import { grisslehamnEn } from "./translations/grisslehamn.en";
 import { hogakustenEn } from "./translations/hogakusten.en";
 import { kalmarEn } from "./translations/kalmar.en";
+import { karlskronaEn } from "./translations/karlskrona.en";
 import { marstrandEn } from "./translations/marstrand.en";
 import { orebroEn } from "./translations/orebro.en";
+import { sigtunaEn } from "./translations/sigtuna.en";
 import { siljanEn } from "./translations/siljan.en";
 import { vaxholmDemoEn } from "./translations/vaxholm-demo.en";
 import { visbyEn } from "./translations/visby.en";
@@ -143,6 +145,8 @@ const EN_TRANSLATIONS: Record<string, CaseTranslation> = {
   [ystadEn.caseId]: ystadEn,
   [hogakustenEn.caseId]: hogakustenEn,
   [orebroEn.caseId]: orebroEn,
+  [karlskronaEn.caseId]: karlskronaEn,
+  [sigtunaEn.caseId]: sigtunaEn,
 };
 
 export function registerCaseTranslation(translation: CaseTranslation): void {
