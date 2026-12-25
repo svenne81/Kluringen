@@ -384,9 +384,12 @@ export const sv = {
 
   // Dolda ledtrådar på foton
   "photo.cluesPrompt": "Tryck direkt på misstänkta detaljer i bilden för att markera dolda ledtrådar",
-  "photo.cluesProgress": "{found} av {total} funna",
-  "photo.cluesBadgePending": "🔍 {found}/{total} dolda ledtrådar — tryck i fotot",
-  "photo.cluesBadgeDone": "✓ {found}/{total} dolda ledtrådar",
+  "photo.cluesFoundZero": "0 funna",
+  "photo.cluesFoundOne": "1 funnen",
+  "photo.cluesFoundMany": "{found} funna",
+  "photo.cluesBadgeNone": "🔍 Tryck i fotot för dolda ledtrådar",
+  "photo.cluesBadgeOne": "🔍 1 dold ledtråd funnen",
+  "photo.cluesBadgeMany": "🔍 {found} dolda ledtrådar funna",
 
   // TV ljud-overlay
   "tv.stageIntroBadge": "🔊 Kapitel-intro",

@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { PhotoView } from "@/game/types";
 import type { EvidenceView } from "@/game/view";
 import { t, useLocale } from "@/i18n";
-import { computePhotoClueStats } from "@/lib/playtest-ux";
+import { computePhotoClueStats, photoClueFoundCountLabel } from "@/lib/playtest-ux";
 
 export interface PhotoViewReport extends PhotoView {
   evidenceId: string;
@@ -214,15 +214,15 @@ export function PhotoInspector({
     <div className={"photo-inspector" + (following ? " is-following" : "")}>
       {!following && clueStats ? (
         <div
-          className={`photo-clue-callout ${clueStats.allFound ? "done" : "pending"}`}
+          className="photo-clue-callout pending"
           data-testid="photo-clue-callout"
         >
           <span className="photo-clue-callout-text">
-            <span aria-hidden="true">{clueStats.allFound ? "✓" : "🔍"}</span>{" "}
+            <span aria-hidden="true">🔍</span>{" "}
             {t("photo.cluesPrompt", undefined, locale)}
           </span>
           <span className="photo-clue-callout-count">
-            {t("photo.cluesProgress", { found: clueStats.found, total: clueStats.total }, locale)}
+            {photoClueFoundCountLabel(clueStats.found, locale)}
           </span>
         </div>
       ) : null}

@@ -16,6 +16,7 @@ import { t, useLocale } from "@/i18n";
 import { api, loadSession, saveSession, watchRoom, type Session } from "@/lib/client";
 import {
   computePhotoClueStats,
+  photoClueBadgeLabel,
   computeUnreadEvidence,
   hasSeenGameIntro,
   loadSeenEvidenceIds,
@@ -1061,12 +1062,10 @@ export function PhoneApp() {
                         ) : null}
                         {photoStats ? (
                           <span
-                            className={`photo-clue-badge ${photoStats.allFound ? "done" : "pending"}`}
+                            className="photo-clue-badge pending"
                             data-testid="photo-clue-badge"
                           >
-                            {photoStats.allFound
-                              ? t("photo.cluesBadgeDone", { found: photoStats.found, total: photoStats.total }, locale)
-                              : t("photo.cluesBadgePending", { found: photoStats.found, total: photoStats.total }, locale)}
+                            {photoClueBadgeLabel(photoStats.found, locale)}
                           </span>
                         ) : null}
                       </span>

@@ -1,4 +1,5 @@
 import type { EvidenceView } from "@/game/view";
+import { t, type Locale } from "@/i18n";
 
 export const INTRO_SEEN_KEY = "vf-stora-intro-seen";
 
@@ -83,6 +84,24 @@ export function computePhotoClueStats(
     found,
     allFound: found >= clues.length,
   };
+}
+
+/**
+ * Etikett på fotobevisets kort under pågående spel.
+ * Visar bara antal FUNNA dolda ledtrådar — aldrig totalen, så spelarna
+ * inte vet hur många som finns eller när alla är hittade.
+ */
+export function photoClueBadgeLabel(found: number, locale?: Locale): string {
+  if (found <= 0) return t("photo.cluesBadgeNone", undefined, locale);
+  if (found === 1) return t("photo.cluesBadgeOne", { found }, locale);
+  return t("photo.cluesBadgeMany", { found }, locale);
+}
+
+/** Räknare i PhotoInspector under pågående spel: bara antal funna, aldrig totalen. */
+export function photoClueFoundCountLabel(found: number, locale?: Locale): string {
+  if (found <= 0) return t("photo.cluesFoundZero", undefined, locale);
+  if (found === 1) return t("photo.cluesFoundOne", undefined, locale);
+  return t("photo.cluesFoundMany", { found }, locale);
 }
 
 export interface TvAudioStateLike {

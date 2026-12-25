@@ -386,9 +386,12 @@ export const en: Record<TranslationKey, string> = {
 
   // Hidden clues on photos
   "photo.cluesPrompt": "Tap directly on suspicious details in the photo to mark hidden clues",
-  "photo.cluesProgress": "{found} of {total} found",
-  "photo.cluesBadgePending": "🔍 {found}/{total} hidden clues — tap photo",
-  "photo.cluesBadgeDone": "✓ {found}/{total} hidden clues",
+  "photo.cluesFoundZero": "0 found",
+  "photo.cluesFoundOne": "1 found",
+  "photo.cluesFoundMany": "{found} found",
+  "photo.cluesBadgeNone": "🔍 Tap photo for hidden clues",
+  "photo.cluesBadgeOne": "🔍 1 hidden clue found",
+  "photo.cluesBadgeMany": "🔍 {found} hidden clues found",
 
   // TV audio overlay
   "tv.stageIntroBadge": "🔊 Chapter intro",

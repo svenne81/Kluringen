@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import React from "react";
@@ -12,6 +13,8 @@ import { en } from "../src/i18n/en";
 import { sv } from "../src/i18n/sv";
 import {
   computePhotoClueStats,
+  photoClueBadgeLabel,
+  photoClueFoundCountLabel,
   computeUnreadEvidence,
   getVisibleTvStageIntro,
   hasSeenGameIntro,
@@ -171,7 +174,101 @@ test("Photo hidden-clue stats & PhotoInspector callout render clearly", () => {
 
   const html = renderToStaticMarkup(React.createElement(PhotoInspector, { item: photoEv }));
   assert.ok(html.includes('data-testid="photo-clue-callout"'));
-  assert.ok(html.includes("1 av 2 funna"));
+  assert.ok(html.includes("1 funnen"));
+});
+
+test("Active photo badges & PhotoInspector never reveal the total number of hidden clues", () => {
+  const makePhoto = (clueCount: number, foundCount: number) =>
+    makeEvidence({
+      id: "ev-photo-total",
+      photo: {
+        src: "/images/test.png",
+        alt: "Bryggan",
+        hiddenClues: Array.from({ length: clueCount }, (_, i) => ({
+          id: `c${i + 1}`,
+          label: `Detalj ${i + 1}`,
+          x: 10 + i * 10,
+          y: 20,
+          radius: 8,
+        })),
+      },
+      foundClueIds: Array.from({ length: foundCount }, (_, i) => `c${i + 1}`),
+    });
+
+  // Badge labels: only the found count, with correct singular/plural in SV and EN.
+  assert.equal(photoClueBadgeLabel(0, "sv"), "🔍 Tryck i fotot för dolda ledtrådar");
+  assert.equal(photoClueBadgeLabel(1, "sv"), "🔍 1 dold ledtråd funnen");
+  assert.equal(photoClueBadgeLabel(3, "sv"), "🔍 3 dolda ledtrådar funna");
+  assert.equal(photoClueBadgeLabel(0, "en"), "🔍 Tap photo for hidden clues");
+  assert.equal(photoClueBadgeLabel(1, "en"), "🔍 1 hidden clue found");
+  assert.equal(photoClueBadgeLabel(3, "en"), "🔍 3 hidden clues found");
+
+  // Inspector counter: only the found count.
+  assert.equal(photoClueFoundCountLabel(0, "sv"), "0 funna");
+  assert.equal(photoClueFoundCountLabel(1, "sv"), "1 funnen");
+  assert.equal(photoClueFoundCountLabel(2, "sv"), "2 funna");
+  assert.equal(photoClueFoundCountLabel(0, "en"), "0 found");
+  assert.equal(photoClueFoundCountLabel(1, "en"), "1 found");
+  assert.equal(photoClueFoundCountLabel(2, "en"), "2 found");
+
+  const leaksTotal = (text: string, total: number) =>
+    new RegExp(`(/\s*${total}\b|\b(av|of)\s+${total}\b)`).test(text);
+
+  for (const total of [2, 3, 5]) {
+    for (let found = 0; found <= total; found++) {
+      for (const locale of ["sv", "en"] as const) {
+        const badge = photoClueBadgeLabel(found, locale);
+        const counter = photoClueFoundCountLabel(found, locale);
+        assert.ok(!leaksTotal(badge, total), `badge leaks total (${locale}, ${found}/${total}): ${badge}`);
+        assert.ok(!leaksTotal(counter, total), `counter leaks total (${locale}, ${found}/${total}): ${counter}`);
+        assert.ok(!badge.includes("✓"), `badge must not show an all-found checkmark: ${badge}`);
+        // Same found count must read identically regardless of how many clues the photo hides.
+        assert.equal(badge, photoClueBadgeLabel(found, locale));
+      }
+    }
+  }
+
+  // Rendered PhotoInspector: partial and fully found photos show only the found count,
+  // never "av N" / "of N" / "/N", and no green all-found state.
+  for (const [total, found] of [[3, 0], [3, 1], [3, 2], [3, 3], [2, 2]] as const) {
+    const html = renderToStaticMarkup(React.createElement(PhotoInspector, { item: makePhoto(total, found) }));
+    assert.ok(html.includes('data-testid="photo-clue-callout"'));
+    assert.ok(html.includes("photo-clue-callout pending"), "callout must keep the neutral style");
+    assert.ok(!html.includes("photo-clue-callout done"), "callout must not switch to an all-found state");
+    assert.ok(!html.includes("✓"), "callout must not show an all-found checkmark");
+    const countMatch = html.match(/photo-clue-callout-count">([^<]*)</);
+    assert.ok(countMatch, "callout count missing");
+    const countText = countMatch![1]!;
+    assert.equal(countText, photoClueFoundCountLabel(found, "sv"));
+    assert.ok(!leaksTotal(countText, total), `rendered counter leaks total: ${countText}`);
+    assert.ok(html.includes("Tryck direkt på misstänkta detaljer i bilden"), "instruction must stay");
+  }
+
+  // No i18n string used for active photo clues may contain a total placeholder.
+  for (const dict of [sv, en]) {
+    for (const key of [
+      "photo.cluesFoundZero",
+      "photo.cluesFoundOne",
+      "photo.cluesFoundMany",
+      "photo.cluesBadgeNone",
+      "photo.cluesBadgeOne",
+      "photo.cluesBadgeMany",
+    ] as const) {
+      assert.ok(!dict[key].includes("{total}"), `${key} must not reference the total`);
+    }
+    assert.ok(!("photo.cluesProgress" in dict), "old total-revealing progress key must be removed");
+    assert.ok(!("photo.cluesBadgeDone" in dict), "old all-found badge key must be removed");
+  }
+
+  // Source guard: the evidence card badge in PhoneApp must not render totals or an all-found state.
+  const phoneSrc = readFileSync(new URL("../src/components/PhoneApp.tsx", import.meta.url), "utf8");
+  const badgeBlock = phoneSrc.slice(
+    phoneSrc.indexOf('data-testid="photo-clue-badge"') - 200,
+    phoneSrc.indexOf('data-testid="photo-clue-badge"') + 300,
+  );
+  assert.ok(badgeBlock.includes("photoClueBadgeLabel(photoStats.found"), "badge must use found-only label");
+  assert.ok(!badgeBlock.includes("photoStats.total"), "badge must not pass the total");
+  assert.ok(!badgeBlock.includes("allFound"), "badge must not switch to an all-found state");
 });
 
 test("All new playtest UX i18n keys exist in both sv.ts and en.ts", () => {
@@ -190,9 +287,12 @@ test("All new playtest UX i18n keys exist in both sv.ts and en.ts", () => {
     "evidence.newToastSingle",
     "evidence.newToastPlural",
     "photo.cluesPrompt",
-    "photo.cluesProgress",
-    "photo.cluesBadgePending",
-    "photo.cluesBadgeDone",
+    "photo.cluesFoundZero",
+    "photo.cluesFoundOne",
+    "photo.cluesFoundMany",
+    "photo.cluesBadgeNone",
+    "photo.cluesBadgeOne",
+    "photo.cluesBadgeMany",
     "tv.stageIntroBadge",
   ] as const;
 
