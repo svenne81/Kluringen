@@ -50,6 +50,7 @@ export const AUDIO_SAMPLES: readonly AudioSampleSpec[] = [
     titleKey: "how.sample2Title",
     captionKey: "how.sample2Caption",
     audioSrc: "/audio/siljan/intro-etapp-1.mp3",
+    audioSrcEn: "/audio/en/siljan/intro-etapp-1.mp3",
     photoSrc: "/cases/siljan/photo-bryggan.jpg",
   },
 ] as const;

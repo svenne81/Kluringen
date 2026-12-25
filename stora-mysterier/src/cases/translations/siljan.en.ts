@@ -49,6 +49,7 @@ export const siljanEn: CaseTranslation = {
           "I locked the studio in Rättvik at twenty past, no, five to nine, 20:55. You'll see it in the alarm log. Then I drove straight down to the house in Tällberg and got there at ten past nine. I stayed there the rest of the evening. Birger and I worked together for years on the foundation's paintings, but no, I never set foot out on Långbryggan that night. And painting K-42 is authentic, of course. I have never taken private money for a painting.",
         voiceDirection:
           "Calm, measured conservator voice. Slight slip before correcting to 20:55. Flat denial on Långbryggan and K-42.",
+        englishAudioUrl: "/audio/en/siljan/testimony-astrid.mp3",
       },
     },
     klas: {
@@ -67,6 +68,7 @@ export const siljanEn: CaseTranslation = {
           "I docked at Rättvik pier at half past eight, secured the lines on Siljans Stjärna, and locked up at quarter to nine. After that I got in the car and drove straight north to Mora. It's nearly forty kilometers, so I stayed at Mora Gästgiveri the rest of the night. Birger? He liked meddling with pier fees, sure, but I wasn't anywhere near Långbryggan after quarter to nine.",
         voiceDirection:
           "Gruff, practical lake skipper. Dismissive about Birger, overly certain about 20:45.",
+        englishAudioUrl: "/audio/en/siljan/testimony-klas.mp3",
       },
     },
     malin: {
@@ -84,6 +86,7 @@ export const siljanEn: CaseTranslation = {
           "Yes, Birger and I had a row on the phone earlier Friday, I won't hide that. We strongly disagreed about what should happen to his private collection. But that evening I was in Leksand, at the cultural center preview from half past eight until past ten. There's a guest list and receipts to prove it. You don't drive back and forth to Rättvik in the middle of an evening preview.",
         voiceDirection:
           "Poised, sharp, candid about the argument, confident about her Leksand alibi.",
+        englishAudioUrl: "/audio/en/siljan/testimony-malin.mp3",
       },
     },
     torsten: {
@@ -101,6 +104,7 @@ export const siljanEn: CaseTranslation = {
         transcript:
           "Of course I was furious when Birger fired me from the foundation in September. I'd looked after that pier and boathouse for ten years. But I haven't been in touch with him since I left, and Friday evening I spent in my workshop in Tällberg working on old window frames. I didn't go anywhere that night.",
         voiceDirection: "Weathered, bitter, defensive about the firing.",
+        englishAudioUrl: "/audio/en/siljan/testimony-torsten.mp3",
       },
     },
     signe: {
@@ -118,6 +122,7 @@ export const siljanEn: CaseTranslation = {
         transcript:
           "I stayed at the Siljans Tidende newsroom in Mora all evening finishing a culture column that went in at twenty-one forty. I only knew Birger Nyström as an interviewee on heritage stories. No, I had no meeting scheduled with him Friday night, and I never drove down to Rättvik.",
         voiceDirection: "Quick, journalistic, slightly guarded when denying the meeting.",
+        englishAudioUrl: "/audio/en/siljan/testimony-signe.mp3",
       },
     },
   },
@@ -130,6 +135,7 @@ export const siljanEn: CaseTranslation = {
       body:
         "At 22:45 Birger Nyström was found lifeless beside the mooring bollard at the steamboat quay at the very tip of Långbryggan in Rättvik (628 meters from shore). Raw autumn fog and wet planks. Next to the body, officers recovered a cracked digital field voice recorder whose display froze at 21:38, a torn corner of a brown archive envelope marked K-42, and a circular scrape mark in the planks beside the bollard.",
       audioCaption: "Voiced crime scene report (0:36)",
+      englishAudioUrl: "/audio/en/siljan/report-brottsplats.mp3",
       transcript:
         "Crime scene report, Långbryggan in Rättvik, October sixteenth. At 22:45 Birger Nyström is found lifeless by the steamboat quay at the far end of the 628-meter pier. Thin autumn fog and damp planks. Beside the black mooring bollard lie a cracked digital field recorder frozen at 21:38, and a torn corner of a brown archive envelope marked K-42. A circular scrape in the timber suggests a heavy metal object.",
     },
@@ -149,6 +155,7 @@ export const siljanEn: CaseTranslation = {
       body:
         "The medical examiner rules out an accidental fall. The wound matches the circular base ring of a heavy cast-iron storm lantern, with the time window set to 21:35–21:45. Both iron oxide and traces of a white paint pigment were sent for lab analysis.",
       audioCaption: "Medical examiner's statement (0:29)",
+      englishAudioUrl: "/audio/en/siljan/report-rattslakare.mp3",
       transcript:
         "Forensic statement regarding Birger Nyström. Cause of death is heavy blunt-force trauma to the back of the head, completely inconsistent with a fall onto flat pier planks. The wound matches the circular base ring of a heavy cast-iron object, such as an old storm lantern. Microscopic traces of iron oxide and an unusual white pigment blend were recovered from the wound edges. Time of death is estimated between 21:35 and 21:45.",
     },
@@ -744,6 +751,7 @@ export const siljanEn: CaseTranslation = {
       ],
       introAudioTranscript:
         "Dossier two. Stage one. The scene at the steamboat quay. On a raw October evening, art appraiser Birger Nyström is found dead at the very end of the 628-meter Long Pier in Rättvik. Police first suspected an accidental slip in the fog, but the traces on the wet planks tell a very different story. Examine the evidence and establish the exact minute Birger's evening ended.",
+      englishIntroAudioUrl: "/audio/en/siljan/intro-etapp-1.mp3",
       success: "The minute of death is 21:38. Envelope 2 is now open.",
     },
     "etapp-2": {
@@ -777,6 +785,7 @@ export const siljanEn: CaseTranslation = {
       ],
       introAudioTranscript:
         "Stage two. The roads around Lake Siljan. With the time window clear, the suspects' stories are tested against real distances between Rättvik, Tällberg, Leksand, and Mora. Several alibis hide half-truths, yet only one person moves along the shoreline and boathouse just before the blow. Check the logs, CCTV frame, and receipts.",
+      englishIntroAudioUrl: "/audio/en/siljan/intro-etapp-2.mp3",
       success: "Spare keyfob #04 unlocked Siljans Båthus at 21:26. Envelope 3 is now open.",
     },
     "etapp-3": {
@@ -810,6 +819,7 @@ export const siljanEn: CaseTranslation = {
       ],
       introAudioTranscript:
         "Stage three. The painting in the archive. Why would someone silence the chair of Stiftelsen Siljans Kulturarv on this exact Friday night? Birger was carrying an explosive discovery about an antique folk painting recently back from conservation. Piece together the archive fragments, inspect the UV report, and identify the work at the center of it all.",
+      englishIntroAudioUrl: "/audio/en/siljan/intro-etapp-3.mp3",
       success: "Catalog number K-42 was swapped for a forgery. Envelope 4 is now open.",
     },
     "etapp-4": {
@@ -843,6 +853,7 @@ export const siljanEn: CaseTranslation = {
       ],
       introAudioTranscript:
         "Stage four. The money trail. A swapped masterpiece rarely leaves only paint behind — it also leaves receipts and bank transfers. Birger had begun tracing payouts from a broker in Uppsala while a heavy item went missing from the boathouse. Follow the numbers, total the installments, and tie the motive to the murder weapon.",
+      englishIntroAudioUrl: "/audio/en/siljan/intro-etapp-4.mp3",
       success: "64,000 SEK ties the forgery to Astrid Falk. Only the prosecution remains.",
     },
     "etapp-5": {
@@ -874,6 +885,7 @@ export const siljanEn: CaseTranslation = {
       ],
       introAudioTranscript:
         "Stage five. The prosecution. Every puzzle piece around Långbryggan is now on the table. Real travel times around Lake Siljan have cleared the innocent, while technical traces, cell towers, and pigment tests close the circle around a single culprit. Assemble your full prosecution and present the proof.",
+      englishIntroAudioUrl: "/audio/en/siljan/intro-etapp-5.mp3",
       success: "Your prosecution is complete and is now being weighed against the evidence.",
     },
   },
@@ -952,6 +964,7 @@ export const siljanEn: CaseTranslation = {
         "Justice has been served at Långbryggan in Rättvik. Astrid Falk is tied to the murder of Birger Nyström at 21:38, and Dossier 02 can be closed.",
       audioTranscript:
         "The investigation at Rättvik's Long Pier is closed. That foggy October evening was no accidental slip. At 21:38 Birger Nyström's field voice recorder was cut short by a fatal blow from a heavy cast-iron storm lantern out at the steamboat quay, 628 meters out on Lake Siljan. Behind it stood conservator Astrid Falk. She had swapped the foundation's 18th-century painting catalog number K-42 for her own copy painted with modern titanium dioxide and collected 64,000 SEK from Nordisk Proveniens. To build an alibi she armed her studio at 20:55, yet spare keyfob number four opened Siljans Båthus at 21:26, CCTV caught her light raincoat heading onto the pier at 21:29, and the Rättvik Strand cell tower exposed her at 21:36 and 21:41. Klas Holmberg, Malin Sjöberg, Torsten Lindqvist, and Signe Ekström were all cleared by real driving times around Lake Siljan. Justice is done, and Dossier Two can be filed away.",
+      englishAudioUrl: "/audio/en/siljan/siljan-upplosning.mp3",
     },
   },
   map: {

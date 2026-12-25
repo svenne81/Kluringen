@@ -221,7 +221,7 @@ test("POST /api/checkout supports locale='en' with EUR 1200 cents and defaults t
   assert.equal(svParams.get("line_items[0][price_data][unit_amount]"), "12900");
 });
 
-// --- English neural audio (en-GB) for the Vaxholm taster and Grisslehamn ---
+// --- English neural audio (en-GB) for the Vaxholm taster, Grisslehamn and Siljan ---
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -240,6 +240,7 @@ function assertEnglishAudioOnDisk(url: string, label: string) {
 const EXPECTED_EN_AUDIO: Record<string, { dir: string; count: number }> = {
   "smakprov-vaxholm": { dir: "/audio/en/vaxholm/", count: 6 },
   "grisslehamn-pilot": { dir: "/audio/en/grisslehamn/", count: 13 },
+  "siljan-langbryggan": { dir: "/audio/en/siljan/", count: 13 },
 };
 
 for (const [caseId, expected] of Object.entries(EXPECTED_EN_AUDIO)) {
@@ -323,4 +324,25 @@ test("How-it-works Grisslehamn stage-1 sample plays the English MP3 when locale 
   assert.equal(audioSampleSrc(sample, "sv"), "/audio/intros/grisslehamn-etapp-1.mp3");
   assert.equal(audioSampleSrc(sample, "en"), "/audio/en/grisslehamn/grisslehamn-etapp-1.mp3");
   assertEnglishAudioOnDisk(audioSampleSrc(sample, "en"), "how-it-works grisslehamn sample");
+});
+
+test("How-it-works Siljan stage-1 sample plays the English MP3 when locale is en", () => {
+  const sample = AUDIO_SAMPLES.find((s) => s.id === "siljan-intro")!;
+  assert.ok(sample);
+  assert.equal(audioSampleSrc(sample, "sv"), "/audio/siljan/intro-etapp-1.mp3");
+  assert.equal(audioSampleSrc(sample, "en"), "/audio/en/siljan/intro-etapp-1.mp3");
+  assertEnglishAudioOnDisk(audioSampleSrc(sample, "en"), "how-it-works siljan sample");
+});
+
+test("All 13 English Siljan MP3s exist on disk (> 5 KB)", () => {
+  const files = [
+    "testimony-astrid", "testimony-klas", "testimony-malin", "testimony-torsten", "testimony-signe",
+    "report-brottsplats", "report-rattslakare",
+    "intro-etapp-1", "intro-etapp-2", "intro-etapp-3", "intro-etapp-4", "intro-etapp-5",
+    "siljan-upplosning",
+  ];
+  assert.equal(files.length, 13);
+  for (const f of files) assertEnglishAudioOnDisk(`/audio/en/siljan/${f}.mp3`, `siljan ${f}`);
+  const onDisk = fs.readdirSync(path.join(PUBLIC_DIR_EN, "audio/en/siljan")).filter((f) => f.endsWith(".mp3"));
+  assert.equal(onDisk.length, 13, `unexpected files in /audio/en/siljan: ${onDisk.join(", ")}`);
 });
