@@ -749,9 +749,9 @@ export const grisslehamnEn: CaseTranslation = {
     "etapp-2": {
       title: "Stage 2 · Alibis & the Quay",
       prompt:
-        "Which spot in the harbor has someone tried to make look untouched? Enter its designation or describe the location.",
+        "Which spot in the harbor did someone try to hide in the harbor records?",
       placeholder: "Your conclusion",
-      answers: ["B-14", "B14", "b 14", "berth b-14", "berth b14", "slip b-14"],
+      answers: ["B-14", "B14", "b 14", "berth b-14", "berth b14", "slip b-14", "slip b14", "dock b-14", "dock b14", "marina b-14", "marina b14", "grisslehamn marina b-14", "grisslehamn marina b14", "grisslehamn marina · b-14"],
       hints: [
         "Mats lied about the sailing, but he's not the only one scrubbing the paperwork.",
         "Compare the clean copy of the berth register with what shows beneath the crossing-out.",

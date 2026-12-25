@@ -1004,9 +1004,9 @@ export const grisslehamn: MysteryCase = {
       kind: "deduction",
       title: "Etapp 2 · Alibin och kajen",
       prompt:
-        "Vilken plats i hamnen har någon försökt få att se orörd ut? Skriv beteckningen eller beskriv platsen.",
+        "Vilken plats i hamnen har någon försökt dölja i hamnens papper?",
       placeholder: "Er slutsats",
-      answers: ["B-14", "B14", "b 14", "kajplats b-14"],
+      answers: ["B-14", "B14", "b 14", "kajplats b-14", "kajplats b14", "plats b-14", "plats b14", "gästplats b-14", "gästplats b14", "marinan b-14", "marinan b14", "grisslehamns marina b-14", "grisslehamns marina b14", "grisslehamns marina · b-14"],
       requiresTestimonyIds: [],
       requiresEvidenceIds: [],
       paths: [
