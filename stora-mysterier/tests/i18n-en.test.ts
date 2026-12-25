@@ -233,6 +233,12 @@ test("POST /api/checkout supports locale='en' with EUR 1200 cents and defaults t
   assert.equal(svParams.get("locale"), "sv");
   assert.equal(svParams.get("line_items[0][price_data][currency]"), "sek");
   assert.equal(svParams.get("line_items[0][price_data][unit_amount]"), "12900");
+
+  // Stripe API 2026-09-30 (endive) rejects payment_method_types on Checkout Sessions;
+  // omit it so the account's Dashboard default payment methods are used.
+  for (const params of [enParams, svParams]) {
+    assert.equal([...params.keys()].some((k) => k.startsWith("payment_method_types")), false);
+  }
 });
 
 // --- English neural audio (en-US) for the Vaxholm taster, Grisslehamn and Siljan ---

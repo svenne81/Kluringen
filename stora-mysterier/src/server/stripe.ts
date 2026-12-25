@@ -125,7 +125,6 @@ export async function createStripeCheckoutSession(
   const fetchFn = input.fetchImpl ?? fetch;
   const params = new URLSearchParams();
   params.set("mode", "payment");
-  params.set("payment_method_types[0]", "card");
   params.set("customer_email", input.email);
   params.set("client_reference_id", input.orderId);
   params.set("success_url", `${input.origin}/tack?session_id={CHECKOUT_SESSION_ID}`);
