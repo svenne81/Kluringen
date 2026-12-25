@@ -189,7 +189,7 @@ export function TvApp() {
       if (!testimonyId || !resolved.transcript || !window.speechSynthesis) return;
       window.speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(speechText(resolved.transcript));
-      utterance.lang = locale === "en" ? "en-GB" : "sv-SE";
+      utterance.lang = locale === "en" ? "en-US" : "sv-SE";
       window.speechSynthesis.speak(utterance);
     });
   }, [view, audioReady]);

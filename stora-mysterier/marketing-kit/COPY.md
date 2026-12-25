@@ -66,7 +66,7 @@ Färdiga texter på **svenska** och **engelska** för **Aktmapp 01 (Grisslehamn)
 
 ---
 
-## 🇬🇧 English Copy Templates (Ready for International Launch #2)
+## 🇺🇸 English Copy Templates (American English, Ready for International Launch #2)
 
 ### 1. Instagram Feed — Case File 01 (Grisslehamn)
 *Asset:* `aktmapp-01-grisslehamn/square-1080x1080.png`
@@ -78,7 +78,7 @@ Färdiga texter på **svenska** och **engelska** för **Aktmapp 01 (Grisslehamn)
 >
 > 📱 1–4 phones receive unique exhibits & voiced interrogations
 > 📺 Pair your living-room TV as a shared corkboard & area map
-> ⏱️ 90–150 min · 129 SEK one-time purchase, no subscription
+> ⏱️ 90–150 min · $13 / €12 one-time purchase, no subscription
 >
 > Try our **free 10-minute demo** with no code required at **spela.veckansfall.se** (preview audio & TV mode at `spela.veckansfall.se/how-it-works`).
 >
@@ -87,13 +87,13 @@ Färdiga texter på **svenska** och **engelska** för **Aktmapp 01 (Grisslehamn)
 ### 2. Instagram Feed — Case File 02 (Rättvik / Lake Siljan)
 *Asset:* `aktmapp-02-rattvik-siljan/square-1080x1080.png`
 
-> 628 metres out into the autumn fog over Lake Siljan, art appraiser Birger Nyström is found dead at the end of Rättvik's famous wooden pier. Police call it a slip — you get the sealed case file. 🌫️🕵️
+> 628 meters out into the autumn fog over Lake Siljan, art appraiser Birger Nyström is found dead at the end of Rättvik's famous wooden pier. Police call it a slip — you get the sealed case file. 🌫️🕵️
 >
 > **Case File 02: The Mystery at Långbryggan in Rättvik**
 > Cross-check photos, archive traces, travel times, and voiced testimonies around Lake Siljan in Dalarna.
 >
 > 📱 1–4 phones (larger groups share a phone) + optional TV
-> ⏱️ 90–150 min · 129 SEK one-time purchase, no subscription
+> ⏱️ 90–150 min · $13 / €12 one-time purchase, no subscription
 > 🎁 Start with a free 10-min demo at **spela.veckansfall.se**
 
 ### 3. Instagram Story / TikTok / Reels
@@ -101,7 +101,7 @@ Färdiga texter på **svenska** och **engelska** för **Aktmapp 01 (Grisslehamn)
 
 > **Hook (0–3s):** Tired of scrolling 40 minutes for a movie on game night?
 > **On-screen text:** Turn your living-room TV into a Nordic Noir detective board 🕵️📺
-> **Caption:** Each phone gets its own clues, photos, and voiced witness testimonies. Scan the QR code on your TV to unlock a shared red-string corkboard & timeline map. One-time purchase (129 SEK) — or try the free 10-min demo right now 👉 **spela.veckansfall.se**
+> **Caption:** Each phone gets its own clues, photos, and voiced witness testimonies. Scan the QR code on your TV to unlock a shared red-string corkboard & timeline map. One-time purchase ($13 / €12) — or try the free 10-min demo right now 👉 **spela.veckansfall.se**
 
 ### 4. Facebook Post (Link Share)
 *Asset:* `og-1200x630.png`
@@ -110,7 +110,7 @@ Färdiga texter på **svenska** och **engelska** för **Aktmapp 01 (Grisslehamn)
 >
 > **Stora Mysterier** (`spela.veckansfall.se`) turns 1–4 phones and your living-room TV into a full Nordic Noir detective evening (90–150 min). Investigate real Swedish coastal and lakeside settings — **Grisslehamn** and **Lake Siljan** — with voiced testimonies, red-string corkboards, and a dramatic 8-step TV reveal.
 >
-> 129 SEK one-time purchase, no subscription. Preview how it works at **spela.veckansfall.se/how-it-works** or jump straight into the free 10-minute taster!
+> $13 / €12 one-time purchase, no subscription. Preview how it works at **spela.veckansfall.se/how-it-works** or jump straight into the free 10-minute taster!
 
 ### 5. Short Friend-Group Invite (SMS / WhatsApp)
-> Up for a Nordic Noir mystery night this weekend? 🕵️‍♂️ It's called Stora Mysterier — we pair the TV as an evidence board and everyone gets clues & voiced testimonies on their phones (~2 hrs). 129 SEK total for the whole group (one-time), and there's a free 10-min demo we can try first: https://spela.veckansfall.se/how-it-works
+> Up for a Nordic Noir mystery night this weekend? 🕵️‍♂️ It's called Stora Mysterier — we pair the TV as an evidence board and everyone gets clues & voiced testimonies on their phones (~2 hrs). $13 / €12 total for the whole group (one-time), and there's a free 10-min demo we can try first: https://spela.veckansfall.se/how-it-works

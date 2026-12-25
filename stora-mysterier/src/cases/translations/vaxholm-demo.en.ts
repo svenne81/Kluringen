@@ -22,11 +22,11 @@ export const vaxholmDemoEn: CaseTranslation = {
     durationLabel: "10–15 min",
     playersLabel: "1–4 phones",
     teaser:
-      "A free 10-minute taster case with no game code needed — test mobile + TV sync, the corkboard, voiced interrogations, and the dramatic resolution right away.",
+      "A free 10-minute taster case with no game code needed — test phone + TV sync, the corkboard, voiced interrogations, and the dramatic resolution right away.",
     highlights: [
       "Completely free — no game code and no payment",
       "3 suspects, 10 exhibits & 2 stages with voiced interviews",
-      "Full mobile + TV sync with corkboard and finale",
+      "Full phone + TV sync with corkboard and finale",
     ],
     badge: "Free taster",
   },
@@ -36,7 +36,7 @@ export const vaxholmDemoEn: CaseTranslation = {
       profile:
         "Runs the fictional firm Skärgårdsantikvariatet Nord AB. Appraised Kastellatlasen for Folke two weeks earlier and was the only visitor who handled Folke's catalog binders and key receipts that afternoon.",
       claimedAlibi:
-        "Left Kajmagasin 4 at 18:30, picked up his grey station wagon, and drove onto the 18:40 ferry across Vaxholmsleden to Rindö (a 6-minute crossing) without returning to Vaxholm.",
+        "Left Kajmagasin 4 at 18:30, picked up his gray station wagon, and drove onto the 18:40 ferry across Vaxholmsleden to Rindö (a 6-minute crossing) without returning to Vaxholm.",
       claims: {
         "henrik-farja":
           "Left Vaxholm on the 18:40 ferry across Vaxholmsleden to Rindö and was never in town after 18:40",
@@ -120,7 +120,7 @@ export const vaxholmDemoEn: CaseTranslation = {
       summary:
         "6-minute crossing (970 m). Reveals which departure Henrik Solberg's car (KAX 418) actually boarded.",
       body:
-        "The Vaxholmsleden car ferry between Vaxholm and Rindö takes 6 minutes and uses automatic license plate recognition on the Vaxholm ramp. Check whether Henrik Solberg's grey station wagon (plate KAX 418) was truly aboard the 18:40 ferry.",
+        "The Vaxholmsleden car ferry between Vaxholm and Rindö takes 6 minutes and uses automatic license plate recognition on the Vaxholm ramp. Check whether Henrik Solberg's gray station wagon (plate KAX 418) was truly aboard the 18:40 ferry.",
       table: {
         headers: ["Departure Vaxholm", "Arrival Rindö", "Vaxholm Ramp Note"],
         rows: [
@@ -128,7 +128,7 @@ export const vaxholmDemoEn: CaseTranslation = {
           ["18:40", "18:46", "19 vehicles · KAX 418 not recorded"],
           ["19:00", "19:06", "11 vehicles · KAX 418 not recorded"],
           ["19:20", "19:26", "9 vehicles · KAX 418 not recorded"],
-          ["19:40", "19:46", "7 vehicles · Grey station wagon KAX 418 boards at high speed at 19:39"],
+          ["19:40", "19:46", "7 vehicles · Gray station wagon KAX 418 boards at high speed at 19:39"],
           ["20:00", "20:06", "6 vehicles · No anomalies"],
         ],
         meta: ["Route: Vaxholm–Rindö (970 m, 6 min)", "Henrik Solberg's vehicle: KAX 418"],
@@ -166,7 +166,7 @@ export const vaxholmDemoEn: CaseTranslation = {
     },
     "ev-06": {
       title: "SMS Thread between Jonas Ekdahl and Folke Bergman",
-      source: "Folke Bergman's Mobile Phone",
+      source: "Folke Bergman's Cell Phone",
       summary:
         "Confirms the invoice dispute at 17:40 — and also confirms Jonas was at Rådhustorget at 19:15.",
       body: "Review of text messages exchanged between photographer Jonas Ekdahl and Folke Bergman that evening.",
@@ -198,13 +198,13 @@ export const vaxholmDemoEn: CaseTranslation = {
       },
     },
     "ev-08": {
-      title: "Cancelled Brokerage Agreement & Tax Demand",
+      title: "Canceled Brokerage Agreement & Tax Demand",
       stamp: "MOTIVE EXHIBIT",
       source: "Folke Bergman's Desk Folder, Kajmagasin 4",
       summary:
         "Skärgårdsantikvariatet Nord AB owes 380,000 SEK in overdue taxes — and Henrik had already promised Kastellatlasen to a buyer.",
       body:
-        "Inside Folke's desk folder lay a draft brokerage contract signed by Henrik Solberg with a buyer in Copenhagen promising delivery of Kastellatlasen by tomorrow morning for a 420,000 SEK commission — alongside a fresh demand letter warning that Skärgårdsantikvariatet Nord AB faces bankruptcy over 380,000 SEK in unpaid taxes. Across the contract, Folke wrote in ink at 18:10 that afternoon: 'Cancelling the deal immediately. Falsified provenance stamp in Henrik's papers — calling my lawyer tomorrow.'",
+        "Inside Folke's desk folder lay a draft brokerage contract signed by Henrik Solberg with a buyer in Copenhagen promising delivery of Kastellatlasen by tomorrow morning for a 420,000 SEK commission — alongside a fresh demand letter warning that Skärgårdsantikvariatet Nord AB faces bankruptcy over 380,000 SEK in unpaid taxes. Across the contract, Folke wrote in ink at 18:10 that afternoon: 'Canceling the deal immediately. Falsified provenance stamp in Henrik's papers — calling my lawyer tomorrow.'",
     },
     "ev-09": {
       title: "Forensic Lab Report — Red Bookbinder's Wax",
@@ -216,13 +216,13 @@ export const vaxholmDemoEn: CaseTranslation = {
         "Spectroscopic analysis confirms that the red wax droplet on the Kajmagasin 4 strike plate, the residue on brass key #4, and the traces on the brass paperweight (the weapon) consist of the exact same rare shellac-and-vermilion blend used in Skärgårdsantikvariatet Nord AB's own bookbinding seal. No one else in the guild or project uses this wax.",
     },
     "ev-10": {
-      title: "Vehicle Search — Recovery in Grey Station Wagon KAX 418 on Rindö",
+      title: "Vehicle Search — Recovery in Gray Station Wagon KAX 418 on Rindö",
       stamp: "SEIZURE",
       source: "Police Intercept at Rindö Ferry Slip",
       summary:
-        "Kastellatlasen recovered inside a grey document tube beneath the trunk mat of Henrik Solberg's car.",
+        "Kastellatlasen recovered inside a gray document tube beneath the trunk mat of Henrik Solberg's car.",
       body:
-        "After Henrik Solberg was confronted with the 19:40 ferry log and the Rådhustorget receipt, his grey station wagon (KAX 418) was stopped on Rindö. Beneath the trunk mat lay a grey cylindrical document tube — matching the scrape mark in the gravel outside Kajmagasin 4 — containing the undamaged 18th-century volume Kastellatlasen.",
+        "After Henrik Solberg was confronted with the 19:40 ferry log and the Rådhustorget receipt, his gray station wagon (KAX 418) was stopped on Rindö. Beneath the trunk mat lay a gray cylindrical document tube — matching the scrape mark in the gravel outside Kajmagasin 4 — containing the undamaged 18th-century volume Kastellatlasen.",
     },
   },
   testimonies: {
@@ -234,7 +234,7 @@ export const vaxholmDemoEn: CaseTranslation = {
     "test-jonas": {
       title: "Jonas's alibi holds — he saw Henrik at Rådhustorget at 19:05",
       body:
-        "Jonas's SMS and café log confirm he sat at Rådhustorget from 18:50 to 19:45. Under questioning he sharpens his sighting: at 19:05 he saw Henrik Solberg walking briskly from Rådhustorget down Hamngatan toward Söderhamnen with a grey document tube under his arm — twenty-five minutes after Henrik claimed to have taken the 18:40 ferry!",
+        "Jonas's SMS and café log confirm he sat at Rådhustorget from 18:50 to 19:45. Under questioning he sharpens his sighting: at 19:05 he saw Henrik Solberg walking briskly from Rådhustorget down Hamngatan toward Söderhamnen with a gray document tube under his arm — twenty-five minutes after Henrik claimed to have taken the 18:40 ferry!",
     },
     "test-henrik": {
       title: "Henrik's ferry alibi collapses completely",
@@ -310,7 +310,7 @@ export const vaxholmDemoEn: CaseTranslation = {
         },
         {
           focusLabel: "KAX 418",
-          text: "Check which departure Henrik's grey station wagon (KAX 418) actually boarded in the ferry log.",
+          text: "Check which departure Henrik's gray station wagon (KAX 418) actually boarded in the ferry log.",
         },
         {
           focusLabel: "Exact answer",
@@ -328,9 +328,9 @@ export const vaxholmDemoEn: CaseTranslation = {
       prompt:
         "Connect motive, method, crime scene, time window, and at least two key exhibits — and file your prosecution against the culprit.",
       hints: [
-        "Request a lab analysis on brass key #4 (in the exhibits item) and read the cancelled brokerage agreement.",
+        "Request a lab analysis on brass key #4 (in the exhibits item) and read the canceled brokerage agreement.",
         "Keep track of every part: who, why (tax debt/contract), how (stolen key #4 + brass weight), where (Kajmagasin 4), and when (19:20–19:35).",
-        "Culprit: Henrik Solberg. Motive: tax debt and cancelled brokerage deal. Weapon/method: brass weight & stolen key #4. Scene: Kajmagasin 4. Window: 19:20–19:35.",
+        "Culprit: Henrik Solberg. Motive: tax debt and canceled brokerage deal. Weapon/method: brass weight & stolen key #4. Scene: Kajmagasin 4. Window: 19:20–19:35.",
       ],
       stageHints: [
         {
@@ -347,11 +347,11 @@ export const vaxholmDemoEn: CaseTranslation = {
         },
         {
           focusLabel: "Complete checklist",
-          text: "Prosecute Henrik Solberg for assaulting Folke with a brass weight (and stolen key #4) at Kajmagasin 4 between 19:20–19:35, motivated by tax debt/cancelled brokerage deal, selecting e.g. the ferry log, brokerage contract, lab report, or vehicle search as key evidence.",
+          text: "Prosecute Henrik Solberg for assaulting Folke with a brass weight (and stolen key #4) at Kajmagasin 4 between 19:20–19:35, motivated by tax debt/canceled brokerage deal, selecting e.g. the ferry log, brokerage contract, lab report, or vehicle search as key evidence.",
         },
       ],
       introAudioTranscript:
-        "Great work — the ferry alibi has shattered and the motive is coming into focus. Examine the cancelled brokerage agreement, make sure the wax lab report is complete, and piece together the timeline. When you're confident, file your prosecution and watch the dramatic resolution unfold on screen.",
+        "Great work — the ferry alibi has shattered and the motive is coming into focus. Examine the canceled brokerage agreement, make sure the wax lab report is complete, and piece together the timeline. When you're confident, file your prosecution and watch the dramatic resolution unfold on screen.",
       englishIntroAudioUrl: "/audio/en/vaxholm/intro-etapp-2.mp3",
       success: "Your prosecution is airtight and holds up in court — watch the resolution step by step!",
     },
@@ -360,11 +360,11 @@ export const vaxholmDemoEn: CaseTranslation = {
     brokenAlibi:
       "Claimed to have taken the 18:40 ferry to Rindö, but was logged boarding the 19:40 ferry and spotted at Rådhustorget at 19:02–19:05.",
     motive:
-      "Skärgårdsantikvariatet Nord AB faced bankruptcy (380,000 SEK tax debt) and Folke cancelled the sale of Kastellatlasen that very afternoon.",
+      "Skärgårdsantikvariatet Nord AB faced bankruptcy (380,000 SEK tax debt) and Folke canceled the sale of Kastellatlasen that very afternoon.",
     decisive:
       "The Vaxholmsleden ferry log (19:40), the corporate-card receipt (19:02), matching red bookbinder's wax, and Kastellatlasen recovered in his car on Rindö.",
     summary:
-      "Henrik Solberg stole spare key #4 from the hallway cabinet at 18:45, waited out dusk at Rådhustorget, slipped back into Kajmagasin 4 at 19:20, struck Folke with a brass paperweight when surprised, and fled with Kastellatlasen in a grey document tube on the 19:40 ferry across Vaxholmsleden to Rindö.",
+      "Henrik Solberg stole spare key #4 from the hallway cabinet at 18:45, waited out dusk at Rådhustorget, slipped back into Kajmagasin 4 at 19:20, struck Folke with a brass paperweight when surprised, and fled with Kastellatlasen in a gray document tube on the 19:40 ferry across Vaxholmsleden to Rindö.",
     reveal: [
       "18:10: Folke cancels Henrik's secret brokerage deal for Kastellatlasen after spotting a falsified provenance stamp.",
       "18:45: Henrik slips brass key #4 out of the hallway key cabinet — instead of catching the 18:40 ferry as he claimed.",
@@ -373,7 +373,7 @@ export const vaxholmDemoEn: CaseTranslation = {
       "19:39–19:40: Henrik drops key #4 and the bakery receipt by the bollard and speeds onto the 19:40 ferry to Rindö, where the atlas is later recovered.",
     ],
     motives: {
-      "motive-debt": "Imminent tax debt & cancelled brokerage deal for Kastellatlasen",
+      "motive-debt": "Imminent tax debt & canceled brokerage deal for Kastellatlasen",
       "motive-rent": "Dispute over the quay rent for Kajmagasin 4",
       "motive-invoice": "Unpaid photography invoice for scanning the atlas",
     },
@@ -421,9 +421,9 @@ export const vaxholmDemoEn: CaseTranslation = {
           "Henrik abused his trusted role as appraiser to steal spare key #4 from the hallway cabinet and slip back at dusk.",
       },
       motive: {
-        correctLabel: "380,000 SEK in overdue taxes & a cancelled deal",
+        correctLabel: "380,000 SEK in overdue taxes & a canceled deal",
         explanation:
-          "When Folke cancelled the sale of Kastellatlasen at 18:10, Henrik's last lifeline against bankruptcy collapsed — so he decided to take the atlas himself ahead of the morning delivery.",
+          "When Folke canceled the sale of Kastellatlasen at 18:10, Henrik's last lifeline against bankruptcy collapsed — so he decided to take the atlas himself ahead of the morning delivery.",
       },
       weapon: {
         correctLabel: "Stolen brass key #4 & heavy brass paperweight from the desk",
@@ -433,7 +433,7 @@ export const vaxholmDemoEn: CaseTranslation = {
       scene: {
         correctLabel: "Kajmagasin 4, Söderhamnen in Vaxholm",
         explanation:
-          "The assault happened just inside the door of Kajmagasin 4 — with the curved scrape mark from the grey document tube left behind in the gravel outside.",
+          "The assault happened just inside the door of Kajmagasin 4 — with the curved scrape mark from the gray document tube left behind in the gravel outside.",
       },
       window: {
         correctLabel: "19:20–19:35 (just before the 19:40 ferry to Rindö)",
@@ -448,7 +448,7 @@ export const vaxholmDemoEn: CaseTranslation = {
       epilogue:
         "Folke Bergman is already recovering at the hospital and Kastellatlasen is safely back at Söderhamnen. And this was only a ten-minute taster — Dossier 01 awaits with a full 2-hour Nordic Noir mystery night at Grisslehamn Ferry Terminal!",
       audioTranscript:
-        "Brilliantly solved — the case at Vaxholm Quay is closed! Henrik Solberg claimed he took the 18:40 ferry across Vaxholmsleden to Rindö, but in reality he stayed behind in Vaxholm after Folke cancelled the sale of Kastellatlasen. Facing 380,000 SEK in tax debt, Henrik stole spare key #4 from the key cabinet, bought coffee at Rådhustorget at 19:02, and returned to Kajmagasin 4 at dusk. Surprised by Folke, Henrik struck him with a brass paperweight, hid the sea chart in a grey document tube, and fled aboard the 19:40 ferry — only to be exposed by red bookbinder's wax and the dropped key by the bollard. Folke is safe and Kastellatlasen has been recovered. Enjoyed the taster? A full mystery night awaits in Dossier 01: The Mystery at Grisslehamn Ferry Terminal!",
+        "Brilliantly solved — the case at Vaxholm Quay is closed! Henrik Solberg claimed he took the 18:40 ferry across Vaxholmsleden to Rindö, but in reality he stayed behind in Vaxholm after Folke canceled the sale of Kastellatlasen. Facing 380,000 SEK in tax debt, Henrik stole spare key #4 from the key cabinet, bought coffee at Rådhustorget at 19:02, and returned to Kajmagasin 4 at dusk. Surprised by Folke, Henrik struck him with a brass paperweight, hid the sea chart in a gray document tube, and fled aboard the 19:40 ferry — only to be exposed by red bookbinder's wax and the dropped key by the bollard. Folke is safe and Kastellatlasen has been recovered. Enjoyed the taster? A full mystery night awaits in Dossier 01: The Mystery at Grisslehamn Ferry Terminal!",
       englishAudioUrl: "/audio/en/vaxholm/resolution.mp3",
     },
   },

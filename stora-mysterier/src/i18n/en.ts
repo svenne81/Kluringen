@@ -5,7 +5,7 @@ export const en: Record<TranslationKey, string> = {
   "demo.kicker": "Free taster · 10–15 min",
   "demo.title": "The Key at Vaxholm Quay",
   "demo.subtitle":
-    "Try the full experience for free — no game code and no payment required. Mobile + TV sync, corkboard with red strings, voiced testimonies, and dramatic resolution.",
+    "Try the full experience for free — no game code and no payment required. Phone + TV sync, corkboard with red strings, voiced testimonies, and dramatic resolution.",
   "demo.meta": "1–4 phones · 2 stages · 3 suspects · Free",
   "demo.nameLabel": "Your name (optional)",
   "demo.namePlaceholder": "Detective",
@@ -18,19 +18,19 @@ export const en: Record<TranslationKey, string> = {
   "demo.bannerBadge": "Free demo",
   "demo.bannerText":
     "You are playing the free 10-minute demo (room code {code}). More players can join with this code and you can pair /tv just like a full case.",
-  "demo.bannerCta": "See full Case File 01 (129 SEK)",
+  "demo.bannerCta": "See full Case File 01 ($13 / €12)",
   "demo.tvBadge": "FREE DEMO · {code}",
 
   // Post-demo conversion card (mobile & TV)
   "demo.ctaKicker": "Enjoyed the taster?",
   "demo.ctaTitle": "Continue the evening with full Case File 01",
   "demo.ctaBody":
-    "The Grisslehamn Ferry Terminal Mystery delivers a full mystery night (90–150 min) with 5 suspects, 30+ exhibits, 5 stages, voiced interrogations, and full TV resolution — 129 SEK one-time purchase, no subscription.",
-  "demo.ctaButton": "Buy Case File 01 — 129 SEK",
+    "The Grisslehamn Ferry Terminal Mystery delivers a full mystery night (90–150 min) with 5 suspects, 30+ exhibits, 5 stages, voiced interrogations, and full TV resolution — $13 / €12 one-time purchase, no subscription.",
+  "demo.ctaButton": "Buy Case File 01 — $13 / €12",
   "demo.ctaSecondary": "Back to catalog",
   "demo.tvCtaKicker": "Ready for a full mystery night?",
   "demo.tvCtaTitle": "Continue with Case File 01 — The Grisslehamn Ferry Terminal Mystery",
-  "demo.tvCtaBody": "90–150 min · 5 suspects · 5 stages · 129 SEK one-time purchase at spela.veckansfall.se",
+  "demo.tvCtaBody": "90–150 min · 5 suspects · 5 stages · $13 / €12 one-time purchase at spela.veckansfall.se",
   "demo.tvCtaHint": "Tap the purchase button on your phone or visit spela.veckansfall.se",
 
   // Shared UI keys ready for upcoming milestones (#4 map/timeline, #6 showcase, #2 full EN)
@@ -88,7 +88,7 @@ export const en: Record<TranslationKey, string> = {
     "Swedish detective mysteries for 1–4 phones and an optional living-room TV. No subscription, no app to install — just a link and an evening to crack the case.",
   "how.factPlayers": "1–4 phones (larger groups share a phone)",
   "how.factDuration": "90–150 min game night",
-  "how.factPrice": "129 SEK · one-time purchase, no subscription",
+  "how.factPrice": "$13 / €12 · one-time purchase, no subscription",
   "how.stepsKicker": "Three simple steps",
   "how.stepsTitle": "From the sofa to the grand reveal",
   "how.step1Num": "01",
@@ -114,10 +114,10 @@ export const en: Record<TranslationKey, string> = {
   "how.audioSeek": "Seek audio sample",
   "how.sample1Badge": "Case File 01 · Roslagen",
   "how.sample1Title": "The Grisslehamn Ferry Terminal Mystery",
-  "how.sample1Caption": "Friday evening by the south pier — an investigative journalist is found in the water and the harbour ledger doesn't add up.",
+  "how.sample1Caption": "Friday evening by the south pier — an investigative journalist is found in the water and the harbor ledger doesn't add up.",
   "how.sample2Badge": "Case File 02 · Dalarna",
   "how.sample2Title": "The Mystery at Långbryggan in Rättvik",
-  "how.sample2Caption": "Autumn fog over Lake Siljan — art appraiser Birger Nyström is found at the far end of the 628-metre pier.",
+  "how.sample2Caption": "Autumn fog over Lake Siljan — art appraiser Birger Nyström is found at the far end of the 628-meter pier.",
 
   "how.tvKicker": "Live on the living-room TV",
   "how.tvTitle": "What the TV screen looks like during the evening",
@@ -131,7 +131,7 @@ export const en: Record<TranslationKey, string> = {
   "how.tvCard1Title": "South pier 21:42",
   "how.tvCard1Note": "Wet mooring rope — boat left moments ago?",
   "how.tvCard2Kind": "Archive & ledger",
-  "how.tvCard2Title": "Harbour office log",
+  "how.tvCard2Title": "Harbor office log",
   "how.tvCard2Note": "Locked 21:24 per alibi — but receipt missing!",
   "how.tvCard3Kind": "Notebook",
   "how.tvCard3Title": "Journalist's last page",
@@ -146,7 +146,7 @@ export const en: Record<TranslationKey, string> = {
   "how.tvMapRoute1": "Walk 6 min",
   "how.tvMapRoute2": "Drive 14 min",
   "how.tvMapRoute3": "Ferry 21:45",
-  "how.tvTime1": "21:24 — Harbour office alarm armed (claimed alibi)",
+  "how.tvTime1": "21:24 — Harbor office alarm armed (claimed alibi)",
   "how.tvTime2": "21:38 — Silhouette caught on kiosk CCTV camera",
   "how.tvTime3": "21:41 — Phone pings waterside cell tower",
   "how.tvTime4": "21:45 — Evening ferry departs toward Eckerö",
@@ -155,9 +155,9 @@ export const en: Record<TranslationKey, string> = {
   "how.ctaKicker": "Ready to try?",
   "how.ctaTitle": "Start with 10 minutes free — or pick a full case file",
   "how.ctaBody":
-    "Try our free 10-minute demo right in your browser with no game code, or buy a complete mystery night case file for 129 SEK (one-time purchase, no subscription).",
+    "Try our free 10-minute demo right in your browser with no game code, or buy a complete mystery night case file for $13 / €12 (one-time purchase, no subscription).",
   "how.ctaDemo": "Try free (10 min taster)",
-  "how.ctaCases": "Choose case file (129 SEK)",
+  "how.ctaCases": "Choose case file ($13 / €12)",
   // PurchasePanel
   "purchase.selectCase": "Choose dossier",
   "purchase.oneTime": "One-time purchase",

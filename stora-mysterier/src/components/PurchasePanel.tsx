@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { getPublishedCatalog, type CaseCatalogItem } from "@/cases/catalog";
 import { getLocalizedCatalog } from "@/cases/localize";
-import { formatCasePrice, t, useLocale } from "@/i18n";
+import { formatCasePrice, t, useEnglishCurrency, useLocale, type EnglishCurrency } from "@/i18n";
 import { api } from "@/lib/client";
 import { buildGiftCardPath } from "@/lib/qr";
 
@@ -13,6 +13,7 @@ interface CatalogResponse {
 
 export function PurchasePanel() {
   const [locale] = useLocale();
+  const [englishCurrency, setEnglishCurrency] = useEnglishCurrency();
   const initialCases = getPublishedCatalog();
   const [catalog, setCatalog] = useState<CatalogResponse>({
     cases: initialCases,
@@ -59,7 +60,7 @@ export function PurchasePanel() {
   const canPay = catalog.checkoutEnabled || catalog.demoCheckoutEnabled;
   if (!item) return null;
 
-  const priceLabel = formatCasePrice(item.priceOre, locale);
+  const priceLabel = formatCasePrice(item.priceOre, locale, englishCurrency);
   const giftPlaceholder =
     item.giftPlaceholder ?? t("purchase.giftPlaceholderFallback", { title: item.title }, locale);
 
@@ -79,6 +80,7 @@ export function PurchasePanel() {
           recipientEmail: isGift ? recipientEmail : undefined,
           giftMessage: isGift ? giftMessage : undefined,
           locale,
+          currency: locale === "en" ? englishCurrency : "sek",
         }),
       });
       window.location.href = res.url;
@@ -105,7 +107,7 @@ export function PurchasePanel() {
               >
                 <span className="case-picker-sub">{c.badge ?? c.subtitle}</span>
                 <strong className="case-picker-title">{c.title}</strong>
-                <span className="case-picker-price">{formatCasePrice(c.priceOre, locale)}</span>
+                <span className="case-picker-price">{formatCasePrice(c.priceOre, locale, englishCurrency)}</span>
               </button>
             );
           })}
@@ -120,15 +122,34 @@ export function PurchasePanel() {
         <span className="price-stamp">{priceLabel}</span>
       </div>
 
+      {locale === "en" ? (
+        <div className="currency-toggle" role="group" aria-label="Payment currency">
+          <span className="currency-toggle-label">Currency</span>
+          {(["usd", "eur"] as EnglishCurrency[]).map((cur) => (
+            <button
+              key={cur}
+              type="button"
+              aria-pressed={englishCurrency === cur}
+              className={englishCurrency === cur ? "currency-toggle-btn active" : "currency-toggle-btn"}
+              onClick={() => setEnglishCurrency(cur)}
+            >
+              {cur === "usd" ? "USD ($13)" : "EUR (€12)"}
+            </button>
+          ))}
+        </div>
+      ) : null}
+
       <p className="purchase-meta">
         {item.playersLabel} · {item.durationLabel} · {t("purchase.oneTime", undefined, locale)}
       </p>
       <p className="purchase-teaser">{item.teaser}</p>
 
       <ul className="purchase-highlights">
-        {item.highlights.map((line) => (
-          <li key={line}>{line}</li>
-        ))}
+        {item.highlights.map((line) => {
+          const text =
+            locale === "en" ? line.replace(/€12|\$13/g, priceLabel) : line;
+          return <li key={line}>{text}</li>;
+        })}
       </ul>
 
       {!loaded ? (

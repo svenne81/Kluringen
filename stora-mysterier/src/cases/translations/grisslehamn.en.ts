@@ -164,7 +164,7 @@ export const grisslehamnEn: CaseTranslation = {
     sms: {
       title: "SMS Thread between Erik and Ingrid",
       stamp: "PHONE · SEIZED",
-      source: "Extract from Erik Sandell's Mobile",
+      source: "Extract from Erik Sandell's Cell Phone",
       summary: "A short exchange from that evening, reproduced exactly as found on the phone.",
       body:
         "21:08 Erik: I'm at the ferry terminal. Bring the ledger.\n21:11 Ingrid: I'll come down once I've locked up.\n21:19 Erik: The ferry hasn't left. Mats is still on the quay.\n21:24 Ingrid: Heading home now. Talk to him yourself.",

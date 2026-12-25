@@ -1,6 +1,15 @@
 import { useSyncExternalStore } from "react";
 import { en } from "./en";
 import { sv, type TranslationKey } from "./sv";
+import {
+  CURRENCY_STORAGE_KEY,
+  DEFAULT_ENGLISH_CURRENCY,
+  formatCurrencyAmount,
+  normalizeEnglishCurrency,
+  type EnglishCurrency,
+} from "../lib/currency";
+
+export { CURRENCY_STORAGE_KEY, DEFAULT_ENGLISH_CURRENCY, type EnglishCurrency };
 
 export type Locale = "sv" | "en";
 export type LocalizedString = string | { sv: string; en: string };
@@ -150,9 +159,55 @@ export function pickLocalized(value: LocalizedString, locale?: Locale): string {
   return value[active] ?? value.sv;
 }
 
-export function formatCasePrice(priceOre: number, locale?: Locale): string {
+// --- English-mode checkout currency (EUR €12 | USD $13), persisted in localStorage ---
+let memoryCurrency: EnglishCurrency = DEFAULT_ENGLISH_CURRENCY;
+const currencyListeners = new Set<() => void>();
+
+export function getEnglishCurrency(): EnglishCurrency {
+  try {
+    const stored = env.localStorage?.getItem(CURRENCY_STORAGE_KEY);
+    if (stored === "eur" || stored === "usd") {
+      memoryCurrency = stored;
+    }
+  } catch {
+    // Ignore storage access errors in private browsing or SSR contexts.
+  }
+  return memoryCurrency;
+}
+
+export function setEnglishCurrency(next: EnglishCurrency): void {
+  const normalized = normalizeEnglishCurrency(next);
+  memoryCurrency = normalized;
+  try {
+    env.localStorage?.setItem(CURRENCY_STORAGE_KEY, normalized);
+  } catch {
+    // Ignore storage access errors.
+  }
+  for (const listener of currencyListeners) {
+    listener();
+  }
+}
+
+function subscribeCurrency(listener: () => void): () => void {
+  currencyListeners.add(listener);
+  return () => {
+    currencyListeners.delete(listener);
+  };
+}
+
+export function useEnglishCurrency(): [EnglishCurrency, (next: EnglishCurrency) => void] {
+  const currency = useSyncExternalStore(
+    subscribeCurrency,
+    getEnglishCurrency,
+    () => DEFAULT_ENGLISH_CURRENCY,
+  );
+  return [currency, setEnglishCurrency];
+}
+
+/** SV is always 129 kr. EN shows the selected currency ($13 by default, or €12). */
+export function formatCasePrice(priceOre: number, locale?: Locale, currency?: EnglishCurrency): string {
   const active = locale ?? getLocale();
   if (priceOre <= 0) return active === "en" ? "Free" : "Gratis";
-  if (active === "en") return "€12";
+  if (active === "en") return formatCurrencyAmount(currency ?? getEnglishCurrency());
   return `${Math.round(priceOre / 100)} kr`;
 }

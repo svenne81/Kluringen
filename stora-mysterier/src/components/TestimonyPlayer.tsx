@@ -67,7 +67,7 @@ export function TestimonyPlayer({
       return;
     }
     const utterance = new SpeechSynthesisUtterance(speechText(audio.transcript));
-    utterance.lang = locale === "en" ? "en-GB" : "sv-SE";
+    utterance.lang = locale === "en" ? "en-US" : "sv-SE";
     utterance.rate = 0.96;
     utterance.onend = () => {
       setPlaying(false);

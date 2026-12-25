@@ -62,6 +62,7 @@ test("100% key parity between sv.ts and en.ts", () => {
 
 test("URL param ?lang=en|sv and formatCasePrice work cleanly", () => {
   assert.equal(initLocaleFromUrl("?lang=en"), "en");
+  setEnglishCurrency("eur");
   assert.equal(formatCasePrice(12900, "en"), "€12");
   assert.equal(formatCasePrice(0, "en"), "Free");
   assert.equal(initLocaleFromUrl("?lang=sv"), "sv");
@@ -221,7 +222,7 @@ test("POST /api/checkout supports locale='en' with EUR 1200 cents and defaults t
   assert.equal(svParams.get("line_items[0][price_data][unit_amount]"), "12900");
 });
 
-// --- English neural audio (en-GB) for the Vaxholm taster, Grisslehamn and Siljan ---
+// --- English neural audio (en-US) for the Vaxholm taster, Grisslehamn and Siljan ---
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -345,4 +346,161 @@ test("All 13 English Siljan MP3s exist on disk (> 5 KB)", () => {
   for (const f of files) assertEnglishAudioOnDisk(`/audio/en/siljan/${f}.mp3`, `siljan ${f}`);
   const onDisk = fs.readdirSync(path.join(PUBLIC_DIR_EN, "audio/en/siljan")).filter((f) => f.endsWith(".mp3"));
   assert.equal(onDisk.length, 13, `unexpected files in /audio/en/siljan: ${onDisk.join(", ")}`);
+});
+
+// --- American English (en-US) + USD ($13) alongside EUR (€12) ---
+import { execFileSync } from "node:child_process";
+import {
+  getEnglishCurrency,
+  setEnglishCurrency,
+  CURRENCY_STORAGE_KEY,
+} from "../src/i18n/index";
+import { CHECKOUT_AMOUNTS } from "../src/lib/currency";
+
+test("Speech synthesis fallback uses American English (en-US), never en-GB", () => {
+  const root = path.join(PUBLIC_DIR_EN, "..");
+  for (const file of ["src/components/TvApp.tsx", "src/components/TestimonyPlayer.tsx"]) {
+    const src = fs.readFileSync(path.join(root, file), "utf8");
+    assert.ok(src.includes('locale === "en" ? "en-US" : "sv-SE"'), file + ": expected en-US fallback");
+    assert.ok(!src.includes("en-GB"), file + ": still references en-GB");
+  }
+  const offenders: string[] = [];
+  const walk = (dir: string) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const abs = path.join(dir, entry.name);
+      if (entry.isDirectory()) walk(abs);
+      else if (/\.(ts|tsx)$/.test(entry.name) && fs.readFileSync(abs, "utf8").includes("en-GB")) offenders.push(abs);
+    }
+  };
+  walk(path.join(root, "src"));
+  assert.deepEqual(offenders, [], "en-GB still referenced in src");
+});
+
+test("English UI and case translations use American spellings", () => {
+  const root = path.join(PUBLIC_DIR_EN, "..");
+  const british =
+    /\b\w*(harbour|colour|favour(?!ite\b)|neighbour|centre|metre|kilometre|licence|defence|jewell|grey|cancell|travell|catalogue|programme|storey|torch)\w*\b|\bmobiles?\b(?!Toggle)/i;
+  for (const file of [
+    "src/i18n/en.ts",
+    "src/cases/translations/vaxholm-demo.en.ts",
+    "src/cases/translations/grisslehamn.en.ts",
+    "src/cases/translations/siljan.en.ts",
+    "marketing-kit/COPY.md",
+  ]) {
+    const lines = fs.readFileSync(path.join(root, file), "utf8").split("\n");
+    lines.forEach((line, i) => {
+      if (file.endsWith("en.ts") && line.trim().startsWith("//")) return; // code comments
+      if (file.endsWith("COPY.md") && i < 68) return; // Swedish section
+      const m = line.match(british);
+      assert.equal(m, null, file + ":" + (i + 1) + " British spelling: " + (m?.[0] ?? ""));
+    });
+  }
+});
+
+test("British and American spellings are both accepted as answers", () => {
+  assert.ok(answersMatch("grey station wagon", ["gray station wagon"]));
+  assert.ok(answersMatch("gray station wagon", ["grey station wagon"]));
+  assert.ok(answersMatch("the harbour office", ["harbor office"]));
+  assert.ok(answersMatch("cancelled deal", ["canceled deal"]));
+});
+
+test("English currency defaults to USD and persists under vf-stora-currency", () => {
+  assert.equal(CURRENCY_STORAGE_KEY, "vf-stora-currency");
+  setEnglishCurrency("usd"); // reset state left by earlier tests
+  assert.equal(getEnglishCurrency(), "usd");
+  assert.equal(formatCasePrice(12900, "en"), "$13");
+  assert.equal(formatCasePrice(12900, "en", "usd"), "$13");
+  assert.equal(formatCasePrice(12900, "en", "eur"), "€12");
+  setEnglishCurrency("eur");
+  assert.equal(formatCasePrice(12900, "en"), "€12");
+  assert.equal(formatCasePrice(12900, "sv"), "129 kr", "SV stays 129 kr regardless of EN currency");
+  setEnglishCurrency("usd");
+  assert.equal(formatCasePrice(12900, "en"), "$13");
+  assert.equal(formatCasePrice(12900, "sv"), "129 kr");
+  assert.deepEqual(CHECKOUT_AMOUNTS, { sek: 12900, eur: 1200, usd: 1300 });
+});
+
+test("POST /api/checkout/session supports sek, eur and usd and rejects invalid currencies", async () => {
+  const store = new MiniCheckoutStore();
+  let capturedBody = "";
+  const mockFetch = (async (_url: string | URL | Request, init?: RequestInit) => {
+    capturedBody = String(init?.body ?? "");
+    return new Response(JSON.stringify({ id: "cs_test_cur", url: "https://checkout.stripe.com/cur" }), {
+      status: 200,
+      headers: { "content-type": "application/json" },
+    });
+  }) as typeof fetch;
+  const cfg = { stripeSecretKey: "sk_test_123" };
+  const origin = "https://spela.veckansfall.se";
+  const now = new Date("2026-12-25T18:00:00.000Z");
+
+  const cases: Array<{ locale?: "sv" | "en"; currency?: string; want: string; amount: string }> = [
+    { locale: "en", currency: "usd", want: "usd", amount: "1300" },
+    { locale: "en", currency: "eur", want: "eur", amount: "1200" },
+    { locale: "en", currency: "USD", want: "usd", amount: "1300" },
+    { locale: "en", want: "eur", amount: "1200" },
+    { locale: "sv", currency: "sek", want: "sek", amount: "12900" },
+    { want: "sek", amount: "12900" },
+  ];
+  for (const c of cases) {
+    const res = await handleCreateCheckoutSession(
+      store,
+      { caseId: "grisslehamn-pilot", email: "player@example.com", locale: c.locale, currency: c.currency },
+      cfg,
+      origin,
+      now,
+      mockFetch,
+    );
+    assert.equal(res.status, 200, JSON.stringify(c));
+    const params = new URLSearchParams(capturedBody);
+    assert.equal(params.get("line_items[0][price_data][currency]"), c.want, JSON.stringify(c));
+    assert.equal(params.get("line_items[0][price_data][unit_amount]"), c.amount, JSON.stringify(c));
+    const order = Array.from(store.orders.values()).at(-1)!;
+    assert.equal(order.currency, c.want);
+    assert.equal(order.amountOre, Number(c.amount));
+  }
+
+  const before = store.orders.size;
+  for (const bad of ["gbp", "nok", "BTC", "dollars", 42 as unknown as string]) {
+    const res = await handleCreateCheckoutSession(
+      store,
+      { caseId: "grisslehamn-pilot", email: "player@example.com", locale: "en", currency: bad },
+      cfg,
+      origin,
+      now,
+      mockFetch,
+    );
+    assert.equal(res.status, 400, "expected 400 for currency " + String(bad));
+  }
+  assert.equal(store.orders.size, before, "invalid currency must not create orders");
+});
+
+test("All 32 English MP3s are valid mono MP3 files > 5 KB with no decode errors", () => {
+  const dirs: Array<[string, number]> = [
+    ["audio/en/vaxholm", 6],
+    ["audio/en/grisslehamn", 13],
+    ["audio/en/siljan", 13],
+  ];
+  let total = 0;
+  for (const [dir, count] of dirs) {
+    const abs = path.join(PUBLIC_DIR_EN, dir);
+    const files = fs.readdirSync(abs).filter((f) => f.endsWith(".mp3"));
+    assert.equal(files.length, count, dir + ": " + files.join(", "));
+    for (const f of files) {
+      const file = path.join(abs, f);
+      assert.ok(fs.statSync(file).size > 5 * 1024, file + " too small");
+      const probe = execFileSync(
+        "ffprobe",
+        ["-v", "error", "-select_streams", "a:0", "-show_entries", "stream=codec_name,channels:format=duration", "-of", "json", file],
+        { encoding: "utf8" },
+      );
+      const info = JSON.parse(probe) as { streams: Array<{ codec_name: string; channels: number }>; format: { duration: string } };
+      assert.equal(info.streams[0]?.codec_name, "mp3", file);
+      assert.equal(info.streams[0]?.channels, 1, file + " not mono");
+      assert.ok(Number(info.format.duration) > 3, file + " too short");
+      execFileSync("ffmpeg", ["-v", "error", "-i", file, "-f", "null", "-"], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+      total++;
+    }
+  }
+  assert.equal(total, 32);
 });

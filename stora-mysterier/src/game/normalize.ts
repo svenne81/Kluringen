@@ -14,7 +14,19 @@ export function normalizeAnswer(raw: string): string {
     .replace(/\bklockan\b/g, "")
     .replace(/\bkl\.?(?=\s|\d|$)/g, "")
     .replace(/\b(?:the|an|a)\b/g, "")
-    .replace(/[^a-z0-9]/g, "");
+    .replace(/[^a-z0-9]/g, "")
+    // Treat British and American spellings as equivalent (grey/gray, harbour/harbor, cancelled/canceled ...).
+    .replace(/grey/g, "gray")
+    .replace(/harbour/g, "harbor")
+    .replace(/colour/g, "color")
+    .replace(/favour/g, "favor")
+    .replace(/neighbour/g, "neighbor")
+    .replace(/centre/g, "center")
+    .replace(/theatre/g, "theater")
+    .replace(/(cancel|travel)l(ed|ing|er)/g, "$1$2")
+    .replace(/jewell/g, "jewel")
+    .replace(/licence/g, "license")
+    .replace(/defence/g, "defense");
 }
 
 export function answersMatch(raw: string, accepted: string[]): boolean {

@@ -20,6 +20,9 @@ interface OrderStatusResponse {
 }
 
 function formatOrderAmount(amountOre: number, currency: string): string {
+  if (currency.toLowerCase() === "usd") {
+    return "$" + (amountOre / 100).toFixed(amountOre % 100 === 0 ? 0 : 2);
+  }
   if (currency.toLowerCase() === "eur") {
     return `€${(amountOre / 100).toFixed(amountOre % 100 === 0 ? 0 : 2)}`;
   }

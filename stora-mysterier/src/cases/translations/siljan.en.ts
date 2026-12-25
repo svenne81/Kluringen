@@ -197,10 +197,10 @@ export const siljanEn: CaseTranslation = {
     },
     "sms-birger": {
       title: "SMS Thread, Birger Nyström & Astrid Falk",
-      stamp: "MOBILE",
+      stamp: "CELL PHONE",
       source: "Birger's Phone · Oct 16",
       summary: "Birger confronted Astrid about a UV inspection report that same afternoon.",
-      body: "Extract from Birger Nyström's mobile phone from Friday afternoon, October 16.",
+      body: "Extract from Birger Nyström's cell phone from Friday afternoon, October 16.",
       smsThread: [
         {
           text: "Astrid, I got the UV inspection back on the archive piece today. We need to talk privately before the board gets the papers on Monday.",
@@ -412,7 +412,7 @@ export const siljanEn: CaseTranslation = {
     },
     "sms-signe": {
       title: "SMS Thread, Signe Ekström & Birger",
-      stamp: "MOBILE",
+      stamp: "CELL PHONE",
       source: "Signe's Phone · Oct 16",
       summary: "Reveals Signe arranged a secret 22:00 meeting at Strandpromenaden.",
       body: "Text exchange between culture journalist Signe Ekström and Birger Nyström on Friday evening.",
@@ -456,7 +456,7 @@ export const siljanEn: CaseTranslation = {
       source: "Telecom Operator · Court Order",
       summary: "Astrid's phone hits Rättvik Strand at 21:36 and 21:41 — not Tällberg!",
       body:
-        "Cell tower connections for the five suspects' mobile phones on Friday evening, October 16. The Rättvik Strand mast covers Strandpromenaden, the boathouse, and Långbryggan, but does not reach Tällberg (12 km south).",
+        "Cell tower connections for the five suspects' cell phones on Friday evening, October 16. The Rättvik Strand mast covers Strandpromenaden, the boathouse, and Långbryggan, but does not reach Tällberg (12 km south).",
       table: {
         headers: ["Person", "Time", "Cell Tower", "Distance to Långbryggan"],
         rows: [

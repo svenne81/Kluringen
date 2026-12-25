@@ -11,6 +11,7 @@ import {
   type ResendResult,
 } from "./email";
 import { createStripeCheckoutSession, verifyStripeSignature } from "./stripe";
+import { CHECKOUT_AMOUNTS, isCheckoutCurrency, type CheckoutCurrency } from "../lib/currency";
 
 export interface CheckoutStore {
   createOrder(order: OrderRecord): Promise<void>;
@@ -169,6 +170,8 @@ export interface CreateCheckoutInput {
   recipientEmail?: string;
   giftMessage?: string;
   locale?: "sv" | "en";
+  /** Optional explicit currency. Omit for locale default (sv → sek, en → eur). */
+  currency?: string | null;
 }
 
 export async function handleCreateCheckoutSession(
@@ -209,8 +212,27 @@ export async function handleCreateCheckoutSession(
   }
 
   const checkoutLocale = body?.locale === "en" ? "en" : "sv";
-  const checkoutCurrency = checkoutLocale === "en" ? "eur" : caseItem.currency;
-  const checkoutAmount = checkoutLocale === "en" ? 1200 : caseItem.priceOre;
+  let checkoutCurrency: CheckoutCurrency = checkoutLocale === "en" ? "eur" : "sek";
+  const requestedCurrency = body?.currency;
+  if (requestedCurrency !== undefined && requestedCurrency !== null && requestedCurrency !== "") {
+    const normalizedCurrency =
+      typeof requestedCurrency === "string" ? requestedCurrency.trim().toLowerCase() : requestedCurrency;
+    if (!isCheckoutCurrency(normalizedCurrency)) {
+      return {
+        status: 400,
+        body: {
+          error:
+            checkoutLocale === "en"
+              ? "Unsupported currency. Choose SEK, EUR or USD."
+              : "Valutan stöds inte. Välj SEK, EUR eller USD.",
+        },
+      };
+    }
+    checkoutCurrency = normalizedCurrency;
+  } else if (checkoutLocale === "sv" && caseItem.currency !== "sek") {
+    checkoutCurrency = "sek";
+  }
+  const checkoutAmount = checkoutCurrency === "sek" ? caseItem.priceOre : CHECKOUT_AMOUNTS[checkoutCurrency];
   const localizedTitle =
     checkoutLocale === "en" ? getLocalizedCase(caseItem.id, "en").title : caseItem.title;
 
