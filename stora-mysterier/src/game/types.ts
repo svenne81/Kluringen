@@ -1,6 +1,6 @@
 export type RoomStatus = "lobby" | "active" | "solved" | "revealed" | "expired";
 export type CodeStatus = "unused" | RoomStatus;
-export type TvView = "tavla" | "misstankta" | "tidslinje" | "bevis" | "forhor";
+export type TvView = "tavla" | "karta" | "misstankta" | "tidslinje" | "bevis" | "forhor";
 
 export interface PlayerSlot {
   slot: 1 | 2 | 3 | 4;

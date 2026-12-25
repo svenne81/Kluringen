@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
+import { CaseMapTimeline } from "@/components/CaseMapTimeline";
 import { CorkBoard } from "@/components/CorkBoard";
 import { EvidenceDocument } from "@/components/EvidenceDocument";
 import { SuspectDossier } from "@/components/SuspectDossier";
@@ -493,6 +494,10 @@ export function TvApp() {
 
       {view.tv.view === "tavla" && !view.consumed ? (
         <CorkBoard view={view} />
+      ) : null}
+
+      {view.tv.view === "karta" && !view.consumed ? (
+        <CaseMapTimeline view={view} mode="tv" />
       ) : null}
 
       {view.tv.view === "misstankta" && !view.consumed ? (

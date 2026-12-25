@@ -53,7 +53,7 @@ export function applySoundscapePatch(
 export const FULL_LOBBY_MESSAGE =
   "Max 4 mobiler per utredning — hjälps åt vid en ansluten mobil!";
 
-const TV_VIEWS: TvView[] = ["tavla", "misstankta", "tidslinje", "bevis", "forhor"];
+const TV_VIEWS: TvView[] = ["tavla", "karta", "misstankta", "tidslinje", "bevis", "forhor"];
 export const MAX_BOARD_LINKS = 30;
 export const MAX_BOARD_LINK_LABEL = 40;
 export const MAX_BOARD_NOTES = 12;

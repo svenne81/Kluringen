@@ -287,4 +287,50 @@ export interface MysteryCase {
   missFeedback: string;
   cooldownFeedback: string;
   catalog: CaseCatalogMeta;
+  map?: CaseMapSpec;
+}
+
+export type CaseMapLocationKind = "crime" | "camera" | "mast" | "ferry" | "landmark" | "hideout";
+export type CaseMapRouteMode = "walk" | "car" | "ferry" | "train" | "cablecar";
+
+export interface CaseMapLocation {
+  id: string;
+  label: string;
+  sublabel?: string;
+  kind: CaseMapLocationKind;
+  /** Normalized SVG coordinates in 0..1000 x 0..560 */
+  x: number;
+  y: number;
+  /** Evidence IDs that unlock this location on the map (hidden until unlocked for zero spoilers). */
+  unlockEvidenceIds?: string[];
+}
+
+export interface CaseMapRoute {
+  id: string;
+  from: string;
+  to: string;
+  distanceLabel: string;
+  timeLabel: string;
+  mode: CaseMapRouteMode;
+  /** Optional evidence IDs that unlock this route; also hidden if either endpoint is locked. */
+  unlockEvidenceIds?: string[];
+}
+
+export interface CaseMapWaterLabel {
+  text: string;
+  x: number;
+  y: number;
+  rotate?: number;
+}
+
+export interface CaseMapSpec {
+  regionLabel: string;
+  /** Stylized editorial Nordic-noir water/coastline SVG path(s) in 0..1000 x 0..560 */
+  waterPaths: string[];
+  /** Optional decorative contour/road/ring-wall/bridge SVG paths */
+  contourPaths?: string[];
+  /** Optional water/sea/lake names rendered in cartographic italics */
+  waterLabels?: CaseMapWaterLabel[];
+  locations: CaseMapLocation[];
+  routes: CaseMapRoute[];
 }

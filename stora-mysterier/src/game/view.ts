@@ -1,3 +1,4 @@
+import { buildVisibleCaseMap, getCaseMap, type VisibleCaseMap } from "../cases/maps";
 import { isCaseDemo, requireCase } from "../cases/registry";
 import type { CaseEvidence, CaseStage, HintLevel, MysteryCase } from "../cases/types";
 import { connectedSlots, DEFAULT_SOUNDSCAPE, hydrateRoom, PRESENCE_MS, tvIsConnected } from "./engine";
@@ -70,6 +71,7 @@ export interface RoomView {
     cooldownUntil: string | null;
   })[];
   testimonies: { id: string; suspectId: string; title: string; body: string }[];
+  map: VisibleCaseMap | null;
   timeline: {
     id: string;
     time: string;
@@ -149,6 +151,8 @@ export function buildView(roomInput: RoomState, viewer: Viewer, now: Date): Room
 
   const openStage = mystery.stages.find((stage) => !room.completedStageIds.includes(stage.id));
   const consumed = room.status === "solved" || room.status === "revealed";
+  const mapSpec = mystery.map ?? getCaseMap(mystery.id);
+  const visibleMap = mapSpec ? buildVisibleCaseMap(mapSpec, room.unlockedEvidenceIds, consumed) : null;
   const accusationOpen = openStage?.kind === "accusation" && room.status === "active";
 
   return {
@@ -195,6 +199,7 @@ export function buildView(roomInput: RoomState, viewer: Viewer, now: Date): Room
     testimonies: mystery.testimonies
       .filter((item) => room.unlockedTestimonyIds.includes(item.id))
       .map((item) => ({ id: item.id, suspectId: item.suspectId, title: item.title, body: item.body })),
+    map: visibleMap,
     timeline: [...mystery.timeline
       .filter((item) => room.timelineEventIds.includes(item.id))
       .sort((a, b) => a.time.localeCompare(b.time, "sv"))

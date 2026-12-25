@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BoardToolsPanel } from "@/components/BoardToolsPanel";
+import { CaseMapTimeline } from "@/components/CaseMapTimeline";
 import { boardCards, boardFilterLabel, filterBoardCards } from "@/components/CorkBoard";
 import { EvidenceDocument } from "@/components/EvidenceDocument";
 import { PurchasePanel } from "@/components/PurchasePanel";
@@ -36,6 +37,7 @@ export function PhoneApp() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [tab, setTab] = useState<Tab>("bevis");
+  const [showMobileMap, setShowMobileMap] = useState(false);
   const [suspectId, setSuspectId] = useState("");
   const [claimId, setClaimId] = useState("");
   const [evidenceA, setEvidenceA] = useState("");
@@ -350,16 +352,19 @@ export function PhoneApp() {
     if (!tvPaired) return null;
     const current = view?.tv.view;
     return (
-      <div className="tvbar" role="group" aria-label="TV-styrning">
-        <span>{tvConnected ? "TV ansluten" : "TV frånkopplad"}</span>
+      <div className="tvbar" role="group" aria-label={t("tv.controlsLabel", undefined, locale)}>
+        <span>{tvConnected ? t("tv.connected", undefined, locale) : t("tv.disconnected", undefined, locale)}</span>
         <button className={current === "tavla" ? "active" : ""} onClick={() => void act({ type: "setTvView", view: "tavla" })}>
-          TV: tavla
+          {t("tv.view.tavla", undefined, locale)}
+        </button>
+        <button className={current === "karta" ? "active" : ""} onClick={() => void act({ type: "setTvView", view: "karta" })}>
+          {t("tv.view.karta", undefined, locale)}
         </button>
         <button className={current === "misstankta" ? "active" : ""} onClick={() => void act({ type: "setTvView", view: "misstankta" })}>
-          TV: misstänkta
+          {t("tv.view.misstankta", undefined, locale)}
         </button>
         <button className={current === "tidslinje" ? "active" : ""} onClick={() => void act({ type: "setTvView", view: "tidslinje" })}>
-          TV: tidslinje
+          {t("tv.view.tidslinje", undefined, locale)}
         </button>
       </div>
     );
@@ -924,6 +929,18 @@ export function PhoneApp() {
 
       {tab === "tidslinje" ? (
         <section className="stack">
+          {view.map ? (
+            <div className="mobile-map-toggle-wrap">
+              <button
+                type="button"
+                className={`ghost-btn mobile-map-toggle ${showMobileMap ? "active" : ""}`}
+                onClick={() => setShowMobileMap((prev) => !prev)}
+              >
+                🗺️ {showMobileMap ? t("map.mobileToggleHide", undefined, locale) : t("map.mobileToggleShow", undefined, locale)}
+              </button>
+              {showMobileMap ? <CaseMapTimeline view={view} mode="compact" /> : null}
+            </div>
+          ) : null}
           {view.timeline.some((event) => event.unverified) ? (
             <p className="fine">Streckade poster är overifierade: klockslag som ni själva skrivit ner från utsagor och bevis.</p>
           ) : null}
