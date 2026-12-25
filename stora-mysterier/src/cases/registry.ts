@@ -8,6 +8,7 @@ import { are } from "./are";
 import { ystad } from "./ystad";
 import { hogakusten } from "./hogakusten";
 import { orebro } from "./orebro";
+import { karlskrona } from "./karlskrona";
 import type { CaseStatus, MysteryCase, PublicationStatus } from "./types";
 
 export interface CaseCatalogItem {
@@ -142,7 +143,7 @@ export function createCaseRegistry(initialCases: MysteryCase[]): CaseRegistry {
  * Enda stället där produktionsfall registreras.
  * För att lägga till ett nytt fall: importera det ovan och lägg till det i listan nedan.
  */
-const REGISTERED_CASES: MysteryCase[] = [grisslehamn, siljan, visby, marstrand, abisko, kalmar, are, ystad, hogakusten, orebro];
+const REGISTERED_CASES: MysteryCase[] = [grisslehamn, siljan, visby, marstrand, abisko, kalmar, are, ystad, hogakusten, orebro, karlskrona];
 
 export const caseRegistry: CaseRegistry = createCaseRegistry(REGISTERED_CASES);
 
