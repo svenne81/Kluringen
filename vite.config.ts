@@ -10,17 +10,17 @@ const INFO_PAGES = [
   {
     dir: "om-oss",
     title: "Om oss – Veckans Fall",
-    canonical: "https://veckansfall.se/om-oss",
+    canonical: "https://veckansfall.se/om-oss/",
   },
   {
     dir: "kontakta-oss",
     title: "Kontakta oss – Veckans Fall",
-    canonical: "https://veckansfall.se/kontakta-oss",
+    canonical: "https://veckansfall.se/kontakta-oss/",
   },
   {
     dir: "topplista",
     title: "Topplistan – Veckans Fall",
-    canonical: "https://veckansfall.se/topplista",
+    canonical: "https://veckansfall.se/topplista/",
   },
 ] as const;
 
