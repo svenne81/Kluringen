@@ -5,9 +5,11 @@ import type { Game } from "../game/useGame";
 export function StatsPanel({
   game,
   onToast,
+  onOpenScoreboard,
 }: {
   game: Game;
   onToast: (message: string) => void;
+  onOpenScoreboard?: () => void;
 }) {
   const stats = useMemo(
     () => computeStats(game.save, new Date(), game.preview, game.weeks),
@@ -113,6 +115,11 @@ export function StatsPanel({
         <button type="button" className="ghost" data-testid="copy-stats" onClick={copyStats}>
           Kopiera statistik
         </button>
+        {onOpenScoreboard ? (
+          <button type="button" className="text-button" data-testid="stats-scoreboard-link" onClick={onOpenScoreboard}>
+            Se topplistan →
+          </button>
+        ) : null}
       </div>
     </section>
   );

@@ -1283,3 +1283,86 @@ legend { font-family: var(--serif); font-size: 1.3rem; margin-bottom: 8px; paddi
   color: var(--muted);
   word-break: break-all;
 }
+
+/* Publik topplista */
+.scoreboard { margin-top: 18px; }
+.scoreboard h2 { font-size: 1.9rem; }
+.scoreboard-intro { color: var(--muted); margin: 6px 0 14px; }
+.scoreboard-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  border-bottom: 1px solid var(--ink);
+  padding-bottom: 8px;
+}
+.scoreboard-tab {
+  min-height: 44px;
+  padding: 6px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper-2);
+  color: var(--green);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.scoreboard-tab.is-on { background: var(--green); border-color: var(--green); color: var(--cream); }
+.scoreboard-panel, .scoreboard-join {
+  margin-top: 16px;
+  padding: 18px 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--paper-2);
+}
+.scoreboard-panel h3, .scoreboard-join h3 { margin: 0 0 4px; font-size: 1.35rem; }
+.scoreboard-note { margin: 4px 0 10px; color: var(--muted); font-size: 0.95rem; }
+.scoreboard-empty { color: var(--muted); font-style: italic; }
+.scoreboard-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.scoreboard-row {
+  display: grid;
+  grid-template-columns: 36px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+}
+.scoreboard-row.is-me { box-shadow: inset 4px 0 0 var(--amber); background: #fbf3e2; }
+.scoreboard-rank {
+  font-family: var(--serif);
+  font-size: 1.25rem;
+  text-align: center;
+  color: var(--amber-deep);
+}
+.scoreboard-row:nth-child(1) .scoreboard-rank { color: var(--green); font-weight: 700; }
+.scoreboard-name { font-weight: 700; overflow-wrap: anywhere; }
+.scoreboard-you { color: var(--amber-deep); font-weight: 600; }
+.scoreboard-score { text-align: right; font-variant-numeric: tabular-nums; font-family: var(--serif); font-size: 1.1rem; }
+.scoreboard-score small { display: block; font-family: var(--sans); font-size: 0.78rem; color: var(--muted); }
+.scoreboard-rules {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--line);
+  font-size: 0.95rem;
+}
+.scoreboard-rules p { margin: 0 0 8px; }
+.scoreboard-timer-on { color: var(--green); font-weight: 700; }
+.scoreboard-error { display: grid; gap: 8px; justify-items: start; color: var(--danger); }
+.scoreboard-form { display: grid; gap: 6px; margin-top: 10px; }
+.scoreboard-form label { font-weight: 700; }
+.scoreboard-form input {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1rem;
+}
+.scoreboard-form .primary { justify-self: start; margin-top: 4px; }
+.scoreboard-form-actions { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-top: 8px; }
+.scoreboard-form-actions p { flex-basis: 100%; margin: 0; }
+.scoreboard-my-ranks { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 4px; }
+.stats-actions { flex-wrap: wrap; gap: 8px 14px; align-items: center; }

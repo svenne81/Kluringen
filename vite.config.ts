@@ -17,6 +17,11 @@ const INFO_PAGES = [
     title: "Kontakta oss – Veckans Fall",
     canonical: "https://veckansfall.se/kontakta-oss",
   },
+  {
+    dir: "topplista",
+    title: "Topplistan – Veckans Fall",
+    canonical: "https://veckansfall.se/topplista",
+  },
 ] as const;
 
 function githubPagesInfoPages(): Plugin {

@@ -1,0 +1,14 @@
+name = "veckansfall-scoreboard"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+# Deployas via Cloudflare API (wrangler CLI har ett scope-fel på Free-planen på den här maskinen).
+[[d1_databases]]
+binding = "DB"
+database_name = "veckansfall-scoreboard"
+database_id = "729ecf34-a95e-48ae-89c9-803a6800a789"
+
+[[routes]]
+pattern = "api.veckansfall.se"
+custom_domain = true

@@ -12,7 +12,8 @@ export type View =
   | { name: "weekend" }
   | { name: "privacy" }
   | { name: "about" }
-  | { name: "contact" };
+  | { name: "contact" }
+  | { name: "scoreboard" };
 
 export function Masthead({
   game,

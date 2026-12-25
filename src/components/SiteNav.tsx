@@ -1,10 +1,12 @@
 import type { MouseEvent } from "react";
 import { ABOUT_PATH, CONTACT_PATH } from "../config/site";
+import { SCOREBOARD_PATH } from "../lib/routes";
 import { hrefForPath } from "../lib/routes";
 import type { View } from "./Masthead";
 
 const LINKS: { view: View; path: string; label: string; testId: string }[] = [
   { view: { name: "home" }, path: "/", label: "Spelet", testId: "nav-home" },
+  { view: { name: "scoreboard" }, path: SCOREBOARD_PATH, label: "Topplista", testId: "nav-scoreboard" },
   { view: { name: "about" }, path: ABOUT_PATH, label: "Om oss", testId: "nav-about" },
   { view: { name: "contact" }, path: CONTACT_PATH, label: "Kontakta oss", testId: "nav-contact" },
 ];

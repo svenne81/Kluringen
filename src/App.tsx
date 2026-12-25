@@ -4,6 +4,8 @@ import { AboutView } from "./components/AboutView";
 import { AdSlot } from "./components/AdSlot";
 import { Archive } from "./components/Archive";
 import { StatsPanel } from "./components/StatsPanel";
+import { ScoreboardView } from "./components/ScoreboardView";
+import { autoSyncScoreboard } from "./game/scoreboard";
 import { StoraMysterierBridge } from "./components/StoraMysterierBridge";
 import { ContactView } from "./components/ContactView";
 import { CookieConsentBanner } from "./components/CookieConsentBanner";
@@ -69,6 +71,11 @@ export function App() {
     setCookieConsent(choice);
     setCookieBannerOpen(false);
   }
+
+  // Publik topplista: synka i bakgrunden när något löses (bara om spelaren gått med).
+  useEffect(() => {
+    void autoSyncScoreboard(game.save, new Date(), game.preview);
+  }, [game.save, game.preview]);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -162,11 +169,14 @@ export function App() {
             <AboutView onBack={() => navigate({ name: "home" })} onContact={() => navigate({ name: "contact" })} />
           ) : null}
           {view.name === "contact" ? <ContactView onBack={() => navigate({ name: "home" })} /> : null}
+          {view.name === "scoreboard" ? (
+            <ScoreboardView game={game} onBack={() => navigate({ name: "home" })} onToast={setToast} />
+          ) : null}
 
           {view.name === "home" ? (
             <div className="below-game">
               <AdSlot />
-              <StatsPanel game={game} onToast={setToast} />
+              <StatsPanel game={game} onToast={setToast} onOpenScoreboard={() => navigate({ name: "scoreboard" })} />
               <Archive game={game} onPick={() => navigate({ name: "home" })} />
               <StoraMysterierBridge />
               <HowItWorks />
