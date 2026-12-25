@@ -82,7 +82,7 @@ test("normalizeAnswer strips English and Swedish filler words cleanly", () => {
   assert.ok(answersMatch("kl. 19:40", ["19:40"]));
 });
 
-for (const caseId of ["smakprov-vaxholm", "grisslehamn-pilot", "siljan-langbryggan", "visby-ringmur", "marstrand-fastning"]) {
+for (const caseId of ["smakprov-vaxholm", "grisslehamn-pilot", "siljan-langbryggan", "visby-ringmur", "marstrand-fastning", "abisko-fjallstation", "kalmar-slottssund"]) {
   test(`English full automated playthrough passes for ${caseId}`, () => {
     assert.ok(hasEnglishTranslation(caseId), `Expected EN translation for ${caseId}`);
     const enCase = getLocalizedCase(caseId, "en");
@@ -172,9 +172,9 @@ test("Upcoming cases stay hidden in localized catalog and fall back gracefully t
   assert.equal(enCatalog[1].title, "The Mystery at Rättvik's Long Pier");
 
   // Upcoming case without EN overlay falls back gracefully to Swedish
-  const abiskoFallback = getLocalizedCase("abisko-fjallstation", "en");
-  assert.equal(abiskoFallback.id, "abisko-fjallstation");
-  assert.ok(abiskoFallback.title.length > 0);
+  const areFallback = getLocalizedCase("are-kabinbana", "en");
+  assert.equal(areFallback.id, "are-kabinbana");
+  assert.ok(areFallback.title.length > 0);
 });
 
 test("POST /api/checkout supports locale='en' with EUR 1200 cents and defaults to SEK 12900", async () => {
@@ -244,6 +244,8 @@ const EXPECTED_EN_AUDIO: Record<string, { dir: string; count: number }> = {
   "siljan-langbryggan": { dir: "/audio/en/siljan/", count: 13 },
   "visby-ringmur": { dir: "/audio/en/visby/", count: 13 },
   "marstrand-fastning": { dir: "/audio/en/marstrand/", count: 13 },
+  "abisko-fjallstation": { dir: "/audio/en/abisko/", count: 13 },
+  "kalmar-slottssund": { dir: "/audio/en/kalmar/", count: 13 },
 };
 
 for (const [caseId, expected] of Object.entries(EXPECTED_EN_AUDIO)) {
@@ -381,12 +383,14 @@ test("Speech synthesis fallback uses American English (en-US), never en-GB", () 
 test("English UI and case translations use American spellings", () => {
   const root = path.join(PUBLIC_DIR_EN, "..");
   const british =
-    /\b\w*(harbour|colour|favour(?!ite\b)|neighbour|centre|metre|kilometre|licence|defence|jewell|grey|cancell|travell|catalogue|programme|storey|torch)\w*\b|\bmobiles?\b(?!Toggle)/i;
+    /\b\w*(harbour|colour|favour(?!ite\b)|neighbour|centre|metre|kilometre|licence|defence|jewell|grey|cancell|travell|catalogue|programme(?!d\b|rs?\b)|storey|torch)\w*\b|\bmobiles?\b(?!Toggle)/i;
   for (const file of [
     "src/i18n/en.ts",
     "src/cases/translations/vaxholm-demo.en.ts",
     "src/cases/translations/grisslehamn.en.ts",
     "src/cases/translations/siljan.en.ts",
+    "src/cases/translations/abisko.en.ts",
+    "src/cases/translations/kalmar.en.ts",
     "marketing-kit/COPY.md",
   ]) {
     const lines = fs.readFileSync(path.join(root, file), "utf8").split("\n");

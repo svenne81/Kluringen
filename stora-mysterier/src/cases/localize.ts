@@ -119,7 +119,9 @@ export interface CaseTranslation {
   };
 }
 
+import { abiskoEn } from "./translations/abisko.en";
 import { grisslehamnEn } from "./translations/grisslehamn.en";
+import { kalmarEn } from "./translations/kalmar.en";
 import { marstrandEn } from "./translations/marstrand.en";
 import { siljanEn } from "./translations/siljan.en";
 import { vaxholmDemoEn } from "./translations/vaxholm-demo.en";
@@ -131,6 +133,8 @@ const EN_TRANSLATIONS: Record<string, CaseTranslation> = {
   [siljanEn.caseId]: siljanEn,
   [visbyEn.caseId]: visbyEn,
   [marstrandEn.caseId]: marstrandEn,
+  [abiskoEn.caseId]: abiskoEn,
+  [kalmarEn.caseId]: kalmarEn,
 };
 
 export function registerCaseTranslation(translation: CaseTranslation): void {
