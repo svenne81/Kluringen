@@ -38,23 +38,33 @@ export function SuspectDossier({
     setDraft(suspect.note?.text ?? "");
   }, [suspect.note?.text, suspect.id]);
 
+  const collapsedNote = (suspect.note?.text ?? "").trim();
+
   if (collapsible && collapsed) {
     return (
       <article className="personmapp personmapp-collapsed">
         <button
           type="button"
-          className="collapsible-header-btn"
+          className="collapsible-header-btn personmapp-collapsed-toggle"
           aria-expanded={false}
           onClick={() => onToggleCollapse?.()}
         >
-          <span className="collapsible-header-main">
-            <span className="kicker">{t("suspect.dossierKicker", undefined, locale)}</span>
-            <strong>{suspect.name}</strong>
-            <span className="fine">
-              {t("suspect.ageYears", { age: suspect.age }, locale)} · {suspect.role}
+          <span className="personmapp-collapsed-id">
+            <span className="collapsible-header-main">
+              <span className="kicker">{t("suspect.dossierKicker", undefined, locale)}</span>
+              <strong>{suspect.name}</strong>
+              <span className="fine">
+                {t("suspect.ageYears", { age: suspect.age }, locale)} · {suspect.role}
+              </span>
             </span>
+            <span className="collapsible-chevron" aria-hidden="true">▸</span>
           </span>
-          <span className="collapsible-chevron" aria-hidden="true">▸</span>
+          {collapsedNote ? (
+            <span className="personmapp-collapsed-note">
+              <span className="kicker">{t("suspect.notesLabel", undefined, locale)}</span>
+              <span className="personmapp-collapsed-note-text">{collapsedNote}</span>
+            </span>
+          ) : null}
         </button>
       </article>
     );
