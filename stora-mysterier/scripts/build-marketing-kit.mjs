@@ -205,7 +205,7 @@ h1 { font-family: var(--serif); font-size: 84px; line-height: 1.04; letter-spaci
       <div class="facts">
         <span class="fact">1–4 mobiler + valfri TV</span>
         <span class="fact">90–150 min</span>
-        <span class="fact price">129 kr · engångsköp</span>
+        <span class="fact price">99 kr · engångsköp</span>
       </div>
     </div>
 
@@ -298,7 +298,7 @@ h1 { font-family: var(--serif); font-size: 66px; line-height: 1.06; letter-spaci
       <div class="pills">
         <span class="pill">1–4 mobiler + valfri TV</span>
         <span class="pill">90–150 min</span>
-        <span class="pill gold">129 kr · engångsköp</span>
+        <span class="pill gold">99 kr · engångsköp</span>
       </div>
     </div>
 
@@ -383,7 +383,7 @@ h1 { font-family: var(--serif); font-size: 50px; line-height: 1.06; letter-spaci
       <div class="pills">
         <span class="pill">1–4 mobiler + TV</span>
         <span class="pill">90–150 min</span>
-        <span class="pill gold">129 kr engångsköp</span>
+        <span class="pill gold">99 kr engångsköp</span>
       </div>
     </div>
     <div class="foot">
@@ -536,7 +536,7 @@ h1 { font-family: var(--serif); font-size: 32pt; line-height: 1.06; letter-spaci
       <div class="facts-bar">
         <span>1–4 mobiler (större sällskap delar mobil)</span>
         <span>90–150 min</span>
-        <span class="gold">129 kr · engångsköp utan abonnemang</span>
+        <span class="gold">99 kr · engångsköp utan abonnemang</span>
       </div>
     </div>
 
