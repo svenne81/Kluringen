@@ -43,11 +43,11 @@ test("POST /api/codes förblir låst med HTTP 403", async () => {
   assert.ok(body.error && body.error.length > 0);
 });
 
-test("listPublishedCatalog exponerar enbart de 2 publicerade betalfallen (varken upcoming eller demo)", () => {
+test("listPublishedCatalog exponerar enbart de 3 publicerade betalfallen (varken upcoming eller demo)", () => {
   const published = listPublishedCatalog();
   assert.deepEqual(
     published.map((item) => item.id),
-    ["grisslehamn-pilot", "siljan-langbryggan"],
+    ["grisslehamn-pilot", "siljan-langbryggan", "visby-ringmur"],
   );
   assert.equal(getCatalogCase(DEMO_CASE_ID), null);
   const demo = getDemoCase();

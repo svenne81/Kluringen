@@ -3,7 +3,7 @@ import type { MysteryCase } from "./types";
 export const visby: MysteryCase = {
   id: "visby-ringmur",
   introVideoUrl: "/video/intros/visby-intro.mp4",
-  publicationStatus: "upcoming",
+  publicationStatus: "published",
   title: "Skuggan innanför ringmuren",
   subtitle: "Ett fall ur Visbys aktarkiv",
   location: "Stora Torget & Visby innerstad, Gotland",
@@ -1059,8 +1059,8 @@ export const visby: MysteryCase = {
     "Det påståendet faller inte på just de dokumenten. Välj rätt utsaga och kombinera de spår som faktiskt motbevisar den.",
   cooldownFeedback: "Jag tänker inte säga ett ord till utan mitt ombud.",
   catalog: {
-    status: "upcoming",
-    publicationStatus: "upcoming",
+    status: "published",
+    publicationStatus: "published",
     locationLabel: "Visby innerstad, Gotland",
     durationLabel: "90–150 minuter",
     playersLabel: "1–4 mobiler + valfri TV",

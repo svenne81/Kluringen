@@ -173,9 +173,10 @@ test("All 13 registered cases have EN translations; upcoming stay hidden in cata
   const svCatalog = listPublishedCatalog();
   const enCatalog = getLocalizedCatalog("en");
   assert.equal(enCatalog.length, svCatalog.length);
-  assert.equal(enCatalog.length, 2);
+  assert.equal(enCatalog.length, 3);
   assert.equal(enCatalog[0].title, "The Mystery at Grisslehamn Ferry Terminal");
   assert.equal(enCatalog[1].title, "The Mystery at Rättvik's Long Pier");
+  assert.deepEqual(enCatalog.map((c) => c.id), ["grisslehamn-pilot", "siljan-langbryggan", "visby-ringmur"]);
 
   // Custom case without EN overlay falls back gracefully to Swedish
   const baseCase = requireCase("karlskrona-orlogsstad");

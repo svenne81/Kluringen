@@ -375,10 +375,10 @@ test("publicationStatus: public catalog exposes only published cases while listC
   const { listCases, listPublishedCatalog, getCatalogCase } = await import("../src/cases/registry");
   const all = listCases();
   const pub = listPublishedCatalog();
-  assert.equal(pub.length, 2);
-  assert.deepEqual(pub.map((c) => c.id), ["grisslehamn-pilot", "siljan-langbryggan"]);
+  assert.equal(pub.length, 3);
+  assert.deepEqual(pub.map((c) => c.id), ["grisslehamn-pilot", "siljan-langbryggan", "visby-ringmur"]);
   assert.ok(all.length >= 4);
-  assert.equal(getCatalogCase("visby-ringmur"), null);
+  assert.ok(getCatalogCase("visby-ringmur"));
   assert.equal(getCatalogCase("marstrand-fastning"), null);
   assert.ok(getCatalogCase("grisslehamn-pilot"));
   assert.ok(getCatalogCase("siljan-langbryggan"));
