@@ -288,6 +288,8 @@ export interface MysteryCase {
   cooldownFeedback: string;
   catalog: CaseCatalogMeta;
   map?: CaseMapSpec;
+  /** Optional atmospheric Nordic noir intro clip (same file for sv and en), e.g. "/video/intros/grisslehamn-intro.mp4". */
+  introVideoUrl?: string;
 }
 
 export type CaseMapLocationKind = "crime" | "camera" | "mast" | "ferry" | "landmark" | "hideout";

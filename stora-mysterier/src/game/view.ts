@@ -52,6 +52,8 @@ export interface RoomView {
   victim: string;
   disclaimer: string;
   duration: string;
+  /** Atmospheric intro clip for this case, if one exists. */
+  introVideoUrl: string | null;
   playerCount: number | null;
   fragmentsReleased: boolean;
   credibility: number;
@@ -170,6 +172,7 @@ export function buildView(roomInput: RoomState, viewer: Viewer, now: Date, local
     victim: mystery.victim,
     disclaimer: mystery.disclaimer,
     duration: mystery.duration,
+    introVideoUrl: mystery.introVideoUrl ?? null,
     playerCount: room.playerCount,
     fragmentsReleased: room.fragmentsReleased,
     credibility: room.credibility,

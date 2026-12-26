@@ -2,6 +2,7 @@ import type { MysteryCase } from "./types";
 
 export const vaxholmDemo: MysteryCase = {
   id: "smakprov-vaxholm",
+  introVideoUrl: "/video/intros/vaxholm-intro.mp4",
   isDemo: true,
   publicationStatus: "demo",
   title: "Nyckeln vid Vaxholms kaj",

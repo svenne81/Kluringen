@@ -2,6 +2,7 @@ import type { MysteryCase } from "./types";
 
 export const visby: MysteryCase = {
   id: "visby-ringmur",
+  introVideoUrl: "/video/intros/visby-intro.mp4",
   publicationStatus: "upcoming",
   title: "Skuggan innanför ringmuren",
   subtitle: "Ett fall ur Visbys aktarkiv",

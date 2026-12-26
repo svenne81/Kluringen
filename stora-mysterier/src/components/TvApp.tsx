@@ -1,6 +1,7 @@
 import { useMemo, useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
 import { getLocalizedCase, localizeRoomView } from "@/cases/localize";
+import { CaseIntroVideoOverlay } from "@/components/CaseIntroVideoOverlay";
 import { CaseMapTimeline } from "@/components/CaseMapTimeline";
 import { LocaleSwitcher } from "@/components/LocaleSwitcher";
 import { CorkBoard } from "@/components/CorkBoard";
@@ -11,7 +12,13 @@ import { TvSoundscape } from "@/lib/soundscape";
 import { getCase } from "@/cases/registry";
 import type { RoomView } from "@/game/view";
 import { t, useLocale } from "@/i18n";
-import { getVisibleTvStageIntro, isTvClipActive, tvAudioPlaybackKey } from "@/lib/playtest-ux";
+import {
+  getVisibleTvStageIntro,
+  isTvClipActive,
+  markCaseIntroVideoSeen,
+  shouldAutoPlayCaseIntroVideo,
+  tvAudioPlaybackKey,
+} from "@/lib/playtest-ux";
 import { api, loadTvSession, saveTvSession, watchRoom, type TvBrowserSession } from "@/lib/client";
 
 function canSeek(media: HTMLMediaElement): boolean {
@@ -34,6 +41,8 @@ export function TvApp() {
   const startedPlayback = useRef("");
   const sessionRef = useRef<TvBrowserSession | null>(null);
   const soundscapeRef = useRef<TvSoundscape | null>(null);
+  const [introVideoOpen, setIntroVideoOpen] = useState(false);
+  const introVideoCheckedRoom = useRef<string | null>(null);
   const prevMetricsRef = useRef<{ code: string; completedStages: number; hiddenClues: number; consumed: boolean; boardPins: number } | null>(null);
 
   useEffect(() => {
@@ -212,17 +221,33 @@ export function TvApp() {
     });
   }, [view, audioReady, finishedPlaybackKey, locale]);
 
+  // Atmospheric intro clip: auto-play once per room on the TV at Etapp 1.
+  useEffect(() => {
+    if (!paired || !view?.code || view.status !== "active") return;
+    if (introVideoCheckedRoom.current === view.code) return;
+    introVideoCheckedRoom.current = view.code;
+    if (shouldAutoPlayCaseIntroVideo(view)) {
+      markCaseIntroVideoSeen(view.code);
+      setIntroVideoOpen(true);
+    }
+  }, [paired, view?.code, view?.status, view?.introVideoUrl]);
+
   useEffect(() => {
     const engine = soundscapeRef.current;
     if (!engine) return;
     const sc = view?.soundscape ?? { ambientEnabled: true, cuesEnabled: true, ambientVolume: 0.2 };
     const speechActive = Boolean(audioElPlaying || isTvClipActive(view?.tv.audio, finishedPlaybackKey));
     engine.configureAmbient({
-      enabled: Boolean(audioReady && paired && view && sc.ambientEnabled),
+      // Keep the ambient bed quiet while the intro clip plays so its background-sound clues are heard.
+      enabled: Boolean(audioReady && paired && view && sc.ambientEnabled && !introVideoOpen),
       volume: sc.ambientVolume,
       ducked: speechActive,
     });
-  }, [audioReady, paired, view, audioElPlaying, finishedPlaybackKey]);
+  }, [audioReady, paired, view, audioElPlaying, finishedPlaybackKey, introVideoOpen]);
+
+  useEffect(() => {
+    if (introVideoOpen) audioRef.current?.pause();
+  }, [introVideoOpen]);
 
   useEffect(() => {
     if (!view) {
@@ -350,9 +375,28 @@ export function TvApp() {
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
           {linkStatus === "ateransluter" ? <p className="tv-sound">{t("tv.statusReconnecting", undefined, locale)}</p> : null}
+          {view.introVideoUrl ? (
+            <button
+              type="button"
+              className="ghost case-intro-replay-btn"
+              onClick={() => setIntroVideoOpen(true)}
+              title={t("introVideo.replayTitle", undefined, locale)}
+              aria-label={t("introVideo.replayTitle", undefined, locale)}
+              data-testid="tv-replay-intro-video-btn"
+            >
+              {t("introVideo.replay", undefined, locale)}
+            </button>
+          ) : null}
           <LocaleSwitcher compact />
         </div>
       </header>
+
+      <CaseIntroVideoOverlay
+        open={introVideoOpen}
+        src={view.introVideoUrl}
+        caseTitle={view.caseTitle}
+        onClose={() => setIntroVideoOpen(false)}
+      />
 
       {!audioReady ? (
         <button className="tv-start" onClick={() => void unlock()}>

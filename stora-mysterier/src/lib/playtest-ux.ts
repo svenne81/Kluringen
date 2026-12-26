@@ -132,3 +132,71 @@ export function getVisibleTvStageIntro(
   if (!isTvClipActive(audio, finishedPlaybackKey) || !audio?.clipId) return null;
   return parseStageIntro(audio.clipId);
 }
+
+/* ==========================================================================
+   Atmospheric case intro video (Nordic noir clip at the start of Etapp 1)
+   ========================================================================== */
+
+export const CASE_INTRO_VIDEO_SEEN_PREFIX = "stora-mysterier-intro-seen-";
+
+export function caseIntroVideoSeenKey(roomCode: string): string {
+  return `${CASE_INTRO_VIDEO_SEEN_PREFIX}${roomCode.trim().toUpperCase()}`;
+}
+
+type ReadableStorage = Pick<Storage, "getItem">;
+type WritableStorage = Pick<Storage, "setItem">;
+
+function browserStorage(): Storage | null {
+  if (typeof window === "undefined") return null;
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
+
+export function hasSeenCaseIntroVideo(roomCode: string, storage?: ReadableStorage | null): boolean {
+  const store = storage === undefined ? browserStorage() : storage;
+  if (!store || !roomCode.trim()) return false;
+  try {
+    return store.getItem(caseIntroVideoSeenKey(roomCode)) === "1";
+  } catch {
+    return false;
+  }
+}
+
+export function markCaseIntroVideoSeen(roomCode: string, storage?: WritableStorage | null): void {
+  const store = storage === undefined ? browserStorage() : storage;
+  if (!store || !roomCode.trim()) return;
+  try {
+    store.setItem(caseIntroVideoSeenKey(roomCode), "1");
+  } catch {
+    // Ignore storage quota / privacy mode errors
+  }
+}
+
+export interface CaseIntroVideoView {
+  code: string;
+  status: string;
+  introVideoUrl?: string | null;
+  stages: { number: number; completed: boolean }[];
+}
+
+/** True while the investigation is in Etapp 1 (active and no stage completed yet). */
+export function isAtFirstStage(view: Pick<CaseIntroVideoView, "status" | "stages">): boolean {
+  if (view.status !== "active") return false;
+  return !view.stages.some((stage) => stage.completed);
+}
+
+/**
+ * The intro clip auto-plays once per room, only when the game is in active play
+ * at Etapp 1 and this room has not shown it on this device before.
+ */
+export function shouldAutoPlayCaseIntroVideo(
+  view: CaseIntroVideoView | null | undefined,
+  storage?: ReadableStorage | null,
+): boolean {
+  if (!view || !view.introVideoUrl) return false;
+  if (!isAtFirstStage(view)) return false;
+  return !hasSeenCaseIntroVideo(view.code, storage);
+}

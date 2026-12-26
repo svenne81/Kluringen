@@ -5,6 +5,7 @@ import { LocaleSwitcher } from "@/components/LocaleSwitcher";
 import { CaseMapTimeline } from "@/components/CaseMapTimeline";
 import { boardCards, boardFilterLabel, filterBoardCards } from "@/components/CorkBoard";
 import { EvidenceDocument } from "@/components/EvidenceDocument";
+import { CaseIntroVideoOverlay } from "@/components/CaseIntroVideoOverlay";
 import { GameIntroModal } from "@/components/GameIntroModal";
 import { PurchasePanel } from "@/components/PurchasePanel";
 import { SuspectDossier } from "@/components/SuspectDossier";
@@ -19,6 +20,8 @@ import {
   photoClueBadgeLabel,
   computeUnreadEvidence,
   hasSeenGameIntro,
+  markCaseIntroVideoSeen,
+  shouldAutoPlayCaseIntroVideo,
   loadSeenEvidenceIds,
   markGameIntroSeen,
   saveSeenEvidenceIds,
@@ -91,6 +94,9 @@ export function PhoneApp() {
   const attemptedTv = useRef("");
   const [introOpen, setIntroOpen] = useState(false);
   const introAutoChecked = useRef(false);
+  const [introVideoOpen, setIntroVideoOpen] = useState(false);
+  const introVideoCheckedRoom = useRef<string | null>(null);
+  const introVideoWasAuto = useRef(false);
   const [seenEvidenceIds, setSeenEvidenceIds] = useState<string[]>([]);
   const [collapsedEvidence, setCollapsedEvidence] = useState<Record<string, boolean>>({});
   const [collapsedTestimonies, setCollapsedTestimonies] = useState<Record<string, boolean>>({});
@@ -102,14 +108,29 @@ export function PhoneApp() {
   const [newEvidenceToast, setNewEvidenceToast] = useState<{ count: number; stage: number | null } | null>(null);
   const prevRoomEvidenceRef = useRef<{ code: string; ids: string[] } | null>(null);
 
+  // Atmospheric intro clip: auto-play once per room at Etapp 1, before the quick guide.
+  useEffect(() => {
+    if (!view?.code || view.status !== "active") return;
+    if (introVideoCheckedRoom.current === view.code) return;
+    introVideoCheckedRoom.current = view.code;
+    if (shouldAutoPlayCaseIntroVideo(view)) {
+      markCaseIntroVideoSeen(view.code);
+      introVideoWasAuto.current = true;
+      setIntroVideoOpen(true);
+    }
+  }, [view?.code, view?.status, view?.introVideoUrl]);
+
   useEffect(() => {
     if (view?.status === "active" && !introAutoChecked.current) {
+      // Wait until the intro clip decision is made, and while the clip is playing.
+      if (view.introVideoUrl && introVideoCheckedRoom.current !== view.code) return;
+      if (introVideoOpen || introVideoWasAuto.current) return;
       introAutoChecked.current = true;
       if (!hasSeenGameIntro()) {
         setIntroOpen(true);
       }
     }
-  }, [view?.status]);
+  }, [view?.status, view?.code, view?.introVideoUrl, introVideoOpen]);
 
   useEffect(() => {
     if (!view?.code) return;
@@ -160,6 +181,23 @@ export function PhoneApp() {
   function closeIntro() {
     markGameIntroSeen();
     setIntroOpen(false);
+  }
+
+  function closeIntroVideo() {
+    setIntroVideoOpen(false);
+    if (introVideoWasAuto.current) {
+      introVideoWasAuto.current = false;
+      // Cinematic order: intro clip first, then the quick guide if it has not been seen yet.
+      if (!introAutoChecked.current && !hasSeenGameIntro()) {
+        introAutoChecked.current = true;
+        setIntroOpen(true);
+      }
+    }
+  }
+
+  function replayIntroVideo() {
+    introVideoWasAuto.current = false;
+    setIntroVideoOpen(true);
   }
 
   useEffect(() => {
@@ -994,6 +1032,18 @@ export function PhoneApp() {
           <h1>{view.caseTitle}</h1>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          {view.introVideoUrl ? (
+            <button
+              type="button"
+              className="ghost case-intro-replay-btn"
+              onClick={replayIntroVideo}
+              title={t("introVideo.replayTitle", undefined, locale)}
+              aria-label={t("introVideo.replayTitle", undefined, locale)}
+              data-testid="replay-intro-video-btn"
+            >
+              {t("introVideo.replay", undefined, locale)}
+            </button>
+          ) : null}
           <button
             type="button"
             className="ghost intro-guide-btn"
@@ -1008,7 +1058,13 @@ export function PhoneApp() {
           {view.you?.actingHost ? <button className="ghost" onClick={() => setHostMenu((open) => !open)}>{locale === "en" ? "Menu" : "Meny"}</button> : null}
         </div>
       </header>
-      <GameIntroModal open={introOpen} onClose={closeIntro} />
+      <CaseIntroVideoOverlay
+        open={introVideoOpen}
+        src={view.introVideoUrl}
+        caseTitle={view.caseTitle}
+        onClose={closeIntroVideo}
+      />
+      <GameIntroModal open={introOpen && !introVideoOpen} onClose={closeIntro} />
       {newEvidenceToast ? (
         <div className="new-evidence-toast" role="status" aria-live="polite" data-testid="new-evidence-toast">
           <span className="new-evidence-toast-msg">

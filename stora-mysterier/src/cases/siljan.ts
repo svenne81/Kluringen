@@ -2,6 +2,7 @@ import type { MysteryCase } from "./types";
 
 export const siljan: MysteryCase = {
   id: "siljan-langbryggan",
+  introVideoUrl: "/video/intros/siljan-intro.mp4",
   publicationStatus: "published",
   title: "Mysteriet vid Långbryggan i Rättvik",
   subtitle: "Ett fall ur Siljans aktarkiv",
