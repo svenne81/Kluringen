@@ -159,7 +159,7 @@ export function pickLocalized(value: LocalizedString, locale?: Locale): string {
   return value[active] ?? value.sv;
 }
 
-// --- English-mode checkout currency (EUR €12 | USD $13), persisted in localStorage ---
+// --- English-mode checkout currency (EUR €9 | USD $10), persisted in localStorage ---
 let memoryCurrency: EnglishCurrency = DEFAULT_ENGLISH_CURRENCY;
 const currencyListeners = new Set<() => void>();
 
@@ -204,7 +204,7 @@ export function useEnglishCurrency(): [EnglishCurrency, (next: EnglishCurrency) 
   return [currency, setEnglishCurrency];
 }
 
-/** SV is always 129 kr. EN shows the selected currency ($13 by default, or €12). */
+/** SV is always 99 kr. EN shows the selected currency ($10 by default, or €9). */
 export function formatCasePrice(priceOre: number, locale?: Locale, currency?: EnglishCurrency): string {
   const active = locale ?? getLocale();
   if (priceOre <= 0) return active === "en" ? "Free" : "Gratis";

@@ -22,7 +22,7 @@ export const grisslehamnEn: CaseTranslation = {
     teaser:
       "On a dark autumn evening a local journalist is found dead by the ferry terminal in Grisslehamn. Examine receipts, texts, CCTV frames, and witness interviews — each phone gets its own puzzle pieces while the TV becomes your shared investigation board.",
     highlights: [
-      "One-time purchase €12 — no subscription",
+      "One-time purchase €9 — no subscription",
       "1–4 phones play together in real time",
       "Optional big-screen investigation board on TV or laptop",
       "Game code valid for 7 days from start",

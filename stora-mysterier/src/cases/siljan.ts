@@ -1347,12 +1347,12 @@ export const siljan: MysteryCase = {
     locationLabel: "Rättvik & Siljan, Dalarna",
     durationLabel: "90–150 minuter",
     playersLabel: "1–4 mobiler + valfri TV",
-    priceOre: 12900,
+    priceOre: 9900,
     currency: "sek",
     teaser:
       "En dimmig oktoberkväll hittas konstvärderaren Birger Nyström död längst ut på den 628 meter långa Långbryggan i Rättvik. Pröva fem misstänktas alibin mot verkliga bilrestider runt Siljan, övervakningsbilder, UV-fynd och bankspår.",
     highlights: [
-      "Engångsköp 129 kr — inget abonnemang",
+      "Engångsköp 99 kr — inget abonnemang",
       "1–4 mobiler spelar tillsammans i realtid",
       "Valfri stor utredningstavla på TV eller dator",
       "Spelkoden gäller i 7 dagar från att ni startar",

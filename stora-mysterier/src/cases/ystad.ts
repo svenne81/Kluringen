@@ -931,7 +931,7 @@ export const ystad: MysteryCase = {
     locationLabel: "Ystad Sandskog · Skåne",
     durationLabel: "75–105 min",
     playersLabel: "1–6 spelare",
-    priceOre: 12900,
+    priceOre: 9900,
     currency: "sek",
     teaser:
       "En ljummen sommarkväll i Ystads sandskog byts en värdefull 1800-talsmålning ut mot en förfalskning och intendenten hittas livlös i ateljén. Kustvägen mot Kåseberga och Simrishamn avslöjar en omöjlig tidslinje.",

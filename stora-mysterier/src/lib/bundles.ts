@@ -1,5 +1,5 @@
 // Spelpaket för Stora Mysterier (client + worker safe, no DOM deps).
-// 2 fall för 240 kr / €22 / $24 · 3 fall för 300 kr / €28 / $30.
+// 2 fall för 185 kr / €17 / $19 · 3 fall för 250 kr / €23 / $25.
 // Priserna räknas alltid fram på servern – klienten skickar aldrig något pris.
 
 import type { CheckoutCurrency } from "./currency";
@@ -10,8 +10,8 @@ export const BUNDLE_SIZES: readonly BundleSize[] = [2, 3];
 
 /** Paketpriser i valutans minsta enhet (öre / cent). */
 export const BUNDLE_AMOUNTS: Record<BundleSize, Record<CheckoutCurrency, number>> = {
-  2: { sek: 24000, eur: 2200, usd: 2400 },
-  3: { sek: 30000, eur: 2800, usd: 3000 },
+  2: { sek: 18500, eur: 1700, usd: 1900 },
+  3: { sek: 25000, eur: 2300, usd: 2500 },
 };
 
 export function isBundleSize(value: unknown): value is BundleSize {

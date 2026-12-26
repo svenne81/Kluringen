@@ -8,9 +8,9 @@ export const CHECKOUT_CURRENCIES: readonly CheckoutCurrency[] = ["sek", "eur", "
 
 /** Amounts in the currency's minor unit (öre / cents). */
 export const CHECKOUT_AMOUNTS: Record<CheckoutCurrency, number> = {
-  sek: 12900,
-  eur: 1200,
-  usd: 1300,
+  sek: 9900,
+  eur: 900,
+  usd: 1000,
 };
 
 export const CURRENCY_STORAGE_KEY = "vf-stora-currency";
@@ -27,7 +27,7 @@ export function normalizeEnglishCurrency(value: unknown): EnglishCurrency {
 }
 
 export function formatCurrencyAmount(currency: CheckoutCurrency): string {
-  if (currency === "usd") return "$13";
-  if (currency === "eur") return "€12";
-  return "129 kr";
+  if (currency === "usd") return "$10";
+  if (currency === "eur") return "€9";
+  return "99 kr";
 }

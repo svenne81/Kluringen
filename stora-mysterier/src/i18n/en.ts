@@ -18,19 +18,19 @@ export const en: Record<TranslationKey, string> = {
   "demo.bannerBadge": "Free demo",
   "demo.bannerText":
     "You are playing the free 10-minute demo (room code {code}). More players can join with this code and you can pair /tv just like a full case.",
-  "demo.bannerCta": "See full Case File 01 ($13 / €12)",
+  "demo.bannerCta": "See full Case File 01 ($10 / €9)",
   "demo.tvBadge": "FREE DEMO · {code}",
 
   // Post-demo conversion card (mobile & TV)
   "demo.ctaKicker": "Enjoyed the taster?",
   "demo.ctaTitle": "Continue the evening with full Case File 01",
   "demo.ctaBody":
-    "The Grisslehamn Ferry Terminal Mystery delivers a full mystery night (90–150 min) with 5 suspects, 30+ exhibits, 5 stages, voiced interrogations, and full TV resolution — $13 / €12 one-time purchase, no subscription.",
-  "demo.ctaButton": "Buy Case File 01 — $13 / €12",
+    "The Grisslehamn Ferry Terminal Mystery delivers a full mystery night (90–150 min) with 5 suspects, 30+ exhibits, 5 stages, voiced interrogations, and full TV resolution — $10 / €9 one-time purchase, no subscription.",
+  "demo.ctaButton": "Buy Case File 01 — $10 / €9",
   "demo.ctaSecondary": "Back to catalog",
   "demo.tvCtaKicker": "Ready for a full mystery night?",
   "demo.tvCtaTitle": "Continue with Case File 01 — The Grisslehamn Ferry Terminal Mystery",
-  "demo.tvCtaBody": "90–150 min · 5 suspects · 5 stages · $13 / €12 one-time purchase at spela.veckansfall.se",
+  "demo.tvCtaBody": "90–150 min · 5 suspects · 5 stages · $10 / €9 one-time purchase at spela.veckansfall.se",
   "demo.tvCtaHint": "Tap the purchase button on your phone or visit spela.veckansfall.se",
 
   // Shared UI keys ready for upcoming milestones (#4 map/timeline, #6 showcase, #2 full EN)
@@ -93,7 +93,7 @@ export const en: Record<TranslationKey, string> = {
     "Swedish detective mysteries for 1–4 phones and an optional living-room TV. No subscription, no app to install — just a link and an evening to crack the case.",
   "how.factPlayers": "1–4 phones (larger groups share a phone)",
   "how.factDuration": "90–150 min game night",
-  "how.factPrice": "$13 / €12 · one-time purchase, no subscription",
+  "how.factPrice": "$10 / €9 · one-time purchase, no subscription",
   "how.stepsKicker": "Three simple steps",
   "how.stepsTitle": "From the sofa to the grand reveal",
   "how.step1Num": "01",
@@ -160,9 +160,9 @@ export const en: Record<TranslationKey, string> = {
   "how.ctaKicker": "Ready to try?",
   "how.ctaTitle": "Start with 10 minutes free — or pick a full case file",
   "how.ctaBody":
-    "Try our free 10-minute demo right in your browser with no game code, or buy a complete mystery night case file for $13 / €12 (one-time purchase, no subscription).",
+    "Try our free 10-minute demo right in your browser with no game code, or buy a complete mystery night case file for $10 / €9 (one-time purchase, no subscription).",
   "how.ctaDemo": "Try free (10 min taster)",
-  "how.ctaCases": "Choose case file ($13 / €12)",
+  "how.ctaCases": "Choose case file ($10 / €9)",
   // PurchasePanel
   "purchase.selectCase": "Choose dossier",
   "purchase.oneTime": "One-time purchase",

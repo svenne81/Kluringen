@@ -1213,7 +1213,7 @@ export const hogakusten: MysteryCase = {
     locationLabel: "Nordingrå · Höga Kusten",
     durationLabel: "75–105 min",
     playersLabel: "1–6 spelare",
-    priceOre: 12900,
+    priceOre: 9900,
     currency: "sek",
     teaser:
       "En sensommarkväll i Nordingrå hittas en legendarisk träbåtsbyggare livlös i varvshallen vid Rödbergsviken. Ett falskt strandrättsbrev, 480 000 kr i båtförsäkring och en sen passage över Högakustenbron krossar ett noggrant planerat alibi.",

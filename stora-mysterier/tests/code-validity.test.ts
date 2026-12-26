@@ -55,7 +55,7 @@ function paidOrder(overrides: Partial<OrderRecord> = {}): OrderRecord {
     caseId: "grisslehamn-pilot",
     email: "kopare@example.com",
     buyerName: "Anna",
-    amountOre: 12900,
+    amountOre: 9900,
     currency: "sek",
     status: "paid",
     code: "FALL-AAAA-BBBB",
@@ -152,7 +152,7 @@ test("Bekräftelsemejl (köp, presentkort, kvitto) anger 90 dagar och sista star
   const date = formatExpiryDate(expiresAt);
   const purchase = renderPurchaseEmail({ code: "FALL-AAAA-BBBB", caseTitle: "Grisslehamn", origin: "https://spela.veckansfall.se", expiresAt });
   const gift = renderGiftEmail({ code: "GAVA-AAAA-BBBB", caseTitle: "Grisslehamn", origin: "https://spela.veckansfall.se", expiresAt });
-  const receipt = renderGiftReceiptEmail({ code: "GAVA-AAAA-BBBB", caseTitle: "Grisslehamn", recipientEmail: "x@example.com", amountOre: 12900, expiresAt });
+  const receipt = renderGiftReceiptEmail({ code: "GAVA-AAAA-BBBB", caseTitle: "Grisslehamn", recipientEmail: "x@example.com", amountOre: 9900, expiresAt });
   for (const mail of [purchase, gift, receipt]) {
     for (const body of [mail.html, mail.text]) {
       assert.ok(body.includes("Giltig i 90 dagar för spelstart"), body);

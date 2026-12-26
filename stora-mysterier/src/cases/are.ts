@@ -930,7 +930,7 @@ export const are: MysteryCase = {
     locationLabel: "Åre · Jämtland",
     durationLabel: "75–105 min",
     playersLabel: "1–6 spelare",
-    priceOre: 12900,
+    priceOre: 9900,
     currency: "sek",
     teaser:
       "Sista kabinen har stängt i hård fjällvind över Åreskutan. I dalstationens annex hittas en alpin banarkitekt död — och mellan liftkortsloggar, skidskåp och E14-kameran mot Duved spricker ett slipat alibi.",

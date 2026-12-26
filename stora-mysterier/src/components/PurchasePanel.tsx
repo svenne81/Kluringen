@@ -135,7 +135,7 @@ export function PurchasePanel() {
               className={englishCurrency === cur ? "currency-toggle-btn active" : "currency-toggle-btn"}
               onClick={() => setEnglishCurrency(cur)}
             >
-              {cur === "usd" ? "USD ($13)" : "EUR (€12)"}
+              {cur === "usd" ? "USD ($10)" : "EUR (€9)"}
             </button>
           ))}
         </div>
@@ -152,7 +152,7 @@ export function PurchasePanel() {
       <ul className="purchase-highlights">
         {item.highlights.map((line) => {
           const text =
-            locale === "en" ? line.replace(/€12|\$13/g, priceLabel) : line;
+            locale === "en" ? line.replace(/€9|\$10/g, priceLabel) : line;
           return <li key={line}>{text}</li>;
         })}
       </ul>

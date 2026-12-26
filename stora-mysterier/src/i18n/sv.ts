@@ -16,19 +16,19 @@ export const sv = {
   "demo.bannerBadge": "Gratis smakprov",
   "demo.bannerText":
     "Ni spelar det kostnadsfria 10-minuters smakprovet (rumskod {code}). Fler spelare kan ansluta med koden och ni kan koppla in /tv precis som i ett helt fall.",
-  "demo.bannerCta": "Se hela Aktmapp 01 (129 kr)",
+  "demo.bannerCta": "Se hela Aktmapp 01 (99 kr)",
   "demo.tvBadge": "GRATIS SMAKPROV · {code}",
 
   // Konverteringskort efter avslutat smakprov (mobil & TV)
   "demo.ctaKicker": "Gillade ni smakprovet?",
   "demo.ctaTitle": "Fortsätt kvällen med hela Aktmapp 01",
   "demo.ctaBody":
-    "Mysteriet vid Grisslehamns färjeläge ger er en hel deckarkväll (90–150 min) med 5 misstänkta, 30+ bevis, 5 etapper, röstförhör och full TV-upplösning — 129 kr, engångsköp utan prenumeration.",
-  "demo.ctaButton": "Köp Aktmapp 01 — 129 kr",
+    "Mysteriet vid Grisslehamns färjeläge ger er en hel deckarkväll (90–150 min) med 5 misstänkta, 30+ bevis, 5 etapper, röstförhör och full TV-upplösning — 99 kr, engångsköp utan prenumeration.",
+  "demo.ctaButton": "Köp Aktmapp 01 — 99 kr",
   "demo.ctaSecondary": "Tillbaka till katalogen",
   "demo.tvCtaKicker": "Redo för en hel deckarkväll?",
   "demo.tvCtaTitle": "Fortsätt med Aktmapp 01 — Mysteriet vid Grisslehamns färjeläge",
-  "demo.tvCtaBody": "90–150 min · 5 misstänkta · 5 etapper · 129 kr engångsköp på spela.veckansfall.se",
+  "demo.tvCtaBody": "90–150 min · 5 misstänkta · 5 etapper · 99 kr engångsköp på spela.veckansfall.se",
   "demo.tvCtaHint": "Öppna köpknappen på mobilen eller gå till spela.veckansfall.se",
 
   // Delade UI-nycklar för kommande etapper (#4 karta/tidslinje, #6 förhandsvisning, #2 full EN)
@@ -91,7 +91,7 @@ export const sv = {
     "Svenska deckarmysterier för 1–4 mobiler och valfri TV i vardagsrummet. Inget abonnemang, inga appar att installera — bara en länk och en kväll att lösa fallet.",
   "how.factPlayers": "1–4 mobiler (större sällskap delar mobil)",
   "how.factDuration": "90–150 min spelkväll",
-  "how.factPrice": "129 kr · engångsköp utan abonnemang",
+  "how.factPrice": "99 kr · engångsköp utan abonnemang",
   "how.stepsKicker": "Tre enkla steg",
   "how.stepsTitle": "Från soffan till upplösningen",
   "how.step1Num": "01",
@@ -158,9 +158,9 @@ export const sv = {
   "how.ctaKicker": "Redo att testa?",
   "how.ctaTitle": "Börja med 10 minuter gratis — eller välj en hel aktmapp",
   "how.ctaBody":
-    "Prova vårt kostnadsfria 10-minuters smakprov direkt i webbläsaren utan spelkod, eller köp en komplett kvällsaktmapp för 129 kr (engångsköp, inget abonnemang).",
+    "Prova vårt kostnadsfria 10-minuters smakprov direkt i webbläsaren utan spelkod, eller köp en komplett kvällsaktmapp för 99 kr (engångsköp, inget abonnemang).",
   "how.ctaDemo": "Prova gratis (10 min smakprov)",
-  "how.ctaCases": "Välj aktmapp (129 kr)",
+  "how.ctaCases": "Välj aktmapp (99 kr)",
   // Köppanel (PurchasePanel)
   "purchase.selectCase": "Välj fall",
   "purchase.oneTime": "Engångsköp",

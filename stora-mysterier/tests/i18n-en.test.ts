@@ -63,10 +63,10 @@ test("100% key parity between sv.ts and en.ts", () => {
 test("URL param ?lang=en|sv and formatCasePrice work cleanly", () => {
   assert.equal(initLocaleFromUrl("?lang=en"), "en");
   setEnglishCurrency("eur");
-  assert.equal(formatCasePrice(12900, "en"), "€12");
+  assert.equal(formatCasePrice(9900, "en"), "€9");
   assert.equal(formatCasePrice(0, "en"), "Free");
   assert.equal(initLocaleFromUrl("?lang=sv"), "sv");
-  assert.equal(formatCasePrice(12900, "sv"), "129 kr");
+  assert.equal(formatCasePrice(9900, "sv"), "99 kr");
   assert.equal(formatCasePrice(0, "sv"), "Gratis");
   setLocale("sv");
 });
@@ -191,7 +191,7 @@ test("All 13 registered cases have EN translations; upcoming stay hidden in cata
   }
 });
 
-test("POST /api/checkout supports locale='en' with EUR 1200 cents and defaults to SEK 12900", async () => {
+test("POST /api/checkout supports locale='en' with EUR 900 cents and defaults to SEK 9900", async () => {
   const store = new MiniCheckoutStore();
   let capturedBody = "";
   const mockFetch = (async (_url: string | URL | Request, init?: RequestInit) => {
@@ -214,13 +214,13 @@ test("POST /api/checkout supports locale='en' with EUR 1200 cents and defaults t
   const enParams = new URLSearchParams(capturedBody);
   assert.equal(enParams.get("locale"), "en");
   assert.equal(enParams.get("line_items[0][price_data][currency]"), "eur");
-  assert.equal(enParams.get("line_items[0][price_data][unit_amount]"), "1200");
+  assert.equal(enParams.get("line_items[0][price_data][unit_amount]"), "900");
   assert.equal(
     enParams.get("line_items[0][price_data][product_data][name]"),
     "The Mystery at Grisslehamn Ferry Terminal",
   );
 
-  // Swedish default stays SEK 12900
+  // Swedish default stays SEK 9900
   const svRes = await handleCreateCheckoutSession(
     store,
     { caseId: "grisslehamn-pilot", email: "spelare@example.se" },
@@ -233,7 +233,7 @@ test("POST /api/checkout supports locale='en' with EUR 1200 cents and defaults t
   const svParams = new URLSearchParams(capturedBody);
   assert.equal(svParams.get("locale"), "sv");
   assert.equal(svParams.get("line_items[0][price_data][currency]"), "sek");
-  assert.equal(svParams.get("line_items[0][price_data][unit_amount]"), "12900");
+  assert.equal(svParams.get("line_items[0][price_data][unit_amount]"), "9900");
 
   // Stripe API 2026-09-30 (endive) rejects payment_method_types on Checkout Sessions;
   // omit it so the account's Dashboard default payment methods are used.
@@ -378,7 +378,7 @@ test("All 13 English Siljan MP3s exist on disk (> 5 KB)", () => {
   assert.equal(onDisk.length, 13, `unexpected files in /audio/en/siljan: ${onDisk.join(", ")}`);
 });
 
-// --- American English (en-US) + USD ($13) alongside EUR (€12) ---
+// --- American English (en-US) + USD ($10) alongside EUR (€9) ---
 import {execFileSync, spawnSync } from "node:child_process";
 import {
   getEnglishCurrency,
@@ -446,16 +446,16 @@ test("English currency defaults to USD and persists under vf-stora-currency", ()
   assert.equal(CURRENCY_STORAGE_KEY, "vf-stora-currency");
   setEnglishCurrency("usd"); // reset state left by earlier tests
   assert.equal(getEnglishCurrency(), "usd");
-  assert.equal(formatCasePrice(12900, "en"), "$13");
-  assert.equal(formatCasePrice(12900, "en", "usd"), "$13");
-  assert.equal(formatCasePrice(12900, "en", "eur"), "€12");
+  assert.equal(formatCasePrice(9900, "en"), "$10");
+  assert.equal(formatCasePrice(9900, "en", "usd"), "$10");
+  assert.equal(formatCasePrice(9900, "en", "eur"), "€9");
   setEnglishCurrency("eur");
-  assert.equal(formatCasePrice(12900, "en"), "€12");
-  assert.equal(formatCasePrice(12900, "sv"), "129 kr", "SV stays 129 kr regardless of EN currency");
+  assert.equal(formatCasePrice(9900, "en"), "€9");
+  assert.equal(formatCasePrice(9900, "sv"), "99 kr", "SV stays 99 kr regardless of EN currency");
   setEnglishCurrency("usd");
-  assert.equal(formatCasePrice(12900, "en"), "$13");
-  assert.equal(formatCasePrice(12900, "sv"), "129 kr");
-  assert.deepEqual(CHECKOUT_AMOUNTS, { sek: 12900, eur: 1200, usd: 1300 });
+  assert.equal(formatCasePrice(9900, "en"), "$10");
+  assert.equal(formatCasePrice(9900, "sv"), "99 kr");
+  assert.deepEqual(CHECKOUT_AMOUNTS, { sek: 9900, eur: 900, usd: 1000 });
 });
 
 test("POST /api/checkout/session supports sek, eur and usd and rejects invalid currencies", async () => {
@@ -473,12 +473,12 @@ test("POST /api/checkout/session supports sek, eur and usd and rejects invalid c
   const now = new Date("2026-12-25T18:00:00.000Z");
 
   const cases: Array<{ locale?: "sv" | "en"; currency?: string; want: string; amount: string }> = [
-    { locale: "en", currency: "usd", want: "usd", amount: "1300" },
-    { locale: "en", currency: "eur", want: "eur", amount: "1200" },
-    { locale: "en", currency: "USD", want: "usd", amount: "1300" },
-    { locale: "en", want: "eur", amount: "1200" },
-    { locale: "sv", currency: "sek", want: "sek", amount: "12900" },
-    { want: "sek", amount: "12900" },
+    { locale: "en", currency: "usd", want: "usd", amount: "1000" },
+    { locale: "en", currency: "eur", want: "eur", amount: "900" },
+    { locale: "en", currency: "USD", want: "usd", amount: "1000" },
+    { locale: "en", want: "eur", amount: "900" },
+    { locale: "sv", currency: "sek", want: "sek", amount: "9900" },
+    { want: "sek", amount: "9900" },
   ];
   for (const c of cases) {
     const res = await handleCreateCheckoutSession(

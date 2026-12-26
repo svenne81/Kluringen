@@ -1227,7 +1227,7 @@ export const orebro: MysteryCase = {
     locationLabel: "Örebro Slott & Svartån · Närke",
     durationLabel: "75–105 min",
     playersLabel: "1–6 spelare",
-    priceOre: 12900,
+    priceOre: 9900,
     currency: "sek",
     teaser:
       "En regnig oktoberkväll intill Örebro Slott hittas en välrenommerad urmakarmästare livlös i värderingsvalvet vid Svartån. Ett utbytt 1700-talsfickur, ett förfalskat proveniensintyg på 380 000 kr och en sen passage över Kanslibron krossar ett noggrant planerat tågalibi.",

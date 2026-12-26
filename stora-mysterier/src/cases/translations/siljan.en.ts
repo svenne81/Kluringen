@@ -22,7 +22,7 @@ export const siljanEn: CaseTranslation = {
     teaser:
       "On a foggy October evening, art appraiser Birger Nyström is found dead at the far end of Rättvik's 628-meter Long Pier. Test five suspects' alibis against real driving times around Lake Siljan, CCTV frames, UV findings, and bank records.",
     highlights: [
-      "One-time purchase €12 — no subscription",
+      "One-time purchase €9 — no subscription",
       "1–4 phones play together in real time",
       "Optional big-screen investigation board on TV or laptop",
       "Game code valid for 7 days from start",

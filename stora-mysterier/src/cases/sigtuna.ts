@@ -1173,7 +1173,7 @@ export const sigtuna: MysteryCase = {
     locationLabel: "Sigtunafjärden & Stora gatan · Sigtuna, Uppland",
     durationLabel: "75–105 min",
     playersLabel: "1–6 spelare",
-    priceOre: 12900,
+    priceOre: 9900,
     currency: "sek",
     teaser:
       "En ljus midsommarnatt vid Sigtunafjärden hittas Stiftelsen Mälarkronans testamentsexekutor livlös i den låsta Båthuspaviljongen. Ett förfalskat markskifte, 680 000 försvunna kronor, en tystnad skeppsklocka och en omöjlig bilfärd mot Arlanda krossar ett noggrant planerat alibi.",

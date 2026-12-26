@@ -1046,12 +1046,12 @@ export const kalmar: MysteryCase = {
     locationLabel: "Kalmar & Ölandsbron, Småland",
     durationLabel: "90–150 minuter",
     playersLabel: "1–4 mobiler + valfri TV",
-    priceOre: 12900,
+    priceOre: 9900,
     currency: "sek",
     teaser:
       "Under en sluten arvsvärdering intill Kalmar Slott hittas boutredningsmannen död i arkivrummet — och familjens 1500-talssigillring i guld är borta. Pröva fem släktalibin över Kvarnholmen, Kalmar gästhamn och Ölandsbron.",
     highlights: [
-      "Engångsköp 129 kr — inget abonnemang",
+      "Engångsköp 99 kr — inget abonnemang",
       "1–4 mobiler spelar tillsammans i realtid",
       "Valfri stor utredningstavla på TV eller dator",
       "Spelkoden gäller i 7 dagar från att ni startar",

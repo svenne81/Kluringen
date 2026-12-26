@@ -1210,7 +1210,7 @@ export const karlskrona: MysteryCase = {
     locationLabel: "Stumholmen & Trossö · Karlskrona, Blekinge",
     durationLabel: "75–105 min",
     playersLabel: "1–6 spelare",
-    priceOre: 12900,
+    priceOre: 9900,
     currency: "sek",
     teaser:
       "En kylig aprilkväll på Stumholmen i Karlskrona hittas en pensionerad sjökartograf livlös i det låsta Sjökortsrummet. Ett utbytt 1600-talssjökort på 420 000 kr, en slocknad bronslykta och en missad färjeavgång över Aspöleden krossar ett noggrant planerat alibi.",

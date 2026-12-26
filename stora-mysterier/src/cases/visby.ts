@@ -1064,12 +1064,12 @@ export const visby: MysteryCase = {
     locationLabel: "Visby innerstad, Gotland",
     durationLabel: "90–150 minuter",
     playersLabel: "1–4 mobiler + valfri TV",
-    priceOre: 12900,
+    priceOre: 9900,
     currency: "sek",
     teaser:
       "Under en sluten förhandsvisning vid Stora Torget i Visby hittas huvudantikvarien död i ett inifrån reglat valv — och 1300-talets Hansesigill i silver är försvunnet. Pröva fem alibin mot Visbys verkliga gångavstånd, källarloggar och UV-fynd.",
     highlights: [
-      "Engångsköp 129 kr — inget abonnemang",
+      "Engångsköp 99 kr — inget abonnemang",
       "1–4 mobiler spelar tillsammans i realtid",
       "Valfri stor utredningstavla på TV eller dator",
       "Spelkoden gäller i 7 dagar från att ni startar",

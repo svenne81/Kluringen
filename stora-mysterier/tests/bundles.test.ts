@@ -102,7 +102,7 @@ async function payWebhook(store: MemoryStore, sessionId: string, orderId: string
 test("Stripe Checkout-sessionen skickar allow_promotion_codes=true", async () => {
   const cap = stripeCapture();
   await createStripeCheckoutSession({
-    secretKey: "sk_test_x", orderId: "ord_1", caseId: G, caseTitle: "Grisslehamn", amountOre: 12900, currency: "sek",
+    secretKey: "sk_test_x", orderId: "ord_1", caseId: G, caseTitle: "Grisslehamn", amountOre: 9900, currency: "sek",
     email: "a@example.com", isGift: false, origin: "https://spela.veckansfall.se", fetchImpl: cap.fetchImpl,
   });
   assert.equal(new URLSearchParams(cap.bodies[0]).get("allow_promotion_codes"), "true");
@@ -112,15 +112,15 @@ test("katalogsvaret innehåller paketpriser och checkoutEnabled=false utan Strip
   const cat = getCatalogResponse({});
   assert.equal(cat.checkoutEnabled, false);
   assert.deepEqual(cat.bundles, listBundleOffers(listPublishedCatalog().length));
-  assert.deepEqual(BUNDLE_AMOUNTS[2], { sek: 24000, eur: 2200, usd: 2400 });
-  assert.deepEqual(BUNDLE_AMOUNTS[3], { sek: 30000, eur: 2800, usd: 3000 });
+  assert.deepEqual(BUNDLE_AMOUNTS[2], { sek: 18500, eur: 1700, usd: 1900 });
+  assert.deepEqual(BUNDLE_AMOUNTS[3], { sek: 25000, eur: 2300, usd: 2500 });
   const two = cat.bundles.find((b) => b.size === 2)!;
   const three = cat.bundles.find((b) => b.size === 3)!;
   assert.equal(two.available, listPublishedCatalog().length >= 2);
   assert.equal(three.available, listPublishedCatalog().length >= 3);
 });
 
-for (const [currency, locale, expected] of [["sek", "sv", 24000], ["eur", "en", 2200], ["usd", "en", 2400]] as const) {
+for (const [currency, locale, expected] of [["sek", "sv", 18500], ["eur", "en", 1700], ["usd", "en", 1900]] as const) {
   test(`2-pack kostar ${expected} i ${currency} och priset sätts på servern`, async () => {
     const store = new MemoryStore();
     const { res, params } = await createBundle(store, { caseIds: [G, R], email: "kopare@example.com", locale, currency, amountOre: 1 });
@@ -135,11 +135,11 @@ for (const [currency, locale, expected] of [["sek", "sv", 24000], ["eur", "en", 
   });
 }
 
-test("enstaka köp med caseId är oförändrat (129 kr) och lagrar inget paket", async () => {
+test("enstaka köp med caseId är oförändrat (99 kr) och lagrar inget paket", async () => {
   const store = new MemoryStore();
   const { res, params } = await createBundle(store, { caseId: G, email: "kopare@example.com", locale: "sv" });
   assert.equal(res.status, 200);
-  assert.equal(params.get("line_items[0][price_data][unit_amount]"), "12900");
+  assert.equal(params.get("line_items[0][price_data][unit_amount]"), "9900");
   assert.equal(params.get("metadata[case_ids]"), null);
   const order = [...store.orders.values()][0];
   assert.equal(order.caseIds ?? null, null);
@@ -168,7 +168,7 @@ test("3-pack stöds i backend för SEK/EUR/USD när tre fall är publicerade", a
   try {
     assert.ok(listPublishedCatalog().length >= 3);
     assert.equal(getCatalogResponse({}).bundles.find((b) => b.size === 3)!.available, true);
-    for (const [currency, expected] of [["sek", 30000], ["eur", 2800], ["usd", 3000]] as const) {
+    for (const [currency, expected] of [["sek", 25000], ["eur", 2300], ["usd", 2500]] as const) {
       const store = new MemoryStore();
       const { res, params } = await createBundle(store, { caseIds: [G, R, THIRD], email: "kopare@example.com", locale: currency === "sek" ? "sv" : "en", currency });
       assert.equal(res.status, 200, currency);
@@ -250,12 +250,12 @@ test("paketmejlet listar varje fall med egen kod, giltighetsdatum och spellänk"
       { caseTitle: "Rättvik", code: "FALL-BBBB-2222", startExpiresAt: expires },
     ],
     origin: "https://spela.veckansfall.se",
-    amountOre: 24000,
+    amountOre: 18500,
     currency: "sek",
     buyerName: "Anna",
     locale: "sv",
   });
-  for (const needle of ["FALL-AAAA-1111", "FALL-BBBB-2222", "Grisslehamn", "Rättvik", "giltig t.o.m. 2027-04-05", "kod=FALL-BBBB-2222", "240 kr"]) {
+  for (const needle of ["FALL-AAAA-1111", "FALL-BBBB-2222", "Grisslehamn", "Rättvik", "giltig t.o.m. 2027-04-05", "kod=FALL-BBBB-2222", "185 kr"]) {
     assert.ok(mail.html.includes(needle) || mail.text.includes(needle), needle);
   }
   const en = renderBundleEmail({
@@ -265,12 +265,12 @@ test("paketmejlet listar varje fall med egen kod, giltighetsdatum och spellänk"
       { caseTitle: "C", code: "FALL-CCCC-3333", startExpiresAt: expires },
     ],
     origin: "https://spela.veckansfall.se",
-    amountOre: 3000,
+    amountOre: 2500,
     currency: "usd",
     locale: "en",
   });
   assert.ok(en.text.includes("FALL-CCCC-3333"));
-  assert.ok(en.text.includes("$30"));
+  assert.ok(en.text.includes("$25"));
   assert.match(en.subject, /3 game codes/);
 });
 

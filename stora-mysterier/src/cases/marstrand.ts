@@ -987,12 +987,12 @@ export const marstrand: MysteryCase = {
     locationLabel: "Marstrandsön & Koön, Bohuslän",
     durationLabel: "90–150 minuter",
     playersLabel: "1–4 mobiler + valfri TV",
-    priceOre: 12900,
+    priceOre: 9900,
     currency: "sek",
     teaser:
       "I tät oktoberdimma på bilfria Marstrandsön hittas regattakommissarien död i mätstationens kajbod — och Skagerakpokalen från 1912 är borta. Pröva fem alibin mot personfärjans kvartstrafik över Marstrandsfjorden, hamnkameror och tekniska spår.",
     highlights: [
-      "Engångsköp 129 kr — inget abonnemang",
+      "Engångsköp 99 kr — inget abonnemang",
       "1–4 mobiler spelar tillsammans i realtid",
       "Valfri stor utredningstavla på TV eller dator",
       "Spelkoden gäller i 7 dagar från att ni startar",

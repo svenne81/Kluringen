@@ -1045,12 +1045,12 @@ export const abisko: MysteryCase = {
     locationLabel: "Abisko & Torneträsk, Lappland",
     durationLabel: "90–150 minuter",
     playersLabel: "1–4 mobiler + valfri TV",
-    priceOre: 12900,
+    priceOre: 9900,
     currency: "sek",
     teaser:
       "När kvällståget rullar in i Abisko och ett snödrev stänger E10 mot Kiruna hittas forskningsledaren död i fryslaboratoriet — och en 12 000 år gammal iskärna är borta. Pröva fem alibin mot verkliga avstånd mellan Abisko, Torneträsk och Björkliden.",
     highlights: [
-      "Engångsköp 129 kr — inget abonnemang",
+      "Engångsköp 99 kr — inget abonnemang",
       "1–4 mobiler spelar tillsammans i realtid",
       "Valfri stor utredningstavla på TV eller dator",
       "Spelkoden gäller i 7 dagar från att ni startar",
