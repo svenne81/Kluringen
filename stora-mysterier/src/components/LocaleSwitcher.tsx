@@ -18,7 +18,7 @@ export function LocaleSwitcher({ compact = false, className = "" }: LocaleSwitch
     <div
       role="group"
       aria-label={locale === "en" ? "Language selector" : "Språkval"}
-      className={`inline-flex items-center rounded-full border border-white/15 bg-black/35 p-0.5 text-[11px] font-semibold tracking-[0.14em] uppercase backdrop-blur-sm ${className}`}
+      className={`locale-switch inline-flex items-center rounded-full border border-white/15 bg-black/35 p-0.5 text-[11px] font-semibold tracking-[0.14em] uppercase backdrop-blur-sm ${className}`}
     >
       <button
         type="button"

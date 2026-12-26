@@ -707,7 +707,7 @@ export function PhoneApp() {
             <p className="kicker">{view.code}</p>
             <h1>{t("phone.lobbyKicker", undefined, locale)}</h1>
           </div>
-          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          <div className="top-actions">
             <LocaleSwitcher compact />
             <button className="ghost" onClick={() => { saveSession(null); setSession(null); setView(null); }}>{t("common.leave", undefined, locale)}</button>
           </div>
@@ -788,7 +788,7 @@ export function PhoneApp() {
               ? (locale === "en" ? "Case solved" : "Fallet löst")
               : (locale === "en" ? "Answer key opened" : "Facit öppnat")} · {view.code}
           </p>
-          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          <div className="top-actions">
             <LocaleSwitcher compact />
             <button
               type="button"
@@ -1031,7 +1031,7 @@ export function PhoneApp() {
           </p>
           <h1>{view.caseTitle}</h1>
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+        <div className="top-actions">
           {view.introVideoUrl ? (
             <button
               type="button"
