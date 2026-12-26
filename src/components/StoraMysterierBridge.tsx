@@ -17,7 +17,7 @@ export function StoraMysterierBridge() {
       </p>
       <ul className="sm-bridge-facts" aria-label="Snabbfakta">
         <li>1–4 mobiler + valfri TV</li>
-        <li>Engångsköp 129 kr</li>
+        <li>Engångsköp 99 kr</li>
         <li>Inget abonnemang</li>
         <li>Finns som presentkort</li>
       </ul>
