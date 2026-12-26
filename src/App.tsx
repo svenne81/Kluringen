@@ -21,7 +21,7 @@ import { resolvePlayableChallenge, type ChallengePayload } from "./game/challeng
 import { WEEKDAY_IDS } from "./game/types";
 import { useGame } from "./game/useGame";
 import { getCookieConsent, setCookieConsent } from "./lib/analytics";
-import { hrefForPath, pathForView, titleForView, viewFromPath } from "./lib/routes";
+import { canonicalUrlForPath, hrefForPath, pathForView, titleForView, viewFromPath } from "./lib/routes";
 
 const DEFAULT_TITLE = "Veckans Fall – Dagliga kluringar & veckans deckarmysterium";
 
@@ -88,7 +88,12 @@ export function App() {
     const canonical = document.querySelector('link[rel="canonical"]');
     if (canonical) {
       const path = pathForView(view);
-      canonical.setAttribute("href", path === "/" ? "https://veckansfall.se/" : `https://veckansfall.se${path}`);
+      // GitHub Pages serverar katalogrutter med avslutande "/" (utan "/" blir det 301),
+      // så canonical och og:url ska alltid peka på adressen med avslutande "/".
+      const url = canonicalUrlForPath(path);
+      canonical.setAttribute("href", url);
+      const ogUrl = document.querySelector('meta[property="og:url"]');
+      if (ogUrl) ogUrl.setAttribute("content", url);
     }
   }, [view]);
 

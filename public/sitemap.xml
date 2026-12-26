@@ -7,15 +7,21 @@
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://veckansfall.se/om-oss</loc>
+    <loc>https://veckansfall.se/om-oss/</loc>
     <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://veckansfall.se/kontakta-oss</loc>
+    <loc>https://veckansfall.se/kontakta-oss/</loc>
     <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://veckansfall.se/topplista/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>daily</changefreq>
     <priority>0.6</priority>
   </url>
 </urlset>

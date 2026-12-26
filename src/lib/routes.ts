@@ -23,6 +23,12 @@ export function pathForView(view: View): string {
   return "/";
 }
 
+/** Absolut, indexerbar adress för en vy. Katalogrutter får alltid avslutande "/". */
+export function canonicalUrlForPath(path: string): string {
+  const normalized = normalizePath(path);
+  return normalized === "/" ? "https://veckansfall.se/" : `https://veckansfall.se${normalized}/`;
+}
+
 export function hrefForPath(path: string, search = window.location.search): string {
   return `${path}${search}`;
 }
