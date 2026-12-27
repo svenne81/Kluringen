@@ -26,7 +26,7 @@ import {
   markGameIntroSeen,
   saveSeenEvidenceIds,
 } from "@/lib/playtest-ux";
-import { decideRestoredSessionPlacement } from "@/lib/session-resume";
+import { decideRestoredSessionPlacement, isFinishedCaseView } from "@/lib/session-resume";
 
 type Tab = "bevis" | "forhor" | "tidslinje" | "etapp" | "ledtrad" | "tavla";
 
@@ -105,6 +105,12 @@ export function PhoneApp() {
   // case is already finished (home + banner instead of trapping the player on the resolution).
   const [restoredVisit, setRestoredVisit] = useState<"none" | "pending" | "parked">("none");
   const [completedBannerDismissed, setCompletedBannerDismissed] = useState(false);
+  // Opened via the TV QR code (?tv=TV-XXXX) while a saved mobile session existed.
+  const [tvQrRestore, setTvQrRestore] = useState(false);
+  // "pending": saved room still loading · "choose": ask continue vs new case ·
+  // "continued": player chose to continue the saved case · "new": player chose a new case ·
+  // "finished": saved case already solved → home, TV is not paired to it.
+  const [tvQrChoice, setTvQrChoice] = useState<"none" | "pending" | "choose" | "continued" | "new" | "finished">("none");
   const [newEvidenceToast, setNewEvidenceToast] = useState<{ count: number; stage: number | null } | null>(null);
   const prevRoomEvidenceRef = useRef<{ code: string; ids: string[] } | null>(null);
 
@@ -202,7 +208,7 @@ export function PhoneApp() {
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    const tv = params.get("tv");
+    const tv = (params.get("tv") ?? params.get("pair") ?? "").trim();
     if (tv) setTvCode(tv.toUpperCase());
     const kodParam = (params.get("kod") ?? params.get("code") ?? "").trim().toUpperCase();
     if (params.get("kop") === "avbrutet") {
@@ -225,6 +231,10 @@ export function PhoneApp() {
       setCode(saved.code);
       setName(saved.name);
       setRestoredVisit("pending");
+      if (tv) {
+        setTvQrRestore(true);
+        setTvQrChoice("pending");
+      }
     }
   }, []);
 
@@ -237,6 +247,61 @@ export function PhoneApp() {
     });
     setRestoredVisit(placement === "home-completed-banner" ? "parked" : "none");
   }, [restoredVisit, view]);
+
+  useEffect(() => {
+    if (!tvQrRestore || tvQrChoice !== "pending" || !view) return;
+    const placement = decideRestoredSessionPlacement({
+      restoredFromStorage: true,
+      explicitCodeLink: false,
+      tvPairingLink: true,
+      view,
+    });
+    setTvQrChoice(placement === "choose" ? "choose" : "finished");
+  }, [tvQrRestore, tvQrChoice, view]);
+
+  // TV QR + saved in-progress case: hold the player on the choice card (also while the saved
+  // room is still loading) instead of silently resuming the old case.
+  const tvQrChoiceOpen =
+    tvQrRestore &&
+    (tvQrChoice === "choose" ||
+      (tvQrChoice === "pending" &&
+        (!view ||
+          decideRestoredSessionPlacement({
+            restoredFromStorage: true,
+            explicitCodeLink: false,
+            tvPairingLink: true,
+            view,
+          }) === "choose")));
+
+  // While the TV QR choice is undecided, or the saved case is finished, never auto-pair the TV
+  // to the old saved case.
+  const tvQrBlocksAutoPair =
+    tvQrRestore && (tvQrChoice === "pending" || tvQrChoice === "choose" || tvQrChoice === "finished" || tvQrChoice === "new");
+
+  function continueSavedCaseWithTv() {
+    setTvQrChoice("continued");
+    setRestoredVisit("none");
+    window.scrollTo({ top: 0 });
+  }
+
+  function startNewCaseWithTv() {
+    saveSession(null);
+    setSession(null);
+    setView(null);
+    setCode("");
+    setName("");
+    setPreview(null);
+    setError("");
+    setNotice("");
+    setRestoredVisit("none");
+    setCompletedBannerDismissed(true);
+    setTvQrChoice("new");
+    attemptedTv.current = "";
+    // tvCode (TV-XXXX from the QR code) is kept, so joining a new code or starting the demo pairs the TV.
+    window.setTimeout(() => {
+      document.getElementById("tv-qr-join")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 60);
+  }
 
   const completedCaseParked =
     Boolean(session && view) &&
@@ -348,6 +413,7 @@ export function PhoneApp() {
       const next = { code: data.view.code, token: data.token, slot: data.slot, name: joinName ?? name };
       saveSession(next);
       setRestoredVisit("none");
+      setTvQrChoice((prev) => (prev === "none" ? prev : "new"));
       setSession(next);
       setView(data.view);
       if (tvCode) await pair(data.view.code, data.token, tvCode);
@@ -374,6 +440,7 @@ export function PhoneApp() {
       const next: Session = { code: data.view.code, token: data.token, slot: data.slot, name: playerName };
       saveSession(next);
       setRestoredVisit("none");
+      setTvQrChoice((prev) => (prev === "none" ? prev : "new"));
       setSession(next);
       setCode(data.view.code);
       setName(playerName);
@@ -457,11 +524,13 @@ export function PhoneApp() {
 
   useEffect(() => {
     if (!session || !view || !tvCode || !hostCanManageTv) return;
+    if (tvQrBlocksAutoPair) return;
+    if (tvQrRestore && isFinishedCaseView(view)) return;
     if (view.tv.paired && view.tv.pairingCode === tvCode) return;
     if (attemptedTv.current === `${session.code}:${tvCode}`) return;
     attemptedTv.current = `${session.code}:${tvCode}`;
     void pair(session.code, session.token, tvCode);
-  }, [session, view, tvCode, hostCanManageTv]);
+  }, [session, view, tvCode, hostCanManageTv, tvQrBlocksAutoPair, tvQrRestore]);
 
   function tvStatusLabel() {
     if (tvConnected) return "TV ansluten";
@@ -603,6 +672,43 @@ export function PhoneApp() {
     [view],
   );
 
+  if (tvQrChoiceOpen) {
+    const savedTitle = view?.caseTitle ?? "";
+    return (
+      <main className="phone">
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+          <p className="kicker" style={{ margin: 0 }}>{t("common.brand", undefined, locale)}</p>
+          <LocaleSwitcher compact />
+        </div>
+        <section className="card tv-qr-choice" data-testid="tv-qr-choice" aria-labelledby="tv-qr-choice-title">
+          <p className="kicker">{t("tvQr.kicker", undefined, locale)}</p>
+          <h1 id="tv-qr-choice-title">{t("tvQr.title", undefined, locale)}</h1>
+          {tvCode ? (
+            <p className="tv-qr-choice-code" data-testid="tv-qr-choice-code">
+              {t("tvQr.codeLabel", undefined, locale)}: <strong>{tvCode}</strong>
+            </p>
+          ) : null}
+          <p>{t("tvQr.body", { title: savedTitle }, locale)}</p>
+          <div className="tv-qr-choice-actions">
+            <button
+              type="button"
+              className="primary"
+              data-testid="tv-qr-continue"
+              disabled={!view}
+              onClick={continueSavedCaseWithTv}
+            >
+              {t("tvQr.continue", { title: savedTitle }, locale)}
+            </button>
+            <button type="button" data-testid="tv-qr-new" onClick={startNewCaseWithTv}>
+              {t("tvQr.newCase", undefined, locale)}
+            </button>
+          </div>
+        </section>
+        {error ? <p className="error">{error}</p> : null}
+      </main>
+    );
+  }
+
   if (!session || !view || completedCaseParked) {
     return (
       <main className="phone">
@@ -659,7 +765,10 @@ export function PhoneApp() {
             </button>
           </div>
         </section>
-        <section className="card dossier">
+        {tvCode && tvQrChoice === "new" ? (
+          <p className="note" data-testid="tv-qr-new-hint">{t("tvQr.newCaseHint", { code: tvCode }, locale)}</p>
+        ) : null}
+        <section className="card dossier" id="tv-qr-join">
           <p className="kicker">{t("phone.joinKicker", undefined, locale)}</p>
           <h2>{t("phone.joinTitle", undefined, locale)}</h2>
           <label>

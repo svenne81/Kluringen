@@ -44,6 +44,15 @@ export const sv = {
   "completed.showAgain": "Visa upplösningen igen",
   "completed.dismiss": "Stäng",
 
+  // TV-QR: val när mobilen skannar TV:ns QR-kod och redan har ett sparat fall
+  "tvQr.kicker": "TV-koppling",
+  "tvQr.title": "TV-skärm redo att kopplas",
+  "tvQr.codeLabel": "TV-kod",
+  "tvQr.body": "Du har ett pågående fall sparat på mobilen: {title}. Vill du fortsätta det och koppla TV:n, eller starta ett nytt fall?",
+  "tvQr.continue": "Fortsätt {title} (och koppla till TV)",
+  "tvQr.newCase": "Starta ett nytt fall / byt spelkod",
+  "tvQr.newCaseHint": "TV-koden {code} är sparad. Skriv in din nya spelkod eller starta smakprovet, så kopplas TV:n till det nya fallet.",
+
   // TV-styrning (#4 karta & tidslinje)
   "tv.controlsLabel": "TV-styrning",
   "tv.connected": "TV ansluten",

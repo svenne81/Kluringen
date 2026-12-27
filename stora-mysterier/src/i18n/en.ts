@@ -46,6 +46,15 @@ export const en: Record<TranslationKey, string> = {
   "completed.showAgain": "Show the resolution again",
   "completed.dismiss": "Close",
 
+  // TV QR: choice when the phone scans the TV QR code and already has a saved case
+  "tvQr.kicker": "TV connection",
+  "tvQr.title": "TV screen ready to connect",
+  "tvQr.codeLabel": "TV code",
+  "tvQr.body": "You have a case in progress saved on this phone: {title}. Do you want to continue it and connect the TV, or start a new case?",
+  "tvQr.continue": "Continue {title} (and connect to TV)",
+  "tvQr.newCase": "Start a new case / enter a new code",
+  "tvQr.newCaseHint": "TV code {code} is saved. Enter your new game code or start the free sample, and the TV will connect to the new case.",
+
   // TV remote controls (#4 map & timeline)
   "tv.controlsLabel": "TV controls",
   "tv.connected": "TV connected",

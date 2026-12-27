@@ -4107,3 +4107,27 @@ textarea {
     margin: 0;
   }
 }
+
+/* TV QR choice card (phone scanned the TV QR code with a saved case in progress) */
+.tv-qr-choice {
+  margin-top: 1rem;
+  border: 1px solid rgba(196, 152, 82, 0.6);
+}
+.tv-qr-choice h1 {
+  margin: 0.2rem 0 0.6rem;
+  font-size: 1.6rem;
+}
+.tv-qr-choice-code {
+  margin: 0 0 0.6rem;
+  letter-spacing: 0.04em;
+}
+.tv-qr-choice-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin-top: 0.9rem;
+}
+.tv-qr-choice-actions button {
+  width: 100%;
+  white-space: normal;
+}

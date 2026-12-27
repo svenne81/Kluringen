@@ -20,6 +20,7 @@ import {
   tvAudioPlaybackKey,
 } from "@/lib/playtest-ux";
 import { api, loadTvSession, saveTvSession, watchRoom, type TvBrowserSession } from "@/lib/client";
+import { isFinishedCaseView, shouldTvStartFreshOnLoad } from "@/lib/session-resume";
 
 function canSeek(media: HTMLMediaElement): boolean {
   return media.seekable.length > 0 && media.seekable.end(media.seekable.length - 1) > 0;
@@ -44,6 +45,9 @@ export function TvApp() {
   const [introVideoOpen, setIntroVideoOpen] = useState(false);
   const introVideoCheckedRoom = useRef<string | null>(null);
   const prevMetricsRef = useRef<{ code: string; completedStages: number; hiddenClues: number; consumed: boolean; boardPins: number } | null>(null);
+  // True while a TV session restored from localStorage has not yet been checked against the
+  // server: if that restored room turns out to be finished, the TV starts fresh (new TV code + QR).
+  const restoredCheckPending = useRef(false);
 
   useEffect(() => {
     document.documentElement.classList.add("tv-root");
@@ -69,7 +73,11 @@ export function TvApp() {
 
   useEffect(() => {
     const saved = loadTvSession();
-    if (saved?.pairingCode && saved.token) {
+    if (saved?.pairingCode && saved.token && shouldTvStartFreshOnLoad(saved)) {
+      // The saved room is already solved/revealed: do not stay stuck on the old resolution.
+      saveTvSession(null);
+    } else if (saved?.pairingCode && saved.token) {
+      restoredCheckPending.current = Boolean(saved.paired || saved.roomCode || saved.view);
       setSession(saved);
       setPaired(Boolean(saved.paired && saved.view));
       setView(saved.view ?? null);
@@ -110,6 +118,19 @@ export function TvApp() {
         failures = 0;
         setError("");
         setLinkStatus("ansluten");
+        if (restoredCheckPending.current) {
+          restoredCheckPending.current = false;
+          if (data.paired && isFinishedCaseView(data.view)) {
+            // Restored (reloaded) TV whose room was finished meanwhile: start fresh with a new code.
+            const created = await api<TvBrowserSession>("/api/tv/session", { method: "POST" });
+            if (!alive) return;
+            persist({ ...created, paired: false, view: null, audioReady: false });
+            setPaired(false);
+            setView(null);
+            setAudioReady(false);
+            return;
+          }
+        }
         setPaired(data.paired);
         setView(data.view);
         const nextSession = {
