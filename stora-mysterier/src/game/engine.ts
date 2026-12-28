@@ -1,0 +1,822 @@
+import { getCase } from "../cases";
+import type { CaseStage, MysteryCase } from "../cases/types";
+import { resolveClip } from "./audio";
+import { answersMatch, normalizeNote, sameEvidenceSet } from "./normalize";
+import { fragmentIndexesForSlot } from "./split";
+import type { GameError, PlayerSlot, RoomState, SuspectNote, TvView } from "./types";
+
+export const CODE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+export const MAX_PHONES = 4;
+export const PRESENCE_MS = 20_000;
+export const TV_PRESENCE_MS = 12_000;
+export const COOLDOWN_MS = 40_000;
+export const START_CREDIBILITY = 100;
+export const FULL_LOBBY_MESSAGE =
+  "Max 4 mobiler per utredning — hjälps åt vid en ansluten mobil!";
+
+const TV_VIEWS: TvView[] = ["tavla", "misstankta", "tidslinje", "bevis", "forhor"];
+
+export function normalizeCode(raw: string): string {
+  return raw.trim().toUpperCase().replace(/\s+/g, "");
+}
+
+export function normalizeName(raw: string): string {
+  return raw.trim().replace(/\s+/g, " ").slice(0, 24);
+}
+
+export function isExpired(activatedAt: string, now: Date): boolean {
+  return now.getTime() - new Date(activatedAt).getTime() > CODE_TTL_MS;
+}
+
+export function hydrateRoom(room: RoomState): RoomState {
+  return {
+    ...room,
+    credibility: room.credibility ?? START_CREDIBILITY,
+    suspectCooldowns: room.suspectCooldowns ?? {},
+    suspectNotes: room.suspectNotes ?? {},
+    lastAccusation: room.lastAccusation ?? null,
+    foundHiddenClueIds: room.foundHiddenClueIds ?? [],
+    labRequests: room.labRequests ?? [],
+    lastProsecution: room.lastProsecution ?? null,
+    tv: { ...room.tv, lastSeenAt: room.tv.lastSeenAt ?? null },
+  };
+}
+
+export function createLobbyRoom(input: {
+  id: string;
+  code: string;
+  caseId: string;
+  now: Date;
+}): RoomState {
+  const mystery = getCase(input.caseId);
+  const stageOne = mystery.evidence.filter((item) => item.stage === 1).map((item) => item.id);
+  const timeline = mystery.timeline
+    .filter((event) => event.unlockedBy.type === "evidence" && stageOne.includes(event.unlockedBy.id))
+    .map((event) => event.id);
+  return {
+    id: input.id,
+    code: input.code,
+    caseId: input.caseId,
+    status: "lobby",
+    activatedAt: input.now.toISOString(),
+    expiresAt: new Date(input.now.getTime() + CODE_TTL_MS).toISOString(),
+    version: 1,
+    playerCount: null,
+    hostSlot: 1,
+    slots: [],
+    fragmentsReleased: false,
+    unlockedEvidenceIds: stageOne,
+    unlockedTestimonyIds: [],
+    completedStageIds: [],
+    hintsUsed: {},
+    timelineEventIds: timeline,
+    lastInterrogation: null,
+    tv: {
+      paired: false,
+      pairingCode: null,
+      view: "tavla",
+      focusEvidenceId: null,
+      audioUnlocked: false,
+      audio: { clipId: null, playing: false, offsetMs: 0, updatedAt: input.now.toISOString() },
+      lastSeenAt: null,
+    },
+    solvedAt: null,
+    revealedAt: null,
+    credibility: START_CREDIBILITY,
+    suspectCooldowns: {},
+    suspectNotes: {},
+    lastAccusation: null,
+    foundHiddenClueIds: [],
+    labRequests: [],
+    lastProsecution: null,
+  };
+}
+
+export function refreshStatus(room: RoomState, now: Date): RoomState {
+  const current = hydrateRoom(room);
+  if (current.status === "solved" || current.status === "revealed" || current.status === "expired") {
+    return current;
+  }
+  if (isExpired(current.activatedAt, now)) {
+    return bump({ ...current, status: "expired" });
+  }
+  return current;
+}
+
+export function connectedSlots(room: RoomState, now: Date): PlayerSlot[] {
+  return room.slots.filter((slot) => now.getTime() - new Date(slot.lastSeenAt).getTime() <= PRESENCE_MS);
+}
+
+function bump(room: RoomState): RoomState {
+  return { ...room, version: room.version + 1 };
+}
+
+function fail(code: string, message: string): GameError {
+  return { code, message };
+}
+
+function touch(room: RoomState, slotNumber: number, now: Date): RoomState {
+  return {
+    ...room,
+    slots: room.slots.map((slot) =>
+      slot.slot === slotNumber ? { ...slot, lastSeenAt: now.toISOString() } : slot,
+    ),
+  };
+}
+
+export function joinRoom(
+  room: RoomState,
+  input: { name: string; slot?: number; token?: string; now: Date },
+): { room: RoomState; slot: PlayerSlot } | { error: GameError } {
+  const current = refreshStatus(room, input.now);
+  if (current.status === "expired") {
+    return { error: fail("expired", "Koden har gått ut. En fallkod gäller i sju dagar från aktivering.") };
+  }
+
+  const name = normalizeName(input.name);
+  if (input.token) {
+    const existing = current.slots.find((slot) => slot.token === input.token);
+    if (existing) {
+      const next = bump(touch(current, existing.slot, input.now));
+      return { room: next, slot: next.slots.find((slot) => slot.slot === existing.slot)! };
+    }
+  }
+
+  if (input.slot) {
+    const existing = current.slots.find((slot) => slot.slot === input.slot);
+    if (!existing) return { error: fail("slot", "Den platsen är ledig. Gå med som ny spelare.") };
+    if (!name || existing.name.toLowerCase() === name.toLowerCase() || input.token === existing.token) {
+      const next = bump(touch(current, existing.slot, input.now));
+      return { room: next, slot: next.slots.find((slot) => slot.slot === existing.slot)! };
+    }
+    return { error: fail("slot-taken", "Platsen är upptagen. Återanslut med samma namn.") };
+  }
+
+  if (current.status !== "lobby") {
+    const byName = current.slots.find((slot) => slot.name.toLowerCase() === name.toLowerCase());
+    if (byName) {
+      const next = bump(touch(current, byName.slot, input.now));
+      return { room: next, slot: next.slots.find((slot) => slot.slot === byName.slot)! };
+    }
+    if (current.status === "solved" || current.status === "revealed") {
+      return { error: fail("consumed", "Koden är förbrukad. Öppna sammanfattningen med en tidigare spelares plats.") };
+    }
+    return { error: fail("started", "Utredningen har redan startat. Återanslut till din plats.") };
+  }
+
+  if (!name) return { error: fail("name", "Skriv ett kort namn.") };
+
+  const sameName = current.slots.find((slot) => slot.name.toLowerCase() === name.toLowerCase());
+  if (sameName) {
+    const next = bump(touch(current, sameName.slot, input.now));
+    return { room: next, slot: next.slots.find((slot) => slot.slot === sameName.slot)! };
+  }
+
+  if (current.slots.length >= MAX_PHONES) {
+    return { error: fail("full", FULL_LOBBY_MESSAGE) };
+  }
+
+  const used = new Set(current.slots.map((slot) => slot.slot));
+  const slotNumber = ([1, 2, 3, 4] as const).find((slot) => !used.has(slot))!;
+  const player: PlayerSlot = {
+    slot: slotNumber,
+    name,
+    token: "",
+    isHost: current.slots.length === 0,
+    lastSeenAt: input.now.toISOString(),
+  };
+  const next = bump({
+    ...current,
+    hostSlot: current.slots.length === 0 ? slotNumber : current.hostSlot,
+    slots: [...current.slots, player].sort((a, b) => a.slot - b.slot),
+  });
+  return { room: next, slot: player };
+}
+
+export function assignToken(room: RoomState, slotNumber: number, token: string): RoomState {
+  return {
+    ...room,
+    slots: room.slots.map((slot) => (slot.slot === slotNumber ? { ...slot, token } : slot)),
+  };
+}
+
+function actor(room: RoomState, token: string): PlayerSlot | undefined {
+  return room.slots.find((slot) => slot.token === token);
+}
+
+function actingHost(room: RoomState, now: Date): number {
+  const host = room.slots.find((slot) => slot.slot === room.hostSlot);
+  if (host && now.getTime() - new Date(host.lastSeenAt).getTime() <= PRESENCE_MS) return host.slot;
+  const connected = connectedSlots(room, now).sort((a, b) => a.slot - b.slot);
+  return connected[0]?.slot ?? room.hostSlot;
+}
+
+function requirePlayer(room: RoomState, token: string, now: Date): PlayerSlot | GameError {
+  const player = actor(room, token);
+  if (!player) return fail("auth", "Du är inte med i den här utredningen.");
+  return player;
+}
+
+function isError(value: PlayerSlot | GameError): value is GameError {
+  return "code" in value && "message" in value && !("slot" in value);
+}
+
+export type RoomAction =
+  | { type: "heartbeat" }
+  | { type: "start" }
+  | { type: "releaseFragments" }
+  | { type: "confront"; suspectId: string; claimId: string; evidenceIds: string[] }
+  | { type: "solveCheckpoint"; stageId: string; answer: string }
+  | { type: "accuse"; culpritId: string; motiveId: string; decisiveId: string }
+  | { type: "prosecute"; culprit: string; motive: string; weapon: string; scene: string; window: string; evidenceIds: string[] }
+  | { type: "markHiddenClue"; evidenceId: string; clueId: string }
+  | { type: "requestLab"; findingId: string }
+  | { type: "hint"; stageId: string }
+  | { type: "note"; suspectId: string; text: string }
+  | { type: "reveal" }
+  | { type: "setTvView"; view: TvView }
+  | { type: "focusEvidence"; evidenceId: string }
+  | { type: "audio"; clipId: string; playing: boolean; offsetMs: number }
+  | { type: "pairTv"; pairingCode: string }
+  | { type: "unpairTv" };
+
+export function applyAction(
+  room: RoomState,
+  token: string,
+  action: RoomAction,
+  now: Date,
+): { room: RoomState; message?: string } | { error: GameError } {
+  let current = refreshStatus(room, now);
+  if (current.status === "expired") {
+    return { error: fail("expired", "Koden har gått ut.") };
+  }
+  const playerOrError = requirePlayer(current, token, now);
+  if (isError(playerOrError)) return { error: playerOrError };
+  const player = playerOrError;
+  current = touch(current, player.slot, now);
+
+  if (action.type === "heartbeat") {
+    const before = connectedSlots(room, now)
+      .map((slot) => slot.slot)
+      .join(",");
+    const after = connectedSlots(current, now)
+      .map((slot) => slot.slot)
+      .join(",");
+    return { room: before === after ? current : bump(current) };
+  }
+
+  const hostSlot = actingHost(current, now);
+  const isHost = player.slot === hostSlot || player.isHost;
+
+  if (action.type === "start") {
+    if (current.status !== "lobby") return { error: fail("status", "Utredningen är redan igång.") };
+    if (!isHost) return { error: fail("host", "Bara utredningsledaren kan starta.") };
+    if (current.slots.length < 1) return { error: fail("empty", "Minst en mobil måste vara med.") };
+    return {
+      room: bump({
+        ...current,
+        status: "active",
+        playerCount: current.slots.length,
+      }),
+      message: "Utredningen är igång.",
+    };
+  }
+
+  if (current.status === "lobby") {
+    if (
+      action.type === "pairTv" ||
+      action.type === "unpairTv" ||
+      action.type === "setTvView" ||
+      action.type === "focusEvidence"
+    ) {
+      return applyShared(current, action, now, isHost);
+    }
+    return { error: fail("lobby", "Starta utredningen först.") };
+  }
+
+  if (action.type === "releaseFragments") {
+    if (!isHost) return { error: fail("host", "Bara utredningsledaren kan visa alla delar.") };
+    return {
+      room: bump({ ...current, fragmentsReleased: true }),
+      message: "Alla delar visas nu för gruppen.",
+    };
+  }
+
+  if (action.type === "note") {
+    return writeNote(current, player, action.suspectId, action.text, now);
+  }
+
+  if (action.type === "reveal") {
+    if (current.status === "solved" || current.status === "revealed") {
+      return { room: current, message: "Facit är redan öppnat." };
+    }
+    return {
+      room: bump({
+        ...current,
+        status: "revealed",
+        revealedAt: now.toISOString(),
+        timelineEventIds: unique([...current.timelineEventIds, "t-losning"]),
+      }),
+      message: "Facit är visat. Koden är förbrukad.",
+    };
+  }
+
+  if (current.status === "solved" || current.status === "revealed") {
+    if (
+      action.type === "setTvView" ||
+      action.type === "focusEvidence" ||
+      action.type === "audio" ||
+      action.type === "pairTv" ||
+      action.type === "unpairTv"
+    ) {
+      return applyShared(current, action, now, isHost);
+    }
+    return { error: fail("consumed", "Koden är förbrukad. Sammanfattningen går fortfarande att läsa.") };
+  }
+
+  if (action.type === "confront") {
+    return confront(current, player, action.suspectId, action.claimId, action.evidenceIds, now);
+  }
+  if (action.type === "solveCheckpoint") {
+    return solveCheckpoint(current, action.stageId, action.answer, now);
+  }
+  if (action.type === "accuse") {
+    return accuse(current, action.culpritId, action.motiveId, action.decisiveId, now);
+  }
+  if (action.type === "prosecute") {
+    return prosecute(current, action, now);
+  }
+  if (action.type === "markHiddenClue") {
+    return markHiddenClue(current, action.evidenceId, action.clueId);
+  }
+  if (action.type === "requestLab") {
+    return requestLab(current, action.findingId);
+  }
+  if (action.type === "hint") {
+    return useHint(current, action.stageId);
+  }
+  if (
+    action.type === "setTvView" ||
+    action.type === "focusEvidence" ||
+    action.type === "audio" ||
+    action.type === "pairTv" ||
+    action.type === "unpairTv"
+  ) {
+    return applyShared(current, action, now, isHost);
+  }
+  return { error: fail("action", "Okänd handling.") };
+}
+
+function applyShared(
+  room: RoomState,
+  action: Extract<RoomAction, { type: "setTvView" | "focusEvidence" | "audio" | "pairTv" | "unpairTv" }>,
+  now: Date,
+  isHost: boolean,
+): { room: RoomState; message?: string } | { error: GameError } {
+  if (action.type === "pairTv") {
+    if (!isHost) return { error: fail("host", "Bara utredningsledaren kan ansluta TV:n.") };
+    const pairingCode = normalizeCode(action.pairingCode);
+    if (!/^TV-\d{4}$/.test(pairingCode)) {
+      return { error: fail("tv", "TV-koden ska se ut som TV-4821.") };
+    }
+    const replacing = Boolean(room.tv.paired && room.tv.pairingCode && room.tv.pairingCode !== pairingCode);
+    return {
+      room: bump({
+        ...room,
+        tv: { ...room.tv, paired: true, pairingCode, lastSeenAt: now.toISOString() },
+      }),
+      message: replacing ? "TV:n är utbytt. Utredningen fortsätter på den nya skärmen." : "TV:n är kopplad.",
+    };
+  }
+  if (action.type === "unpairTv") {
+    if (!isHost) return { error: fail("host", "Bara utredningsledaren kan koppla från TV:n.") };
+    if (!room.tv.paired) return { room, message: "Ingen TV är kopplad." };
+    return {
+      room: bump({
+        ...room,
+        tv: { ...room.tv, paired: false, pairingCode: null, lastSeenAt: null },
+      }),
+      message: "TV:n är frånkopplad. Utredningen fortsätter på mobilerna.",
+    };
+  }
+  if (action.type === "setTvView") {
+    if (!TV_VIEWS.includes(action.view)) return { error: fail("view", "Okänd TV-vy.") };
+    return { room: bump({ ...room, tv: { ...room.tv, view: action.view } }) };
+  }
+  if (action.type === "focusEvidence") {
+    if (!room.unlockedEvidenceIds.includes(action.evidenceId)) {
+      return { error: fail("evidence", "Beviset är inte öppnat än.") };
+    }
+    return {
+      room: bump({
+        ...room,
+        tv: { ...room.tv, view: "bevis", focusEvidenceId: action.evidenceId },
+      }),
+    };
+  }
+  const clip = resolveClip(getCase(room.caseId), action.clipId);
+  if (!clip) return { error: fail("audio", "Ljudklippet finns inte.") };
+  if (clip.kind === "evidence" && !room.unlockedEvidenceIds.includes(action.clipId) && room.status === "active") {
+    return { error: fail("audio", "Ljudklippet är inte öppnat än.") };
+  }
+  return {
+    room: bump({
+      ...room,
+      tv: {
+        ...room.tv,
+        view: action.playing ? (clip.kind === "testimony" ? "misstankta" : "forhor") : room.tv.view,
+        audio: {
+          clipId: action.clipId,
+          playing: action.playing,
+          offsetMs: Math.max(0, action.offsetMs),
+          updatedAt: now.toISOString(),
+        },
+      },
+    }),
+  };
+}
+
+function playerCanUseEvidence(room: RoomState, player: PlayerSlot, evidenceId: string): boolean {
+  if (!room.unlockedEvidenceIds.includes(evidenceId)) return false;
+  const evidence = getCase(room.caseId).evidence.find((item) => item.id === evidenceId);
+  if (!evidence) return false;
+  if (!evidence.fragments?.length) return true;
+  if (room.fragmentsReleased || (room.playerCount ?? 1) <= 1) return true;
+  return fragmentIndexesForSlot(evidence.fragments.length, room.playerCount ?? 1, player.slot).length > 0;
+}
+
+function cooldownActive(room: RoomState, suspectId: string, now: Date): boolean {
+  const until = room.suspectCooldowns[suspectId];
+  return Boolean(until && new Date(until).getTime() > now.getTime());
+}
+
+function dropCredibility(room: RoomState, amount: number): number {
+  return Math.max(0, room.credibility - amount);
+}
+
+function confront(
+  room: RoomState,
+  player: PlayerSlot,
+  suspectId: string,
+  claimId: string,
+  evidenceIds: string[],
+  now: Date,
+): { room: RoomState; message?: string } | { error: GameError } {
+  const mystery = getCase(room.caseId);
+  const suspect = mystery.suspects.find((item) => item.id === suspectId);
+  if (!suspect) return { error: fail("suspect", "Okänd misstänkt.") };
+  if (!suspect.claims.some((claim) => claim.id === claimId)) {
+    return { error: fail("claim", "Välj vilket påstående ni utmanar.") };
+  }
+  const uniqueEvidence = unique(evidenceIds.filter(Boolean));
+  if (uniqueEvidence.length < 1) {
+    return { error: fail("evidence", "Välj den bevisning som ska läggas fram.") };
+  }
+  if (cooldownActive(room, suspectId, now)) {
+    return { error: fail("cooldown", mystery.cooldownFeedback) };
+  }
+  for (const evidenceId of uniqueEvidence) {
+    if (!playerCanUseEvidence(room, player, evidenceId)) {
+      return { error: fail("evidence", "Du har inte tillgång till det beviset.") };
+    }
+  }
+
+  const rule = mystery.interrogations.find(
+    (item) =>
+      item.suspectId === suspectId &&
+      item.claimId === claimId &&
+      sameEvidenceSet(uniqueEvidence, item.evidenceIds),
+  );
+
+  if (!rule) {
+    const until = new Date(now.getTime() + COOLDOWN_MS).toISOString();
+    const next = bump({
+      ...room,
+      credibility: dropCredibility(room, 10),
+      suspectCooldowns: { ...room.suspectCooldowns, [suspectId]: until },
+      lastInterrogation: {
+        suspectId,
+        claimId,
+        evidenceIds: uniqueEvidence,
+        ok: false,
+        message: `${mystery.missFeedback} ${mystery.cooldownFeedback}`,
+        at: now.toISOString(),
+      },
+    });
+    return { room: next, message: next.lastInterrogation!.message };
+  }
+
+  const testimony = mystery.testimonies.find((item) => item.id === rule.testimonyId)!;
+  const unlockedEvidence = unique([...room.unlockedEvidenceIds, ...(rule.unlocksEvidenceIds ?? [])]);
+  const unlockedTestimony = unique([...room.unlockedTestimonyIds, testimony.id]);
+  const timeline = unique([
+    ...room.timelineEventIds,
+    ...(testimony.timelineEventId ? [testimony.timelineEventId] : []),
+    ...mystery.timeline
+      .filter(
+        (event) =>
+          event.unlockedBy.type === "evidence" && unlockedEvidence.includes(event.unlockedBy.id),
+      )
+      .map((event) => event.id),
+  ]);
+  return {
+    room: bump({
+      ...room,
+      unlockedEvidenceIds: unlockedEvidence,
+      unlockedTestimonyIds: unlockedTestimony,
+      timelineEventIds: timeline,
+      lastInterrogation: {
+        suspectId,
+        claimId,
+        evidenceIds: uniqueEvidence,
+        ok: true,
+        message: rule.success,
+        at: now.toISOString(),
+      },
+    }),
+    message: rule.success,
+  };
+}
+
+function currentStage(mystery: MysteryCase, room: RoomState): CaseStage | null {
+  return mystery.stages.find((stage) => !room.completedStageIds.includes(stage.id)) ?? null;
+}
+
+function pathSatisfied(room: RoomState, path: { testimonyIds?: string[]; evidenceIds?: string[]; anyEvidenceIds?: string[]; minUnlockedEvidence?: number }): boolean {
+  if ((path.testimonyIds ?? []).some((id) => !room.unlockedTestimonyIds.includes(id))) return false;
+  if ((path.evidenceIds ?? []).some((id) => !room.unlockedEvidenceIds.includes(id))) return false;
+  if (path.anyEvidenceIds?.length && !path.anyEvidenceIds.some((id) => room.unlockedEvidenceIds.includes(id))) return false;
+  if ((path.minUnlockedEvidence ?? 0) > room.unlockedEvidenceIds.length) return false;
+  return true;
+}
+
+function missingRequirements(room: RoomState, stage: CaseStage): boolean {
+  if (stage.paths?.length) return !stage.paths.some((path) => pathSatisfied(room, path));
+  const missingTestimony = stage.requiresTestimonyIds.filter((id) => !room.unlockedTestimonyIds.includes(id));
+  const missingEvidence = stage.requiresEvidenceIds.filter((id) => !room.unlockedEvidenceIds.includes(id));
+  return missingTestimony.length > 0 || missingEvidence.length > 0;
+}
+
+function maybeAdvanceLabs(room: RoomState): RoomState {
+  const mystery = getCase(room.caseId);
+  const count = room.unlockedEvidenceIds.length + room.foundHiddenClueIds.length;
+  let unlocked = [...room.unlockedEvidenceIds];
+  const requests = room.labRequests.map((request) => {
+    const spec = mystery.evidence.find((item) => item.lab?.requestableFindingId === request.findingId)?.lab;
+    const ready = request.ready || count >= request.requestedAtCount + 3;
+    if (ready && spec) unlocked = unique([...unlocked, spec.resultEvidenceId]);
+    return { ...request, ready };
+  });
+  for (const item of mystery.evidence) {
+    if (!item.lab || item.lab.requestableFindingId) continue;
+    if (count >= item.lab.unlockAfterClues) unlocked = unique([...unlocked, item.lab.resultEvidenceId, item.id]);
+  }
+  return { ...room, unlockedEvidenceIds: unlocked, labRequests: requests };
+}
+
+function unlockAfterStage(room: RoomState, mystery: MysteryCase, stage: CaseStage, now: Date): RoomState {
+  const completed = [...room.completedStageIds, stage.id];
+  const nextStageNumber = stage.number + 1;
+  const unlockedEvidence = unique([
+    ...room.unlockedEvidenceIds,
+    ...mystery.evidence.filter((item) => item.stage === nextStageNumber).map((item) => item.id),
+  ]);
+  const timeline = unique([
+    ...room.timelineEventIds,
+    ...mystery.timeline
+      .filter(
+        (event) =>
+          (event.unlockedBy.type === "stage" && event.unlockedBy.id === stage.id) ||
+          (event.unlockedBy.type === "evidence" && unlockedEvidence.includes(event.unlockedBy.id)),
+      )
+      .map((event) => event.id),
+  ]);
+  const solved = stage.kind === "accusation";
+  return maybeAdvanceLabs(bump({
+    ...room,
+    completedStageIds: completed,
+    unlockedEvidenceIds: unlockedEvidence,
+    timelineEventIds: solved ? unique([...timeline, "t-losning"]) : timeline,
+    status: solved ? "solved" : room.status,
+    solvedAt: solved ? now.toISOString() : room.solvedAt,
+  }));
+}
+
+function solveCheckpoint(
+  room: RoomState,
+  stageId: string,
+  answer: string,
+  now: Date,
+): { room: RoomState; message?: string } | { error: GameError } {
+  const mystery = getCase(room.caseId);
+  const stage = currentStage(mystery, room);
+  if (!stage || stage.id !== stageId || stage.kind !== "deduction") {
+    return { error: fail("stage", "Den etappen är inte öppen.") };
+  }
+  if (missingRequirements(room, stage)) {
+    return { error: fail("locked", "Ni behöver läsa bevisen och hålla rätt förhör innan etappen kan lösas.") };
+  }
+  if (!answersMatch(answer, stage.answers)) {
+    return {
+      room: bump({ ...room, credibility: dropCredibility(room, 5) }),
+      message: "Det stämmer inte. Läs bevisen en gång till eller ta en ledtråd.",
+    };
+  }
+  return { room: maybeAdvanceLabs(unlockAfterStage(room, mystery, stage, now)), message: stage.success };
+}
+
+function markHiddenClue(
+  room: RoomState,
+  evidenceId: string,
+  clueId: string,
+): { room: RoomState; message?: string } | { error: GameError } {
+  const mystery = getCase(room.caseId);
+  const evidence = mystery.evidence.find((item) => item.id === evidenceId);
+  const clue = evidence?.photo?.hiddenClues.find((item) => item.id === clueId);
+  if (!evidence || !clue || !room.unlockedEvidenceIds.includes(evidenceId)) {
+    return { error: fail("clue", "Det fyndet syns inte i materialet.") };
+  }
+  if (room.foundHiddenClueIds.includes(clueId)) {
+    return { room, message: "Ni har redan noterat det fyndet." };
+  }
+  return {
+    room: maybeAdvanceLabs(bump({ ...room, foundHiddenClueIds: [...room.foundHiddenClueIds, clueId] })),
+    message: `Antecknat: ${clue.label}`,
+  };
+}
+
+function requestLab(
+  room: RoomState,
+  findingId: string,
+): { room: RoomState; message?: string } | { error: GameError } {
+  const mystery = getCase(room.caseId);
+  const item = mystery.evidence.find((entry) => entry.lab?.requestableFindingId === findingId);
+  if (!item?.lab) return { error: fail("lab", "Det fyndet går inte att skicka till labbet.") };
+  if (room.labRequests.some((request) => request.findingId === findingId)) {
+    return { room, message: "Labbet har redan fått den begäran." };
+  }
+  const next = maybeAdvanceLabs(
+    bump({
+      ...room,
+      labRequests: [
+        ...room.labRequests,
+        {
+          findingId,
+          requestedAtCount: room.unlockedEvidenceIds.length + room.foundHiddenClueIds.length,
+          ready: false,
+        },
+      ],
+    }),
+  );
+  return { room: next, message: "Labbet har tagit emot fyndet. Svaret kommer när utredningen gått vidare." };
+}
+
+function answersLoose(raw: string, accepted: string[]): boolean {
+  if (answersMatch(raw, accepted)) return true;
+  const got = raw.trim().toLowerCase();
+  return accepted.some((answer) => got.includes(answer.toLowerCase()) || answer.toLowerCase().includes(got));
+}
+
+function prosecute(
+  room: RoomState,
+  pick: { culprit: string; motive: string; weapon: string; scene: string; window: string; evidenceIds: string[] },
+  now: Date,
+): { room: RoomState; message?: string } | { error: GameError } {
+  const mystery = getCase(room.caseId);
+  const stage = currentStage(mystery, room);
+  if (!stage || stage.kind !== "accusation") {
+    return { error: fail("stage", "Åtalet är inte öppet än.") };
+  }
+  if (missingRequirements(room, stage)) {
+    return { error: fail("locked", "Ni behöver mer av materialet innan åtalet kan läggas fram.") };
+  }
+  const key = mystery.solution.prosecution;
+  const hits = [
+    answersLoose(pick.culprit, key.culprit),
+    answersLoose(pick.motive, key.motive),
+    answersLoose(pick.weapon, key.weapon),
+    answersLoose(pick.scene, key.scene),
+    answersLoose(pick.window, key.window),
+    pick.evidenceIds.filter((id) => key.evidenceIds.includes(id)).length >= 2,
+  ];
+  const score = hits.filter(Boolean).length;
+  if (score < 5) {
+    return {
+      room: bump({
+        ...room,
+        credibility: dropCredibility(room, 12),
+        lastProsecution: pick,
+      }),
+      message: `Åtalet håller inte än. ${score} av 6 punkter står sig. Gå tillbaka till fynden.`,
+    };
+  }
+  return {
+    room: {
+      ...unlockAfterStage(room, mystery, stage, now),
+      lastProsecution: pick,
+    },
+    message: stage.success,
+  };
+}
+
+function accuse(
+  room: RoomState,
+  culpritId: string,
+  motiveId: string,
+  decisiveId: string,
+  now: Date,
+): { room: RoomState; message?: string } | { error: GameError } {
+  const mystery = getCase(room.caseId);
+  const stage = currentStage(mystery, room);
+  if (!stage || stage.kind !== "accusation") {
+    return { error: fail("stage", "Anklagelsen är inte öppen än.") };
+  }
+  if (missingRequirements(room, stage)) {
+    return { error: fail("locked", "Ni behöver de sista förhören och bevisen innan ni kan peka ut någon.") };
+  }
+  const solution = mystery.solution;
+  const ok =
+    culpritId === solution.culpritId && motiveId === solution.motiveId && decisiveId === solution.decisiveId;
+  if (!ok) {
+    return {
+      room: bump({
+        ...room,
+        credibility: dropCredibility(room, 12),
+        lastAccusation: { culpritId, motiveId, decisiveId },
+      }),
+      message: "Anklagelsen håller inte. Gå tillbaka till tidslinjen och de spruckna alibina.",
+    };
+  }
+  return {
+    room: {
+      ...unlockAfterStage(room, mystery, stage, now),
+      lastAccusation: { culpritId, motiveId, decisiveId },
+    },
+    message: stage.success,
+  };
+}
+
+function writeNote(
+  room: RoomState,
+  player: PlayerSlot,
+  suspectId: string,
+  text: string,
+  now: Date,
+): { room: RoomState; message?: string } | { error: GameError } {
+  const mystery = getCase(room.caseId);
+  if (!mystery.suspects.some((suspect) => suspect.id === suspectId)) {
+    return { error: fail("suspect", "Okänd misstänkt.") };
+  }
+  const note: SuspectNote = {
+    text: normalizeNote(text),
+    updatedAt: now.toISOString(),
+    updatedBy: player.name,
+  };
+  return {
+    room: bump({
+      ...room,
+      suspectNotes: { ...room.suspectNotes, [suspectId]: note },
+    }),
+    message: note.text ? "Anteckningen är sparad." : "Anteckningen är raderad.",
+  };
+}
+
+function useHint(room: RoomState, stageId: string): { room: RoomState; message?: string } | { error: GameError } {
+  const mystery = getCase(room.caseId);
+  const stage = mystery.stages.find((item) => item.id === stageId);
+  if (!stage) return { error: fail("stage", "Okänd etapp.") };
+  const used = room.hintsUsed[stageId] ?? 0;
+  if (used >= stage.hints.length) {
+    return { room, message: stage.hints[stage.hints.length - 1] };
+  }
+  return {
+    room: bump({
+      ...room,
+      hintsUsed: { ...room.hintsUsed, [stageId]: used + 1 },
+    }),
+    message: stage.hints[used],
+  };
+}
+
+function unique(values: string[]): string[] {
+  return [...new Set(values)];
+}
+
+export function markTvAudio(room: RoomState, unlocked: boolean): RoomState {
+  if (room.tv.audioUnlocked === unlocked) return room;
+  return bump({ ...hydrateRoom(room), tv: { ...room.tv, audioUnlocked: unlocked } });
+}
+
+export function markTvSeen(room: RoomState, now: Date): RoomState {
+  if (!room.tv.paired) return hydrateRoom(room);
+  return { ...hydrateRoom(room), tv: { ...room.tv, lastSeenAt: now.toISOString() } };
+}
+
+export function tvIsConnected(room: RoomState, now: Date): boolean {
+  if (!room.tv.paired || !room.tv.lastSeenAt) return false;
+  return now.getTime() - new Date(room.tv.lastSeenAt).getTime() <= TV_PRESENCE_MS;
+}
+
+export function mergeNotes(room: RoomState, notes: Record<string, SuspectNote>): RoomState {
+  return { ...hydrateRoom(room), suspectNotes: { ...room.suspectNotes, ...notes } };
+}

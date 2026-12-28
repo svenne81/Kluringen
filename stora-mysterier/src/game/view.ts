@@ -1,0 +1,298 @@
+import { getCase } from "../cases";
+import type { CaseEvidence, CaseStage, MysteryCase } from "../cases/types";
+import { connectedSlots, hydrateRoom, PRESENCE_MS, tvIsConnected } from "./engine";
+import { fragmentIndexesForSlot } from "./split";
+import type { RoomState, Viewer } from "./types";
+
+export interface EvidenceView {
+  id: string;
+  title: string;
+  kind: CaseEvidence["kind"];
+  summary: string;
+  body: string | null;
+  split: boolean;
+  fragmentBadge: string | null;
+  fragments: { id: string; label: string; body: string; photo: string | null; index: number; total: number }[];
+  audioSrc: string | null;
+  audioCaption: string | null;
+  diagram: CaseEvidence["diagram"] | null;
+  assembled: boolean;
+  smsThread: CaseEvidence["smsThread"] | null;
+  table: CaseEvidence["table"] | null;
+  stamp: string | null;
+  source: string | null;
+  exhibit: CaseEvidence["exhibit"] | null;
+  photo: CaseEvidence["photo"] | null;
+  labPending: string | null;
+  requestableFindingId: string | null;
+  foundClueIds: string[];
+}
+
+export interface RoomView {
+  code: string;
+  status: RoomState["status"];
+  version: number;
+  caseTitle: string;
+  caseSubtitle: string;
+  intro: string;
+  location: string;
+  victim: string;
+  disclaimer: string;
+  duration: string;
+  playerCount: number | null;
+  fragmentsReleased: boolean;
+  credibility: number;
+  you: null | { slot: number; name: string; isHost: boolean; actingHost: boolean };
+  players: {
+    slot: number;
+    name: string;
+    isHost: boolean;
+    connected: boolean;
+  }[];
+  tv: RoomState["tv"] & { connectedHint: boolean; connected: boolean };
+  evidence: EvidenceView[];
+  suspects: (MysteryCase["suspects"][number] & {
+    note: { text: string; updatedAt: string; updatedBy: string } | null;
+    cooldownUntil: string | null;
+  })[];
+  testimonies: { id: string; suspectId: string; title: string; body: string }[];
+  timeline: { id: string; time: string; title: string; detail: string }[];
+  stages: {
+    id: string;
+    number: number;
+    kind: CaseStage["kind"];
+    title: string;
+    prompt: string;
+    placeholder: string | null;
+    completed: boolean;
+    open: boolean;
+    hints: string[];
+    hintsUsed: number;
+  }[];
+  lastInterrogation: RoomState["lastInterrogation"];
+  lastAccusation: RoomState["lastAccusation"];
+  lastProsecution: RoomState["lastProsecution"];
+  foundHiddenClueIds: string[];
+  labRequests: RoomState["labRequests"];
+  prosecutionReport: null | {
+    score: number;
+    max: number;
+    lines: string[];
+    foundClues: string[];
+    missedClues: string[];
+  };
+  accusation: null | {
+    suspects: { id: string; label: string }[];
+    motives: { id: string; label: string }[];
+    decisiveOptions: { id: string; label: string }[];
+  };
+  solution: null | MysteryCase["solution"];
+  expiresAt: string;
+  consumed: boolean;
+  missFeedback: string;
+  cooldownFeedback: string;
+}
+
+export function buildView(roomInput: RoomState, viewer: Viewer, now: Date): RoomView {
+  const room = hydrateRoom(roomInput);
+  const mystery = getCase(room.caseId);
+  const player =
+    viewer.kind === "player" ? room.slots.find((slot) => slot.token === viewer.token) ?? null : null;
+  const playerCount = room.playerCount ?? Math.max(room.slots.length, 1);
+  const showAllFragments =
+    room.fragmentsReleased ||
+    playerCount <= 1 ||
+    room.status === "solved" ||
+    room.status === "revealed";
+
+  const evidence = mystery.evidence
+    .filter((item) => room.unlockedEvidenceIds.includes(item.id))
+    .map((item) => viewEvidence(item, room, player?.slot ?? null, playerCount, showAllFragments, viewer.kind));
+
+  const openStage = mystery.stages.find((stage) => !room.completedStageIds.includes(stage.id));
+  const consumed = room.status === "solved" || room.status === "revealed";
+  const accusationOpen = openStage?.kind === "accusation" && room.status === "active";
+
+  return {
+    code: room.code,
+    status: room.status,
+    version: room.version,
+    caseTitle: mystery.title,
+    caseSubtitle: mystery.subtitle,
+    intro: mystery.intro,
+    location: mystery.location,
+    victim: mystery.victim,
+    disclaimer: mystery.disclaimer,
+    duration: mystery.duration,
+    playerCount: room.playerCount,
+    fragmentsReleased: room.fragmentsReleased,
+    credibility: room.credibility,
+    you: player
+      ? {
+          slot: player.slot,
+          name: player.name,
+          isHost: player.isHost,
+          actingHost: player.slot === actingHostSlot(room, now),
+        }
+      : null,
+    players: room.slots.map((slot) => ({
+      slot: slot.slot,
+      name: slot.name,
+      isHost: slot.isHost,
+      connected: now.getTime() - new Date(slot.lastSeenAt).getTime() <= PRESENCE_MS,
+    })),
+    tv: { ...room.tv, connectedHint: room.tv.paired, connected: tvIsConnected(room, now) },
+    evidence,
+    suspects: mystery.suspects.map((suspect) => ({
+      ...suspect,
+      note: room.suspectNotes[suspect.id] ?? null,
+      cooldownUntil: room.suspectCooldowns[suspect.id] ?? null,
+    })),
+    testimonies: mystery.testimonies
+      .filter((item) => room.unlockedTestimonyIds.includes(item.id))
+      .map((item) => ({ id: item.id, suspectId: item.suspectId, title: item.title, body: item.body })),
+    timeline: mystery.timeline
+      .filter((item) => room.timelineEventIds.includes(item.id))
+      .sort((a, b) => a.time.localeCompare(b.time, "sv"))
+      .map((item) => ({ id: item.id, time: item.time, title: item.title, detail: item.detail })),
+    stages: mystery.stages.map((stage) => ({
+      id: stage.id,
+      number: stage.number,
+      kind: stage.kind,
+      title: stage.title,
+      prompt: stage.prompt,
+      placeholder: stage.kind === "deduction" ? stage.placeholder : null,
+      completed: room.completedStageIds.includes(stage.id),
+      open: openStage?.id === stage.id && room.status === "active",
+      hints: stage.hints.slice(0, room.hintsUsed[stage.id] ?? 0),
+      hintsUsed: room.hintsUsed[stage.id] ?? 0,
+    })),
+    lastInterrogation: room.lastInterrogation,
+    lastAccusation: room.lastAccusation,
+    lastProsecution: room.lastProsecution,
+    foundHiddenClueIds: room.foundHiddenClueIds,
+    labRequests: room.labRequests,
+    prosecutionReport: consumed ? buildProsecutionReport(mystery, room) : null,
+    accusation: accusationOpen
+      ? {
+          suspects: mystery.suspects.map((suspect) => ({ id: suspect.id, label: suspect.name })),
+          motives: mystery.solution.motives,
+          decisiveOptions: mystery.solution.decisiveOptions,
+        }
+      : consumed
+        ? {
+            suspects: mystery.suspects.map((suspect) => ({ id: suspect.id, label: suspect.name })),
+            motives: mystery.solution.motives,
+            decisiveOptions: mystery.solution.decisiveOptions,
+          }
+        : null,
+    solution: consumed ? mystery.solution : null,
+    expiresAt: room.expiresAt,
+    consumed,
+    missFeedback: mystery.missFeedback,
+    cooldownFeedback: mystery.cooldownFeedback,
+  };
+}
+
+function actingHostSlot(room: RoomState, now: Date): number {
+  const connected = connectedSlots(room, now);
+  const host = connected.find((slot) => slot.slot === room.hostSlot);
+  if (host) return host.slot;
+  return connected.sort((a, b) => a.slot - b.slot)[0]?.slot ?? room.hostSlot;
+}
+
+function viewEvidence(
+  item: CaseEvidence,
+  room: RoomState,
+  slot: number | null,
+  playerCount: number,
+  showAllFragments: boolean,
+  viewerKind: Viewer["kind"],
+): EvidenceView {
+  const fragments = item.fragments ?? [];
+  const split = fragments.length > 0;
+  let visible = fragments.map((fragment, index) => ({ fragment, index }));
+  let assembled = true;
+  let badge: string | null = null;
+
+  if (split && !showAllFragments && viewerKind === "player" && slot) {
+    const indexes = fragmentIndexesForSlot(fragments.length, playerCount, slot);
+    visible = indexes.map((index) => ({ fragment: fragments[index], index }));
+    assembled = false;
+    const numbers = indexes.map((index) => index + 1);
+    const labels = numbers.length <= 1 ? String(numbers[0] ?? "") : `${numbers.slice(0, -1).join(", ")} och ${numbers[numbers.length - 1]}`;
+    badge = `Din del av beviset (Del ${labels} av ${fragments.length}) — prata ihop er eller lägg mobilerna bredvid varandra!`;
+  } else if (split && viewerKind === "tv" && !showAllFragments) {
+    const focused = room.tv.focusEvidenceId === item.id && room.tv.view === "bevis";
+    if (!focused) {
+      visible = [];
+      assembled = false;
+      badge = "Delat bevis — läs delarna på mobilerna, eller be gruppen visa alla delar.";
+    }
+  }
+
+  const revealBody = !split || assembled || showAllFragments;
+  return {
+    id: item.id,
+    title: item.title,
+    kind: item.kind,
+    summary: item.summary,
+    body: revealBody ? item.body : null,
+    split,
+    fragmentBadge: badge,
+    fragments: visible.map(({ fragment, index }) => ({
+      id: fragment.id,
+      label: fragment.label,
+      body: fragment.body,
+      photo: fragment.photo ?? null,
+      index: index + 1,
+      total: fragments.length,
+    })),
+    audioSrc: item.audioSrc ?? null,
+    audioCaption: item.audioCaption ?? null,
+    diagram: item.diagram ?? null,
+    assembled: revealBody,
+    smsThread: revealBody ? item.smsThread ?? null : null,
+    table: revealBody ? item.table ?? null : null,
+    stamp: item.stamp ?? null,
+    source: item.source ?? null,
+    exhibit: item.exhibit ?? null,
+    photo: revealBody ? item.photo ?? null : null,
+    labPending:
+      item.lab && !room.unlockedEvidenceIds.includes(item.lab.resultEvidenceId) ? item.lab.pendingText : null,
+    requestableFindingId: item.lab?.requestableFindingId ?? null,
+    foundClueIds: room.foundHiddenClueIds,
+  };
+}
+
+function buildProsecutionReport(mystery: MysteryCase, room: RoomState) {
+  const pick = room.lastProsecution;
+  const key = mystery.solution.prosecution;
+  const allClues = mystery.evidence.flatMap((item) => item.photo?.hiddenClues ?? []);
+  const found = allClues.filter((clue) => room.foundHiddenClueIds.includes(clue.id)).map((clue) => clue.label);
+  const missed = allClues.filter((clue) => !room.foundHiddenClueIds.includes(clue.id)).map((clue) => clue.label);
+  if (!pick) {
+    return {
+      score: 0,
+      max: 6,
+      lines: ["Åtalet lades inte fram i sin helhet. Facit visar ändå vad som hade burit."],
+      foundClues: found,
+      missedClues: missed,
+    };
+  }
+  const checks = [
+    ["Gärningsperson", key.culprit.some((value) => pick.culprit.toLowerCase().includes(value))],
+    ["Motiv", key.motive.some((value) => pick.motive.toLowerCase().includes(value))],
+    ["Vapen eller tillvägagångssätt", key.weapon.some((value) => pick.weapon.toLowerCase().includes(value))],
+    ["Brottsplats", key.scene.some((value) => pick.scene.toLowerCase().includes(value))],
+    ["Tidsfönster", key.window.some((value) => pick.window.toLowerCase().includes(value.replace(":", "")) || pick.window.includes(value))],
+    ["Bärande bevis", pick.evidenceIds.filter((id) => key.evidenceIds.includes(id)).length >= 2],
+  ] as const;
+  return {
+    score: checks.filter((item) => item[1]).length,
+    max: 6,
+    lines: checks.map(([label, ok]) => `${label}: ${ok ? "håller" : "brister"}`),
+    foundClues: found,
+    missedClues: missed,
+  };
+}
