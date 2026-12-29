@@ -18,7 +18,7 @@ function githubPagesInfoPages(): Plugin {
   return {
     name: "github-pages-info-pages",
     configureServer(server) {
-      const pages = new Set(["artiklar", "artiklar/sa-loser-du-en-deckargata", "artiklar/fem-typer-av-ledtradar", "artiklar/mysteriekvall-hemma", "om", "sa-spelar-du", "faq", "kontakt", "integritetspolicy", "om-oss", "kontakta-oss"]);
+      const pages = new Set(["artiklar", "artiklar/sa-loser-du-en-deckargata", "artiklar/fem-typer-av-ledtradar", "artiklar/mysteriekvall-hemma", "artiklar/deckargator-for-barn", "artiklar/tidslinjen-som-verktyg", "artiklar/lasta-rummet-mysterier", "om", "sa-spelar-du", "faq", "kontakt", "integritetspolicy", "om-oss", "kontakta-oss"]);
       server.middlewares.use((req, _res, next) => {
         const [pathname, query] = (req.url ?? "").split("?", 2);
         const match = /^\/(artiklar(?:\/[^/]+)?|[^/]+)\/$/.exec(pathname);
