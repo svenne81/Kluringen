@@ -38,6 +38,7 @@ import { week36 } from "./week36";
 import { week37 } from "./week37";
 import { week38 } from "./week38";
 import { week39 } from "./week39";
+import { week40 } from "./week40";
 
 export const WEEKS: WeekPack[] = [
   week01,
@@ -79,6 +80,7 @@ export const WEEKS: WeekPack[] = [
   week37,
   week38,
   week39,
+  week40,
 ];
 
 export function weekById(id: string): WeekPack | undefined {
@@ -125,4 +127,5 @@ export {
   week37,
   week38,
   week39,
+  week40,
 };
