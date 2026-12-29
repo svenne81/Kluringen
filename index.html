@@ -90,7 +90,26 @@
     <link rel="manifest" href="./manifest.webmanifest" />
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="app">
+        <main>
+          <h1>Veckans Fall</h1>
+          <p>
+            Veckans Fall är ett gratis svenskt pussel- och deckarspel som du spelar direkt i webbläsaren, utan konto.
+            Lös en kluring varje vardag från måndag till fredag och samla ledtrådar till helgens deckarmysterium.
+            Tidigare veckor finns kvar i arkivet.
+          </p>
+          <nav class="footer-info" aria-label="Information om Veckans Fall">
+            <a href="/om/">Om Veckans Fall</a>
+            <a href="/sa-spelar-du/">Så spelar du</a>
+            <a href="/faq/">Vanliga frågor</a>
+            <a href="/kontakt/">Kontakt</a>
+            <a href="/integritetspolicy/">Integritetspolicy</a>
+          </nav>
+          <noscript><p>Du behöver aktivera JavaScript för att spela. Informationssidorna kan läsas utan JavaScript.</p></noscript>
+        </main>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

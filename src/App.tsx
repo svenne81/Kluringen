@@ -236,6 +236,13 @@ export function App() {
               </button>
             ) : null}
           </div>
+          <nav className="footer-info" aria-label="Information om Veckans Fall">
+            <a href="/om/">Om Veckans Fall</a>
+            <a href="/sa-spelar-du/">Så spelar du</a>
+            <a href="/faq/">Vanliga frågor</a>
+            <a href="/kontakt/">Kontakt</a>
+            <a href="/integritetspolicy/">Integritetspolicy</a>
+          </nav>
         </footer>
       </div>
       {confirmReset && canResetWeek(game.preview) ? (
