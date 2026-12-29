@@ -18,10 +18,10 @@ function githubPagesInfoPages(): Plugin {
   return {
     name: "github-pages-info-pages",
     configureServer(server) {
-      const pages = new Set(["om", "sa-spelar-du", "faq", "kontakt", "integritetspolicy", "om-oss", "kontakta-oss"]);
+      const pages = new Set(["artiklar", "artiklar/sa-loser-du-en-deckargata", "artiklar/fem-typer-av-ledtradar", "artiklar/mysteriekvall-hemma", "om", "sa-spelar-du", "faq", "kontakt", "integritetspolicy", "om-oss", "kontakta-oss"]);
       server.middlewares.use((req, _res, next) => {
         const [pathname, query] = (req.url ?? "").split("?", 2);
-        const match = /^\/([^/]+)\/$/.exec(pathname);
+        const match = /^\/(artiklar(?:\/[^/]+)?|[^/]+)\/$/.exec(pathname);
         if (match && pages.has(match[1])) {
           req.url = pathname + "index.html" + (query !== undefined ? "?" + query : "");
         }

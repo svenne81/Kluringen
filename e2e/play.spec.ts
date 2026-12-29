@@ -490,7 +490,7 @@ test("om och kontakt syns från startsidan och gamla adresser skickar vidare", a
   await page.goto("/");
   await dismissIntro(page);
   await expect(page.getByRole("navigation", { name: "Webbplats" })).toBeVisible();
-  await expect(page.locator("footer").getByRole("navigation", { name: "Information om Veckans Fall" }).locator("a")).toHaveCount(5);
+  await expect(page.locator("footer").getByRole("navigation", { name: "Information om Veckans Fall" }).locator("a")).toHaveCount(6);
   await page.getByTestId("nav-about").click();
   await expect(page).toHaveURL(/\/om\/$/);
   await expect(page.getByRole("heading", { level: 1, name: "Om Veckans Fall" })).toBeVisible();
