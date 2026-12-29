@@ -1366,3 +1366,18 @@ legend { font-family: var(--serif); font-size: 1.3rem; margin-bottom: 8px; paddi
 .scoreboard-form-actions p { flex-basis: 100%; margin: 0; }
 .scoreboard-my-ranks { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 4px; }
 .stats-actions { flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+
+.footer-info {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 16px;
+  margin-top: 12px;
+  font-size: 0.92rem;
+}
+.footer-info a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--amber-deep);
+}

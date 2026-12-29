@@ -1,13 +1,10 @@
-import { useEffect, useState, type MouseEvent } from "react";
-import { ABOUT_PATH, CONTACT_PATH } from "./config/site";
-import { AboutView } from "./components/AboutView";
+import { useEffect, useState } from "react";
 import { AdSlot } from "./components/AdSlot";
 import { Archive } from "./components/Archive";
 import { StatsPanel } from "./components/StatsPanel";
 import { ScoreboardView } from "./components/ScoreboardView";
 import { autoSyncScoreboard } from "./game/scoreboard";
 import { StoraMysterierBridge } from "./components/StoraMysterierBridge";
-import { ContactView } from "./components/ContactView";
 import { CookieConsentBanner } from "./components/CookieConsentBanner";
 import { DailyView } from "./components/DailyView";
 import { HomeView } from "./components/HomeView";
@@ -59,12 +56,6 @@ export function App() {
     if (currentUrl !== nextUrl) {
       window.history.pushState({ view: next.name }, "", nextUrl);
     }
-  }
-
-  function followInternalLink(event: MouseEvent<HTMLAnchorElement>, next: View) {
-    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    navigate(next);
   }
 
   function chooseCookies(choice: "granted" | "denied") {
@@ -168,12 +159,8 @@ export function App() {
             />
           ) : null}
           {view.name === "privacy" ? (
-            <PrivacyView onBack={() => navigate({ name: "home" })} onContact={() => navigate({ name: "contact" })} />
+            <PrivacyView onBack={() => navigate({ name: "home" })} />
           ) : null}
-          {view.name === "about" ? (
-            <AboutView onBack={() => navigate({ name: "home" })} onContact={() => navigate({ name: "contact" })} />
-          ) : null}
-          {view.name === "contact" ? <ContactView onBack={() => navigate({ name: "home" })} /> : null}
           {view.name === "scoreboard" ? (
             <ScoreboardView game={game} onBack={() => navigate({ name: "home" })} onToast={setToast} />
           ) : null}
@@ -193,30 +180,6 @@ export function App() {
             {game.week.season} · {game.week.title}
           </p>
           <div className="footer-tools">
-            <a
-              className="text-button footer-link"
-              data-testid="about-link"
-              href={hrefForPath(ABOUT_PATH)}
-              onClick={(event) => followInternalLink(event, { name: "about" })}
-            >
-              Om oss
-            </a>
-            <a
-              className="text-button footer-link"
-              data-testid="contact-link"
-              href={hrefForPath(CONTACT_PATH)}
-              onClick={(event) => followInternalLink(event, { name: "contact" })}
-            >
-              Kontakta oss
-            </a>
-            <button
-              type="button"
-              className="text-button"
-              data-testid="privacy-link"
-              onClick={() => navigate({ name: "privacy" })}
-            >
-              Integritetspolicy & cookies
-            </button>
             <button
               type="button"
               className="text-button"
@@ -236,6 +199,14 @@ export function App() {
               </button>
             ) : null}
           </div>
+          <nav className="footer-info" aria-label="Information om Veckans Fall">
+            <a href="/om/" data-testid="about-link">Om Veckans Fall</a>
+            <a href="/sa-spelar-du/">Så spelar du</a>
+            <a href="/artiklar/">Artiklar</a>
+            <a href="/faq/">Vanliga frågor</a>
+            <a href="/kontakt/" data-testid="contact-link">Kontakt</a>
+            <a href="/integritetspolicy/" data-testid="privacy-link">Integritetspolicy</a>
+          </nav>
         </footer>
       </div>
       {confirmReset && canResetWeek(game.preview) ? (

@@ -11,8 +11,6 @@ export type View =
   | { name: "day"; id: (typeof WEEKDAY_IDS)[number] }
   | { name: "weekend" }
   | { name: "privacy" }
-  | { name: "about" }
-  | { name: "contact" }
   | { name: "scoreboard" };
 
 export function Masthead({

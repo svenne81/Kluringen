@@ -185,7 +185,9 @@ test("vanligt besök visar ingen lägesväxlare och följer kalendern", async ({
   await expect(page.getByTestId("contact-link")).toBeVisible();
   await expect(page.getByTestId("archive")).toBeVisible();
 
-  await page.getByTestId("privacy-link").click();
+  await expect(page.getByTestId("privacy-link")).toHaveAttribute("href", "/integritetspolicy/");
+  await page.getByTestId("cookie-settings").click();
+  await page.getByTestId("cookie-privacy-link").click();
   await expect(page.getByTestId("privacy-view")).toContainText("localStorage");
   await expect(page.getByTestId("privacy-view")).toContainText("AdSense");
   await expect(page.getByTestId("privacy-view")).toContainText("Google Analytics 4");
@@ -484,38 +486,53 @@ test("cookie-bannern visas första besöket, går att välja och öppnas igen fr
   await noHorizontalScroll(page);
 });
 
-test("om oss och kontakta oss syns från startsidan och går att öppna direkt", async ({ page }) => {
+test("om och kontakt syns från startsidan och gamla adresser skickar vidare", async ({ page, browser, baseURL }) => {
   await page.goto("/");
   await dismissIntro(page);
   await expect(page.getByRole("navigation", { name: "Webbplats" })).toBeVisible();
+  await expect(page.locator("footer").getByRole("navigation", { name: "Information om Veckans Fall" }).locator("a")).toHaveCount(6);
   await page.getByTestId("nav-about").click();
-  await expect(page).toHaveURL(/\/om-oss\/?$/);
-  await expect(page.getByTestId("about-view")).toContainText("oberoende projekt");
-  await expect(page.getByTestId("about-view")).toContainText("varje vecka");
-  await expect(page.getByTestId("about-view")).toContainText("arkivet");
-  await expect(page.getByTestId("about-view")).not.toContainText("Vanliga frågor");
+  await expect(page).toHaveURL(/\/om\/$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Om Veckans Fall" })).toBeVisible();
+  await expect(page.locator("main")).toContainText("oberoende svenskt");
+  await expect(page.locator("main")).toContainText("bonusledtråd");
   await noHorizontalScroll(page);
 
-  await page.getByTestId("about-contact-link").click();
-  await expect(page).toHaveURL(/\/kontakta-oss\/?$/);
-  await expect(page.getByTestId("contact-view")).toContainText("tips, frågor");
-  await expect(page.getByTestId("contact-email")).toHaveAttribute("href", "mailto:info@veckansfall.se");
-  await expect(page.getByTestId("contact-email")).toHaveText("info@veckansfall.se");
+  await page.locator('main a[href="/kontakt/"]').click();
+  await expect(page).toHaveURL(/\/kontakt\/$/);
+  await expect(page.locator("main")).toContainText("samarbete");
+  await expect(page.locator("main").getByRole("link", { name: "info@veckansfall.se" })).toHaveAttribute("href", "mailto:info@veckansfall.se");
   await noHorizontalScroll(page);
 
-  await page.getByRole("button", { name: "Till spelet" }).click();
+  await page.locator("header a.brand").click();
   await expect(page).toHaveURL(/\/(\?.*)?$/);
+  await dismissIntro(page);
   await expect(page.getByTestId("archive")).toBeVisible();
 
-  await page.goto("/om-oss");
-  await expect(page.getByTestId("about-view")).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Om oss" })).toBeVisible();
+  await page.goto("/om-oss/");
+  await expect(page).toHaveURL(/\/om\/$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Om Veckans Fall" })).toBeVisible();
 
-  await page.goto("/kontakta-oss");
-  await expect(page.getByTestId("contact-view")).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Kontakta oss" })).toBeVisible();
+  await page.goto("/kontakta-oss/");
+  await expect(page).toHaveURL(/\/kontakt\/$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Kontakt" })).toBeVisible();
+
+  await page.goto("/");
+  await dismissIntro(page);
   await page.getByTestId("contact-link").click();
-  await expect(page.getByTestId("contact-view")).toBeVisible();
+  await expect(page).toHaveURL(/\/kontakt\/$/);
+
+  await page.goto("/");
+  await page.getByTestId("privacy-link").click();
+  await expect(page).toHaveURL(/\/integritetspolicy\/$/);
+
+  const noJs = await browser.newContext({ javaScriptEnabled: false, baseURL });
+  const fallback = await noJs.newPage();
+  await fallback.goto("/om-oss/");
+  await expect(fallback).toHaveURL(/\/om\/$/);
+  await fallback.goto("/kontakta-oss/");
+  await expect(fallback).toHaveURL(/\/kontakt\/$/);
+  await noJs.close();
 
   await page.setViewportSize({ width: 320, height: 700 });
   await noHorizontalScroll(page);
