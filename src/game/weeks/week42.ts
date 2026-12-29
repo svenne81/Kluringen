@@ -1,0 +1,181 @@
+import type { Assignment, WeekPack } from "../types";
+
+function personIn(a: Assignment, room: string): string | undefined {
+  return Object.keys(a.room).find((person) => a.room[person] === room);
+}
+
+/**
+ * Vecka 42 — Bokbinderiet i Strängnäs (Södermanland).
+ */
+export const week42: WeekPack = {
+  id: "v42",
+  label: "v.42",
+  title: "Bokbinderiet i Strängnäs",
+  season: "Vecka 42",
+  monday: "2027-09-27",
+  people: ["alma", "bruno", "cecilia", "david"],
+  rooms: ["binderi", "butik", "kok", "lager"],
+  items: ["gul", "bla", "rod", "vit"],
+  crimeRoom: "binderi",
+  days: [
+    {
+      id: "mon",
+      weekday: "Måndag",
+      short: "Mån",
+      kind: "Ord",
+      title: "I bokbinderiet",
+      hint: "Läs den första bokstaven i varje numrerad rad uppifrån och ned.",
+      answerLabel: "Det dolda ordet",
+      placeholder: "Fem bokstäver",
+      blocks: [
+        { type: "p", text: "På en lapp i bokbinderiet i Strängnäs i Södermanland bildar de fem radernas första bokstäver ett ord från verkstaden." },
+        {
+          type: "ol",
+          items: [
+            "Böckerna ligger staplade på arbetsbordet.",
+            "Omslagen skärs till av mjukt skinn.",
+            "Klisterburken står bredvid pressen.",
+            "En tråd dras genom arken med stadig hand.",
+            "Nålen blänker i lampans sken.",
+          ],
+        },
+      ],
+      accept: { kind: "one-of", values: ["boken", "bok", "en bok"] },
+      close: [],
+      reveal: "Böckerna, Omslagen, Klisterburken, En och Nålen ger B-O-K-E-N: boken.",
+      clueTitle: "David i lagret",
+      clueText: "David bar in pappersbuntar i lagret i sitt vita förkläde.",
+      holds: (a: Assignment) => a.room.david === "lager" && a.item.david === "vit",
+    },
+    {
+      id: "tue",
+      weekday: "Tisdag",
+      short: "Tis",
+      kind: "Logik",
+      title: "Kön till bokpressen",
+      hint: "Ida är 1, Jan är 2 och Kim är 3. Kvar för plats 4 och 5 är Liv och Max — och Max kommer efter Liv.",
+      answerLabel: "Ordningen från 1 till 5",
+      placeholder: "Fem namn i ordning",
+      blocks: [
+        { type: "p", text: "Fem kunder — Ida, Jan, Kim, Liv och Max — lämnar in böcker till bokpressen i turordning från 1 till 5. Vilken ordning går de i?" },
+        {
+          type: "rules",
+          items: [
+            "Ida lämnar in sin bok allra först.",
+            "Jan går direkt efter Ida.",
+            "Kim går precis i mitten, som nummer 3.",
+            "Max går efter Liv.",
+          ],
+        },
+      ],
+      accept: { kind: "ordered-names", names: ["ida", "jan", "kim", "liv", "max"] },
+      close: [],
+      reveal: "Ida (1), Jan (2), Kim (3), Liv (4) och Max (5).",
+      clueTitle: "Förklädet i binderiet",
+      clueText: "Den som var inne i binderiet bar det röda förklädet.",
+      holds: (a: Assignment) => {
+        const who = personIn(a, "binderi");
+        return who !== undefined && a.item[who] === "rod";
+      },
+    },
+    {
+      id: "wed",
+      weekday: "Onsdag",
+      short: "Ons",
+      kind: "Siffra",
+      title: "Arken i bokpressen",
+      hint: "Varje tal är tre gånger så stort som talet före.",
+      answerLabel: "Nästa tal i serien",
+      placeholder: "Ett tal",
+      blocks: [
+        { type: "p", text: "På bokbindarens arbetsorder står fyra tal. Vilket tal följer härnäst?" },
+        { type: "cipher", numbers: [3, 9, 27, 81] },
+      ],
+      accept: { kind: "one-of", values: ["243", "tvåhundrafyrtiotre", "tvahundrafyrtiotre"] },
+      close: [{ value: "162", message: "Talen tredubblas varje gång, de ökar inte med ett fast tal." }],
+      reveal: "Varje tal är tre gånger så stort som talet före: 81 × 3 = 243.",
+      clueTitle: "Cecilias runda",
+      clueText: "Cecilia var inte ute i butiken, och det gula förklädet var inte hennes.",
+      holds: (a: Assignment) => a.room.cecilia !== "butik" && a.item.cecilia !== "gul",
+    },
+    {
+      id: "thu",
+      weekday: "Torsdag",
+      short: "Tor",
+      kind: "Ord",
+      title: "Samma efterled",
+      hint: "Har pärmar och sidor och läses från början till slut — tre bokstäver.",
+      answerLabel: "Efterledet",
+      placeholder: "Tre bokstäver",
+      blocks: [
+        { type: "p", text: "Ett enda efterled på tre bokstäver passar till vart och ett av orden." },
+        { type: "compounds", words: ["kok", "telefon", "gäst", "spar", "antecknings"] },
+      ],
+      accept: { kind: "one-of", values: ["bok", "boken", "en bok"] },
+      close: [{ value: "häfte", message: "Sparhäfte finns, men ordet som passar alla fem är bok." }],
+      reveal: "Kokbok, telefonbok, gästbok, sparbok och anteckningsbok. Efterledet är bok.",
+      clueTitle: "Alma utanför butiken",
+      clueText: "Bokbindaren såg att Alma aldrig gick ut i butiken.",
+      holds: (a: Assignment) => a.room.alma !== "butik",
+    },
+    {
+      id: "fri",
+      weekday: "Fredag",
+      short: "Fre",
+      kind: "Chiffer",
+      title: "Bokbindarens kod",
+      hint: "Dra ifrån 1 på första talet, 2 på andra, 3 på tredje och så vidare. Översätt sedan till bokstäver (A = 1).",
+      answerLabel: "Det avkodade ordet",
+      placeholder: "Fem bokstäver",
+      blocks: [
+        { type: "p", text: "På insidan av ett bokomslag står fem tal kodade med stigande skifte (+1, +2, +3, +4, +5)." },
+        { type: "example", from: "ARK", to: "2 · 20 · 14" },
+        { type: "cipher", numbers: [3, 17, 14, 9, 19] },
+        { type: "alphabet" },
+      ],
+      accept: { kind: "one-of", values: ["boken", "bok"] },
+      close: [{ value: "ark", message: "ARK är exemplet." }],
+      reveal: "3−1=2 (B), 17−2=15 (O), 14−3=11 (K), 9−4=5 (E), 19−5=14 (N): boken.",
+      clueTitle: "Inte rött på Cecilia",
+      clueText: "Cecilia bar inte det röda förklädet.",
+      holds: (a: Assignment) => a.item.cecilia !== "rod",
+    },
+  ],
+  bonus: {
+    title: "Bruno i butiken",
+    text: "Bruno expedierade kunder i butiken i sitt gula förkläde.",
+    holds: (a: Assignment) => a.room.bruno === "butik" && a.item.bruno === "gul",
+  },
+  weekend: {
+    title: "Guldpressen i Strängnäs",
+    kicker: "Veckans deckarmysterium",
+    question: "Vem tog den gamla guldpressen ur binderiet?",
+    intro: [
+      "I ett bokbinderi i Strängnäs i Södermanland försvinner bokbindarens gamla guldpress för pärmstämplar från arbetsbordet i binderiet en regnig septemberkväll.",
+      "Endast en av de fyra medarbetarna var inne i binderiet under den kvarten, och den personen tog guldpressen.",
+      "De fyra befann sig på var sin plats — binderiet, butiken, köket och lagret — och bar var sitt förkläde: gult, blått, rött eller vitt.",
+      "Ledtrådarna på bevistavlan är säkra fakta. Det de säger nedan är deras alibin.",
+    ],
+    suspects: [
+      { id: "alma", name: "Alma Sand", role: "Bokbindare", claim: "Jag kokade te i köket.", claimRoom: "kok" },
+      { id: "bruno", name: "Bruno Berg", role: "Bokhandlare", claim: "Jag expedierade kunder i butiken.", claimRoom: "butik" },
+      { id: "cecilia", name: "Cecilia Holm", role: "Förgyllare", claim: "Jag diskade penslar i köket.", claimRoom: "kok" },
+      { id: "david", name: "David Ås", role: "Lagerarbetare", claim: "Jag bar in pappersbuntar i lagret.", claimRoom: "lager" },
+    ],
+    alibis: [
+      { id: "fel-binderi", text: "Tjuven påstod sig vara i binderiet, men var i butiken." },
+      { id: "fel-kok", text: "Tjuven påstod sig vara i köket, men var i binderiet." },
+      { id: "fel-butik", text: "Tjuven påstod sig vara i butiken, men var i binderiet." },
+      { id: "fel-lager", text: "Tjuven påstod sig vara i lagret, men var i binderiet." },
+    ],
+    culprit: "alma",
+    alibi: "fel-kok",
+    solution: [
+      "David var i lagret i sitt vita förkläde. Hans alibi håller.",
+      "Varken Cecilia eller Alma var i butiken, så Bruno var i butiken.",
+      "Den i binderiet bar rött förkläde och Cecilia bar inte rött. Därför var Cecilia i köket och Alma i binderiet i rött förkläde.",
+      "Cecilia bar inte det gula förklädet, så hon hade det blå och Bruno det gula.",
+      "Alma tog guldpressen. Hon påstod sig vara i köket, men där var Cecilia.",
+    ],
+  },
+};

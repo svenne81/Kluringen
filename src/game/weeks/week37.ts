@@ -1,0 +1,181 @@
+import type { Assignment, WeekPack } from "../types";
+
+function personIn(a: Assignment, room: string): string | undefined {
+  return Object.keys(a.room).find((person) => a.room[person] === room);
+}
+
+/**
+ * Vecka 37 — Sommarspecial: Ångbåtsbryggan i Hjo (Vättern).
+ */
+export const week37: WeekPack = {
+  id: "v37",
+  label: "v.37",
+  title: "Sommarspecial: Ångbåtsbryggan i Hjo",
+  season: "Vecka 37 · Sommarspecial",
+  monday: "2027-08-23",
+  people: ["johan", "karin", "lars", "mona"],
+  rooms: ["biljettkur", "brygga", "vantsal", "kafe"],
+  items: ["rod", "gul", "vit", "bla"],
+  crimeRoom: "biljettkur",
+  days: [
+    {
+      id: "mon",
+      weekday: "Måndag",
+      short: "Mån",
+      kind: "Ord",
+      title: "Kväll vid Vättern",
+      hint: "Läs den första bokstaven i varje numrerad rad uppifrån och ned.",
+      answerLabel: "Det dolda ordet",
+      placeholder: "Fem bokstäver",
+      blocks: [
+        { type: "p", text: "I en gästbok på ångbåtsbryggan i Hjo vid Vättern bildar de fem radernas första bokstäver ett ord från sjön." },
+        {
+          type: "ol",
+          items: [
+            "Ångbåten lägger till vid bryggan strax före kvällsmaten.",
+            "Nere vid strandkanten skvalpar vattnet stilla mot stenarna.",
+            "Gästerna på bryggan vinkar till besättningen.",
+            "En fiskare ror hemåt över den blanka sjön.",
+            "Nattens första stjärnor tänds över Vättern.",
+          ],
+        },
+      ],
+      accept: { kind: "one-of", values: ["ången", "angen", "ånga", "anga"] },
+      close: [],
+      reveal: "Ångbåten, Nere, Gästerna, En och Nattens ger Å-N-G-E-N: ången.",
+      clueTitle: "Mona på kaféet",
+      clueText: "Mona dukade borden på kaféet i sin blå väst.",
+      holds: (a: Assignment) => a.room.mona === "kafe" && a.item.mona === "bla",
+    },
+    {
+      id: "tue",
+      weekday: "Tisdag",
+      short: "Tis",
+      kind: "Logik",
+      title: "Biljettkön på bryggan",
+      hint: "Tage är 1, Siv är 2 och Rut är 3. Kvar för plats 4 och 5 är Per och Olle — och Olle står efter Per.",
+      answerLabel: "Ordningen från 1 till 5",
+      placeholder: "Fem namn i ordning",
+      blocks: [
+        { type: "p", text: "Fem resenärer — Olle, Per, Rut, Siv och Tage — köper biljett till ångbåten i turordning från 1 till 5. Vilken ordning står de i?" },
+        {
+          type: "rules",
+          items: [
+            "Tage köper sin biljett allra först.",
+            "Siv står direkt bakom Tage.",
+            "Rut står precis i mitten, som nummer 3.",
+            "Olle står bakom Per.",
+          ],
+        },
+      ],
+      accept: { kind: "ordered-names", names: ["tage", "siv", "rut", "per", "olle"] },
+      close: [],
+      reveal: "Tage (1), Siv (2), Rut (3), Per (4) och Olle (5).",
+      clueTitle: "Västen i biljettkuren",
+      clueText: "Den som var inne i biljettkuren bar den vita västen.",
+      holds: (a: Assignment) => {
+        const who = personIn(a, "biljettkur");
+        return who !== undefined && a.item[who] === "vit";
+      },
+    },
+    {
+      id: "wed",
+      weekday: "Onsdag",
+      short: "Ons",
+      kind: "Siffra",
+      title: "Vedtravarna på kajen",
+      hint: "Varje tal är dubbelt så stort som talet före plus 1.",
+      answerLabel: "Nästa tal i serien",
+      placeholder: "Ett tal",
+      blocks: [
+        { type: "p", text: "På vedtravarna vid kajen har någon skrivit fem tal. Vilket tal följer härnäst?" },
+        { type: "cipher", numbers: [3, 7, 15, 31, 63] },
+      ],
+      accept: { kind: "one-of", values: ["127", "etthundratjugosju"] },
+      close: [{ value: "126", message: "Dubbla talet och lägg till 1: 63 × 2 + 1 = 127." }],
+      reveal: "Varje tal är det föregående gånger 2 plus 1: 63 × 2 + 1 = 127.",
+      clueTitle: "Lars runda",
+      clueText: "Lars var inte inne i väntsalen, och den röda västen var inte hans.",
+      holds: (a: Assignment) => a.room.lars !== "vantsal" && a.item.lars !== "rod",
+    },
+    {
+      id: "thu",
+      weekday: "Torsdag",
+      short: "Tor",
+      kind: "Ord",
+      title: "Samma efterled",
+      hint: "Förtöjs vid och går längs vattnet — sex bokstäver.",
+      answerLabel: "Efterledet",
+      placeholder: "Sex bokstäver",
+      blocks: [
+        { type: "p", text: "Ett enda efterled på sex bokstäver passar till vart och ett av orden." },
+        { type: "compounds", words: ["ångbåts", "bad", "fiske", "sten", "trä"] },
+      ],
+      accept: { kind: "one-of", values: ["brygga", "bryggan", "en brygga"] },
+      close: [{ value: "kaj", message: "Stenkaj finns, men ordet som passar alla fem är brygga." }],
+      reveal: "Ångbåtsbrygga, badbrygga, fiskebrygga, stenbrygga och träbrygga. Efterledet är brygga.",
+      clueTitle: "Johan utanför väntsalen",
+      clueText: "Biljettförsäljaren bekräftar att Johan aldrig gick in i väntsalen.",
+      holds: (a: Assignment) => a.room.johan !== "vantsal",
+    },
+    {
+      id: "fri",
+      weekday: "Fredag",
+      short: "Fre",
+      kind: "Chiffer",
+      title: "Kaptenens kod",
+      hint: "Dra ifrån 1 på första talet, 2 på andra, 3 på tredje och så vidare. Översätt sedan till bokstäver (A = 1).",
+      answerLabel: "Det avkodade ordet",
+      placeholder: "Fem bokstäver",
+      blocks: [
+        { type: "p", text: "I kaptenens loggbok står fem tal kodade med stigande skifte (+1, +2, +3, +4, +5)." },
+        { type: "example", from: "BAT", to: "3 · 3 · 23" },
+        { type: "cipher", numbers: [2, 16, 14, 5, 23] },
+        { type: "alphabet" },
+      ],
+      accept: { kind: "one-of", values: ["ankar", "ankaret", "ett ankare", "ankare"] },
+      close: [{ value: "bat", message: "BAT är exemplet." }],
+      reveal: "2−1=1 (A), 16−2=14 (N), 14−3=11 (K), 5−4=1 (A), 23−5=18 (R): ankar.",
+      clueTitle: "Inte vitt på Lars",
+      clueText: "Lars bar inte den vita västen.",
+      holds: (a: Assignment) => a.item.lars !== "vit",
+    },
+  ],
+  bonus: {
+    title: "Karin i väntsalen",
+    text: "Karin läste tidningen i väntsalen i sin röda väst.",
+    holds: (a: Assignment) => a.room.karin === "vantsal" && a.item.karin === "rod",
+  },
+  weekend: {
+    title: "Skeppsklockan i Hjo",
+    kicker: "Sommarspecial · Veckans deckarmysterium",
+    question: "Vem tog skeppsklockan ur biljettkuren?",
+    intro: [
+      "På ångbåtsbryggan i Hjo vid Vättern försvinner hamnens gamla skeppsklocka från biljettkuren en stilla augustikväll, strax innan kvällsbåten lägger ut.",
+      "Endast en av de fyra gästerna gick in i biljettkuren under den kvarten, och den personen tog klockan.",
+      "De fyra befann sig på var sin plats — biljettkuren, bryggan, väntsalen och kaféet — och bar var sin väst: röd, gul, vit eller blå.",
+      "Ledtrådarna på bevistavlan är säkra fakta. Det de säger nedan är deras alibin.",
+    ],
+    suspects: [
+      { id: "johan", name: "Johan Holm", role: "Styrman", claim: "Jag kontrollerade trossarna på bryggan.", claimRoom: "brygga" },
+      { id: "karin", name: "Karin Ås", role: "Biljettförsäljare", claim: "Jag läste tidningen i väntsalen.", claimRoom: "vantsal" },
+      { id: "lars", name: "Lars Vik", role: "Lärare", claim: "Jag satt och väntade på bryggan.", claimRoom: "brygga" },
+      { id: "mona", name: "Mona Ek", role: "Fotograf", claim: "Jag fotograferade båten från kaféet.", claimRoom: "kafe" },
+    ],
+    alibis: [
+      { id: "fel-brygga", text: "Tjuven påstod sig vara på bryggan, men var i biljettkuren." },
+      { id: "fel-vantsal", text: "Tjuven påstod sig vara i väntsalen, men var i biljettkuren." },
+      { id: "fel-kafe", text: "Tjuven påstod sig vara på kaféet, men var i biljettkuren." },
+      { id: "fel-biljettkur", text: "Tjuven påstod sig vara i biljettkuren, men var på bryggan." },
+    ],
+    culprit: "johan",
+    alibi: "fel-brygga",
+    solution: [
+      "Mona var på kaféet i sin blå väst. Hennes alibi håller.",
+      "Varken Lars eller Johan var i väntsalen, så Karin var i väntsalen.",
+      "Den i biljettkuren bar vit väst och Lars bar inte vitt. Därför var Lars på bryggan och Johan i biljettkuren i vit väst.",
+      "Lars bar inte den röda västen, så han hade den gula och Karin den röda.",
+      "Johan tog skeppsklockan. Han påstod sig vara på bryggan, men där satt Lars.",
+    ],
+  },
+};
