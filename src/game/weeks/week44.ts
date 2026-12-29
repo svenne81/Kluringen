@@ -136,7 +136,7 @@ export const week44: WeekPack = {
       answerLabel: "Det avkodade ordet",
       placeholder: "Fyra bokstäver",
       blocks: [
-        { type: "p", text: "På sidan av en mjölbinge står fyra tal kodade med stigande skifte (+1, +2, +3, +4, +5)." },
+        { type: "p", text: "På sidan av en mjölbinge står fyra tal kodade med stigande skifte (+1, +2, +3, +4)." },
         { type: "example", from: "MJOL", to: "14 · 12 · 18 · 16" },
         { type: "cipher", numbers: [9, 12, 24, 16] },
         { type: "alphabet" },
