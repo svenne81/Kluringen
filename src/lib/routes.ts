@@ -1,4 +1,3 @@
-import { ABOUT_PATH, CONTACT_PATH } from "../config/site";
 import type { View } from "../components/Masthead";
 
 export const SCOREBOARD_PATH = "/topplista";
@@ -10,15 +9,11 @@ export function normalizePath(pathname: string): string {
 
 export function viewFromPath(pathname: string): View {
   const path = normalizePath(pathname);
-  if (path === ABOUT_PATH) return { name: "about" };
-  if (path === CONTACT_PATH) return { name: "contact" };
   if (path === SCOREBOARD_PATH) return { name: "scoreboard" };
   return { name: "home" };
 }
 
 export function pathForView(view: View): string {
-  if (view.name === "about") return ABOUT_PATH;
-  if (view.name === "contact") return CONTACT_PATH;
   if (view.name === "scoreboard") return SCOREBOARD_PATH;
   return "/";
 }
@@ -34,8 +29,6 @@ export function hrefForPath(path: string, search = window.location.search): stri
 }
 
 export function titleForView(view: View, fallback: string): string {
-  if (view.name === "about") return "Om oss – Veckans Fall";
-  if (view.name === "contact") return "Kontakta oss – Veckans Fall";
   if (view.name === "privacy") return "Integritetspolicy & cookies – Veckans Fall";
   if (view.name === "scoreboard") return "Topplistan – Veckans Fall";
   return fallback;

@@ -40,4 +40,4 @@ Allt ligger i `src/config/monetization.ts`:
 
 ## Publicering
 
-GitHub Actions bygger och lägger ut `dist` på GitHub Pages. `public/CNAME` innehåller `veckansfall.se`. Informationssidorna `/om-oss` och `/kontakta-oss` byggs som egna `index.html`-filer så att direktlänkar fungerar på GitHub Pages.
+GitHub Actions bygger och lägger ut `dist` på GitHub Pages. `public/CNAME` innehåller `veckansfall.se`. `/topplista/` byggs som en egen `index.html`-fil så att direktlänkar fungerar på GitHub Pages. De statiska informationssidorna ligger i `public`. De gamla adresserna `/om-oss/` och `/kontakta-oss/` skickar vidare till `/om/` respektive `/kontakt/`.
