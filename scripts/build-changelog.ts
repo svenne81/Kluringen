@@ -9,8 +9,14 @@ type Entry = {
   text: string;
 };
 
+type Upcoming = Pick<Entry, "product" | "text">;
+
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const entries = JSON.parse(readFileSync(resolve(root, "src/data/changelog.json"), "utf8")) as Entry[];
+const data = JSON.parse(readFileSync(resolve(root, "src/data/changelog.json"), "utf8")) as {
+  upcoming: Upcoming[];
+  entries: Entry[];
+};
+const entries = data.entries;
 entries.sort((a, b) => b.date.localeCompare(a.date));
 
 const esc = (s: string) =>
@@ -43,10 +49,20 @@ function nav(label: string, footer = false): string {
     "\n</nav>";
 }
 
+function productTag(product: Entry["product"]): string {
+  return '<span class="changelog-tag ' + (product === "Veckans Fall" ? "changelog-tag-vf" : "changelog-tag-sm") + '">' + esc(product) + "</span>";
+}
+
+const upcoming = data.upcoming.length
+  ? '<section class="changelog-upcoming" aria-labelledby="upcoming-title"><h2 id="upcoming-title">Kommande</h2><ul>' +
+    data.upcoming.map((u) => "<li>" + productTag(u.product) + "<span>" + esc(u.text) + "</span></li>").join("") +
+    "</ul></section>"
+  : "";
+
 const articles = entries.map((e) => [
   '<article class="changelog-entry">',
   '<p class="meta changelog-meta"><time datetime="' + esc(e.date) + '">' + dateLabel(e.date) + "</time> · " +
-    '<span class="changelog-tag ' + (e.product === "Veckans Fall" ? "changelog-tag-vf" : "changelog-tag-sm") + '">' + esc(e.product) + "</span></p>",
+    productTag(e.product) + "</p>",
   "<h2>" + esc(e.title) + "</h2>",
   "<p>" + esc(e.text) + "</p>",
   "</article>",
@@ -82,8 +98,8 @@ const html = [
   "<main>",
   "<h1>Uppdateringar</h1>",
   '<p class="lead" id="changelog-intro">Här samlar vi nyheter om <a href="/">Veckans Fall</a> och <a href="https://spela.veckansfall.se/">Stora Mysterier</a>. Båda spelen utvecklas löpande med nya funktioner, förbättringar och rättelser av fel som vi eller spelarna upptäcker. Det senaste står överst, och varje notis visar vilket spel den gäller. Vi skriver om förändringarna utan att avslöja ledtrådar eller lösningar. Om du hittar ett fel, något som inte fungerar eller en formulering som är otydlig får du gärna mejla till <a href="mailto:info@veckansfall.se">info@veckansfall.se</a>. Berätta vilket spel det gäller och vad som hände, så blir det lättare för oss att undersöka saken.</p>',
+  upcoming,
   articles,
-  "<p>Kommande: fler förbättringar av spelflödet och TV-läget.</p>",
   "</main>",
   "<footer>",
   nav("Sidfot", true),
