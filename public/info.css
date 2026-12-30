@@ -30,3 +30,18 @@ footer p{margin-top:12px;font-size:.95rem}
 h3{font-family:var(--serif);font-size:1.18rem;font-weight:560;margin:22px 0 8px;color:var(--green-deep)}
 ol{padding-left:1.3rem}
 .promo{background:var(--paper-2);border:1px solid var(--line);border-left:4px solid var(--green);padding:16px 18px 2px}
+.breadcrumbs{font-size:.95rem;margin:0 0 14px;color:var(--muted)}
+.breadcrumbs ol{list-style:none;display:flex;flex-wrap:wrap;gap:4px 8px;padding:0;margin:0}
+.breadcrumbs li+li::before{content:"›";margin-right:8px;color:var(--muted)}
+.meta,.kind{color:var(--muted);font-size:.95rem}
+.archive-list{padding-left:0;list-style:none}
+.archive-list>li{border-bottom:1px solid var(--line);padding-bottom:6px;margin-bottom:14px}
+.archive-list h2{margin-top:14px}
+.puzzle{margin-bottom:22px}
+details{background:var(--paper-2);border:1px solid var(--line);border-radius:6px;padding:10px 14px;margin:10px 0 18px}
+details summary{cursor:pointer;font-weight:700;color:var(--green);min-height:32px}
+details[open] summary{margin-bottom:10px}
+.button{display:inline-flex;align-items:center;min-height:44px;padding:6px 18px;border-radius:6px;background:var(--green);color:#fff;text-decoration:none;font-weight:600}
+.button:hover{background:var(--green-deep)}
+.pager{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;margin:26px 0 10px;padding-top:14px;border-top:1px solid var(--line)}
+.cipher strong{letter-spacing:.15em}

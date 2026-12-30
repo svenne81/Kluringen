@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - main
+  schedule:
+    # Söndag 23:15 UTC = måndag 00:15 svensk normaltid (01:15 under sommartid).
+    - cron: "15 23 * * 0"
 
 permissions:
   contents: read
