@@ -202,6 +202,7 @@ export function App() {
           <nav className="footer-info" aria-label="Information om Veckans Fall">
             <a href="/om/" data-testid="about-link">Om Veckans Fall</a>
             <a href="/sa-spelar-du/">Så spelar du</a>
+            <a href="/arkiv/">Arkiv</a>
             <a href="/artiklar/">Artiklar</a>
             <a href="/faq/">Vanliga frågor</a>
             <a href="/kontakt/" data-testid="contact-link">Kontakt</a>
