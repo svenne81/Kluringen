@@ -168,6 +168,10 @@ export const siljan: MysteryCase = {
       body:
         "Dödsorsak: svår skallskada till följd av ett enskilt, kraftigt slag mot bakhuvudet med ett tungt cirkulärt metallföremål (diameter ca 13–15 cm, exempelvis fotringen på en äldre gjutjärnslykta). Skadevinkeln utesluter fall mot plana bryggplankor. Dödstidpunkt bedöms till 21:35–21:45. I sårkanterna säkrades mikroskopiska partiklar av järnoxid och ett ovanligt vitt pigment.",
       exhibit: "document",
+      audioSrc: "/audio/siljan/report-obduktion.mp3",
+      audioCaption: "Uppläst obduktionsprotokoll (0:37)",
+      transcript:
+        "Obduktionsprotokoll gällande Birger Nyström. Dödsorsaken är en svår skallskada till följd av ett enskilt, kraftigt slag mot bakhuvudet, med ett tungt, cirkulärt metallföremål. Diametern är cirka tretton till femton centimeter, exempelvis fotringen på en äldre gjutjärnslykta. Skadevinkeln utesluter ett fall mot plana bryggplankor. Dödstidpunkten bedöms till mellan tjugoett trettiofem och tjugoett fyrtiofem. I sårkanterna säkrades mikroskopiska partiklar av järnoxid och ett ovanligt vitt pigment.",
     },
     {
       id: "rattslakare",

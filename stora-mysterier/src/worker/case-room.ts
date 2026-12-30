@@ -81,6 +81,14 @@ export class CaseRoom extends DurableObject<Env> {
       const token = url.searchParams.get("token") ?? "";
       return Response.json(await this.tvView(pairingCode, token, now));
     }
+    if (url.pathname === "/tv-disconnect" && request.method === "POST") {
+      const body = (await request.json()) as { pairingCode?: string };
+      return Response.json(await this.disconnectTv(body.pairingCode ?? "", now));
+    }
+    if (url.pathname === "/tv-setting" && request.method === "POST") {
+      const body = (await request.json()) as { pairingCode?: string; tvOnlyAudio?: boolean };
+      return Response.json(await this.tvSetting(body.pairingCode ?? "", Boolean(body.tvOnlyAudio), now));
+    }
     if (url.pathname === "/tv-audio" && request.method === "POST") {
       return Response.json(await this.unlockAudio(now));
     }
@@ -236,6 +244,27 @@ export class CaseRoom extends DurableObject<Env> {
       view: buildView(seen, { kind: "tv", token }, now),
       room: seen,
     };
+  }
+
+  /** TV:n kopplar loss sig själv från rummet. Utredningen på mobilerna påverkas inte. */
+  private async disconnectTv(pairingCode: string, now: Date) {
+    const room = await this.load(now);
+    if (!room || !room.tv.paired || room.tv.pairingCode !== pairingCode) return { ok: true, disconnected: false };
+    await this.save({
+      ...room,
+      version: room.version + 1,
+      tv: { ...room.tv, paired: false, pairingCode: null, lastSeenAt: null },
+    });
+    return { ok: true, disconnected: true };
+  }
+
+  private async tvSetting(pairingCode: string, tvOnlyAudio: boolean, now: Date) {
+    const room = await this.load(now);
+    if (!room || !room.tv.paired || room.tv.pairingCode !== pairingCode) return { ok: false };
+    if (Boolean(room.tvOnlyAudio) !== tvOnlyAudio) {
+      await this.save({ ...room, version: room.version + 1, tvOnlyAudio });
+    }
+    return { ok: true, tvOnlyAudio };
   }
 
   private async unlockAudio(now: Date) {

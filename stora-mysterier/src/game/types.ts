@@ -162,6 +162,8 @@ export interface RoomState {
   boardFilter?: BoardFilter;
   /** Synkade inställningar för TV-ljudlandskap (bakgrundsatmosfär & ljudsignaler). Saknas i äldre rum. */
   soundscape?: SoundscapeState;
+  /** Ljud (förhör, intro, upplösning, uppläsning) spelas bara på TV:n; mobilerna är tysta. Saknas i äldre rum (= av). */
+  tvOnlyAudio?: boolean;
 }
 
 export type CodeSource = "stripe" | "gift" | "admin" | "test";

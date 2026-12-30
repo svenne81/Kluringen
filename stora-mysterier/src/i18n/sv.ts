@@ -396,7 +396,7 @@ export const sv = {
   "introVideo.replayTitle": "Spela introklippet igen",
   "intro.reopenHint": "Du kan alltid öppna guiden igen via ?-knappen högst upp.",
   "intro.step1Title": "Flikarna & knapparna",
-  "intro.step1Body": "Växla mellan Aktmapp & Bevis, Misstänkta & Förhör, Tidslinje, Etapper & Lösning, Ledtrådstrappa samt Tavla & trådar. Utredningsledaren styr även TV-skärmen högst upp.",
+  "intro.step1Body": "Växla mellan Aktmapp & Bevis, Misstänkta & Förhör, Tidslinje, Etapper & Lösning, Ledtrådstrappa samt Tavla & trådar. Den markerade fliken Etapper & Lösning visar vilken etapp ni är på, till exempel Etapp 3 av 9. Där svarar ni på etappens fråga för att gå vidare och lämnar till sist in Åtalet. Utredningsledaren styr även TV-skärmen högst upp.",
   "intro.step2Title": "Bevis & nya ledtrådar",
   "intro.step2Body": "Nya bevis låses upp allt eftersom ni klarar etapper och märks med Etapp X och NYTT. Tryck på ett beviskorts rubrik för att fälla ihop eller öppna det — perfekt när listan växer.",
   "intro.step3Title": "Dolda ledtrådar i foton",
@@ -434,6 +434,18 @@ export const sv = {
   // TV ljud-overlay
   "tv.stageIntroBadge": "🔊 Kapitel-intro",
 
+
+  "tv.disconnect": "Koppla loss / Byt fall",
+  "tv.disconnectConfirm": "Tryck igen för att koppla loss",
+  "tv.pairHelp": "Utredningsledaren skannar QR-koden eller skriver TV-koden på mobilen. TV:n följer sedan utredningen, även om skärmen laddas om.",
+  "tv.castTip": "Tips: visa sidan på en TV genom att skärmspegla från mobilen eller datorn, till exempel med AirPlay till Apple TV eller Chromecast, eller anslut med HDMI-kabel. Öppna sedan spela.veckansfall.se/tv i TV:ns webbläsare eller på den speglade skärmen.",
+  "audio.tvOnly": "Ljud bara på TV:n",
+  "audio.tvOnlyHint": "När detta är på spelas förhör, intro, upplösning och uppläsningar bara på TV:n, och mobilerna är tysta så att det inte blir eko.",
+  "audio.tvOnlyPhoneNote": "Ljudet spelas bara på TV:n.",
+  "common.on": "På",
+  "common.off": "Av",
+  "tabs.stageProgress": "Etapp {stage} av {total}",
+  "tabs.stagesHint": "Etapper & Lösning: här svarar ni på varje etapps fråga och går vidare. Sista etappen är Åtalet.",
 } as const;
 
 export type TranslationKey = keyof typeof sv;

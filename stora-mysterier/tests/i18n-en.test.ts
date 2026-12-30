@@ -259,9 +259,9 @@ function assertEnglishAudioOnDisk(url: string, label: string) {
 }
 
 const EXPECTED_EN_AUDIO: Record<string, { dir: string; count: number }> = {
-  "smakprov-vaxholm": { dir: "/audio/en/vaxholm/", count: 6 },
-  "grisslehamn-pilot": { dir: "/audio/en/grisslehamn/", count: 13 },
-  "siljan-langbryggan": { dir: "/audio/en/siljan/", count: 13 },
+  "smakprov-vaxholm": { dir: "/audio/en/vaxholm/", count: 7 },
+  "grisslehamn-pilot": { dir: "/audio/en/grisslehamn/", count: 14 },
+  "siljan-langbryggan": { dir: "/audio/en/siljan/", count: 14 },
   "visby-ringmur": { dir: "/audio/en/visby/", count: 13 },
   "marstrand-fastning": { dir: "/audio/en/marstrand/", count: 13 },
   "abisko-fjallstation": { dir: "/audio/en/abisko/", count: 13 },
@@ -365,17 +365,17 @@ test("How-it-works Siljan stage-1 sample plays the English MP3 when locale is en
   assertEnglishAudioOnDisk(audioSampleSrc(sample, "en"), "how-it-works siljan sample");
 });
 
-test("All 13 English Siljan MP3s exist on disk (> 5 KB)", () => {
+test("All 14 English Siljan MP3s exist on disk (> 5 KB)", () => {
   const files = [
     "testimony-astrid", "testimony-klas", "testimony-malin", "testimony-torsten", "testimony-signe",
-    "report-brottsplats", "report-rattslakare",
+    "report-brottsplats", "report-rattslakare", "report-obduktion",
     "intro-etapp-1", "intro-etapp-2", "intro-etapp-3", "intro-etapp-4", "intro-etapp-5",
     "siljan-upplosning",
   ];
-  assert.equal(files.length, 13);
+  assert.equal(files.length, 14);
   for (const f of files) assertEnglishAudioOnDisk(`/audio/en/siljan/${f}.mp3`, `siljan ${f}`);
   const onDisk = fs.readdirSync(path.join(PUBLIC_DIR_EN, "audio/en/siljan")).filter((f) => f.endsWith(".mp3"));
-  assert.equal(onDisk.length, 13, `unexpected files in /audio/en/siljan: ${onDisk.join(", ")}`);
+  assert.equal(onDisk.length, 14, `unexpected files in /audio/en/siljan: ${onDisk.join(", ")}`);
 });
 
 // --- American English (en-US) + USD ($10) alongside EUR (€9) ---
@@ -515,9 +515,9 @@ test("POST /api/checkout/session supports sek, eur and usd and rejects invalid c
 
 test("All English MP3s are valid MP3 files > 5 KB (plus ffprobe/ffmpeg decode check when available)", () => {
   const dirs: Array<[string, number]> = [
-    ["audio/en/vaxholm", 6],
-    ["audio/en/grisslehamn", 13],
-    ["audio/en/siljan", 13],
+    ["audio/en/vaxholm", 7],
+    ["audio/en/grisslehamn", 14],
+    ["audio/en/siljan", 14],
     ["audio/en/visby", 13],
     ["audio/en/marstrand", 13],
     ["audio/en/abisko", 13],
@@ -564,5 +564,5 @@ test("All English MP3s are valid MP3 files > 5 KB (plus ffprobe/ffmpeg decode ch
       total++;
     }
   }
-  assert.equal(total, 162);
+  assert.equal(total, 165);
 });

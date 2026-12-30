@@ -398,7 +398,7 @@ export const en: Record<TranslationKey, string> = {
   "introVideo.replayTitle": "Play the intro clip again",
   "intro.reopenHint": "You can reopen this guide anytime using the ? button at the top.",
   "intro.step1Title": "Tabs & controls",
-  "intro.step1Body": "Switch between Dossier & Evidence, Suspects & Interviews, Timeline, Stages & Prosecution, Hint Ladder, and Board & Threads. The lead investigator also controls the TV screen from the top bar.",
+  "intro.step1Body": "Switch between Dossier & Evidence, Suspects & Interviews, Timeline, Stages & Prosecution, Hint Ladder, and Board & Threads. The highlighted Stages & Prosecution tab shows which stage you are on, for example Stage 3 of 9. Answer the stage question there to move forward, and submit the prosecution at the end. The lead investigator also controls the TV screen from the top bar.",
   "intro.step2Title": "Evidence & new clues",
   "intro.step2Body": "New evidence unlocks as you clear stages and is labeled with Stage X and NEW. Tap any evidence header to collapse or expand it so your list stays easy to scan.",
   "intro.step3Title": "Hidden clues in photos",
@@ -436,4 +436,15 @@ export const en: Record<TranslationKey, string> = {
   // TV audio overlay
   "tv.stageIntroBadge": "🔊 Chapter intro",
 
+  "tv.disconnect": "Disconnect / Change case",
+  "tv.disconnectConfirm": "Tap again to disconnect",
+  "tv.pairHelp": "The lead investigator scans the QR code or enters the TV code on a phone. The TV then follows the investigation, even if the screen reloads.",
+  "tv.castTip": "Tip: show this page on a TV by screen mirroring from a phone or computer, for example with AirPlay to Apple TV or Chromecast, or connect with an HDMI cable. Then open spela.veckansfall.se/tv in the TV browser or on the mirrored screen.",
+  "audio.tvOnly": "Audio on TV only",
+  "audio.tvOnlyHint": "When this is on, interrogations, intros, the resolution, and read-aloud clips play only on the TV, and the phones stay silent to avoid echo.",
+  "audio.tvOnlyPhoneNote": "Audio plays on the TV only.",
+  "common.on": "On",
+  "common.off": "Off",
+  "tabs.stageProgress": "Stage {stage} of {total}",
+  "tabs.stagesHint": "Stages & Prosecution: answer each stage question here to move forward. The final stage is the prosecution.",
 };

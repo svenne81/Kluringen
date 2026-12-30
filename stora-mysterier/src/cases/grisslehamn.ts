@@ -162,6 +162,10 @@ export const grisslehamn: MysteryCase = {
           ["Spår", "Mässing och tjära"],
         ],
       },
+      audioSrc: "/audio/reports/obduktion.mp3",
+      audioCaption: "Uppläst obduktionsutlåtande (0:41)",
+      transcript:
+        "Preliminärt obduktionsutlåtande, ärende Erik Sandell. Dödsorsak: trubbigt våld mot vänster tinning, därefter drunkning. Skadan är inte förenlig med ett enkelt fall i vattnet. I såret finns spår av mässing och tjära. Offrets armbandsur har stannat på tjugoett fyrtiotvå efter slaget mot piren. Kroppstemperatur och vatten i lungorna placerar döden mellan tjugoett trettiofem och tjugoett femtio. Magsäcken visar en sen kopp kaffe, ingen alkohol av betydelse. Polisens första rubricering som drunkning håller inte.",
     },
     {
       id: "karta",

@@ -381,6 +381,30 @@ export default {
       return json({ ok: true });
     }
 
+    if ((url.pathname === "/api/tv/disconnect" || url.pathname === "/api/tv/setting") && request.method === "POST") {
+      const body = await readJson<{ pairingCode?: string; token?: string; tvOnlyAudio?: boolean }>(request);
+      if (!body?.pairingCode || !body.token) return json({ error: "TV-session saknas." }, 400);
+      const session = await getTvSession(env, body.pairingCode, body.token);
+      if (!session) return json({ error: "TV-session saknas." }, 404);
+      const pairingCode = normalizeCode(body.pairingCode);
+      if (url.pathname === "/api/tv/disconnect") {
+        if (session.room_code) {
+          await roomStub(env, session.room_code).fetch("https://case-room/tv-disconnect", {
+            method: "POST",
+            body: JSON.stringify({ pairingCode }),
+          });
+        }
+        await setTvRoom(env, pairingCode, null);
+        return json({ ok: true, paired: false });
+      }
+      if (!session.room_code) return json({ ok: false }, 400);
+      const response = await roomStub(env, session.room_code).fetch("https://case-room/tv-setting", {
+        method: "POST",
+        body: JSON.stringify({ pairingCode, tvOnlyAudio: Boolean(body.tvOnlyAudio) }),
+      });
+      return json(await response.json());
+    }
+
     if (url.pathname === "/api/events" && request.method === "GET") {
       const code = normalizeCode(url.searchParams.get("code") ?? "");
       if (!code) return json({ error: "Fallkod saknas." }, 400);

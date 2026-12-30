@@ -1,4 +1,6 @@
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useLocale } from "@/i18n";
+import { evidenceKindLabel } from "@/lib/evidence-kind";
 import type { BoardFilter, BoardFilterCategory, BoardLink, BoardNote, PhotoView } from "@/game/types";
 import type { EvidenceView, RoomView } from "@/game/view";
 
@@ -131,6 +133,7 @@ const PAD_LEFT = 44;
 const PAD = 16;
 
 export function CorkBoard({ view }: { view: RoomView }) {
+  const [locale] = useLocale();
   const boardRef = useRef<HTMLElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
   const [cols, setCols] = useState(4);
@@ -423,7 +426,7 @@ export function CorkBoard({ view }: { view: RoomView }) {
                 key={item.id}
               >
                 <span className="pushpin" aria-hidden="true" />
-                <p className="kicker">{item.kind}</p>
+                <p className="kicker">{evidenceKindLabel(item.kind, locale)}</p>
                 <h2>{item.title}</h2>
                 {item.photo?.src ? (
                   zoomed && focusId === item.id && item.exhibit !== "receipt" ? (

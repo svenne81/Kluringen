@@ -69,6 +69,8 @@ export interface RoomView {
   boardNotes: BoardNote[];
   boardFilter: BoardFilter;
   soundscape: SoundscapeState;
+  /** Ljud spelas bara på TV:n (mobilerna tysta). */
+  tvOnlyAudio: boolean;
   evidence: EvidenceView[];
   suspects: (MysteryCase["suspects"][number] & {
     note: { text: string; updatedAt: string; updatedBy: string } | null;
@@ -195,6 +197,7 @@ export function buildView(roomInput: RoomState, viewer: Viewer, now: Date, local
     boardNotes: room.boardNotes ?? [],
     boardFilter: room.boardFilter ?? { kind: "all" },
     soundscape: room.soundscape ?? { ...DEFAULT_SOUNDSCAPE },
+    tvOnlyAudio: Boolean(room.tvOnlyAudio),
     evidence,
     suspects: mystery.suspects.map((suspect) => ({
       ...suspect,

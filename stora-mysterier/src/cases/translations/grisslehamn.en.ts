@@ -152,6 +152,10 @@ export const grisslehamnEn: CaseTranslation = {
           ["Trace residue", "Brass and tar"],
         ],
       },
+      audioCaption: "Voiced autopsy report (0:37)",
+      englishAudioUrl: "/audio/en/grisslehamn/obduktion.mp3",
+      transcript:
+        "Preliminary autopsy report, case Erik Sandell. Cause of death: blunt-force trauma to the left temple, followed by drowning. The injury is inconsistent with a simple fall into the water. Traces of brass and tar are present in the wound. The victim's wristwatch stopped at nine forty-two P.M. from the impact against the pier. Core temperature and water in the lungs place death between nine thirty-five and nine fifty P.M. Stomach contents show a late cup of coffee, and no significant alcohol. The initial classification as an accidental drowning does not hold up.",
     },
     karta: {
       title: "Sketch of the Ferry Terminal, Marina & South Pier",

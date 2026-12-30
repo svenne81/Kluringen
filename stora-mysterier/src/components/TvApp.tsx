@@ -335,6 +335,57 @@ export function TvApp() {
     }
   }
 
+  const disconnecting = useRef(false);
+  const [disconnectArmed, setDisconnectArmed] = useState(false);
+
+  /** Koppla loss TV:n från rummet och visa parkopplingsskärmen med en ny TV-kod. Rummet på mobilerna påverkas inte. */
+  async function disconnectTv() {
+    if (!session || disconnecting.current) return;
+    if (!disconnectArmed) {
+      setDisconnectArmed(true);
+      window.setTimeout(() => setDisconnectArmed(false), 6000);
+      return;
+    }
+    setDisconnectArmed(false);
+    disconnecting.current = true;
+    try {
+      audioRef.current?.pause();
+      window.speechSynthesis?.cancel();
+      await api("/api/tv/disconnect", {
+        method: "POST",
+        body: JSON.stringify({ pairingCode: session.pairingCode, token: session.token }),
+      }).catch(() => undefined);
+      const created = await api<TvBrowserSession>("/api/tv/session", { method: "POST" });
+      const fresh = { ...created, paired: false, view: null, audioReady: sessionRef.current?.audioReady ?? false };
+      saveTvSession(fresh);
+      sessionRef.current = fresh;
+      restoredCheckPending.current = false;
+      setSession(fresh);
+      setPaired(false);
+      setView(null);
+      setIntroVideoOpen(false);
+      setFinishedPlaybackKey(null);
+      startedPlayback.current = "";
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "TV:n kunde inte kopplas loss.");
+    } finally {
+      disconnecting.current = false;
+    }
+  }
+
+  async function updateTvOnlyAudio(enabled: boolean) {
+    if (!session) return;
+    setView((prev) => (prev ? { ...prev, tvOnlyAudio: enabled } : prev));
+    try {
+      await api("/api/tv/setting", {
+        method: "POST",
+        body: JSON.stringify({ pairingCode: session.pairingCode, token: session.token, tvOnlyAudio: enabled }),
+      });
+    } catch {
+      // Synkas tillbaka vid nästa poll.
+    }
+  }
+
   async function enterFullscreen() {
     try {
       await document.documentElement.requestFullscreen?.();
@@ -377,7 +428,8 @@ export function TvApp() {
         <p className="tv-lead">{t("tv.pairStep2", undefined, locale)}</p>
         {qr ? <img className="qr" src={qr} alt={`QR-kod för ${session.pairingCode}`} /> : null}
         <p className="pair-code">{session.pairingCode}</p>
-        <p>Utredningsledaren skannar QR-koden eller skriver TV-koden på mobilen. TV:n följer sedan utredningen, även om skärmen laddas om.</p>
+        <p>{t("tv.pairHelp", undefined, locale)}</p>
+        <p className="tv-cast-tip" data-testid="tv-cast-tip">{t("tv.castTip", undefined, locale)}</p>
         {linkStatus === "ateransluter" ? <p>Återansluter…</p> : null}
         {error ? <p>{error}</p> : null}
       </main>
@@ -408,6 +460,24 @@ export function TvApp() {
               {t("introVideo.replay", undefined, locale)}
             </button>
           ) : null}
+          <button
+            type="button"
+            className={"ghost tv-only-audio-toggle" + (view.tvOnlyAudio ? " active" : "")}
+            aria-pressed={Boolean(view.tvOnlyAudio)}
+            onClick={() => void updateTvOnlyAudio(!view.tvOnlyAudio)}
+            data-testid="tv-only-audio-toggle"
+            title={t("audio.tvOnlyHint", undefined, locale)}
+          >
+            {t("audio.tvOnly", undefined, locale)}: {view.tvOnlyAudio ? t("common.on", undefined, locale) : t("common.off", undefined, locale)}
+          </button>
+          <button
+            type="button"
+            className={"ghost tv-disconnect-btn" + (disconnectArmed ? " armed" : "")}
+            onClick={() => void disconnectTv()}
+            data-testid="tv-disconnect-btn"
+          >
+            {disconnectArmed ? t("tv.disconnectConfirm", undefined, locale) : t("tv.disconnect", undefined, locale)}
+          </button>
           <LocaleSwitcher compact />
         </div>
       </header>

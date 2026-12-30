@@ -4131,3 +4131,78 @@ textarea {
   width: 100%;
   white-space: normal;
 }
+
+/* VEC-förbättringar: TV-frånkoppling, ljud bara på TV, Etapper-flik, mobilbredd 360 px */
+.tv-disconnect-btn {
+  border: 1px solid rgba(243, 230, 200, 0.55);
+  color: #f3e6c8;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.tv-disconnect-btn.armed {
+  background: #9d1c14;
+  border-color: #f3e6c8;
+  color: #fff;
+}
+.tv-cast-tip {
+  max-width: 680px;
+  margin: 10px auto 0;
+  padding: 8px 12px;
+  border: 1px dashed rgba(196, 161, 90, 0.6);
+  border-radius: 10px;
+  font-size: 0.92rem;
+  color: var(--muted, #cdbf9f);
+}
+.tv-only-audio-note { margin: 4px 0; }
+.tvbar .tv-only-audio-toggle.active { background: var(--brass); color: #1a1612; }
+
+.tabs button.tab-stages {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 4px 10px;
+  background: #8f1d14;
+  color: #fff4dc;
+  border: 2px solid #e2b75a;
+  font-weight: 800;
+  box-shadow: 0 0 0 2px rgba(226, 183, 90, 0.25);
+}
+.tabs button.tab-stages.active {
+  background: #b8862f;
+  color: #1a1612;
+  border-color: #fff4dc;
+}
+.tab-stage-progress {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: rgba(255, 244, 220, 0.92);
+  color: #6d140d;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+.tabs button.tab-stages.active .tab-stage-progress { background: #1a1612; color: #f3e6c8; }
+
+/* 360 px: inget får spilla ut horisontellt */
+.phone, .game, .stack, .card, .dossier, .evidence-doc, .tv-host, .tvbar, .board-picker, .evidence-toolbar {
+  min-width: 0;
+  max-width: 100%;
+}
+.ledger {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  max-width: 100%;
+  min-width: 0;
+}
+.ledger table { max-width: none; }
+.ledger th, .ledger td { overflow-wrap: anywhere; }
+.card img, .evidence-doc img, .dossier img, .phone img, .phone svg, .phone video { max-width: 100%; height: auto; }
+.phone button, .phone input, .phone select, .phone textarea { max-width: 100%; }
+.phone pre { max-width: 100%; overflow-x: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+.evidence-toolbar-actions { flex-wrap: wrap; min-width: 0; max-width: 100%; }
+.tabs, .tabs button, .tvbar, .tvbar button, .row { min-width: 0; max-width: 100%; }
+.tvbar { flex-wrap: wrap; }
+.row { flex-wrap: wrap; }
+.stamp { max-width: 100%; overflow-wrap: anywhere; }

@@ -109,6 +109,10 @@ export const vaxholmDemo: MysteryCase = {
       summary: "Folke Bergman slogs medvetslös mellan 19:20 och 19:35; Kastellatlasen försvunnen utan brytmärken.",
       body:
         "Kl. 19:35 larmade en förbipasserande om att Folke Bergman (71) låg avsvimmad innanför porten till Kajmagasin 4 i Söderhamnen. Ambulans konstaterade lindrig hjärnskakning efter ett slag i bakhuvudet med en tung, cylinderformad mässingsvikt från skrivbordet. Portens cylinderlås saknar brytmärken och måste ha öppnats med reservnyckeln — mässingsnyckel med röd sigillbricka #4 — som förvaras i gillets nyckelskåp i hallen. Ur det olåsta kassaskåpet saknas 1700-talsvolymen Kastellatlasen (värde 450 000 kr).",
+      audioSrc: "/audio/vaxholm/report-polisrapport.mp3",
+      audioCaption: "Uppläst polisrapport (0:51)",
+      transcript:
+        "Polisrapport. Överfallet vid Kajmagasin 4 i Vaxholm. Klockan nitton trettiofem larmade en förbipasserande om att Folke Bergman, sjuttioett år, låg avsvimmad innanför porten till Kajmagasin 4 i Söderhamnen. Ambulanspersonalen konstaterade en lindrig hjärnskakning efter ett slag i bakhuvudet med en tung, cylinderformad mässingsvikt från skrivbordet. Portens cylinderlås saknar brytmärken och måste ha öppnats med reservnyckeln, en mässingsnyckel med röd sigillbricka nummer fyra, som förvaras i gillets nyckelskåp i hallen. Ur det olåsta kassaskåpet saknas sjuttonhundratalsvolymen Kastellatlasen, värderad till fyrahundrafemtio tusen kronor.",
     },
     {
       id: "ev-02",

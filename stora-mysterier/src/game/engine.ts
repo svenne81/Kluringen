@@ -348,7 +348,8 @@ export type RoomAction =
   | { type: "setSoundscape"; ambientEnabled?: boolean; cuesEnabled?: boolean; ambientVolume?: number }
   | { type: "playStageIntro"; stageNumber: number }
   | { type: "pairTv"; pairingCode: string }
-  | { type: "unpairTv" };
+  | { type: "unpairTv" }
+  | { type: "setTvOnlyAudio"; enabled: boolean };
 
 export function applyAction(
   room: RoomState,
@@ -399,6 +400,7 @@ export function applyAction(
     if (
       action.type === "pairTv" ||
       action.type === "unpairTv" ||
+      action.type === "setTvOnlyAudio" ||
       action.type === "setTvView" ||
       action.type === "focusEvidence" ||
       action.type === "focusBoardCard" ||
@@ -482,7 +484,8 @@ export function applyAction(
       action.type === "setSoundscape" ||
       action.type === "playStageIntro" ||
       action.type === "pairTv" ||
-      action.type === "unpairTv"
+      action.type === "unpairTv" ||
+      action.type === "setTvOnlyAudio"
     ) {
       return applyShared(current, action, now, isHost);
     }
@@ -519,7 +522,8 @@ export function applyAction(
     action.type === "setSoundscape" ||
     action.type === "playStageIntro" ||
     action.type === "pairTv" ||
-    action.type === "unpairTv"
+    action.type === "unpairTv" ||
+      action.type === "setTvOnlyAudio"
   ) {
     return applyShared(current, action, now, isHost);
   }
@@ -528,7 +532,7 @@ export function applyAction(
 
 function applyShared(
   room: RoomState,
-  action: Extract<RoomAction, { type: "setTvView" | "focusEvidence" | "focusBoardCard" | "photoView" | "audio" | "setSoundscape" | "playStageIntro" | "pairTv" | "unpairTv" }>,
+  action: Extract<RoomAction, { type: "setTvView" | "focusEvidence" | "focusBoardCard" | "photoView" | "audio" | "setSoundscape" | "playStageIntro" | "pairTv" | "unpairTv" | "setTvOnlyAudio" }>,
   now: Date,
   isHost: boolean,
 ): { room: RoomState; message?: string } | { error: GameError } {
@@ -612,6 +616,11 @@ function applyShared(
   }
   if (action.type === "setSoundscape") {
     return { room: applySoundscapePatch(room, action) };
+  }
+  if (action.type === "setTvOnlyAudio") {
+    const enabled = Boolean(action.enabled);
+    if (Boolean(room.tvOnlyAudio) === enabled) return { room };
+    return { room: bump({ ...room, tvOnlyAudio: enabled }) };
   }
   const mystery = requireCase(room.caseId);
   const isStageUnlocked = (stageNumber: number): boolean => {

@@ -146,6 +146,10 @@ export const siljanEn: CaseTranslation = {
       summary: "Heavy blunt-force trauma to the back of the head — not an accidental slip.",
       body:
         "Cause of death: severe skull fracture from a single heavy blow to the back of the head with a circular metal object (diameter approx. 13–15 cm, such as the base ring of an antique cast-iron lantern). The angle of impact rules out a fall onto flat pier planks. Time of death estimated at 21:35–21:45. Microscopic particles of iron oxide and an unusual white pigment were recovered from the wound edges.",
+      audioCaption: "Voiced autopsy report (0:33)",
+      englishAudioUrl: "/audio/en/siljan/report-obduktion.mp3",
+      transcript:
+        "Autopsy report regarding Birger Nyström. Cause of death: severe skull fracture from a single heavy blow to the back of the head with a heavy circular metal object, approximately thirteen to fifteen centimeters in diameter, such as the base ring of an antique cast-iron lantern. The angle of impact rules out a fall onto flat pier planks. Time of death is estimated between nine thirty-five and nine forty-five P.M. Microscopic particles of iron oxide and an unusual white pigment were recovered from the wound edges.",
     },
     rattslakare: {
       title: "Medical Examiner's Audio Note",

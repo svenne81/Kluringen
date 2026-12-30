@@ -14,6 +14,7 @@ import { parseStageIntroClipId, RESOLUTION_CLIP_ID, stageIntroClipId, testimonyC
 import type { RoomAction } from "@/game/engine";
 import type { RoomView } from "@/game/view";
 import { t, useLocale } from "@/i18n";
+import { evidenceKindLabel } from "@/lib/evidence-kind";
 import { api, loadSession, saveSession, watchRoom, type Session } from "@/lib/client";
 import {
   computePhotoClueStats,
@@ -83,7 +84,12 @@ export function PhoneApp() {
   const [confirmHintLevel, setConfirmHintLevel] = useState<number | null>(null);
   const [copiedShare, setCopiedShare] = useState(false);
   const [locale] = useLocale();
+  /** "Ljud bara på TV:n": mobilerna spelar inget eget ljud medan en TV är kopplad. */
+  const phoneMutedRef = useRef(false);
   const view = useMemo(() => (rawView ? localizeRoomView(rawView, locale) : null), [rawView, locale]);
+  /** "Ljud bara på TV:n": mobilerna spelar inget eget ljud medan en TV är kopplad. */
+  const phoneMuted = Boolean(view?.tvOnlyAudio && view?.tv.paired);
+  phoneMutedRef.current = phoneMuted;
   const tabs = useMemo(() => getTabs(locale), [locale]);
   const [demoStarting, setDemoStarting] = useState(false);
   const [hostMenu, setHostMenu] = useState(false);
@@ -350,6 +356,10 @@ export function PhoneApp() {
     const audio = audioRef.current;
     const clip = view?.tv.audio;
     if (!audio || !clip?.clipId) return;
+    if (phoneMutedRef.current) {
+      audio.pause();
+      return;
+    }
     const evidence = view?.evidence.find((item) => item.id === clip.clipId);
     if (!evidence?.audioSrc) return;
     if (audio.src !== new URL(evidence.audioSrc, window.location.origin).href) audio.src = evidence.audioSrc;
@@ -368,6 +378,14 @@ export function PhoneApp() {
     if (clip.playing) void audio.play().catch(() => undefined);
     else audio.pause();
   }, [view]);
+
+  useEffect(() => {
+    if (!phoneMuted) return;
+    audioRef.current?.pause();
+    document.querySelectorAll<HTMLMediaElement>(".phone audio, .phone video").forEach((el) => {
+      if (!el.paused) el.pause();
+    });
+  }, [phoneMuted]);
 
   const selectedSuspect = view?.suspects.find((suspect) => suspect.id === suspectId) ?? view?.suspects[0];
 
@@ -519,6 +537,7 @@ export function PhoneApp() {
 
   const tvPaired = Boolean(view?.tv.paired);
   const tvConnected = Boolean(view?.tv.connected);
+  /** "Ljud bara på TV:n": mobilerna spelar inget eget ljud medan en TV är kopplad. */
   const openStage = view?.stages.find((stage) => stage.open);
   const hostCanManageTv = Boolean(view?.you?.actingHost || view?.you?.isHost);
 
@@ -587,8 +606,19 @@ export function PhoneApp() {
   function tvControls() {
     if (!tvPaired) return null;
     const current = view?.tv.view;
+    const tvOnly = Boolean(view?.tvOnlyAudio);
     return (
       <div className="tvbar" role="group" aria-label={t("tv.controlsLabel", undefined, locale)}>
+        <button
+          type="button"
+          className={"tv-only-audio-toggle" + (tvOnly ? " active" : "")}
+          aria-pressed={tvOnly}
+          title={t("audio.tvOnlyHint", undefined, locale)}
+          onClick={() => void act({ type: "setTvOnlyAudio", enabled: !tvOnly })}
+          data-testid="tv-only-audio-toggle"
+        >
+          📺 {t("audio.tvOnly", undefined, locale)}: {tvOnly ? t("common.on", undefined, locale) : t("common.off", undefined, locale)}
+        </button>
         <span>{tvConnected ? t("tv.connected", undefined, locale) : t("tv.disconnected", undefined, locale)}</span>
         <button className={current === "tavla" ? "active" : ""} onClick={() => void act({ type: "setTvView", view: "tavla" })}>
           {t("tv.view.tavla", undefined, locale)}
@@ -653,7 +683,7 @@ export function PhoneApp() {
                     {card.photo ? <img src={card.photo} alt="" /> : card.id === "senaste-tidslinjen" ? "🕘" : card.id === "rod-trad" ? "📌" : "📄"}
                   </span>
                   <span className="board-pick-text">
-                    <span className="board-pick-kind">{card.kind}</span>
+                    <span className="board-pick-kind">{evidenceKindLabel(card.kind, locale)}</span>
                     <span className="board-pick-title">{card.title}</span>
                     {card.preview ? <span className="board-pick-preview">{card.preview}</span> : null}
                   </span>
@@ -1011,7 +1041,11 @@ export function PhoneApp() {
                       {epiloguePlaying ? "⏸ Pausa uppläst epilog på TV" : "▶ Spela uppläst epilog på TV"}
                     </button>
                   ) : null}
-                  <audio controls preload="none" src={res.audioUrl} className="res-audio-player" />
+                  {phoneMuted ? (
+                    <p className="fine tv-only-audio-note" data-testid="tv-only-audio-note">🔇 {t("audio.tvOnlyPhoneNote", undefined, locale)}</p>
+                  ) : (
+                    <audio controls preload="none" src={res.audioUrl} className="res-audio-player" />
+                  )}
                   {res.audioTranscript ? (
                     <details className="res-transcript">
                       <summary>Visa uppläsningstext</summary>
@@ -1172,6 +1206,7 @@ export function PhoneApp() {
         src={view.introVideoUrl}
         caseTitle={view.caseTitle}
         onClose={closeIntroVideo}
+        forceMuted={phoneMuted}
       />
       <GameIntroModal open={introOpen && !introVideoOpen} onClose={closeIntro} />
       {newEvidenceToast ? (
@@ -1226,9 +1261,22 @@ export function PhoneApp() {
       <nav className="tabs">
         {tabs.map((item) => {
           const unreadCount = item.id === "bevis" ? computeUnreadEvidence(view.evidence, seenEvidenceIds).unreadCount : 0;
+          const isStages = item.id === "etapp";
+          const openStageIndex = view.stages.findIndex((stage) => !stage.completed);
+          const stageNumber = openStageIndex === -1 ? view.stages.length : openStageIndex + 1;
           return (
-            <button key={item.id} className={tab === item.id ? "active" : ""} onClick={() => setTab(item.id)}>
-              {item.label}
+            <button
+              key={item.id}
+              className={(tab === item.id ? "active" : "") + (isStages ? " tab-stages" : "")}
+              onClick={() => setTab(item.id)}
+              data-testid={isStages ? "tab-stages" : undefined}
+            >
+              {isStages ? <span className="tab-stages-label">⚖ {item.label}</span> : item.label}
+              {isStages && view.stages.length > 0 ? (
+                <span className="tab-stage-progress" data-testid="tab-stage-progress">
+                  {t("tabs.stageProgress", { stage: stageNumber, total: view.stages.length }, locale)}
+                </span>
+              ) : null}
               {unreadCount > 0 ? (
                 <span className="tab-new-pill" data-testid="tab-new-pill">
                   {t("evidence.tabNewCount", { count: unreadCount }, locale)}
@@ -1298,7 +1346,7 @@ export function PhoneApp() {
                   >
                     <span className="collapsible-header-main">
                       <span className="evidence-badge-row">
-                        <span className="kicker">{item.kind}</span>
+                        <span className="kicker">{evidenceKindLabel(item.kind, locale)}</span>
                         <span className="stage-badge" data-testid="evidence-stage-badge">
                           {t("evidence.stageBadge", { stage: item.stage }, locale)}
                         </span>
@@ -1354,11 +1402,15 @@ export function PhoneApp() {
                       />
                       {item.audioSrc ? (
                         <div className="audio" data-testid="evidence-audio-block">
+                          {phoneMuted ? (
+                            <p className="fine tv-only-audio-note" data-testid="tv-only-audio-note">🔇 {t("audio.tvOnlyPhoneNote", undefined, locale)}</p>
+                          ) : (
                           <audio
                             ref={view.tv.audio.clipId === item.id ? audioRef : undefined}
                             controls
                             src={item.audioSrc}
                           />
+                          )}
                           {item.audioCaption ? <p className="fine">{item.audioCaption}</p> : null}
                           <div className="row">
                             <button
@@ -1495,7 +1547,7 @@ export function PhoneApp() {
               onToggleCollapse={() =>
                 setCollapsedSuspects((prev) => ({ ...prev, [suspect.id]: !prev[suspect.id] }))
               }
-              tvPaired={tvPaired && tvConnected}
+              tvPaired={(tvPaired && tvConnected) || phoneMuted}
               remotePlaying={view.tv.audio.playing && view.tv.audio.clipId === testimonyClipId(suspect.id)}
               onPlayTv={() => void act({ type: "audio", clipId: testimonyClipId(suspect.id), playing: true, offsetMs: 0 })}
               onPauseTv={() => void act({ type: "audio", clipId: testimonyClipId(suspect.id), playing: false, offsetMs: 0 })}

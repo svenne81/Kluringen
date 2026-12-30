@@ -6,6 +6,8 @@ interface CaseIntroVideoOverlayProps {
   src: string | null | undefined;
   caseTitle?: string;
   onClose: () => void;
+  /** Tvinga tyst uppspelning (t.ex. mobil när "Ljud bara på TV:n" är på). */
+  forceMuted?: boolean;
 }
 
 /**
@@ -14,7 +16,9 @@ interface CaseIntroVideoOverlayProps {
  * falls back to muted playback and shows a prominent "Slå på ljud" pill.
  * Closes on "Hoppa över", when the clip ends, or on Escape.
  */
-export function CaseIntroVideoOverlay({ open, src, caseTitle, onClose }: CaseIntroVideoOverlayProps) {
+export function CaseIntroVideoOverlay({ open, src, caseTitle, onClose, forceMuted = false }: CaseIntroVideoOverlayProps) {
+  const forceMutedRef = useRef(forceMuted);
+  forceMutedRef.current = forceMuted;
   const [locale] = useLocale();
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [muted, setMuted] = useState(false);
@@ -41,7 +45,8 @@ export function CaseIntroVideoOverlay({ open, src, caseTitle, onClose }: CaseInt
     setClosing(false);
     const video = videoRef.current;
     if (!video) return;
-    video.muted = false;
+    video.muted = forceMutedRef.current;
+    if (forceMutedRef.current) setMuted(true);
     try {
       video.currentTime = 0;
     } catch {
@@ -76,6 +81,7 @@ export function CaseIntroVideoOverlay({ open, src, caseTitle, onClose }: CaseInt
   if (!open || !src) return null;
 
   function toggleMute() {
+    if (forceMutedRef.current) return;
     const video = videoRef.current;
     const next = !muted;
     setMuted(next);
@@ -87,6 +93,7 @@ export function CaseIntroVideoOverlay({ open, src, caseTitle, onClose }: CaseInt
   }
 
   function unmute() {
+    if (forceMutedRef.current) return;
     const video = videoRef.current;
     setMuted(false);
     setAutoMuted(false);
@@ -140,7 +147,7 @@ export function CaseIntroVideoOverlay({ open, src, caseTitle, onClose }: CaseInt
         </button>
       </div>
       <div className="case-intro-video-bottom">
-        {muted && autoMuted ? (
+        {muted && autoMuted && !forceMuted ? (
           <button
             type="button"
             className="case-intro-video-unmute"
@@ -150,6 +157,9 @@ export function CaseIntroVideoOverlay({ open, src, caseTitle, onClose }: CaseInt
             🔊 {t("introVideo.unmuteProminent", undefined, locale)}
           </button>
         ) : null}
+        {forceMuted ? (
+          <span className="case-intro-video-mute" data-testid="case-intro-video-tv-only">🔇 {t("audio.tvOnlyPhoneNote", undefined, locale)}</span>
+        ) : (
         <button
           type="button"
           className="case-intro-video-mute"
@@ -159,6 +169,7 @@ export function CaseIntroVideoOverlay({ open, src, caseTitle, onClose }: CaseInt
         >
           {muted ? "🔇 " + t("introVideo.soundOn", undefined, locale) : "🔊 " + t("introVideo.soundOff", undefined, locale)}
         </button>
+        )}
       </div>
     </div>
   );

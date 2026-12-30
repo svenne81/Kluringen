@@ -97,6 +97,10 @@ export const vaxholmDemoEn: CaseTranslation = {
         "Folke Bergman was knocked unconscious between 19:20 and 19:35; Kastellatlasen vanished with no forced entry.",
       body:
         "At 19:35 a passer-by called in after finding Folke Bergman (71) unconscious inside the doorway of Kajmagasin 4 in Söderhamnen. Paramedics noted a mild concussion from a blow to the back of the head with a heavy cylindrical brass paperweight from the desk. The door's cylinder lock shows no pry marks and must have been opened with the spare key — brass key with red wax tag #4 — kept in the guild's hallway key cabinet. Missing from the unlocked safe is the 18th-century volume Kastellatlasen (valued at 450,000 SEK).",
+      audioCaption: "Voiced police report (0:40)",
+      englishAudioUrl: "/audio/en/vaxholm/report-polisrapport.mp3",
+      transcript:
+        "Police report. The assault at Kajmagasin 4 in Vaxholm. At seven thirty-five P.M., a passer-by called in after finding Folke Bergman, seventy-one, unconscious inside the doorway of Kajmagasin 4 in Söderhamnen. Paramedics noted a mild concussion from a blow to the back of the head with a heavy cylindrical brass paperweight from the desk. The door's cylinder lock shows no pry marks and must have been opened with the spare key, a brass key with a red wax tag number four, kept in the guild's hallway key cabinet. Missing from the unlocked safe is the eighteenth-century volume Kastellatlasen, valued at four hundred fifty thousand kronor.",
     },
     "ev-02": {
       title: "Crime Scene Photo — Kajmagasin 4 at Dusk",
