@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { isWeekendFailed } from "../game/attempts";
 import { isPlayable, weekRangeLabel } from "../game/calendar";
+import { isoWeek, isoWeekLabel } from "../game/isoWeek";
 import { computeStats } from "../game/stats";
 import { weekSave } from "../game/storage";
 import type { Game } from "../game/useGame";
@@ -11,7 +12,20 @@ type TypeFilter = "all" | "weekday" | "weekend";
 
 function matchesQuery(week: WeekPack, query: string): boolean {
   if (!query) return true;
+  const iso = isoWeek(week.monday);
+  const full = query.match(/^(\d{4})[\s-]*(?:v|w)\.?\s*(\d{1,2})$/);
+  if (full) return Number(full[1]) === iso.year && Number(full[2]) === iso.week;
+  const short = query.match(/^(?:v\.?|vecka\s+)\s*(\d{1,2})$/);
+  if (short) {
+    const n = Number(short[1]);
+    const legacyNumber = Number(week.id.replace(/^v/, ""));
+    // Matcha både den nya kalenderveckan och den tidigare numreringen.
+    return n === iso.week || n === legacyNumber;
+  }
   const hay = [
+    week.id,
+    "v." + week.id.replace(/^v/, ""),
+    isoWeekLabel(week.monday, "en"),
     week.title,
     week.season,
     week.label,

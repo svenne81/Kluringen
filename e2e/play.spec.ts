@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 const SHARE = [
-  "🔎 VECKANS FALL · v.1",
+  "🔎 VECKANS FALL · 2026-V51",
   "🟨🟨🟨🟨🟨 → ✅ Fallet uppklarat på 2 försök!",
   "Mysteriet är uppklarat! Klarar du veckans fall?",
   "",
@@ -74,7 +74,7 @@ test("spelar hela veckan på mobil, delar och nollställer", async ({ page }) =>
   await expect(page.getByTestId("share-card")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Dela dina framsteg" })).toBeVisible();
   await expect(page.getByTestId("share-challenge")).toHaveText("Utmana en vän");
-  await expect(page.getByTestId("share-text")).toContainText("🔎 VECKANS FALL · v.1");
+  await expect(page.getByTestId("share-text")).toContainText("🔎 VECKANS FALL · 2026-V51");
   await expect(page.getByTestId("share-text")).toContainText("Ännu en ledtråd till helgens mysterium! Spåren tätnar.");
   await expect(page.getByTestId("share-text")).not.toContainText("Helgmysteriet:");
   await expect(page.getByTestId("share-text")).not.toContainText("Olöst");
@@ -541,3 +541,26 @@ test("om och kontakt syns från startsidan och gamla adresser skickar vidare", a
 function assertConsent(value: string | null, expected: "granted" | "denied") {
   expect(value).toBe(expected);
 }
+
+test("arkivet visar ISO-veckor och söker på nya och gamla veckonamn", async ({ page }) => {
+  await page.goto("/?test=1");
+  await dismissIntro(page);
+  await expect(page.getByTestId("archive-v1")).toContainText("2026-V51");
+  await expect(page.getByTestId("archive-v3")).toContainText("2026-V53");
+  await expect(page.getByTestId("archive-v4")).toContainText("2027-V1");
+
+  const search = page.getByTestId("archive-search");
+  await search.fill("2027-V1");
+  await expect(page.getByTestId("archive-v4")).toBeVisible();
+  await expect(page.getByTestId("archive-v1")).toHaveCount(0);
+  await expect(page.getByTestId("archive-v13")).toHaveCount(0);
+
+  await search.fill("v1");
+  await expect(page.getByTestId("archive-v1")).toBeVisible();
+  await expect(page.getByTestId("archive-v4")).toBeVisible();
+  await expect(page.getByTestId("archive-v2")).toHaveCount(0);
+
+  await page.getByTestId("archive-v4").click();
+  await expect(page.getByTestId("mode-status")).toHaveAttribute("data-week", "v4");
+  await expect(page.getByRole("banner")).toContainText("2027-V1 · Observatoriet på Kvarnberget");
+});

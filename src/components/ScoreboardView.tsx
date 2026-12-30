@@ -122,9 +122,9 @@ export function ScoreboardView({
   const rocketNote = useMemo(() => {
     if (!data) return null;
     const { scope, weekId } = data.rocket;
-    if (scope === "current") return `Tider för ${weekLabel(weekId, game.weeks).toLocaleLowerCase("sv-SE")}.`;
+    if (scope === "current") return `Tider för ${weekLabel(weekId, game.weeks)}.`;
     if (scope === "previous") {
-      return `Inga tider för ${weekLabel(data.requestedWeekId, game.weeks).toLocaleLowerCase("sv-SE")} ännu – visar ${weekLabel(weekId, game.weeks).toLocaleLowerCase("sv-SE")}, den senaste veckan med tider.`;
+      return `Inga tider för ${weekLabel(data.requestedWeekId, game.weeks)} ännu – visar ${weekLabel(weekId, game.weeks)}, den senaste veckan med tider.`;
     }
     return "Inga tider har skickats in än. Bli först på listan!";
   }, [data, game.weeks]);
