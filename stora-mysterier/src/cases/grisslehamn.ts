@@ -494,15 +494,15 @@ export const grisslehamn: MysteryCase = {
       stage: 1,
       stamp: "BROTTSPLATS",
       source: "Tekniker GS-0918",
-      summary: "Nattbild från fyndplatsen. Titta noga, utan att något är utmärkt.",
-      body: "Piren är våt. Vattnet ligger stilla mot nocken. Inget i bilden är markerat.",
+      summary: "Nattbild från fyndplatsen.",
+      body: "Piren är våt. Vattnet ligger stilla mot nocken.",
       photo: {
         src: "/photos/sodra-piren.jpg",
         alt: "Brottsplatsfoto från Grisslehamns södra pir",
         hiddenClues: [
-          { id: "klocka", label: "Armbandsur på plankorna", x: 38, y: 62, radius: 8 },
-          { id: "krok-i-vatten", label: "Mässingskrok vid vattenlinjen", x: 78, y: 48, radius: 8 },
-          { id: "vat-bok", label: "Genomblöt anteckningsbok", x: 72, y: 78, radius: 9 },
+          { id: "klocka", label: "Uret ligger med urtavlan uppåt och armbandet öppet bredvid", x: 38, y: 62, radius: 8 },
+          { id: "krok-i-vatten", label: "Ett krökt metallföremål ligger halvt under vattenytan vid kanten", x: 78, y: 48, radius: 8 },
+          { id: "vat-bok", label: "Uppslagna sidor har svällt och mörknat av vattnet", x: 72, y: 78, radius: 9 },
         ],
       },
     },
@@ -513,12 +513,12 @@ export const grisslehamn: MysteryCase = {
       stage: 1,
       stamp: "BROTTSPLATS",
       source: "Tekniker GS-0918",
-      summary: "Kontoret efter kvällen. En detalj på väggen är lätt att missa.",
+      summary: "Kontoret efter kvällen.",
       body: "Skrivbord, liggare och väggkrok. Ingen person syns i rummet.",
       photo: {
         src: "/photos/hamnkontor.jpg",
         alt: "Hamnkontoret i Grisslehamn",
-        hiddenClues: [{ id: "tom-krok", label: "Tom plats på kroklisten", x: 62, y: 42, radius: 8 }],
+        hiddenClues: [{ id: "tom-krok", label: "En av krokarna på listen är tom medan de andra är upptagna", x: 62, y: 42, radius: 8 }],
       },
     },
     {
@@ -528,12 +528,12 @@ export const grisslehamn: MysteryCase = {
       stage: 2,
       stamp: "CCTV",
       source: "Kioskens kamera",
-      summary: "En stillbild från kvällen. Tiden syns i hörnet.",
+      summary: "En stillbild från kvällen.",
       body: "Kameran sitter över kioskluckan. Bilden är grynig.",
       photo: {
         src: "/photos/cctv-kiosk.jpg",
         alt: "CCTV från hamnkiosken",
-        hiddenClues: [{ id: "cctv-tid", label: "Tidsstämpel 21:36", x: 8, y: 8, radius: 10 }],
+        hiddenClues: [{ id: "cctv-tid", label: "Siffrorna i bildens övre hörn går att läsa trots grynet", x: 8, y: 8, radius: 10 }],
       },
     },
     {
@@ -579,7 +579,7 @@ export const grisslehamn: MysteryCase = {
       photo: {
         src: "/photos/massingskrok.jpg",
         alt: "Beslagtagen mässingskrok",
-        hiddenClues: [{ id: "krok-belaggning", label: "Mörk beläggning vid hylsan", x: 28, y: 38, radius: 10 }],
+        hiddenClues: [{ id: "krok-belaggning", label: "Något mörkt sitter kvar i skarven där skaftet möter hylsan", x: 28, y: 38, radius: 10 }],
       },
       lab: {
         pendingText: "DNA-analys av kroken är begärd.",
@@ -642,12 +642,12 @@ export const grisslehamn: MysteryCase = {
       exhibit: "note",
       stamp: "BESLAG",
       source: "Jackfickan",
-      summary: "Den genomblöta boken. En summa går att ana.",
-      body: "Vattenskadad sida. En ringad summa syns nertill.",
+      summary: "Den genomblöta boken.",
+      body: "Vattenskadad sida ur Eriks anteckningsbok.",
       photo: {
         src: "/photos/anteckningsbok.jpg",
         alt: "Eriks vattenskadade anteckningsbok",
-        hiddenClues: [{ id: "summa-18500", label: "Ringad summa 18500", x: 52, y: 82, radius: 10 }],
+        hiddenClues: [{ id: "summa-18500", label: "Nedersta raden är inringad med penna, till skillnad från de andra", x: 52, y: 82, radius: 10 }],
       },
     },
     {

@@ -131,15 +131,15 @@ export const karlskronaEn: CaseTranslation = {
     "photo-sjokortsrum": {
       title: "Crime Scene Photo · The Chart Room on Stumholmen",
       summary:
-        "Inspect three details in the room: the stopped barograph, the empty wall bracket, and the torn sailcloth on the floor.",
+        "Overview photo of the Chart Room on Stumholmen.",
       body:
-        "Forensic overview photo taken at 22:30 from the doorway. On the oak table, the desk lamp illuminates the open chart display case. Tap the three decisive clues in the photo.",
+        "Forensic overview photo taken at 22:30 from the doorway. On the oak table, the desk lamp illuminates the open chart display case.",
       photo: {
-        alt: "Vaulted brick room with oak table, green desk lamp, open chart display case, stopped barograph on the left, empty wall bracket at upper right, and torn sailcloth on the floor at lower right",
+        alt: "Vaulted brick room with oak table and green desk lamp",
         hiddenClues: {
-          "clue-barograf-2116": "The desk barograph tilted sideways during the attack — the needle froze at exactly 21:16",
-          "clue-tom-konsol": "Empty wall bracket with hanging chain — the 2.1 kg cast-bronze lantern is missing",
-          "clue-segelduk": "Torn triangle of dark waxed sailcloth beside the brass compass",
+          "clue-barograf-2116": "An instrument stands askew on the left side of the table",
+          "clue-tom-konsol": "A chain hangs from an empty holder on the wall",
+          "clue-segelduk": "A small dark piece of cloth lies on the floor",
         },
       },
     },
@@ -224,12 +224,12 @@ export const karlskronaEn: CaseTranslation = {
       summary:
         "The wall key cabinet stands ajar with hook #04 empty, and wet boot prints with dark pine tar lead toward the side door.",
       body:
-        "Forensic photo from the corridor outside the Chart Room. Examine the cabinet on the left wall and the stone floor in front of the side exit.",
+        "Forensic photo from the corridor outside the Chart Room.",
       photo: {
-        alt: "Vaulted brick corridor with an open key cabinet on the left and wet boot tracks leading toward a heavy wooden door on the right",
+        alt: "Vaulted brick corridor outside the Chart Room",
         hiddenClues: {
-          "clue-nyckelskap-04": "Open key cabinet — hook #04 for the spare key tag is empty",
-          "clue-tjarspar": "Wet boot prints carrying dark archipelago pine tar lead out through the side door",
+          "clue-nyckelskap-04": "The cabinet on the wall stands open",
+          "clue-tjarspar": "Dark impressions lead across the floor toward the door",
         },
       },
     },
@@ -394,13 +394,13 @@ export const karlskronaEn: CaseTranslation = {
       summary:
         "Exactly 18 minutes after exiting Stumholmen (21:19), a man in a dark peacoat carrying a green chart tube is caught heading south toward the boathouses!",
       body:
-        "Still frame from the harbor promenade night camera at Fisktorget at 21:37 — seven minutes AFTER the 21:30 ferry to Aspö had already left Handelshamnen. Tap the three decisive details in the photo.",
+        "Still frame from the harbor promenade night camera at Fisktorget at 21:37 — seven minutes AFTER the 21:30 ferry to Aspö had already left Handelshamnen.",
       photo: {
         alt: "Night harbor camera over a cobblestone quay where a man in a dark peacoat carries a dark-green chart tube south toward wooden boathouses along the water",
         hiddenClues: {
-          "clue-karttub": "Dark-green cylindrical chart tube in his right hand — the exact one named in the Hamburg email",
-          "clue-skepparkavaj": "Dark navy peacoat — the same coat Henrik Sandqvist wore during the viewing",
-          "clue-sjobodar": "Row of boathouses along the southern quay toward Bryggudden — straight away from the Aspö ferry!",
+          "clue-karttub": "The person carries something long in one hand",
+          "clue-skepparkavaj": "The person wears a dark jacket and walks along the quay",
+          "clue-sjobodar": "The row of sheds continues along the quay",
         },
       },
     },

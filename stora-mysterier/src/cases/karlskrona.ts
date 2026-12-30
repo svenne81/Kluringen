@@ -189,30 +189,30 @@ export const karlskrona: MysteryCase = {
       title: "Brottsplatsfoto · Sjökortsrummet på Stumholmen",
       kind: "foto",
       stage: 1,
-      summary: "Granska tre detaljer i rummet: den stannade barografen, den tomma väggkonsolen och den avrivna segelduken på golvet.",
+      summary: "Översiktsfoto av Sjökortsrummet på Stumholmen.",
       body:
-        "Kriminaltekniskt översiktsfoto taget kl. 22:30 från dörröppningen. På ekbordet lyser skrivbordslampan över den öppna kartmontren. Klicka på de tre avgörande spåren i bilden.",
+        "Kriminaltekniskt översiktsfoto taget kl. 22:30 från dörröppningen. På ekbordet lyser skrivbordslampan över den öppna kartmontren.",
       photo: {
         src: "/cases/karlskrona/photo-sjokortsrum.jpg",
-        alt: "Välvt tegelrum med ekbord, grön skrivbordslampa, öppen kartmonter, stannad barograf till vänster, tom väggkonsol uppe till höger och avriven segelduk på golvet nere till höger",
+        alt: "Välvt tegelrum med ekbord och grön skrivbordslampa",
         hiddenClues: [
           {
             id: "clue-barograf-2116",
-            label: "Bordsbarografen har vält snett vid överfallet — nålen fastnade exakt kl. 21:16",
+            label: "En apparat står snett på bordets vänstra sida",
             x: 16,
             y: 66,
             radius: 11,
           },
           {
             id: "clue-tom-konsol",
-            label: "Tom väggkonsol med hängande kedja — 2,1 kg tung bronslykta saknas",
+            label: "En kedja hänger från en tom hållare på väggen",
             x: 78,
             y: 20,
             radius: 11,
           },
           {
             id: "clue-segelduk",
-            label: "Avriven triangel av mörk vaxad segelduk intill mässingskompassen",
+            label: "En liten mörk tygbit ligger på golvet",
             x: 82,
             y: 84,
             radius: 11,
@@ -318,21 +318,21 @@ export const karlskrona: MysteryCase = {
       stage: 2,
       summary: "Nyckelskåpet på väggen står på glänt med tom krok #04, och blöta stövelspår med mörk trätjära leder mot sidodörren.",
       body:
-        "Kriminaltekniskt foto från korridoren utanför Sjökortsrummet. Granska skåpet på vänster vägg och stengolvet framför sidoutgången.",
+        "Kriminaltekniskt foto från korridoren utanför Sjökortsrummet.",
       photo: {
         src: "/cases/karlskrona/photo-entrekorridor.jpg",
-        alt: "Välvd tegelkorridor med öppnat nyckelskåp till vänster och blöta stövelspår mot en tung trädörr till höger",
+        alt: "Välvd tegelkorridor utanför Sjökortsrummet",
         hiddenClues: [
           {
             id: "clue-nyckelskap-04",
-            label: "Öppnat nyckelskåp — krok #04 för reservnyckelbrickan är tom",
+            label: "Skåpet på väggen står öppet",
             x: 26,
             y: 38,
             radius: 12,
           },
           {
             id: "clue-tjarspar",
-            label: "Blöta stövelspår med mörk skärgårdstjära leder ut genom sidodörren",
+            label: "Mörka avtryck leder över golvet mot dörren",
             x: 58,
             y: 82,
             radius: 11,
@@ -547,28 +547,28 @@ export const karlskrona: MysteryCase = {
       source: "Karlskrona hamnövervakning · Fisktorget",
       summary: "Exakt 18 min efter utpassagen på Stumholmen (21:19) fångas en man i mörk skepparkavaj med grön karttub på väg söderut mot sjöbodarna!",
       body:
-        "Stillbild från hamnpromenadens nattkamera vid Fisktorget kl. 21:37 — sju minuter EFTER att 21:30-färjan till Aspö redan lagt ut från Handelshamnen. Klicka på de tre avgörande detaljerna i bilden.",
+        "Stillbild från hamnpromenadens nattkamera vid Fisktorget kl. 21:37 — sju minuter EFTER att 21:30-färjan till Aspö redan lagt ut från Handelshamnen.",
       photo: {
         src: "/cases/karlskrona/photo-fisktorget.jpg",
         alt: "Nattlig hamnkamera över kullerstenskaj där en man i mörk skepparkavaj bär en mörkgrön karttub söderut mot träbodar längs vattnet",
         hiddenClues: [
           {
             id: "clue-karttub",
-            label: "Mörkgrön cylindrisk karttub i höger hand — exakt den som nämns i Hamburg-mejlet",
+            label: "Personen bär något avlångt i handen",
             x: 64,
             y: 71,
             radius: 10,
           },
           {
             id: "clue-skepparkavaj",
-            label: "Mörkblå skepparkavaj — samma ytterplagg som Henrik Sandqvist bar under visningen",
+            label: "Personen har en mörk kavaj och går längs kajen",
             x: 60,
             y: 60,
             radius: 10,
           },
           {
             id: "clue-sjobodar",
-            label: "Sjöbodslängan längs södra kajen mot Bryggudden — rakt bort från Aspöfärjan!",
+            label: "Längan av bodar fortsätter längs kajen",
             x: 22,
             y: 20,
             radius: 12,

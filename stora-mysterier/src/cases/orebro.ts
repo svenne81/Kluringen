@@ -198,28 +198,28 @@ export const orebro: MysteryCase = {
       stage: 1,
       summary: "Översiktsbild från värderingsvalvet: arbetsbänken, sammetsasken och det öppna golvuret.",
       body:
-        "Kriminaltekniskt fotografi taget kl. 22:32 i värderingsvalvet. Inspektera noga golvuret till vänster, arbetsbänken i mitten och den omkullvälta urmakarluppen.",
+        "Kriminaltekniskt fotografi taget kl. 22:32 i värderingsvalvet.",
       photo: {
         src: "/cases/orebro/photo-valvet.jpg",
         alt: "Värderingsvalvet med arbetsbänk i grön filt, öppen sammetsask och antikt golvur",
         hiddenClues: [
           {
             id: "clue-golvur-2124",
-            label: "Stannat golvur kl. 21:24 — högra mässingslodet borta",
+            label: "Det höga uret står i hörnet bredvid skrivbordet",
             x: 24,
             y: 42,
             radius: 13,
           },
           {
             id: "clue-filtfiber",
-            label: "Avriven remsa mörkgrön bänkfilt & urmakarolja",
+            label: "En mörk remsa ligger på skrivbordet",
             x: 56,
             y: 72,
             radius: 13,
           },
           {
             id: "clue-lupp-stamplad",
-            label: "Omkullvält mässingslupp intill öppnad 1784-boett",
+            label: "Ett litet föremål ligger omkullvält på bordet",
             x: 74,
             y: 58,
             radius: 12,
@@ -333,28 +333,28 @@ export const orebro: MysteryCase = {
       source: "Kommunal gångstråkskamera vid Kanslibron",
       summary: "Regnig nattbild från Kanslibron kl. 21:33 visar en man i mörk rock på väg österut längs Svartån.",
       body:
-        "Stillbild från gångstråkskameran vid norra fästet av Kanslibron kl. 21:33, sex minuter efter att kort #03 lämnade galleriets bakre sidodörr. Granska personen, väskan och gångriktningen noga.",
+        "Stillbild från gångstråkskameran vid norra fästet av Kanslibron kl. 21:33, sex minuter efter att kort #03 lämnade galleriets bakre sidodörr.",
       photo: {
         src: "/cases/orebro/photo-kanslibron.jpg",
         alt: "Regnig nattbild över Kanslibron och Svartån med upplyst Örebro Slott och man i mörk rock",
         hiddenClues: [
           {
             id: "clue-rock-vaska",
-            label: "Man i mörk skärprock med brun urmakarväska i läder",
+            label: "Personen bär en väska och går längs kajen",
             x: 52,
             y: 66,
             radius: 14,
           },
           {
             id: "clue-riktning-oster",
-            label: "Gångriktning österut mot Stadsparken & Wadköping (bort från Örebro C)",
+            label: "Personen går bortåt längs vattnet mot de upplysta tornen",
             x: 78,
             y: 60,
             radius: 13,
           },
           {
             id: "clue-paraply-slottet",
-            label: "Tidsstämpel 21:33 — 6 min efter utpassage vid Svartån",
+            label: "Gatlyktan lyser över den våta stenläggningen",
             x: 24,
             y: 34,
             radius: 13,
@@ -568,21 +568,21 @@ export const orebro: MysteryCase = {
       source: "Örebro polisens spaningsgrupp",
       summary: "Röda träbodar längs grusgången vid Svartån i höjd med Stadsparken och Wadköping.",
       body:
-        "Fotografi längs den regnvåta gruspromenaden vid Svartån, 1,4 km öster om galleriet. Granska hänglåset på bod #07 och spåren i det våta gruset.",
+        "Fotografi längs den regnvåta gruspromenaden vid Svartån, 1,4 km öster om galleriet.",
       photo: {
         src: "/cases/orebro/photo-kajen.jpg",
-        alt: "Mörk höstkväll med röda träbodar, hänglås och fotspår i vått grus längs Svartån",
+        alt: "Mörk höstkväll med röda träbodar längs Svartån",
         hiddenClues: [
           {
             id: "clue-hanglas-bod07",
-            label: "Nyskrapat mässingshänglås med grön filtfiber på förrådsbod #07",
+            label: "Ett hänglås sitter på boddörren till höger",
             x: 61,
             y: 48,
             radius: 14,
           },
           {
             id: "clue-fotspar-grus",
-            label: "Färska leriga herrskospår från Svartåpromenaden rakt till bod #07",
+            label: "Avtryck leder fram till boden",
             x: 38,
             y: 78,
             radius: 14,

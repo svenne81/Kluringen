@@ -195,16 +195,16 @@ export const siljan: MysteryCase = {
       stage: 1,
       stamp: "FOTO",
       source: "Kriminalteknik · 23:10",
-      summary: "Tre detaljer syns i det våta träet intill förtöjningspollaren.",
+      summary: "Nattfoto från Långbryggans ångbåtskaj.",
       body:
-        "Fotografi taget längst ut på Långbryggan (628 m från land) i höstdimman. Zooma in på de våta plankorna, förtöjningspollaren och det avslitna pappret.",
+        "Fotografi taget längst ut på Långbryggan (628 m från land) i höstdimman.",
       photo: {
         src: "/cases/siljan/photo-bryggan.jpg",
         alt: "Brottsplatsfoto från Långbryggans ångbåtskaj i Rättvik nattetid",
         hiddenClues: [
-          { id: "diktafon-2138", label: "Sprucken fältdiktafon (21:38)", x: 26, y: 74, radius: 10 },
-          { id: "lykta-avtryck", label: "Skrapmärke vid förtöjningspollaren", x: 73, y: 42, radius: 10 },
-          { id: "kuvert-remsa", label: "Avsliten kuvertflik märkt ARKIV K-42", x: 75, y: 79, radius: 11 },
+          { id: "diktafon-2138", label: "En liten apparat ligger på plankorna med skärmen fortfarande tänd", x: 26, y: 74, radius: 10 },
+          { id: "lykta-avtryck", label: "En liten mörk klump sitter intill pollarens högra fästbult", x: 73, y: 42, radius: 10 },
+          { id: "kuvert-remsa", label: "Papprets kant är ojämnt riven och ytan bucklig av fukt", x: 75, y: 79, radius: 11 },
         ],
       },
     },
@@ -321,8 +321,10 @@ export const siljan: MysteryCase = {
         src: "/cases/siljan/photo-cctv.jpg",
         alt: "Infraröd övervakningsbild från Strandpromenaden vid Långbryggan 21:29",
         hiddenClues: [
-          { id: "cctv-tid-2129", label: "Kamerastämpel 21:29:14", x: 22, y: 9, radius: 12 },
-          { id: "cctv-regnkappa", label: "Gestalt i ljus regnkappa på väg ut", x: 64, y: 54, radius: 9 },
+          { id: "cctv-tid-2129", label: "Kameran visar datumet 16 OKT och klockslaget på samma rad", x: 13, y: 7, radius: 10 },
+          { id: "cctv-regnkappa", label: "Personen går nära det högra räcket och bär något mörkt vid sidan", x: 60, y: 37, radius: 10 },
+          { id: "siljan-pensel-vit", label: "En pensel med ljusa borst ligger bland löven", x: 18, y: 82, radius: 7 },
+          { id: "siljan-farg-racke", label: "En ljus färgfläck syns på det närmaste räcket", x: 59, y: 81, radius: 6 },
         ],
       },
     },
@@ -494,7 +496,7 @@ export const siljan: MysteryCase = {
         src: "/cases/siljan/exhibit-uv-rapport.jpg",
         alt: "UV-kontrollblad för katalognummer K-42 bredvid belyst kurbitsmålning",
         hiddenClues: [
-          { id: "uv-titandioxid", label: "Vit UV-fluorescens (TiO2) på K-42", x: 67, y: 58, radius: 10 },
+          { id: "uv-titandioxid", label: "Bara en del av blomman lyser upp, resten förblir mörk", x: 67, y: 58, radius: 10 },
         ],
       },
     },
@@ -580,12 +582,12 @@ export const siljan: MysteryCase = {
       source: "Kriminalteknik · 17 okt 00:15",
       summary: "En tom krok på väggen och våta fotspår på trägolvet.",
       body:
-        "Fotografi från insidan av Siljans Båthus vid Långbryggans fäste. Jämför den tomma kroken på väggen med inventarielistan och obduktionens beskrivning av mordvapnet.",
+        "Fotografi från insidan av Siljans Båthus vid Långbryggans fäste.",
       photo: {
         src: "/cases/siljan/photo-bathus.jpg",
-        alt: "Insidan av Siljans Båthus med tom krok efter en saknad stormlykta",
+        alt: "Insidan av Siljans Båthus",
         hiddenClues: [
-          { id: "saknad-lykta", label: "Tom järnkrok med dammkontur efter stormlykta", x: 59, y: 44, radius: 11 },
+          { id: "saknad-lykta", label: "Kroken sitter kvar, men det som hängt där har lämnat en ljusare kontur", x: 59, y: 44, radius: 11 },
         ],
       },
     },
@@ -659,7 +661,7 @@ export const siljan: MysteryCase = {
         src: "/cases/siljan/exhibit-anteckning.jpg",
         alt: "Birgers fuktskadade anteckningsbok med inringad summa 64 000 kr",
         hiddenClues: [
-          { id: "summa-64000", label: "Inringad summa 64 000 kr", x: 69, y: 66, radius: 11 },
+          { id: "summa-64000", label: "Ovanför totalsumman står två delbelopp, och en anteckning längst ner", x: 69, y: 66, radius: 11 },
         ],
       },
     },

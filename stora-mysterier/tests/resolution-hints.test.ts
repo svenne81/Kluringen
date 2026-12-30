@@ -145,7 +145,7 @@ test("Åtal -> TV-upplösning steg 0..7, synkat upplösningsljud, utredarbetyg &
   const jumpEnd = applyAction(room, tok1, { type: "setResolutionStep", step: 99 }, solveTime);
   assert.ok(!("error" in jumpEnd));
   room = jumpEnd.room;
-  assert.equal(room.resolutionStep, 7);
+  assert.equal(room.resolutionStep, 8);
 
   const clampZero = applyAction(room, tok1, { type: "setResolutionStep", step: -5 }, solveTime);
   assert.ok(!("error" in clampZero));
@@ -170,7 +170,9 @@ test("Åtal -> TV-upplösning steg 0..7, synkat upplösningsljud, utredarbetyg &
   // Kontrollera view & betyg & spoilerfri text
   const tvView = buildView(room, { kind: "tv", token: "tv-tok" }, solveTime);
   assert.ok(tvView.resolution);
-  assert.equal(tvView.resolution.steps.length, 8);
+  assert.equal(tvView.resolution.steps.length, 9);
+  assert.equal(tvView.resolution.steps[7].id, "debrief");
+  assert.ok(tvView.resolution.debrief.timeline.length > 0);
   assert.equal(tvView.resolution.grade.rank, "Kommissarie");
   assert.equal(tvView.resolution.grade.score, 6);
   assert.equal(tvView.resolution.grade.elapsedLabel, "48 min");

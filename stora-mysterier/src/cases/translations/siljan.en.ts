@@ -167,15 +167,15 @@ export const siljanEn: CaseTranslation = {
       title: "Crime Scene Photo, Långbryggan Steamboat Quay",
       stamp: "PHOTO",
       source: "Forensics · 23:10",
-      summary: "Three details stand out on the wet timber beside the mooring bollard.",
+      summary: "Nighttime photo from the steamboat quay on Långbryggan.",
       body:
-        "Photograph taken at the far tip of Långbryggan (628 m from shore) in the autumn fog. Zoom in on the wet planks, the mooring bollard, and the torn paper.",
+        "Photograph taken at the far tip of Långbryggan (628 m from shore) in the autumn fog.",
       photo: {
         alt: "Nighttime crime scene photo from the steamboat quay on Långbryggan in Rättvik",
         hiddenClues: {
-          "diktafon-2138": "Cracked field voice recorder (21:38)",
-          "lykta-avtryck": "Circular scrape mark beside the mooring bollard",
-          "kuvert-remsa": "Torn envelope corner marked ARKIV K-42",
+          "diktafon-2138": "A small device lies on the planks with its screen still lit",
+          "lykta-avtryck": "A small dark lump sits beside the bollard's right mounting bolt",
+          "kuvert-remsa": "The paper's edge is unevenly torn and the surface is buckled by damp",
         },
       },
     },
@@ -256,8 +256,10 @@ export const siljanEn: CaseTranslation = {
       photo: {
         alt: "Infrared CCTV image from Strandpromenaden at Långbryggan at 21:29",
         hiddenClues: {
-          "cctv-tid-2129": "Camera timestamp 21:29:14",
-          "cctv-regnkappa": "Figure in light raincoat heading out onto pier",
+          "cctv-tid-2129": "The camera shows the date 16 OCT and the time on the same line",
+          "cctv-regnkappa": "The person walks close to the right railing and carries something dark at their side",
+          "siljan-pensel-vit": "A brush with pale bristles lies among the leaves",
+          "siljan-farg-racke": "A pale patch of paint marks the nearest railing",
         },
       },
     },
@@ -386,7 +388,7 @@ export const siljanEn: CaseTranslation = {
       photo: {
         alt: "UV inspection sheet for catalog number K-42 beside an illuminated kurbits painting",
         hiddenClues: {
-          "uv-titandioxid": "White UV fluorescence (TiO2) on K-42",
+          "uv-titandioxid": "Only part of the flower lights up; the rest stays dark",
         },
       },
     },
@@ -446,11 +448,11 @@ export const siljanEn: CaseTranslation = {
       source: "Forensics · Oct 17, 00:15",
       summary: "An empty wall hook and wet footprints on the wooden floor.",
       body:
-        "Photograph taken inside Siljans Båthus at the base of Långbryggan. Compare the empty wall hook with the inventory list and the autopsy's description of the murder weapon.",
+        "Photograph taken inside Siljans Båthus at the base of Långbryggan.",
       photo: {
-        alt: "Interior of Siljans Båthus with an empty hook where a storm lantern is missing",
+        alt: "Interior of Siljans Båthus",
         hiddenClues: {
-          "saknad-lykta": "Empty iron hook with dust outline of a storm lantern",
+          "saknad-lykta": "The hook is still there, but what hung from it has left a lighter outline",
         },
       },
     },
@@ -509,7 +511,7 @@ export const siljanEn: CaseTranslation = {
       photo: {
         alt: "Birger's damp notebook with circled sum 64,000 SEK",
         hiddenClues: {
-          "summa-64000": "Circled sum 64,000 SEK",
+          "summa-64000": "Above the total are two partial amounts, and a note at the bottom",
         },
       },
     },

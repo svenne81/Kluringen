@@ -132,13 +132,13 @@ export const orebroEn: CaseTranslation = {
     "photo-valvet": {
       title: "Crime Scene Photo · Appraisal Vault Facing Svartån",
       summary: "Overview photo of the appraisal vault: the workbench, velvet box, and open grandfather clock.",
-      body: "Forensic photograph taken at 22:32 inside the appraisal vault. Closely inspect the grandfather clock on the left, the workbench in the center, and the overturned watchmaker's loupe.",
+      body: "Forensic photograph taken at 22:32 inside the appraisal vault.",
       photo: {
         alt: "Appraisal vault with green-felt workbench, open velvet box, and antique grandfather clock",
         hiddenClues: {
-          "clue-golvur-2124": "Stopped grandfather clock at 21:24 — right brass weight missing",
-          "clue-filtfiber": "Torn strip of dark green bench felt & watchmaker's oil",
-          "clue-lupp-stamplad": "Overturned brass loupe beside the opened 1784 watch case",
+          "clue-golvur-2124": "The tall clock stands in the corner beside the desk",
+          "clue-filtfiber": "A dark strip lies on the desk",
+          "clue-lupp-stamplad": "A small object lies tipped over on the table",
         },
       },
     },
@@ -221,15 +221,15 @@ export const orebroEn: CaseTranslation = {
     "photo-kanslibron": {
       title: "Surveillance Photo · Kanslibron Facing Örebro Castle & Svartån",
       summary: "Rainy night image from Kanslibron at 21:33 shows a man in a dark overcoat heading east along Svartån.",
-      body: "Still frame from the footpath camera at the north abutment of Kanslibron at 21:33, six minutes after card #03 exited the gallery's rear side door. Inspect the figure, the bag, and the direction of travel closely.",
+      body: "Still frame from the footpath camera at the north abutment of Kanslibron at 21:33, six minutes after card #03 exited the gallery's rear side door.",
       stamp: "CAMERA K-04 · 21:33",
       source: "Municipal Footpath Camera at Kanslibron",
       photo: {
         alt: "Rainy nighttime image over Kanslibron and Svartån with illuminated Örebro Castle and a man in a dark overcoat",
         hiddenClues: {
-          "clue-rock-vaska": "Man in a dark belted overcoat carrying a brown leather watchmaker's satchel",
-          "clue-riktning-oster": "Walking east toward Stadsparken & Wadköping (away from Örebro C)",
-          "clue-paraply-slottet": "Timestamp 21:33 — 6 min after exiting onto Svartån",
+          "clue-rock-vaska": "The person carries a bag and walks along the quay",
+          "clue-riktning-oster": "The person walks away along the water toward the lit towers",
+          "clue-paraply-slottet": "The street lamp shines over the wet paving",
         },
       },
     },
@@ -360,14 +360,14 @@ export const orebroEn: CaseTranslation = {
     "photo-kajen": {
       title: "Surveillance Photo · Storage Sheds Along Svartån Toward Wadköping",
       summary: "Red wooden sheds along the gravel path by Svartån near Stadsparken and Wadköping.",
-      body: "Photograph along the rain-soaked gravel promenade by Svartån, 1.4 km east of the gallery. Inspect the padlock on shed #07 and the tracks in the wet gravel.",
+      body: "Photograph along the rain-soaked gravel promenade by Svartån, 1.4 km east of the gallery.",
       stamp: "SURVEILLANCE PHOTO · NEXT MORNING",
       source: "Örebro Police Surveillance Team",
       photo: {
-        alt: "Dark autumn evening showing red wooden sheds, a padlock, and footprints in wet gravel along Svartån",
+        alt: "Dark autumn evening showing red wooden sheds along Svartån",
         hiddenClues: {
-          "clue-hanglas-bod07": "Freshly scratched brass padlock with a green felt fiber on storage shed #07",
-          "clue-fotspar-grus": "Fresh muddy men's dress-shoe prints leading from the Svartån path straight to shed #07",
+          "clue-hanglas-bod07": "A padlock hangs on the shed door on the right",
+          "clue-fotspar-grus": "Impressions lead up to the shed",
         },
       },
     },

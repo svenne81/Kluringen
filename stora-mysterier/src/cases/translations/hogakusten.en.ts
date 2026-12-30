@@ -141,16 +141,16 @@ export const hogakustenEn: CaseTranslation = {
     },
     "photo-varvshall": {
       title: "Crime Scene Photo · Boatyard Hall at Rödbergsviken",
-      summary: "Overview photo of the workbench and wooden hull at dusk. Contains 3 hidden clues.",
-      body: "Inspect the plank floor below the workbench, the bench leg in the center, and the shadow beneath the tool bench on the right. Forensics noted three details that tie down both the exact time and the perpetrator.",
+      summary: "Overview photo of the workbench and wooden hull at dusk.",
+      body: "Forensic photograph from the boatyard hall in Rödbergsviken.",
       stamp: "PHOTO A · 3 CLUES",
       source: "Forensic Photo Archive",
       photo: {
         alt: "Crime scene photograph of Rödbergets wooden boatyard hall with mahogany hull, workbench, and work lamp",
         hiddenClues: {
-          "clue-klocka-2138": "Shattered brass pocket watch on the floor — hands stopped at exactly 21:38",
-          "clue-tjarflack-golv": "Fresh smear of red pine tar and a dark blue fabric thread by the bench leg",
-          "clue-mapp-flik": "Torn blue archive tab from Stig-Arne's inspection binder under the bench",
+          "clue-klocka-2138": "A small round object lies on the floor to the left",
+          "clue-tjarflack-golv": "A dark stain is visible on the floor by the bench leg",
+          "clue-mapp-flik": "A blue piece of paper lies under the bench on the right",
         },
       },
     },
@@ -234,16 +234,16 @@ export const hogakustenEn: CaseTranslation = {
     },
     "photo-bryggan": {
       title: "Crime Scene Photo · Sea Door, Slipway & Gravel Lot",
-      summary: "Dusk photo of the sea door facing the water, wet red-granite gravel, and the bollard by the slipway. Contains 3 hidden clues.",
-      body: "Inspect the lock cylinder on the left, the tire tracks in the reddish gravel in the foreground, and the wooden bollard on the right by the dock edge.",
+      summary: "Dusk photo of the sea door facing the water, wet red-granite gravel, and the bollard by the slipway.",
+      body: "Dusk photograph of the sea door and wooden slipway in Rödbergsviken.",
       stamp: "PHOTO B · 3 CLUES",
       source: "Forensic Photo Archive",
       photo: {
         alt: "Crime scene photo of the wooden boatyard sea door, red-granite gravel with tire tracks, and dock bollard at dusk",
         hiddenClues: {
-          "clue-repa-sjoport": "Fresh bright brass scratch by the lock cylinder from a heavy key tag (#04)",
-          "clue-dackspar-grus": "Fresh tire tracks in wet red-granite gravel turning out toward the coastal road to Bönhamn",
-          "clue-handsktrad-brygga": "Torn dark blue sailing-glove thread snagged on the wooden bollard by the slipway",
+          "clue-repa-sjoport": "A light scratch is visible by the door lock",
+          "clue-dackspar-grus": "Tracks in the gravel curve away from the shed",
+          "clue-handsktrad-brygga": "Something dark has snagged on the bollard to the right",
         },
       },
     },
@@ -375,15 +375,15 @@ export const hogakustenEn: CaseTranslation = {
     },
     "photo-e4-kamera": {
       title: "Traffic Camera · E4 Högakustenbron (North Abutment)",
-      summary: "Automated highway camera at the north bridge abutment captures a dark blue station wagon heading south at 22:18. Contains 2 hidden clues.",
-      body: "The Swedish Transport Administration camera at the north end of Högakustenbron (E4) records vehicles in the southbound lane toward Härnösand. Inspect the vehicle's silhouette, roof rails, wheel wells, and the logged timestamp.",
+      summary: "Automated highway camera at the north bridge abutment captures a dark blue station wagon heading south at 22:18.",
+      body: "The Swedish Transport Administration camera at the north end of Högakustenbron (E4) records vehicles in the southbound lane toward Härnösand.",
       stamp: "PHOTO C · 2 CLUES",
       source: "E4 Traffic Monitoring · High Coast",
       photo: {
         alt: "Nighttime traffic camera image of an illuminated suspension bridge over a dark river with a dark blue station wagon heading south",
         hiddenClues: {
-          "clue-e4-tid-2218": "Camera timestamp for southbound crossing over Högakustenbron: exactly 22:18",
-          "clue-takbox-kombi": "Dark blue station wagon with silver roof rails and fresh red coastal gravel in the wheel wells",
+          "clue-e4-tid-2218": "The sky is dark and the bridge is lit",
+          "clue-takbox-kombi": "The car has something on its roof and stands by the bridge approach",
         },
       },
     },

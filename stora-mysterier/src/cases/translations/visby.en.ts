@@ -170,15 +170,15 @@ export const visbyEn: CaseTranslation = {
     },
     "photo-valv": {
       title: "Crime Scene Photo · The Vault Chamber at Stora Torget",
-      summary: "Overview photo of the medieval limestone vault. Zoom in — inspect the details closely.",
-      body: "Forensic photograph taken at 21:58 before any items were moved. Inspect the floor on the left, the open display case in the center, the floor by the rear door, and the wooden stand on the far right.",
+      summary: "Overview photo of the medieval limestone vault.",
+      body: "Forensic photograph taken at 21:58 before any items were moved.",
       photo: {
         alt: "Crime scene photograph inside the medieval limestone vault at Gotlands Auktionskammare in Visby",
         hiddenClues: {
-          "fickur-2114": "Shattered silver pocket watch on the limestone floor — hands stopped at exactly 21:14",
-          "tom-monter-g17": "Empty velvet case for the Hanseatic Seal G-17 — no pry marks on the lock",
-          "arkivlapp-dorr": "Folded catalog card dropped right in front of the cellar door (initialed C.E.)",
-          "sigillpress-stall": "Heavy bronze seal press (2.9 kg) — set back crookedly with fresh wipe marks",
+          "fickur-2114": "A small round object lies among shards of glass on the floor",
+          "tom-monter-g17": "The case lid stands open and the velvet inside is empty",
+          "arkivlapp-dorr": "A small folded paper lies on the floor in front of the rear door",
+          "sigillpress-stall": "The object on the stand sits askew, not in line with the shelf",
         },
       },
     },
@@ -248,14 +248,14 @@ export const visbyEn: CaseTranslation = {
     },
     "photo-grand": {
       title: "Scene Photo · Cellar Door in S:ta Karins gränd",
-      summary: "Nighttime photo of the cellar entrance behind Stora Torget. Inspect the doorway and cobblestones closely.",
-      body: "Photograph taken at 22:15 in S:ta Karins gränd. Examine the reader on the wall, the cobblestones at the threshold, and the pale tracks leading out of the alley.",
+      summary: "Nighttime photo of the cellar entrance behind Stora Torget.",
+      body: "Photograph taken at 22:15 in S:ta Karins gränd.",
       photo: {
         alt: "The cellar door in the narrow cobblestone alley S:ta Karins gränd in Visby at night",
         hiddenClues: {
-          "bricklasare-07": "Keyfob reader for the cellar door — logged spare keyfob #07 at 21:08",
-          "fjaderkil-massing": "Brass spring wedge on the cobblestones — used to keep the cellar door from latching during exit",
-          "kalkdamm-spar": "Pale limestone dust tracks from the cellar stairs turning north toward Nordergatan",
+          "bricklasare-07": "A small box is mounted on the wall beside the door frame",
+          "fjaderkil-massing": "Something small and bright lies on the cobblestones by the threshold",
+          "kalkdamm-spar": "Pale patches continue along the alley away from the door",
         },
       },
     },
@@ -266,7 +266,7 @@ export const visbyEn: CaseTranslation = {
       photo: {
         alt: "Surveillance camera image from a cobblestone alley in Visby at night at 21:19",
         hiddenClues: {
-          "cctv-gestalt-2119": "Figure in a dark tailored wool coat, pale scarf, and small leather bag heading toward Norderport at 21:19",
+          "cctv-gestalt-2119": "The person carries a bag and walks away beneath the street lamp",
         },
       },
     },
@@ -587,7 +587,7 @@ export const visbyEn: CaseTranslation = {
         },
       ],
       introAudioTranscript:
-        "Case file three. Stage one. The vault chamber at Stora Torget. On a late-summer evening in Visby, chief antiquarian Henrik Sandström is found dead inside the locked vault at Gotlands Auktionskammare, and the medieval silver Hanseatic Seal is gone. Examine the crime scene, the alarm log, and the shattered watch to pin down the exact minute the evening ended in the vault.",
+        "Case file three. Stage one. The vault chamber at Stora Torget. On a late-summer evening in Visby, chief antiquarian Henrik Sandström is found dead inside the locked vault at Gotlands Auktionskammare, and the medieval silver Hanseatic Seal is gone.",
       englishIntroAudioUrl: "/audio/en/visby/intro-etapp-1.mp3",
       success: "Time of attack confirmed at 21:14. Envelope 2 is now open.",
     },

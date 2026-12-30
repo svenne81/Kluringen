@@ -155,7 +155,7 @@ test("Dual-language answer acceptance works in engine.ts (English answer on Swed
   const enView = buildView(pros.room, { kind: "player", slot: 1, token: "tok-1" }, now, "en");
   assert.equal(enView.caseTitle, "The Key at Vaxholm Quay");
   assert.ok(enView.resolution);
-  assert.ok(enView.resolution.steps[0].kicker.includes("Step 1 of 8"));
+  assert.ok(enView.resolution.steps[0].kicker.includes("Step 1 of 9"));
   assert.ok(enView.resolution.grade.shareText.includes("Investigator rank:"));
 
   const svView = buildView(pros.room, { kind: "player", slot: 1, token: "tok-1" }, now, "sv");

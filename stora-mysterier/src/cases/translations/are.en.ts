@@ -161,13 +161,13 @@ export const areEn: CaseTranslation = {
     },
     "photo-annex": {
       title: "Crime Scene Photo · Technical Annex at Stjärntorget",
-      summary: "Overview photo of the annex workbench — examine the floor and tool board closely.",
+      summary: "Overview photo of the annex workbench.",
       body: "The photograph was taken by police technicians at 19:55 before anything was moved. On the floor below the workbench lies Henrik's shattered GPS sports watch, and a dropped yellow metal tag sits near the tool board.",
       photo: {
-        alt: "Forensic photograph of the workbench inside the Kabinbanan technical annex with a shattered watch and empty tool outline",
+        alt: "Forensic photograph of the workbench inside the Kabinbanan technical annex",
         hiddenClues: {
-          "clue-klocka-1914": "Henrik's shattered GPS sports watch stopped at exactly 19:14",
-          "clue-tom-bultnyckel": "Empty oil outline on the board: 46 mm yellow-marked wrench (3.1 kg) is missing",
+          "clue-klocka-1914": "Something lies on the floor by the bench leg",
+          "clue-tom-bultnyckel": "The tool board has an empty spot with a light outline",
         },
       },
     },
@@ -255,10 +255,10 @@ export const areEn: CaseTranslation = {
       summary: "Close-up of the hook for spare card #44 and a wax smudge on the cabinet door.",
       body: "The forensic technician photographed the unlocked key cabinet at 20:15. Hook #44 is empty, and on the inside of the door there is a fresh smear of glide wax along with a forgotten slip.",
       photo: {
-        alt: "Close-up of workshop key cabinet with empty hook number 44 and traces of ski wax",
+        alt: "Close-up of the key cabinet in the workshop",
         hiddenClues: {
-          "clue-krok-44": "Empty hook labeled #44 — spare card removed without signing the logbook",
-          "clue-valla-skapa": "Fresh smudge of blue fluorine-free glide wax on the key cabinet handle",
+          "clue-krok-44": "One hook in the cabinet is missing something the others have",
+          "clue-valla-skapa": "A blue smudge is visible on the cabinet door handle",
         },
       },
     },
@@ -275,7 +275,7 @@ export const areEn: CaseTranslation = {
       photo: {
         alt: "Invoice documents and notes with red markings over amounts and delivery numbers",
         hiddenClues: {
-          "clue-belopp-260000": "Red-circled total across three invoices: 260,000 SEK with no actual delivery",
+          "clue-belopp-260000": "Some rows are circled in red pen",
         },
       },
     },
@@ -330,9 +330,9 @@ export const areEn: CaseTranslation = {
       summary: "Fresh boot tracks in new snow from the valley station down toward Åre station and a dropped locker tag.",
       body: "At 20:30, police photographed a single set of boot tracks (size 43) along the footpath from Stjärntorget down to Åre station (600 m). Beside a snowbank lay a dropped red plastic tag from the station's ski storage.",
       photo: {
-        alt: "Snowy footpath at dusk with clear boot tracks and a dropped red storage tag in the snow",
+        alt: "Snowy footpath at dusk with clear boot tracks",
         hiddenClues: {
-          "clue-bricka-17": "Dropped red locker tag from Åre station stamped with number #17",
+          "clue-bricka-17": "A small red tag lies in the snow beside the footprints",
         },
       },
     },
@@ -343,7 +343,7 @@ export const areEn: CaseTranslation = {
       photo: {
         alt: "Nighttime traffic camera image from a snowy highway showing a gray station wagon driving west in headlight beams",
         hiddenClues: {
-          "clue-cctv-1926": "Jonas Bergqvist's gray station wagon passes Såå toward Duved at 19:26 — impossible to be in Duved at 19:02",
+          "clue-cctv-1926": "A car drives away along the snowy road",
         },
       },
     },
@@ -498,7 +498,7 @@ export const areEn: CaseTranslation = {
         { focusLabel: "Exact timestamp", text: "The assault happened at 19:14, confirmed by both the sports watch and the workbench sensor." },
       ],
       introAudioTranscript:
-        "Case File seven. Stage one. The valley station annex. After the Åre cable car shuts down in fierce mountain winds, alpine course architect Henrik Lindström is found dead at Stjärntorget and his safety binder is missing. Examine the crime scene, the sensor log, and the shattered sports watch on the floor to establish the exact minute of the assault.",
+        "Case File seven. Stage one. The valley station annex. After the Åre cable car shuts down in fierce mountain winds, alpine course architect Henrik Lindström is found dead at Stjärntorget and his safety binder is missing.",
       englishIntroAudioUrl: "/audio/en/are/intro-etapp-1.mp3",
       success: "19:14 confirmed — now inspect the RFID log and the service card that unlocked the rear door five minutes earlier.",
     },

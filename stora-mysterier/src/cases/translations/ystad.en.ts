@@ -23,7 +23,7 @@ export const ystadEn: CaseTranslation = {
       "On a warm summer evening in Ystads Sandskog, a prized 19th-century painting is swapped for a forgery and the curator is found lifeless in the studio. The coastal road toward Kåseberga and Simrishamn reveals an impossible timeline.",
     highlights: [
       "5 suspects with voiced testimonies and fact-checked alibis in Ystad, Kåseberga & Simrishamn",
-      "Pigment analysis, coastal highway camera, cell tower logs & 7 hidden image clues",
+      "Pigment analysis, coastal highway camera, cell tower logs & 9 hidden image clues",
       "8-step TV resolution with narrated epilogue",
     ],
     badge: "Upcoming · Case File 08",
@@ -161,13 +161,13 @@ export const ystadEn: CaseTranslation = {
     },
     "photo-atelje": {
       title: "Crime Scene Photo · Conservation Studio in Sandskogen",
-      summary: "Overview photo of the worktable and floor — inspect the shattered pocket watch and the empty outline on the bench.",
+      summary: "Overview photo of the worktable and floor.",
       body: "The photo was taken by technicians at 22:45. At the bottom left of the easel lies Margareta's shattered brass pocket watch, and on the worktable a crisp dust outline marks where the 2.4 kg bronze statuette used to stand.",
       photo: {
-        alt: "Forensic photograph of an art conservator's worktable with a shattered pocket watch and an empty base outline",
+        alt: "Forensic photograph of an art conservator's worktable",
         hiddenClues: {
-          "clue-fickur-2146": "Margareta's shattered brass pocket watch stopped at exactly 21:46",
-          "clue-tom-brons": "Empty outline on the bench: 2.4 kg bronze statuette missing, cobalt-blue paint splatters left behind",
+          "clue-fickur-2146": "A small object lies on the floor beneath the bench",
+          "clue-tom-brons": "The right end of the bench has an empty space",
         },
       },
     },
@@ -255,10 +255,10 @@ export const ystadEn: CaseTranslation = {
       summary: "Close-up of the forged paint sample and the spot on the sideboard where key fob #06 lay.",
       body: "The forensic technician documented the microscope slide from the studio and noted that key fob #06 was removed from the serving sideboard between 21:15 and 21:20.",
       photo: {
-        alt: "Close-up of conservator analysis table with pigment sample, magnifying glass, and blue marker tag",
+        alt: "Close-up of conservator analysis table with pigment sample and magnifying glass",
         hiddenClues: {
-          "clue-bricka-06": "Dust imprint on the sideboard shows where key fob #06 lay before it was taken at 21:19",
-          "clue-titanvitt": "UV reaction on the paint flake confirms modern titanium white (post-1920) in the hall painting",
+          "clue-bricka-06": "A patch on the sideboard looks cleaner than the rest of the surface",
+          "clue-titanvitt": "A small flake glows under the violet light",
         },
       },
     },
@@ -275,7 +275,7 @@ export const ystadEn: CaseTranslation = {
       photo: {
         alt: "Accounting ledger and notebook on a desk with a red circle around a large shortfall",
         hiddenClues: {
-          "clue-belopp-320000": "Red-circled shortfall in the client escrow account: 320,000 SEK missing",
+          "clue-belopp-320000": "One line in the book is circled",
         },
       },
     },
@@ -330,9 +330,9 @@ export const ystadEn: CaseTranslation = {
       summary: "Fresh shoe prints in the sand and a dropped brass key tag by the pine roots.",
       body: "Along the pine trail between the studio side door and the gravel lot in Ystad Sandskog, investigators found a clear trail of dress-shoe prints and a dropped brass key tag stamped with a number.",
       photo: {
-        alt: "Sandy forest trail through pine woods at dusk with fresh footprints and a dropped brass tag on the ground",
+        alt: "Sandy forest trail through pine woods at dusk with fresh footprints",
         hiddenClues: {
-          "clue-sjobod-08": "Dropped brass tag from Ystad marina stamped with number #08",
+          "clue-sjobod-08": "Something small lies on the path between the pines",
         },
       },
     },
@@ -343,7 +343,8 @@ export const ystadEn: CaseTranslation = {
       photo: {
         alt: "Dusk traffic camera image on a coastal highway showing a dark green sedan driving east",
         hiddenClues: {
-          "clue-cctv-2203": "Martin's dark green car passes Nybroån eastbound at 22:03 — impossible to be in Simrishamn at 22:02",
+          "clue-cctv-2203": "A dark car drives across the bridge away from town",
+          "ystad-linnetrad": "A thin pale thread hangs from the guardrail",
         },
       },
     },
@@ -499,7 +500,7 @@ export const ystadEn: CaseTranslation = {
         { focusLabel: "Exact timestamp", text: "The assault happened at 21:46." },
       ],
       introAudioTranscript:
-        "Case File eight. Stage one. The studio in Sandskogen. On a warm summer night in Ystads Sandskog, curator Margareta Sjöholm is found lifeless after the preview — the nineteenth-century painting Dusk at Kåseberga has been swapped for a fresh forgery. Examine the crime scene photo, the alarm log, and the pocket watch on the floor to determine the exact minute of the assault.",
+        "Case File eight. Stage one. The studio in Sandskogen. On a warm summer night in Ystads Sandskog, curator Margareta Sjöholm is found lifeless after the preview — the nineteenth-century painting Dusk at Kåseberga has been swapped for a fresh forgery.",
       englishIntroAudioUrl: "/audio/en/ystad/intro-etapp-1.mp3",
       success: "21:46 confirmed — now examine the key fob that unlocked the side door from the pine trail five minutes earlier.",
     },

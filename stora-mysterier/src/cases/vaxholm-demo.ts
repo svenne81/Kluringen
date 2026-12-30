@@ -120,23 +120,23 @@ export const vaxholmDemo: MysteryCase = {
       kind: "foto",
       stage: 1,
       source: "Teknisk dokumentation, Söderhamnen",
-      summary: "Närbild av porten till Kajmagasin 4 och grusgången utanför. Två spår går att markera i bilden.",
+      summary: "Närbild av porten till Kajmagasin 4 och grusgången utanför.",
       body:
-        "Fotot togs direkt efter larmet kl. 19:45. Granska både låsblecket på den mörkröda träporten och gruset nere vid kajkanten för att hitta spår efter gärningspersonen.",
+        "Fotot togs direkt efter larmet kl. 19:45.",
       photo: {
         src: "/cases/vaxholm/scene-magasin.jpg",
         alt: "Mörkröd träport till Kajmagasin 4 vid Söderhamnen i skymningen med järnlås och grusgång.",
         hiddenClues: [
           {
             id: "clue-vaxholm-vax",
-            label: "Röd droppe bokbinderivax på portens låsbleck",
+            label: "En liten röd prick syns vid portens lås",
             x: 34,
             y: 56,
             radius: 12,
           },
           {
             id: "clue-vaxholm-tub",
-            label: "Böjt skrapmärke efter en rund dokumenttub i det våta gruset",
+            label: "Ett böjt märke syns i det våta gruset",
             x: 72,
             y: 78,
             radius: 12,
@@ -173,20 +173,16 @@ export const vaxholmDemo: MysteryCase = {
       kind: "foto",
       stage: 1,
       source: "Kajrunda efter larmet, Vaxholm",
-      summary: "Vy längs stenkajen mot färjeläget och Vaxholms Kastell. Ett avgörande föremål blänker i förgrunden.",
+      summary: "Vy längs stenkajen mot färjeläget och Vaxholms Kastell.",
       body:
-        "På väg mellan Kajmagasin 4 och bilfärjeläget (ca 200 meter längs kajen) hittades något som tappats i brådskan strax före 19:40-färjan. Zooma in kring gjutjärnspollaren.",
+        "Hamnfoto från Söderhamnen mot bilfärjeläget, cirka 200 meter från Kajmagasin 4 längs kajen.",
       photo: {
         src: "/cases/vaxholm/scene-farja.jpg",
         alt: "Skymningsvy över Söderhamnen mot Vaxholms Kastell med en gjutjärnspollare i förgrunden.",
         hiddenClues: [
-          {
-            id: "clue-vaxholm-nyckel",
-            label: "Blänkande mässingsnyckel med röd sigillbricka under gjutjärnspollaren",
-            x: 68,
-            y: 74,
-            radius: 13,
-          },
+          { id: "clue-vaxholm-nyckel", label: "Något ligger på kajen nedanför pollaren", x: 69, y: 87, radius: 7 },
+          { id: "clue-vaxholm-sigillvax-kaj", label: "En röd, rund fläck har stelnat på kajkanten", x: 34, y: 89, radius: 5 },
+          { id: "clue-vaxholm-papperspase", label: "En skrynklig papperspåse ligger vid en ring i kajen", x: 14, y: 69, radius: 10 },
         ],
       },
     },

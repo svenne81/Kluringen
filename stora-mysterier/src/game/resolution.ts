@@ -3,7 +3,7 @@ import type { CaseStage, HintLevel, MysteryCase, StageHint } from "../cases/type
 import { normalizeAnswer } from "./normalize";
 import type { RevealedHint, RoomState } from "./types";
 
-export const RESOLUTION_STEP_COUNT = 8;
+export const RESOLUTION_STEP_COUNT = 9;
 
 export const HINT_LEVEL_META: Record<HintLevel, { level: HintLevel; label: string; description: string }> = {
   1: {
@@ -47,6 +47,7 @@ export type ResolutionStepId =
   | "scene"
   | "window"
   | "evidence"
+  | "debrief"
   | "epilogue";
 
 export interface ResolutionStepView {
@@ -78,6 +79,112 @@ export interface InvestigatorGrade {
   shareText: string;
 }
 
+
+export interface DebriefClue {
+  kind: "evidence" | "testimony" | "hidden";
+  id: string;
+  title: string;
+}
+
+export interface DebriefTimelineEntry {
+  time: string | null;
+  text: string;
+}
+
+export interface DebriefView {
+  timeline: DebriefTimelineEntry[];
+  found: DebriefClue[];
+  missed: DebriefClue[];
+  /** Kandidater för upplösningsvideo, i prioritetsordning. Klienten visar den första som finns. */
+  videoCandidates: string[];
+}
+
+const VIDEO_SLUGS: Record<string, string> = {
+  "grisslehamn-pilot": "grisslehamn",
+  "siljan-langbryggan": "siljan",
+  "visby-ringmur": "visby",
+  "smakprov-vaxholm": "vaxholm",
+  "marstrand-fastning": "marstrand",
+  "abisko-fjallstation": "abisko",
+  "kalmar-slottssund": "kalmar",
+  "are-kabinbana": "are",
+  "ystad-sandskog": "ystad",
+  "hoga-kusten-bron": "hogakusten",
+  "orebro-slott": "orebro",
+  "karlskrona-orlogsstad": "karlskrona",
+  "sigtuna-malaren": "sigtuna",
+};
+
+export function resolutionVideoCandidates(mystery: MysteryCase): string[] {
+  const slug = VIDEO_SLUGS[mystery.id] ?? mystery.id;
+  const list = [
+    mystery.resolutionVideoUrl,
+    "/video/resolutions/" + slug + "-resolution.mp4",
+    "/video/resolutions/" + mystery.id + "-resolution.mp4",
+    "/video/resolution-" + mystery.id + ".mp4",
+  ].filter((item): item is string => Boolean(item));
+  return [...new Set(list)];
+}
+
+export function introVideoCandidates(mystery: MysteryCase): string[] {
+  const slug = VIDEO_SLUGS[mystery.id] ?? mystery.id;
+  const list = [
+    mystery.introVideoUrl,
+    "/video/intros/" + slug + "-intro.mp4",
+    "/video/intros/" + mystery.id + "-intro.mp4",
+    "/video/intro-" + mystery.id + ".mp4",
+  ].filter((item): item is string => Boolean(item));
+  return [...new Set(list)];
+}
+
+function timelineTime(text: string): { time: string | null; minutes: number | null } {
+  const range = text.match(/\b(\d{1,2})[:.](\d{2})\s*[–-]\s*(\d{1,2})[:.](\d{2})\b/);
+  const single = text.match(/\b(\d{1,2})[:.](\d{2})\b/);
+  const m = range ?? single;
+  if (!m) return { time: null, minutes: null };
+  const h = Number(m[1]);
+  const min = Number(m[2]);
+  // "Skifte 4:18" och liknande beteckningar är inte klockslag. Fallen utspelar sig på kvällen.
+  if (h > 23 || min > 59 || (h >= 3 && h <= 16)) return { time: null, minutes: null };
+  const time = range
+    ? String(h).padStart(2, "0") + ":" + m[2] + "–" + String(Number(range[3])).padStart(2, "0") + ":" + range[4]
+    : String(h).padStart(2, "0") + ":" + m[2];
+  return { time, minutes: h * 60 + min };
+}
+
+export function buildDebriefTimeline(reveal: string[]): DebriefTimelineEntry[] {
+  const rows = reveal.map((text, index) => ({ index, text, ...timelineTime(text) }));
+  const timed = rows.filter((row) => row.minutes !== null).sort((a, b) => (a.minutes! - b.minutes!) || (a.index - b.index));
+  const untimed = rows.filter((row) => row.minutes === null);
+  // Rader utan klockslag är bakgrund och läggs först, i ursprunglig ordning.
+  return [...untimed, ...timed].map((row) => ({ time: row.time, text: row.text }));
+}
+
+export function buildDebrief(mystery: MysteryCase, room: RoomState): DebriefView {
+  const found: DebriefClue[] = [];
+  const missed: DebriefClue[] = [];
+  for (const item of mystery.evidence) {
+    const clue = { kind: "evidence" as const, id: item.id, title: item.title };
+    (room.unlockedEvidenceIds.includes(item.id) ? found : missed).push(clue);
+  }
+  for (const item of mystery.testimonies) {
+    const clue = { kind: "testimony" as const, id: item.id, title: item.title };
+    (room.unlockedTestimonyIds.includes(item.id) ? found : missed).push(clue);
+  }
+  for (const item of mystery.evidence) {
+    for (const hidden of item.photo?.hiddenClues ?? []) {
+      const clue = { kind: "hidden" as const, id: hidden.id, title: hidden.label };
+      (room.foundHiddenClueIds.includes(hidden.id) ? found : missed).push(clue);
+    }
+  }
+  return {
+    timeline: buildDebriefTimeline(mystery.solution.reveal),
+    found,
+    missed,
+    videoCandidates: resolutionVideoCandidates(mystery),
+  };
+}
+
 export interface ResolutionView {
   currentStep: number;
   totalSteps: number;
@@ -85,6 +192,8 @@ export interface ResolutionView {
   grade: InvestigatorGrade;
   audioUrl: string | null;
   audioTranscript: string | null;
+  debrief: DebriefView;
+  introVideoCandidates: string[];
 }
 
 function answersLoose(input: string, accepted: string[]): boolean {
@@ -320,7 +429,7 @@ export function buildResolutionView(mystery: MysteryCase, room: RoomState, now: 
     {
       index: 0,
       id: "intro",
-      kicker: "Steg 1 av 8 · Åtalet sammanfattat",
+      kicker: "Steg 1 av 9 · Åtalet sammanfattat",
       title: grade.solvedByProsecution ? "Åtalet läggs fram" : "Utredningen sammanfattas",
       groupAnswer: room.lastProsecution
         ? `${evaluation.score} av ${evaluation.max} punkter höll i rätten`
@@ -339,7 +448,7 @@ export function buildResolutionView(mystery: MysteryCase, room: RoomState, now: 
     {
       index: 1,
       id: "culprit",
-      kicker: "Steg 2 av 8 · Gärningsman",
+      kicker: "Steg 2 av 9 · Gärningsman",
       title: "Vem stod bakom dådet?",
       groupAnswer: culpritPart.groupAnswer,
       correctAnswer: res?.culprit.correctLabel ?? sol.culpritName,
@@ -350,7 +459,7 @@ export function buildResolutionView(mystery: MysteryCase, room: RoomState, now: 
     {
       index: 2,
       id: "motive",
-      kicker: "Steg 3 av 8 · Motiv",
+      kicker: "Steg 3 av 9 · Motiv",
       title: "Varför måste offret tystas?",
       groupAnswer: motivePart.groupAnswer,
       correctAnswer: res?.motive.correctLabel ?? sol.motive,
@@ -361,7 +470,7 @@ export function buildResolutionView(mystery: MysteryCase, room: RoomState, now: 
     {
       index: 3,
       id: "weapon",
-      kicker: "Steg 4 av 8 · Metod",
+      kicker: "Steg 4 av 9 · Metod",
       title: "Hur genomfördes dådet?",
       groupAnswer: weaponPart.groupAnswer,
       correctAnswer: res?.weapon.correctLabel ?? sol.prosecution.weapon[0] ?? "Trubbigt våld",
@@ -372,7 +481,7 @@ export function buildResolutionView(mystery: MysteryCase, room: RoomState, now: 
     {
       index: 4,
       id: "scene",
-      kicker: "Steg 5 av 8 · Brottsplats",
+      kicker: "Steg 5 av 9 · Brottsplats",
       title: "Var skedde överfallet?",
       groupAnswer: scenePart.groupAnswer,
       correctAnswer: res?.scene.correctLabel ?? sol.prosecution.scene[0] ?? mystery.location,
@@ -383,7 +492,7 @@ export function buildResolutionView(mystery: MysteryCase, room: RoomState, now: 
     {
       index: 5,
       id: "window",
-      kicker: "Steg 6 av 8 · Tidsfönster",
+      kicker: "Steg 6 av 9 · Tidsfönster",
       title: "När slog klockan om?",
       groupAnswer: windowPart.groupAnswer,
       correctAnswer: res?.window.correctLabel ?? sol.prosecution.window[0] ?? "Rätt tidsfönster",
@@ -394,7 +503,7 @@ export function buildResolutionView(mystery: MysteryCase, room: RoomState, now: 
     {
       index: 6,
       id: "evidence",
-      kicker: "Steg 7 av 8 · Nyckelbevis & kedjan",
+      kicker: "Steg 7 av 9 · Nyckelbevis & kedjan",
       title: "Bevisen som låser fallet",
       groupAnswer: evidencePart.groupAnswer,
       correctAnswer: res?.evidence.correctLabel ?? keyEvidenceTitles,
@@ -404,8 +513,19 @@ export function buildResolutionView(mystery: MysteryCase, room: RoomState, now: 
     },
     {
       index: 7,
+      id: "debrief",
+      kicker: "Steg 8 av 9 · Genomgång",
+      title: "Vad som faktiskt hände",
+      groupAnswer: null,
+      correctAnswer: null,
+      hit: null,
+      explanation: "Tidslinjen nedan bygger på utredningens facit. Listorna visar vilka bevis, vittnesmål och dolda spår laget hittade och vilka som blev kvar.",
+      highlights: [],
+    },
+    {
+      index: 8,
       id: "epilogue",
-      kicker: "Steg 8 av 8 · Slutbetyg & epilog",
+      kicker: "Steg 9 av 9 · Slutbetyg & epilog",
       title: `Utredargrad: ${grade.rank}`,
       groupAnswer: null,
       correctAnswer: null,
@@ -429,5 +549,7 @@ export function buildResolutionView(mystery: MysteryCase, room: RoomState, now: 
     grade,
     audioUrl: res?.audioUrl ?? null,
     audioTranscript: res?.audioTranscript ?? null,
+    debrief: buildDebrief(mystery, room),
+    introVideoCandidates: introVideoCandidates(mystery),
   };
 }

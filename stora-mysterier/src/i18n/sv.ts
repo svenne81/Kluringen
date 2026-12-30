@@ -400,7 +400,7 @@ export const sv = {
   "intro.step2Title": "Bevis & nya ledtrådar",
   "intro.step2Body": "Nya bevis låses upp allt eftersom ni klarar etapper och märks med Etapp X och NYTT. Tryck på ett beviskorts rubrik för att fälla ihop eller öppna det — perfekt när listan växer.",
   "intro.step3Title": "Dolda ledtrådar i foton",
-  "intro.step3Body": "Många fotobevis innehåller dolda detaljer. Öppna ett foto och tryck direkt på misstänkta detaljer i bilden (zooma gärna in!) för att markera dolda ledtrådar och samla poäng.",
+  "intro.step3Body": "Många fotobevis innehåller dolda detaljer. Öppna ett foto och granska bilden noga. Tryck i bilden för att markera ett fynd och samla poäng.",
   "intro.step4Title": "TV-skärmen som anslagstavla",
   "intro.step4Body": "Skicka bevis till TV:n, tänd upp kartan och klockslagslinjen, spela upp vittnesmål och sätt röda trådar mellan misstänkta och bevis så hela rummet ser sambanden.",
 
@@ -423,11 +423,11 @@ export const sv = {
   "evidence.testimoniesHeading": "Vittnesmål ({count})",
 
   // Dolda ledtrådar på foton
-  "photo.cluesPrompt": "Tryck direkt på misstänkta detaljer i bilden för att markera dolda ledtrådar",
+  "photo.cluesPrompt": "Granska bilden noga",
   "photo.cluesFoundZero": "0 funna",
   "photo.cluesFoundOne": "1 funnen",
   "photo.cluesFoundMany": "{found} funna",
-  "photo.cluesBadgeNone": "🔍 Tryck i fotot för dolda ledtrådar",
+  "photo.cluesBadgeNone": "🔍 Granska bilden noga",
   "photo.cluesBadgeOne": "🔍 1 dold ledtråd funnen",
   "photo.cluesBadgeMany": "🔍 {found} dolda ledtrådar funna",
 

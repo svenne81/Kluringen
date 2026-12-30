@@ -426,14 +426,14 @@ export const grisslehamnEn: CaseTranslation = {
       title: "Crime Scene Photo, South Pier",
       stamp: "CRIME SCENE",
       source: "Forensic Tech GS-0918",
-      summary: "Night photograph from the scene. Look closely — nothing is pre-marked.",
-      body: "The pier planks are wet. Dark water laps against the pier head. Nothing in the image is highlighted.",
+      summary: "Night photograph from the scene.",
+      body: "The pier planks are wet. Dark water laps against the pier head.",
       photo: {
         alt: "Crime scene photograph from Grisslehamn South Pier",
         hiddenClues: {
-          klocka: "Wristwatch on the pier planks",
-          "krok-i-vatten": "Brass boat hook at the waterline",
-          "vat-bok": "Waterlogged notebook",
+          klocka: "The watch lies face up with its strap undone beside it",
+          "krok-i-vatten": "A curved metal object lies half under the water at the edge",
+          "vat-bok": "Open pages have swollen and darkened from the water",
         },
       },
     },
@@ -441,12 +441,12 @@ export const grisslehamnEn: CaseTranslation = {
       title: "Crime Scene Photo, Harbor Office",
       stamp: "CRIME SCENE",
       source: "Forensic Tech GS-0918",
-      summary: "The office after that evening. One detail on the wall is easy to miss.",
+      summary: "The office after that evening.",
       body: "Desk, ledger, and wall rack. No one is in the room.",
       photo: {
         alt: "The Harbor Office in Grisslehamn",
         hiddenClues: {
-          "tom-krok": "Empty slot on the wall hook rack",
+          "tom-krok": "One hook on the rack is empty while the others are taken",
         },
       },
     },
@@ -454,12 +454,12 @@ export const grisslehamnEn: CaseTranslation = {
       title: "CCTV Still, Harbor Kiosk",
       stamp: "CCTV",
       source: "Kiosk Security Camera",
-      summary: "A still frame from that evening. The timestamp sits in the corner.",
+      summary: "A still frame from that evening.",
       body: "Mounted above the kiosk hatch. The image is grainy.",
       photo: {
         alt: "CCTV still from the harbor kiosk",
         hiddenClues: {
-          "cctv-tid": "Timestamp 21:36",
+          "cctv-tid": "The digits in the upper corner can be read despite the grain",
         },
       },
     },
@@ -494,7 +494,7 @@ export const grisslehamnEn: CaseTranslation = {
       photo: {
         alt: "Seized brass boat hook",
         hiddenClues: {
-          "krok-belaggning": "Dark residue near the ferrule",
+          "krok-belaggning": "Something dark remains in the joint where the shaft meets the ferrule",
         },
       },
       lab: {
@@ -539,12 +539,12 @@ export const grisslehamnEn: CaseTranslation = {
       title: "Exhibit, Erik's Notebook",
       stamp: "SEIZED",
       source: "Jacket Pocket",
-      summary: "The waterlogged notebook. A figure can be made out.",
-      body: "Water-damaged page. A circled amount is visible near the bottom.",
+      summary: "The waterlogged notebook.",
+      body: "Water-damaged page from Erik's notebook.",
       photo: {
         alt: "Erik's water-damaged notebook",
         hiddenClues: {
-          "summa-18500": "Circled sum 18,500",
+          "summa-18500": "The bottom row is circled in pencil, unlike the others",
         },
       },
     },

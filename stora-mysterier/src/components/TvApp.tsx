@@ -1,6 +1,7 @@
 import { useMemo, useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
 import { getLocalizedCase, localizeRoomView } from "@/cases/localize";
+import { DebriefPanel, useExistingVideoState } from "@/components/DebriefPanel";
 import { CaseIntroVideoOverlay } from "@/components/CaseIntroVideoOverlay";
 import { CaseMapTimeline } from "@/components/CaseMapTimeline";
 import { LocaleSwitcher } from "@/components/LocaleSwitcher";
@@ -44,6 +45,9 @@ export function TvApp() {
   const sessionRef = useRef<TvBrowserSession | null>(null);
   const soundscapeRef = useRef<TvSoundscape | null>(null);
   const [introVideoOpen, setIntroVideoOpen] = useState(false);
+  const probedIntroVideoState = useExistingVideoState(view?.introVideoCandidates ?? (view?.introVideoUrl ? [view.introVideoUrl] : []));
+  const probedIntroVideo = probedIntroVideoState.src;
+  const introVideoSrc = view?.introVideoUrl ?? probedIntroVideo;
   const introVideoCheckedRoom = useRef<string | null>(null);
   const prevMetricsRef = useRef<{ code: string; completedStages: number; hiddenClues: number; consumed: boolean; boardPins: number } | null>(null);
   // True while a TV session restored from localStorage has not yet been checked against the
@@ -247,12 +251,13 @@ export function TvApp() {
   useEffect(() => {
     if (!paired || !view?.code || view.status !== "active") return;
     if (introVideoCheckedRoom.current === view.code) return;
+    if (!view.introVideoUrl && probedIntroVideoState.pending) return;
     introVideoCheckedRoom.current = view.code;
-    if (shouldAutoPlayCaseIntroVideo(view)) {
+    if (shouldAutoPlayCaseIntroVideo(view ? { ...view, introVideoUrl: introVideoSrc } : view)) {
       markCaseIntroVideoSeen(view.code);
       setIntroVideoOpen(true);
     }
-  }, [paired, view?.code, view?.status, view?.introVideoUrl]);
+  }, [paired, view?.code, view?.status, view?.introVideoUrl, introVideoSrc, probedIntroVideoState.pending]);
 
   useEffect(() => {
     const engine = soundscapeRef.current;
@@ -449,7 +454,7 @@ export function TvApp() {
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
           {linkStatus === "ateransluter" ? <p className="tv-sound">{t("tv.statusReconnecting", undefined, locale)}</p> : null}
-          {view.introVideoUrl ? (
+          {introVideoSrc ? (
             <button
               type="button"
               className="ghost case-intro-replay-btn"
@@ -485,7 +490,7 @@ export function TvApp() {
 
       <CaseIntroVideoOverlay
         open={introVideoOpen}
-        src={view.introVideoUrl}
+        src={introVideoSrc}
         caseTitle={view.caseTitle}
         onClose={() => setIntroVideoOpen(false)}
       />
@@ -577,6 +582,10 @@ export function TvApp() {
               </div>
 
               <h2 className="tv-res-title">{step.title}</h2>
+
+              {step.id === "debrief" && res.debrief ? (
+                <DebriefPanel debrief={res.debrief} locale={locale} variant="tv" muted={false} />
+              ) : null}
 
               {step.id === "epilogue" ? (
                 <div className="tv-res-epilogue">

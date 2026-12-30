@@ -182,22 +182,22 @@ export const are: MysteryCase = {
       title: "Brottsplatsfoto · Tekniska annexet vid Stjärntorget",
       kind: "foto",
       stage: 1,
-      summary: "Översiktsbild från annexets arbetsbänk — granska golvet och verktygstavlan noga.",
+      summary: "Översiktsbild från annexets arbetsbänk.",
       body: "Fotot togs av polisens tekniker kl. 19:55 innan något flyttades. På golvet nedanför arbetsbänken ligger Henriks krossade GPS-sportklocka och en tappad gul metallbricka nära verktygstavlan.",
       photo: {
         src: "/cases/are/photo-annex.jpg",
-        alt: "Kriminaltekniskt fotografi av arbetsbänken i Kabinbanans tekniska annex med krossad klocka och tom verktygskontur",
+        alt: "Kriminaltekniskt fotografi av arbetsbänken i Kabinbanans tekniska annex",
         hiddenClues: [
           {
             id: "clue-klocka-1914",
-            label: "Henriks krossade GPS-sportklocka har stannat exakt kl. 19:14",
+            label: "Något ligger på golvet vid bänkens ben",
             x: 27,
             y: 74,
             radius: 11,
           },
           {
             id: "clue-tom-bultnyckel",
-            label: "Tom oljekontur på tavlan: 46 mm gulmärkt bultnyckel (3,1 kg) saknas",
+            label: "Verktygstavlan har en tom plats med en ljus kontur",
             x: 74,
             y: 38,
             radius: 11,
@@ -321,18 +321,18 @@ export const are: MysteryCase = {
       exhibit: "object",
       photo: {
         src: "/cases/are/exhibit-nyckelbricka.jpg",
-        alt: "Närbild på nyckelskåp i verkstad med tom krok nummer 44 och spår av skidvalla",
+        alt: "Närbild på nyckelskåpet i verkstaden",
         hiddenClues: [
           {
             id: "clue-krok-44",
-            label: "Tom krok märkt #44 — reservkortet uttaget utan inskrivning i loggboken",
+            label: "En av krokarna i skåpet saknar något som de andra har",
             x: 42,
             y: 44,
             radius: 12,
           },
           {
             id: "clue-valla-skapa",
-            label: "Färsk fläck av blå fluorfri glidvalla på nyckelskåpets handtag",
+            label: "En blå fläck syns på skåpdörrens handtag",
             x: 72,
             y: 66,
             radius: 11,
@@ -365,7 +365,7 @@ export const are: MysteryCase = {
         hiddenClues: [
           {
             id: "clue-belopp-260000",
-            label: "Rödmarkerad slutsumma på tre fakturor: 260 000 kr utan verklig leverans",
+            label: "Några rader är inringade med röd penna",
             x: 64,
             y: 52,
             radius: 12,
@@ -452,11 +452,11 @@ export const are: MysteryCase = {
       body: "Klockan 20:30 fotograferade polisen en ensam spårlöpa (storlek 43) längs gångvägen från Stjärntorget ner mot Åre station (600 m). Intill en snödriva låg en tappad röd plastbricka från stationshusets skidförvaring.",
       photo: {
         src: "/cases/are/photo-torgsparet.jpg",
-        alt: "Snöig gångstig i kvällsmörker med tydliga kängspår och en tappad röd förvaringsbricka i snön",
+        alt: "Snöig gångstig i kvällsmörker med tydliga kängspår",
         hiddenClues: [
           {
             id: "clue-bricka-17",
-            label: "Tappad röd skåpbricka från Åre station med instansat nummer #17",
+            label: "En liten röd bricka ligger i snön bredvid fotspåren",
             x: 56,
             y: 72,
             radius: 12,
@@ -477,7 +477,7 @@ export const are: MysteryCase = {
         hiddenClues: [
           {
             id: "clue-cctv-1926",
-            label: "Jonas Bergqvists grå kombi passerar Såå mot Duved kl. 19:26 — omöjligt att vara i Duved 19:02",
+            label: "En bil kör bortåt på den snöiga vägen",
             x: 48,
             y: 58,
             radius: 13,
@@ -718,7 +718,7 @@ export const are: MysteryCase = {
       number: 1,
       introAudioUrl: "/audio/are/intro-etapp-1.mp3",
       introAudioTranscript:
-        "Aktmapp sju. Etapp ett. Dalstationens annex. Efter att Kabinbanan i Åre stängt i hård fjällvind hittas banarkitekten Henrik Lindström död vid Stjärntorget och hans säkerhetsmapp är borta. Granska brottsplatsen, sensorloggen och den krossade sportklockan på golvet för att fastställa exakt när överfallet skedde.",
+        "Aktmapp sju. Etapp ett. Dalstationens annex. Efter att Kabinbanan i Åre stängt i hård fjällvind hittas banarkitekten Henrik Lindström död vid Stjärntorget och hans säkerhetsmapp är borta.",
       kind: "deduction",
       title: "Etapp 1 · Dalstationens annex",
       prompt: "Vid vilket exakt klockslag skedde överfallet inne i tekniska annexet? Skriv klockslaget ni kan belägga.",

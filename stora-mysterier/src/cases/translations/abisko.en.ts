@@ -145,15 +145,15 @@ export const abiskoEn: CaseTranslation = {
     },
     "photo-frysrum": {
       title: "Crime Scene Photo · Glaciology Annex Cold Lab",
-      summary: "Overview photo of the cold lab. Zoom in — inspect the details closely.",
-      body: "Forensic photograph taken at 22:04 before any items were moved. Inspect the floor on the left, the cryo-case on the workbench in the center, the floor by the rear door, and the drill rack on the right.",
+      summary: "Overview photo of the cold lab.",
+      body: "Forensic photograph taken at 22:04 before any items were moved.",
       photo: {
         alt: "Crime scene photograph inside the glaciology annex cold lab in Abisko",
         hiddenClues: {
-          "termometer-2118": "Cracked cold-alarm display on the floor — timestamp frozen at exactly 21:18",
-          "tom-kryocylinder": "Open cryo-case for ice core T-44 — no pry marks on the quick-release latch",
-          "skoterhandske-dorr": "Dropped black fleece-lined glove (size M) by the rear door to the ski shed",
-          "borrhylsa-stall": "Empty slot in the drill rack on the right — 2.4 kg stainless-steel drill sleeve missing",
+          "termometer-2118": "A small display lies on the floor with its cord still attached",
+          "tom-kryocylinder": "The case on the bench stands open and the inside looks empty",
+          "skoterhandske-dorr": "A dark glove lies on the floor in front of the door",
+          "borrhylsa-stall": "One slot in the rack on the wall is empty",
         },
       },
       lab: {
@@ -324,13 +324,13 @@ export const abiskoEn: CaseTranslation = {
     },
     "photo-abiskojakka": {
       title: "Track Photo · Abiskojåkka Footbridge & Ski Shed",
-      summary: "Forensic photo along the path between the ski shed and the main lodge. Zoom in — inspect the snow closely.",
+      summary: "Forensic photo along the path between the ski shed and the main lodge.",
       body: "Taken at 22:18 before drifting snow completely erased the tracks along the footpath toward the Abiskojåkka footbridge and the main lodge ski-locker hall.",
       photo: {
-        alt: "Snow-covered footpath and footbridge at Abiskojåkka with boot prints and a dropped brass tag",
+        alt: "Snow-covered footpath and footbridge at Abiskojåkka",
         hiddenClues: {
-          "skidskapsnyckel-14": "Dropped brass tag in the snowbank stamped 'SKÅP 14' (Locker 14)",
-          "snospar-annex": "Fresh boot prints (EU size 39, deep tread) leading from the ski shed toward the ski-locker hall",
+          "skidskapsnyckel-14": "Something small and shiny lies in the snow by the footbridge",
+          "snospar-annex": "The tracks in the snow continue toward the buildings in the background",
         },
       },
       stamp: "TRACK PHOTO",
@@ -339,12 +339,12 @@ export const abiskoEn: CaseTranslation = {
     "photo-cctv": {
       title: "Weather & Security Camera · Abiskojåkka Footbridge (21:23)",
       summary: "The camera caught a figure in a light-colored down parka carrying a thermal backpack at 21:23 — three minutes after the rear door closed.",
-      body: "IR frame from the mountain station's outdoor camera covering the walkway by the Abiskojåkka footbridge. Zoom in on the figure and the sleeve.",
+      body: "IR frame from the mountain station's outdoor camera covering the walkway by the Abiskojåkka footbridge.",
       photo: {
-        alt: "Black-and-white IR surveillance still of a figure in a light down parka with a reflector on the left sleeve and a large backpack in blowing snow",
+        alt: "Black-and-white IR surveillance still of a figure in a light down parka with a large backpack in blowing snow",
         hiddenClues: {
-          "cctv-gestalt-2123": "Figure at 21:23 carrying an insulated thermal backpack heading toward the main lodge basement entrance",
-          "cctv-reflexer": "Distinct reflective stripe on the left sleeve — identical to Astrid Holmgren's white field parka",
+          "cctv-gestalt-2123": "The person carries a large backpack and walks along the railing",
+          "cctv-reflexer": "A light stripe is visible on the jacket sleeve",
         },
       },
       stamp: "CCTV 21:23",
@@ -549,7 +549,7 @@ export const abiskoEn: CaseTranslation = {
         },
       ],
       introAudioTranscript:
-        "Case File five. Stage one. The Glaciology Annex in Abisko. As the evening train pulls in and a sudden blizzard shuts down Highway E10 toward Kiruna, research director Sverker Lindholm is found dead inside the cold lab, and the twelve-thousand-year-old ice core T-44 is gone. Examine the crime scene, the cold room log, and the items on the floor to pinpoint the exact time of the attack.",
+        "Case File five. Stage one. The Glaciology Annex in Abisko. As the evening train pulls in and a sudden blizzard shuts down Highway E10 toward Kiruna, research director Sverker Lindholm is found dead inside the cold lab, and the twelve-thousand-year-old ice core T-44 is gone.",
       englishIntroAudioUrl: "/audio/en/abisko/intro-etapp-1.mp3",
       success: "Attack time confirmed at 21:18 — now trace how the killer got inside the annex.",
     },

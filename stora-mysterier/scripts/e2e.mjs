@@ -214,7 +214,7 @@ try {
   const home = await newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }, "startsida");
   await home.goto(BASE + "/");
   await home.getByRole("heading", { name: "Stora Mysterier" }).waitFor({ timeout: 15000 });
-  check(await home.locator('input[placeholder="T.ex. FALL-XXXX-XXXX"]').isVisible(), "Startsidan visar formuläret för fallkod");
+  check(await home.locator('input[placeholder="T.ex. GRISSLE-XXXX"]').isVisible(), "Startsidan visar formuläret för fallkod");
   await home.locator(".purchase-card").waitFor({ timeout: 15000 });
   const purchaseText = await home.locator(".purchase-card").innerText();
   check(/Grisslehamn/i.test(purchaseText), "Köppanelen på startsidan visar Grisslehamnsfallet");
@@ -238,20 +238,26 @@ try {
   await shot(admin, "02-admin");
 
   // 3. Rumsanslutning via startsidan
-  await home.locator('input[placeholder="T.ex. FALL-XXXX-XXXX"]').fill(code);
+  await home.locator('input[placeholder="T.ex. GRISSLE-XXXX"]').fill(code);
   await home.locator('input[placeholder="Anna"]').fill("Sven");
-  await home.getByRole("button", { name: "Gå med" }).click();
-  const startBtn = home.getByRole("button", { name: "Alla inne – starta utredningen" });
+  await home.getByRole("button", { name: "Anslut till rummet" }).click();
+  const startBtn = home.getByRole("button", { name: "Starta fallet" });
   await startBtn.waitFor({ timeout: 15000 });
   check(true, "Spelaren gick med i rummet med den nya koden (lobby)");
   await startBtn.click();
   await home.waitForSelector(".tabs", { timeout: 15000 });
   check(true, "Utredningsledaren startade utredningen");
+  await home.waitForTimeout(1500);
+  for (const sel of ['[data-testid="case-intro-video-skip"]', '[data-testid="intro-skip-btn"]']) {
+    const b = home.locator(sel).first();
+    if (await b.count()) { await b.click().catch(() => {}); await home.waitForTimeout(500); }
+  }
+
 
   // 4. TV-parkoppling via gränssnittet
   const tv = await newPage({ viewport: { width: 1280, height: 720 } }, "tv");
   await tv.goto(BASE + "/tv");
-  await tv.getByRole("heading", { name: "Koppla TV:n" }).waitFor({ timeout: 20000 });
+  await tv.getByRole("heading", { name: "Skanna eller ange koden på mobilen" }).waitFor({ timeout: 20000 });
   await tv.locator(".pair-code").waitFor({ timeout: 15000 });
   const pairingCode = (await tv.locator(".pair-code").innerText()).trim();
   check(/^TV-/.test(pairingCode), "TV-vyn visar en parkopplingskod");
@@ -267,7 +273,7 @@ try {
   const token = session.token;
 
   // 5. 3-nivås ledtrådstrappa
-  await home.getByRole("button", { name: "Ledtrådstrappa" }).click();
+  await home.getByRole("button", { name: "Kört fast? Få hjälp" }).click();
   await home.waitForSelector('[data-testid="hint-panel"]', { timeout: 10000 });
   const hintsCount = () => home.evaluate(() => document.querySelector('[data-testid="room-hints-count"]')?.textContent || "");
   await home.getByTestId("unlock-hint-1").click();
@@ -306,11 +312,11 @@ try {
   await tv.waitForSelector('[data-testid="tv-resolution"]', { timeout: 15000 });
   check(true, "Mobil och TV växlar synkat till den dramatiska upplösningen");
   const tvStep = () => tv.evaluate(() => document.querySelector('[data-testid="tv-resolution"]')?.textContent || "");
-  check((await tvStep()).includes("Steg 1 av 8"), "TV visar Steg 1 av 8");
+  check((await tvStep()).includes("Steg 1 av 9"), "TV visar Steg 1 av 9");
   for (let step = 2; step <= 8; step++) {
     await home.getByRole("button", { name: "Nästa steg →" }).click();
-    await tv.waitForFunction((n) => document.querySelector('[data-testid="tv-resolution"]')?.textContent?.includes(`Steg ${n} av 8`), step, { timeout: 10000 });
-    check((await tvStep()).includes(`Steg ${step} av 8`), `Mobilens "Nästa steg" synkade TV:n till Steg ${step} av 8`);
+    await tv.waitForFunction((n) => document.querySelector('[data-testid="tv-resolution"]')?.textContent?.includes(`Steg ${n} av 9`), step, { timeout: 10000 });
+    check((await tvStep()).includes(`Steg ${step} av 9`), `Mobilens "Nästa steg" synkade TV:n till Steg ${step} av 9`);
     if (step === 2) {
       const ov = await tv.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, sh: document.documentElement.scrollHeight, ch: document.documentElement.clientHeight }));
       check(ov.sw <= ov.cw + 1 && ov.sh <= ov.ch + 1, `TV 1280×720 utan overflow (${ov.sw}×${ov.sh})`);

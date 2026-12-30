@@ -5,6 +5,7 @@ import { LocaleSwitcher } from "@/components/LocaleSwitcher";
 import { CaseMapTimeline } from "@/components/CaseMapTimeline";
 import { boardCards, boardFilterLabel, filterBoardCards } from "@/components/CorkBoard";
 import { EvidenceDocument } from "@/components/EvidenceDocument";
+import { DebriefPanel, useExistingVideoState } from "@/components/DebriefPanel";
 import { CaseIntroVideoOverlay } from "@/components/CaseIntroVideoOverlay";
 import { GameIntroModal } from "@/components/GameIntroModal";
 import { PurchasePanel } from "@/components/PurchasePanel";
@@ -107,6 +108,9 @@ export function PhoneApp() {
   const [introOpen, setIntroOpen] = useState(false);
   const introAutoChecked = useRef(false);
   const [introVideoOpen, setIntroVideoOpen] = useState(false);
+  const probedIntroVideoState = useExistingVideoState(view?.introVideoCandidates ?? (view?.introVideoUrl ? [view.introVideoUrl] : []));
+  const probedIntroVideo = probedIntroVideoState.src;
+  const introVideoSrc = view?.introVideoUrl ?? probedIntroVideo;
   const introVideoCheckedRoom = useRef<string | null>(null);
   const introVideoWasAuto = useRef(false);
   const [seenEvidenceIds, setSeenEvidenceIds] = useState<string[]>([]);
@@ -130,18 +134,19 @@ export function PhoneApp() {
   useEffect(() => {
     if (!view?.code || view.status !== "active") return;
     if (introVideoCheckedRoom.current === view.code) return;
+    if (!view.introVideoUrl && probedIntroVideoState.pending) return;
     introVideoCheckedRoom.current = view.code;
-    if (shouldAutoPlayCaseIntroVideo(view)) {
+    if (shouldAutoPlayCaseIntroVideo(view ? { ...view, introVideoUrl: introVideoSrc } : view)) {
       markCaseIntroVideoSeen(view.code);
       introVideoWasAuto.current = true;
       setIntroVideoOpen(true);
     }
-  }, [view?.code, view?.status, view?.introVideoUrl]);
+  }, [view?.code, view?.status, view?.introVideoUrl, introVideoSrc, probedIntroVideoState.pending]);
 
   useEffect(() => {
     if (view?.status === "active" && !introAutoChecked.current) {
       // Wait until the intro clip decision is made, and while the clip is playing.
-      if (view.introVideoUrl && introVideoCheckedRoom.current !== view.code) return;
+      if (introVideoSrc && introVideoCheckedRoom.current !== view.code) return;
       if (introVideoOpen || introVideoWasAuto.current) return;
       introAutoChecked.current = true;
       if (!hasSeenGameIntro()) {
@@ -992,6 +997,10 @@ export function PhoneApp() {
                   <p className="res-summary-pill">{activeStep.groupAnswer}</p>
                 ) : null}
 
+                {activeStep.id === "debrief" && res.debrief ? (
+                  <DebriefPanel debrief={res.debrief} locale={locale} variant="phone" muted={phoneMuted} />
+                ) : null}
+
                 <p className="res-explanation">{activeStep.explanation}</p>
 
                 {activeStep.highlights.length > 0 ? (
@@ -1181,7 +1190,7 @@ export function PhoneApp() {
           <h1>{view.caseTitle}</h1>
         </div>
         <div className="top-actions">
-          {view.introVideoUrl ? (
+          {introVideoSrc ? (
             <button
               type="button"
               className="ghost case-intro-replay-btn"
@@ -1209,7 +1218,7 @@ export function PhoneApp() {
       </header>
       <CaseIntroVideoOverlay
         open={introVideoOpen}
-        src={view.introVideoUrl}
+        src={introVideoSrc}
         caseTitle={view.caseTitle}
         onClose={closeIntroVideo}
         forceMuted={phoneMuted}

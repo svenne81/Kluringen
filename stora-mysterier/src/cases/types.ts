@@ -290,6 +290,8 @@ export interface MysteryCase {
   map?: CaseMapSpec;
   /** Optional atmospheric Nordic noir intro clip (same file for sv and en), e.g. "/video/intros/grisslehamn-intro.mp4". */
   introVideoUrl?: string;
+  /** Valfri upplösningsvideo. Om den saknas provas /video/resolutions/<kortnamn>-resolution.mp4 och /video/resolution-<caseId>.mp4. */
+  resolutionVideoUrl?: string;
 }
 
 export type CaseMapLocationKind = "crime" | "camera" | "mast" | "ferry" | "landmark" | "hideout";

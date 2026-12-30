@@ -190,30 +190,30 @@ export const sigtuna: MysteryCase = {
       kind: "foto",
       stage: 1,
       source: "Kriminalteknik · Polisen Uppland",
-      summary: "Granska tre detaljer i Båthuspaviljongen: det välta bordsuret, den tomma smideskroken på bjälken och den avrivna gröna kapellväven.",
+      summary: "Översiktsfoto inifrån Båthuspaviljongen.",
       body:
-        "Översiktsfoto taget direkt efter att polisen öppnade Båthuspaviljongen vid Sigtunafjärden. Undersök fotot noggrant för att lokalisera exakt klockslag, det försvunna tillhygget och textilspåret på golvet.",
+        "Översiktsfoto taget direkt efter att polisen öppnade Båthuspaviljongen vid Sigtunafjärden. Föremål på ekbordet kan ge en närmare uppfattning om tiden.",
       photo: {
         src: "/cases/sigtuna/photo-bathus.jpg",
-        alt: "Brottsplatsfoto inne i Båthuspaviljongen vid Sigtunafjärden med vält bordsur på ekbordet, tom krok på takbjälken och en avriven remsa mörkgrön kapellväv på plankgolvet",
+        alt: "Brottsplatsfoto inne i Båthuspaviljongen vid Sigtunafjärden",
         hiddenClues: [
           {
             id: "clue-bordsur-2247",
-            label: "Vält mässingsbordsur på ekbordet — visarna stannade exakt kl. 22:47",
+            label: "Ett litet ur ligger omkullvält på bordet",
             x: 24,
             y: 62,
             radius: 13,
           },
           {
             id: "clue-tom-klockkrok",
-            label: "Tom smideskrok på entrébjälken — den 2,0 kg tunga skeppsklockan i gjuten mässing saknas",
+            label: "En krok på bjälken är tom",
             x: 50,
             y: 22,
             radius: 13,
           },
           {
             id: "clue-kapellvav",
-            label: "Avriven trekantig remsa mörkgrön vaxad kapellväv på plankgolvet",
+            label: "En mörk tygbit ligger på golvet vid dörren",
             x: 78,
             y: 78,
             radius: 13,
@@ -316,23 +316,23 @@ export const sigtuna: MysteryCase = {
       kind: "foto",
       stage: 2,
       source: "Kriminalteknik · Polisen Uppland",
-      summary: "Granska det öppna nyckelskåpet på vänster vägg och det fuktiga skospåret på kalkstensgolvet.",
+      summary: "Foto från stora hallen på Strandudden Herrgård.",
       body:
         "Foto från stora hallen precis innanför herrgårdens sjöentré. Nyckelskåpet stod på glänt när polisen anlände, och på det ljusa kalkstensgolvet syns ett färskt spår från sjökanten.",
       photo: {
         src: "/cases/sigtuna/photo-hall.jpg",
-        alt: "Herrgårdshall i midsommarskymning med öppet mörkt nyckelskåp på vänster vägg och ett fuktigt skospår med tallbarr på kalkstensgolvet",
+        alt: "Herrgårdshall i midsommarskymning",
         hiddenClues: [
           {
             id: "clue-nyckelskap-07",
-            label: "Öppet nyckelskåp — krok #07 (Båthuspaviljongens reservbricka) gapar tom",
+            label: "Skåpet i hallen står öppet",
             x: 22,
             y: 44,
             radius: 13,
           },
           {
             id: "clue-skospar-barr",
-            label: "Fuktigt skospår på kalkstensgolvet med krossade tallbarr och grus från Strandpromenaden",
+            label: "Ett fuktigt avtryck syns på stengolvet",
             x: 64,
             y: 78,
             radius: 14,
@@ -487,32 +487,15 @@ export const sigtuna: MysteryCase = {
       source: "Sigtuna hamn · Mastkamera Östra piren · 23:01",
       summary: "Kl. 23:01 fångar hamnkameran en man i mörk linnekavaj med en tung mörkgrön kapellväska på väg mot båtskjulslängan vid Sigtuna hamn!",
       body:
-        "Stillbild från hamnkameran vid Sigtuna hamn, 450 meter öster om Strandudden längs Strandpromenaden. Klockan 23:01 — exakt 11 minuter efter utpassagen från Båthuspaviljongen kl. 22:50 — passerar en man i mörk linnekavaj i snabb takt österut mot båtskjulen. Granska de tre detaljerna i bilden.",
+        "Stillbild från hamnkameran vid Sigtuna hamn, 450 meter öster om Strandudden längs Strandpromenaden. Klockan 23:01 — exakt 11 minuter efter utpassagen från Båthuspaviljongen kl. 22:50 — passerar en man i mörk linnekavaj i snabb takt österut mot båtskjulen.",
       photo: {
         src: "/cases/sigtuna/photo-sigtunahamn.jpg",
         alt: "Övervakningsbild i ljus midsommarskymning från Sigtuna hamn med en hastande man i mörk linnekavaj bärande en tung mörkgrön kapellväska förbi båtskjulen",
         hiddenClues: [
-          {
-            id: "clue-linnekavaj",
-            label: "Hastande man i mörk marinblå linnekavaj — exakt samma klädsel som Martin bar på middagen",
-            x: 34,
-            y: 48,
-            radius: 13,
-          },
-          {
-            id: "clue-kapellvaska",
-            label: "Tung mörkgrön vaxad kapellväska i höger hand — matchar den avrivna väven i Båthuspaviljongen",
-            x: 42,
-            y: 66,
-            radius: 13,
-          },
-          {
-            id: "clue-batskjul",
-            label: "Båtskjulslängan längs Sigtunafjärden — personen viker rakt in mot båtskjul #09",
-            x: 78,
-            y: 52,
-            radius: 14,
-          },
+          { id: "clue-linnekavaj", label: "Personen går bortåt längs gångvägen i mörk kavaj", x: 30, y: 46, radius: 9 },
+          { id: "clue-kapellvaska", label: "Personen bär en stor mörk väska i höger hand", x: 34, y: 67, radius: 7 },
+          { id: "clue-batskjul", label: "Röda och ljusa sjöbodar står längs stranden till höger", x: 78, y: 39, radius: 12 },
+          { id: "sigtuna-reparationsverktyg", label: "En skruvmejsel och en tejprulle ligger vid en liten båt", x: 7, y: 89, radius: 5 },
         ],
       },
     },
@@ -1179,7 +1162,7 @@ export const sigtuna: MysteryCase = {
       "En ljus midsommarnatt vid Sigtunafjärden hittas Stiftelsen Mälarkronans testamentsexekutor livlös i den låsta Båthuspaviljongen. Ett förfalskat markskifte, 680 000 försvunna kronor, en tystnad skeppsklocka och en omöjlig bilfärd mot Arlanda krossar ett noggrant planerat alibi.",
     highlights: [
       "5 misstänkta med upplästa förhör och faktakollade alibin kring Stora gatan, Sigtuna hamn, Märsta, Arlanda, Knivsta & Uppsala",
-      "NFC-analys av vaxad kapellväv & skeppsklocka, ANPR-logg vid S:t Olofs ruin, hamnkamera & 8 dolda bildledtrådar",
+      "NFC-analys av vaxad kapellväv & skeppsklocka, ANPR-logg vid S:t Olofs ruin, hamnkamera & 9 dolda bildledtrådar",
       "TV-upplösning i 8 steg med uppläst epilog",
     ],
     badge: "Kommande · Aktmapp 12",

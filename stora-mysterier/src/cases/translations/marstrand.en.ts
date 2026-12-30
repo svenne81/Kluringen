@@ -170,15 +170,15 @@ export const marstrandEn: CaseTranslation = {
     },
     "photo-kajbod": {
       title: "Crime Scene Photo · Quayside Shed on Marstrandsön",
-      summary: "Overview photo of the measurement station shed. Zoom in and inspect every detail.",
-      body: "Forensic photograph of the quayside shed taken at 22:08. Inspect the lower-left floorboards, the center pedestal, the tool board on the right, and the doorway threshold at bottom right.",
+      summary: "Overview photo of the measurement station shed.",
+      body: "Forensic photograph of the quayside shed taken at 22:08.",
       photo: {
-        alt: "Crime scene photo inside the quayside shed on Marstrandsön with a shattered watch, empty pedestal, and empty tool hook",
+        alt: "Crime scene photo inside the quayside shed on Marstrandsön",
         hiddenClues: {
-          "klocka-2129": "Shattered waterproof regatta watch on the floor — stopped at exactly 21:29",
-          "tom-piedestal-1912": "Empty mahogany pedestal — the 1912 Skagerak Cup was stolen",
-          "tom-vinsch-krok": "Tool board: bronze winch handle #2 (2.6 kg) is missing from its hook",
-          "farjebiljett-2145": "Torn ferry ticket for M/S Fjordpendeln (21:45 departure) by the threshold",
+          "klocka-2129": "A watch lies on the floor with cracked glass",
+          "tom-piedestal-1912": "The top of the pedestal is empty and a plaque hangs on the wall behind",
+          "tom-vinsch-krok": "The tool board has an empty spot with a lighter outline",
+          "farjebiljett-2145": "A small slip of paper lies by the threshold at the lower right",
         },
       },
     },
@@ -258,13 +258,15 @@ export const marstrandEn: CaseTranslation = {
     },
     "photo-farjelage": {
       title: "Scene Photo · Marstrandsön Ferry Landing in the Fog",
-      summary: "Night photo of the ferry landing on Marstrandsön. Inspect the card post and mooring bollard closely.",
-      body: "Photograph taken at 22:25 at the ferry landing. Examine the card-reader post on the left and the mooring bollard at bottom right.",
+      summary: "Night photo of the ferry landing on Marstrandsön.",
+      body: "Photograph taken at 22:25 at the ferry landing.",
       photo: {
-        alt: "Ferry landing on Marstrandsön in autumn fog with card reader and yellow oilskin fiber snagged on a bollard",
+        alt: "Ferry landing on Marstrandsön in autumn fog",
         hiddenClues: {
-          "kortlasare-kaj": "Card-reader post at the ferry landing — logged Viktor's annual pass at 21:44",
-          "gul-oljerock-fiber": "Torn yellow PVC oilskin fabric snagged on the mooring bollard",
+          "kortlasare-kaj": "A post with a small reader stands on the left side of the quay",
+          "gul-oljerock-fiber": "Something yellow has snagged on the bollard at the lower right",
+          "marstrand-bla-stank": "Something dark blue has splashed onto the wet stone",
+          "marstrand-skinnbit": "A worn brown cover hangs from the gangway railing",
         },
       },
     },
@@ -275,8 +277,9 @@ export const marstrandEn: CaseTranslation = {
       photo: {
         alt: "Surveillance camera image from the harbor promenade on Marstrandsön at 21:38 showing a man in a yellow oilskin coat and duffel bag",
         hiddenClues: {
-          "cctv-oljerock-2138": "Man in a yellow oilskin coat hurrying toward the ferry landing in the fog at 21:38",
-          "cctv-sjosack-2138": "Heavy canvas duffel bag large enough to hold the 1912 Skagerak Cup and logbook",
+          "cctv-oljerock-2138": "The person in the light jacket walks with head lowered in the fog",
+          "cctv-sjosack-2138": "The large bag over the shoulder looks heavy and bulges outward",
+          "marstrand-fendert-bla": "A dark blue patch marks the wooden strip along the quay",
         },
       },
     },
@@ -368,10 +371,10 @@ export const marstrandEn: CaseTranslation = {
     },
     "labb-oljerock-bestallning": {
       title: "Forensic Lab Request · Yellow Oilskin Coat",
-      summary: "Compare Viktor's yellow oilskin coat from the boatyard against the torn fiber on the mooring bollard.",
+      summary: "Compare Viktor's yellow oilskin coat from the boatyard against the torn fiber from the ferry landing.",
       body: "A damp yellow PVC oilskin coat hung at Skagerak Båtvarv AB with a fresh tear near the right pocket. Request fiber and physical-fit analysis against the fabric scrap from Marstrandsön's ferry landing.",
       lab: {
-        pendingText: "Submit Viktor's yellow oilskin coat for physical-fit comparison against the bollard fiber.",
+        pendingText: "Submit Viktor's yellow oilskin coat for physical-fit comparison against the fiber from the ferry landing.",
       },
     },
     "labb-oljerock-resultat": {
@@ -533,7 +536,7 @@ export const marstrandEn: CaseTranslation = {
         },
       ],
       introAudioTranscript:
-        "Case file four. Stage one. The quayside shed in autumn fog. During the autumn regatta on car-free Marstrandsön, regatta commissioner Göran Sjöstrand is found dead inside the measurement station's quayside shed, and the historic nineteen-twelve Skagerak Cup has vanished. Inspect the crime scene, the shattered watch, and the digital log to pin down the exact minute of the attack.",
+        "Case file four. Stage one. The quayside shed in autumn fog. During the autumn regatta on car-free Marstrandsön, regatta commissioner Göran Sjöstrand is found dead inside the measurement station's quayside shed, and the historic nineteen-twelve Skagerak Cup has vanished.",
       englishIntroAudioUrl: "/audio/en/marstrand/intro-etapp-1.mp3",
       success: "Time of attack confirmed at 21:29. Envelope 2 is now open.",
     },

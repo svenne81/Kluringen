@@ -182,22 +182,22 @@ export const ystad: MysteryCase = {
       title: "Brottsplatsfoto · Konservatorieateljén i Sandskogen",
       kind: "foto",
       stage: 1,
-      summary: "Översiktsfoto av arbetsbordet och golvet — granska det krossade fickuret och den tomma platsen på bordet.",
+      summary: "Översiktsfoto av arbetsbordet och golvet.",
       body: "Fotot togs av tekniker kl. 22:45. Nere till vänster om staffliet ligger Margaretas krossade fickur i mässing, och på bänkskivan syns en tydlig tom kontur efter den 2,4 kg tunga bronsstatyetten.",
       photo: {
         src: "/cases/ystad/photo-atelje.jpg",
-        alt: "Kriminaltekniskt fotografi av konstkonservators arbetsbord med krossat fickur och tom sockelkontur",
+        alt: "Kriminaltekniskt fotografi av konstkonservators arbetsbord",
         hiddenClues: [
           {
             id: "clue-fickur-2146",
-            label: "Margaretas krossade fickur i mässing har stannat exakt kl. 21:46",
+            label: "Ett litet föremål ligger på golvet under bänken",
             x: 28,
             y: 72,
             radius: 11,
           },
           {
             id: "clue-tom-brons",
-            label: "Tom kontur på bänken: 2,4 kg bronsstatyett saknas, koboltblå färgstänk kvar",
+            label: "Bänkens högra ände har en tom yta",
             x: 72,
             y: 42,
             radius: 11,
@@ -321,18 +321,18 @@ export const ystad: MysteryCase = {
       exhibit: "object",
       photo: {
         src: "/cases/ystad/exhibit-pigment.jpg",
-        alt: "Närbild av konservators analysbord med pigmentprov, förstoringsglas och blå märkbricka",
+        alt: "Närbild av konservators analysbord med pigmentprov och förstoringsglas",
         hiddenClues: [
           {
             id: "clue-bricka-06",
-            label: "Spår i dammet på skänken visar var kodbricka #06 låg innan den togs kl. 21:19",
+            label: "En fläck på skänken ser renare ut än resten av ytan",
             x: 38,
             y: 62,
             radius: 12,
           },
           {
             id: "clue-titanvitt",
-            label: "UV-reaktion på färgflagan bekräftar modernt titanvitt (efter 1920) i hallens tavla",
+            label: "En liten flaga lyser under det violetta ljuset",
             x: 70,
             y: 36,
             radius: 11,
@@ -365,7 +365,7 @@ export const ystad: MysteryCase = {
         hiddenClues: [
           {
             id: "clue-belopp-320000",
-            label: "Rödmarkerat underskott på klientmedelskontot: 320 000 kr saknas",
+            label: "En rad i boken är inringad",
             x: 62,
             y: 48,
             radius: 12,
@@ -452,11 +452,11 @@ export const ystad: MysteryCase = {
       body: "Längs tallstigen mellan ateljéns sidodörr och grusparkeringen i Ystad Sandskog hittades ett tydligt spår av läderskor samt en tappad nyckelbricka i mässing med instansat nummer.",
       photo: {
         src: "/cases/ystad/photo-tallstigen.jpg",
-        alt: "Sandig skogsstig i tallskog i skymning med färska fotspår och en tappad mässingsbricka på marken",
+        alt: "Sandig skogsstig i tallskog i skymning med färska fotspår",
         hiddenClues: [
           {
             id: "clue-sjobod-08",
-            label: "Tappad mässingsbricka från Ystad marina med instansat nummer #08",
+            label: "Något litet ligger på stigen mellan tallarna",
             x: 54,
             y: 70,
             radius: 12,
@@ -475,13 +475,8 @@ export const ystad: MysteryCase = {
         src: "/cases/ystad/photo-kustvagen-cctv.jpg",
         alt: "Skymningsbild från trafikkamera på kustväg med en mörkgrön personbil på väg österut",
         hiddenClues: [
-          {
-            id: "clue-cctv-2203",
-            label: "Martins mörkgröna bil passerar Nybroån österut kl. 22:03 — omöjligt att vara i Simrishamn 22:02",
-            x: 49,
-            y: 57,
-            radius: 13,
-          },
+          { id: "clue-cctv-2203", label: "En mörk bil kör över bron bort från staden", x: 48, y: 42, radius: 8 },
+          { id: "ystad-linnetrad", label: "En tunn ljus tråd hänger från vägräcket", x: 25, y: 79, radius: 5 },
         ],
       },
     },
@@ -719,7 +714,7 @@ export const ystad: MysteryCase = {
       number: 1,
       introAudioUrl: "/audio/ystad/intro-etapp-1.mp3",
       introAudioTranscript:
-        "Aktmapp åtta. Etapp ett. Ateljén i Sandskogen. En varm sommarkväll i Ystads sandskog hittas intendenten Margareta Sjöholm livlös efter vernissagen — 1800-talsmålningen Skymning vid Kåseberga har bytts ut mot en färsk förfalskning. Granska brottsplatsfotot, larmloggen och fickuret på golvet för att fastställa exakt när överfallet skedde.",
+        "Aktmapp åtta. Etapp ett. Ateljén i Sandskogen. En varm sommarkväll i Ystads sandskog hittas intendenten Margareta Sjöholm livlös efter vernissagen — 1800-talsmålningen Skymning vid Kåseberga har bytts ut mot en färsk förfalskning.",
       kind: "deduction",
       title: "Etapp 1 · Ateljén i Sandskogen",
       prompt: "Vid vilket exakt klockslag skedde överfallet inne i konservatorieateljén? Skriv klockslaget ni kan belägga.",
@@ -937,7 +932,7 @@ export const ystad: MysteryCase = {
       "En ljummen sommarkväll i Ystads sandskog byts en värdefull 1800-talsmålning ut mot en förfalskning och intendenten hittas livlös i ateljén. Kustvägen mot Kåseberga och Simrishamn avslöjar en omöjlig tidslinje.",
     highlights: [
       "5 misstänkta med upplästa förhör och faktakollade alibin i Ystad, Kåseberga & Simrishamn",
-      "Pigmentanalys, kustvägskamera, mastloggar & 7 dolda bildledtrådar",
+      "Pigmentanalys, kustvägskamera, mastloggar & 9 dolda bildledtrådar",
       "TV-upplösning i 8 steg med uppläst epilog",
     ],
     badge: "Kommande · Aktmapp 08",

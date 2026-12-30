@@ -402,7 +402,7 @@ export const en: Record<TranslationKey, string> = {
   "intro.step2Title": "Evidence & new clues",
   "intro.step2Body": "New evidence unlocks as you clear stages and is labeled with Stage X and NEW. Tap any evidence header to collapse or expand it so your list stays easy to scan.",
   "intro.step3Title": "Hidden clues in photos",
-  "intro.step3Body": "Photo exhibits hide key details. Open any photo and tap directly on suspicious details in the image (zoom in for a closer look!) to mark hidden clues and earn extra credit.",
+  "intro.step3Body": "Many photo exhibits contain hidden details. Open a photo and examine it closely. Tap the image to mark a find and earn extra credit.",
   "intro.step4Title": "Your TV evidence board",
   "intro.step4Body": "Send exhibits to the TV, light up the map and timeline, play audio testimonies, and pin red threads between suspects and evidence so the whole room can spot the cracks.",
 
@@ -425,11 +425,11 @@ export const en: Record<TranslationKey, string> = {
   "evidence.testimoniesHeading": "Testimonies ({count})",
 
   // Hidden clues on photos
-  "photo.cluesPrompt": "Tap directly on suspicious details in the photo to mark hidden clues",
+  "photo.cluesPrompt": "Examine the photo closely",
   "photo.cluesFoundZero": "0 found",
   "photo.cluesFoundOne": "1 found",
   "photo.cluesFoundMany": "{found} found",
-  "photo.cluesBadgeNone": "🔍 Tap photo for hidden clues",
+  "photo.cluesBadgeNone": "🔍 Examine the photo closely",
   "photo.cluesBadgeOne": "🔍 1 hidden clue found",
   "photo.cluesBadgeMany": "🔍 {found} hidden clues found",
 

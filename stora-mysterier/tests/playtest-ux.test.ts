@@ -196,10 +196,10 @@ test("Active photo badges & PhotoInspector never reveal the total number of hidd
     });
 
   // Badge labels: only the found count, with correct singular/plural in SV and EN.
-  assert.equal(photoClueBadgeLabel(0, "sv"), "🔍 Tryck i fotot för dolda ledtrådar");
+  assert.equal(photoClueBadgeLabel(0, "sv"), "🔍 Granska bilden noga");
   assert.equal(photoClueBadgeLabel(1, "sv"), "🔍 1 dold ledtråd funnen");
   assert.equal(photoClueBadgeLabel(3, "sv"), "🔍 3 dolda ledtrådar funna");
-  assert.equal(photoClueBadgeLabel(0, "en"), "🔍 Tap photo for hidden clues");
+  assert.equal(photoClueBadgeLabel(0, "en"), "🔍 Examine the photo closely");
   assert.equal(photoClueBadgeLabel(1, "en"), "🔍 1 hidden clue found");
   assert.equal(photoClueBadgeLabel(3, "en"), "🔍 3 hidden clues found");
 
@@ -241,7 +241,7 @@ test("Active photo badges & PhotoInspector never reveal the total number of hidd
     const countText = countMatch![1]!;
     assert.equal(countText, photoClueFoundCountLabel(found, "sv"));
     assert.ok(!leaksTotal(countText, total), `rendered counter leaks total: ${countText}`);
-    assert.ok(html.includes("Tryck direkt på misstänkta detaljer i bilden"), "instruction must stay");
+    assert.ok(html.includes("Granska bilden noga"), "instruction must stay");
   }
 
   // No i18n string used for active photo clues may contain a total placeholder.

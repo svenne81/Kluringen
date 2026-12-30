@@ -7,6 +7,7 @@ import { connectedSlots, DEFAULT_SOUNDSCAPE, hydrateRoom, PRESENCE_MS, tvIsConne
 import { fragmentIndexesForSlot } from "./split";
 import {
   buildResolutionView,
+  introVideoCandidates,
   evaluateProsecution,
   HINT_LEVEL_META,
   totalHintsUsed,
@@ -56,6 +57,7 @@ export interface RoomView {
   duration: string;
   /** Atmospheric intro clip for this case, if one exists. */
   introVideoUrl: string | null;
+  introVideoCandidates: string[];
   playerCount: number | null;
   fragmentsReleased: boolean;
   credibility: number;
@@ -177,6 +179,7 @@ export function buildView(roomInput: RoomState, viewer: Viewer, now: Date, local
     disclaimer: mystery.disclaimer,
     duration: mystery.duration,
     introVideoUrl: mystery.introVideoUrl ?? null,
+    introVideoCandidates: introVideoCandidates(mystery),
     playerCount: room.playerCount,
     fragmentsReleased: room.fragmentsReleased,
     credibility: room.credibility,

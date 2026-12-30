@@ -145,15 +145,15 @@ export const kalmarEn: CaseTranslation = {
     },
     "photo-arkivrum": {
       title: "Crime Scene Photo · Archive Room by Slottsparken",
-      summary: "Overview photo of the archive room. Zoom in — inspect the details closely.",
-      body: "Forensic photograph taken at 21:54 before any items were moved. Inspect the floor on the left, the desk in the center, and the bookshelf on the right.",
+      summary: "Overview photo of the archive room.",
+      body: "Forensic photograph taken at 21:54 before any items were moved.",
       photo: {
         alt: "Crime scene photograph inside the archive room by Slottsparken in Kalmar",
         hiddenClues: {
-          "bordsklocka-2106": "Shattered brass desk clock on the oak floor — hands stopped at exactly 21:06",
-          "tomt-etui-k09": "Open red velvet case for Renaissance signet ring K-09 — no pry marks",
-          "gavobrev-blacksuddigt": "Ink-stained deed of gift for the family estate placed directly under the UV lamp",
-          "brevpress-hylla": "Empty dust outline on the bookshelf — the 2.7 kg cast-iron paperweight is gone",
+          "bordsklocka-2106": "A clock lies overturned among shards of glass on the floor",
+          "tomt-etui-k09": "The red case on the desk stands open",
+          "gavobrev-blacksuddigt": "A paper lies out on the desk beside the lamp",
+          "brevpress-hylla": "A shelf on the right has an empty space",
         },
       },
       lab: {
@@ -335,13 +335,15 @@ export const kalmarEn: CaseTranslation = {
     },
     "photo-slottsparken": {
       title: "Track Photo · Chestnut Lane in Slottsparken",
-      summary: "Forensic photo along the path from the side door. Zoom in — inspect the gravel closely.",
+      summary: "Forensic photo along the path from the side door.",
       body: "Taken at 22:08 with oblique lighting along the damp gravel path in Slottsparken outside the side door.",
       photo: {
-        alt: "Damp gravel path in Slottsparken in Kalmar with crisp shoeprints and a dropped yellow receipt slip",
+        alt: "Damp gravel path in Slottsparken in Kalmar",
         hiddenClues: {
-          "boxkvitto-22": "Dropped yellow locker receipt at the gravel edge reading 'KALMAR C · BOX 22'",
-          "skospar-grus": "Fresh leather dress-shoe prints (EU size 43) with a transverse crack in the left heel",
+          "boxkvitto-22": "A small yellow slip lies in the gravel on the left",
+          "skospar-grus": "Impressions in the gravel lead along the path",
+          "kalmar-blatt-black": "A dark blue stain lies among the stones in the gravel",
+          "kalmar-plastring": "A small white plastic tag with a ring lies at the edge of the path",
         },
       },
       stamp: "TRACK PHOTO",
@@ -350,12 +352,14 @@ export const kalmarEn: CaseTranslation = {
     "photo-cctv": {
       title: "Traffic Camera · Svinö Bridgehead to Öland Bridge (21:19)",
       summary: "Camera shows Fredrik's dark station wagon entering the Öland Bridge at 21:19 — not 20:45.",
-      body: "Still frame from traffic monitoring on Route 137 / Svinö bridgehead on the Kalmar side. Zoom in on the car and taillight.",
+      body: "Still frame from traffic monitoring on Route 137 / Svinö bridgehead on the Kalmar side.",
       photo: {
-        alt: "Black-and-white traffic camera still of a dark station wagon with a cracked right taillight entering the Öland Bridge at 21:19",
+        alt: "Black-and-white traffic camera still of a dark station wagon entering the Öland Bridge at 21:19",
         hiddenClues: {
-          "cctv-brofaste-2119": "Dark station wagon crosses the bridgehead onto the 6,072-meter Öland Bridge at exactly 21:19",
-          "cctv-regnummer": "Cracked right taillight and partial license plate match Fredrik Ekman's company car",
+          "cctv-brofaste-2119": "A dark car drives out toward the bridge with its taillights on",
+          "cctv-regnummer": "The rear of the car is seen straight from behind",
+          "kalmar-penna": "A slender pen lies by the roadside",
+          "kalmar-kuvert": "A torn piece of paper is caught on the guardrail",
         },
       },
       stamp: "CCTV 21:19",
@@ -551,7 +555,7 @@ export const kalmarEn: CaseTranslation = {
         },
       ],
       introAudioTranscript:
-        "Case File six. Stage one. The Archive Room by Slottsparken. On a clear spring evening right beside Kalmar Castle, estate executor Gustaf Ekman is found dead after a private family appraisal — the gold Renaissance signet ring and the original will are gone. Examine the crime scene, the alarm log, and the shattered clock on the floor to pinpoint the exact time of the attack.",
+        "Case File six. Stage one. The Archive Room by Slottsparken. On a clear spring evening right beside Kalmar Castle, estate executor Gustaf Ekman is found dead after a private family appraisal — the gold Renaissance signet ring and the original will are gone.",
       englishIntroAudioUrl: "/audio/en/kalmar/intro-etapp-1.mp3",
       success: "Attack time confirmed at 21:06 — now trace how the killer slipped in from Slottsparken.",
     },

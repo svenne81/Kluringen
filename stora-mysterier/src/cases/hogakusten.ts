@@ -200,8 +200,8 @@ export const hogakusten: MysteryCase = {
       title: "Brottsplatsfoto · Varvshallen vid Rödbergsviken",
       kind: "foto",
       stage: 1,
-      summary: "Översiktsbild från hyvelbänken och träskrovet i skymningsljus. Innehåller 3 dolda ledtrådar.",
-      body: "Granska plankgolvet nedanför hyvelbänken, bänkbenet i mitten och skuggan under verktygsbänken till höger. Kriminalteknikerna har noterat tre detaljer som binder både tidpunkten och förövaren.",
+      summary: "Översiktsbild från hyvelbänken och träskrovet i skymningsljus.",
+      body: "Kriminaltekniskt fotografi från varvshallen i Rödbergsviken.",
       stamp: "BILD A · 3 SPÅR",
       source: "Kriminaltekniska fotoarkivet",
       photo: {
@@ -210,21 +210,21 @@ export const hogakusten: MysteryCase = {
         hiddenClues: [
           {
             id: "clue-klocka-2138",
-            label: "Krossat mässingsfickur på golvet — visarna stannade exakt 21:38",
+            label: "Ett litet runt föremål ligger på golvet till vänster",
             x: 24,
             y: 78,
             radius: 11,
           },
           {
             id: "clue-tjarflack-golv",
-            label: "Färsk fläck av röd furutjära och en mörkblå textiltåd vid bänkbenet",
+            label: "En mörk fläck syns på golvet vid bänkbenet",
             x: 52,
             y: 73,
             radius: 11,
           },
           {
             id: "clue-mapp-flik",
-            label: "Avriven blå arkivflik från Stig-Arnes besiktningspärm under bänken",
+            label: "En blå pappersbit ligger under bänken till höger",
             x: 78,
             y: 74,
             radius: 11,
@@ -332,8 +332,8 @@ export const hogakusten: MysteryCase = {
       title: "Brottsplatsfoto · Sjöporten, träslipen & grusplanen",
       kind: "foto",
       stage: 2,
-      summary: "Skymningsfoto över sjöporten mot vattnet, våt rödgranitgrus och pollaren vid slipen. Innehåller 3 dolda ledtrådar.",
-      body: "Granska låscylindern till vänster, hjulspåren i det rödaktiga gruset i förgrunden och träpollaren till höger vid bryggkanten.",
+      summary: "Skymningsfoto över sjöporten mot vattnet, våt rödgranitgrus och pollaren vid slipen.",
+      body: "Fotografi i skymningsljus från sjöporten och träslipen vid Rödbergsviken.",
       stamp: "BILD B · 3 SPÅR",
       source: "Kriminaltekniska fotoarkivet",
       photo: {
@@ -342,21 +342,21 @@ export const hogakusten: MysteryCase = {
         hiddenClues: [
           {
             id: "clue-repa-sjoport",
-            label: "Färsk blank mässingsrepa vid låscylindern från en tung nyckelbricka (#04)",
+            label: "En ljus repa syns vid dörrens lås",
             x: 19,
             y: 52,
             radius: 11,
           },
           {
             id: "clue-dackspar-grus",
-            label: "Färska däckspår i vått rödgranitgrus som svänger ut mot kustvägen mot Bönhamn",
+            label: "Spår i gruset svänger bort från boden",
             x: 49,
             y: 79,
             radius: 12,
           },
           {
             id: "clue-handsktrad-brygga",
-            label: "Avriven mörkblå seglarhandsktråd fastnad på träpollaren vid slipen",
+            label: "Något mörkt har fastnat på pollaren till höger",
             x: 82,
             y: 62,
             radius: 11,
@@ -554,8 +554,8 @@ export const hogakusten: MysteryCase = {
       title: "Trafikkamera · E4 Högakustenbron (norra brofästet)",
       kind: "cctv",
       stage: 4,
-      summary: "Automatisk vägkamera vid norra brofästet fångar en mörkblå kombi på väg söderut kl. 22:18. Innehåller 2 dolda ledtrådar.",
-      body: "Trafikverkets kamera vid norra fästet av Högakustenbron (E4) dokumenterar fordon i södergående fil mot Härnösand. Granska fordonets silhuett, takräcke och hjulhus samt kamerans registrerade tidpunkt i loggfilen.",
+      summary: "Automatisk vägkamera vid norra brofästet fångar en mörkblå kombi på väg söderut kl. 22:18.",
+      body: "Trafikverkets kamera vid norra fästet av Högakustenbron (E4) dokumenterar fordon i södergående fil mot Härnösand.",
       stamp: "BILD C · 2 SPÅR",
       source: "Trafikövervakning E4 · Höga Kusten",
       photo: {
@@ -564,14 +564,14 @@ export const hogakusten: MysteryCase = {
         hiddenClues: [
           {
             id: "clue-e4-tid-2218",
-            label: "Kamerans tidsregistrering för södergående passage över Högakustenbron: exakt 22:18",
+            label: "Himlen är mörk och bron är upplyst",
             x: 22,
             y: 22,
             radius: 12,
           },
           {
             id: "clue-takbox-kombi",
-            label: "Mörkblå kombi med silverfärgad takräckesskena och färskt rött kustgrus i hjulhusen",
+            label: "Bilen har något på taket och står vid brons fäste",
             x: 56,
             y: 66,
             radius: 13,

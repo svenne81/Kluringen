@@ -106,14 +106,14 @@ export const vaxholmDemoEn: CaseTranslation = {
       title: "Crime Scene Photo — Kajmagasin 4 at Dusk",
       source: "Forensic Documentation, Söderhamnen",
       summary:
-        "Close-up of the Kajmagasin 4 doorway and the gravel path outside. Two hidden clues can be marked in the photo.",
+        "Close-up of the Kajmagasin 4 doorway and the gravel path outside.",
       body:
-        "Taken immediately after the alarm at 19:45. Inspect both the strike plate on the dark red wooden door and the wet gravel down by the quay edge for traces of the perpetrator.",
+        "Taken immediately after the alarm at 19:45.",
       photo: {
         alt: "Dark red wooden door to Kajmagasin 4 in Söderhamnen at dusk with an iron lock and gravel path.",
         hiddenClues: {
-          "clue-vaxholm-vax": "Red droplet of bookbinder's wax on the door strike plate",
-          "clue-vaxholm-tub": "Curved scrape mark from a round document tube in the wet gravel",
+          "clue-vaxholm-vax": "A small red dot is visible by the door lock",
+          "clue-vaxholm-tub": "A curved mark is visible in the wet gravel",
         },
       },
     },
@@ -142,14 +142,16 @@ export const vaxholmDemoEn: CaseTranslation = {
       title: "Harbor View — Söderhamnen toward Ferry Slip & Fortress",
       source: "Quay Sweep after the Alarm, Vaxholm",
       summary:
-        "View along the stone quay toward the ferry slip and Vaxholm Fortress. A decisive object glints in the foreground.",
+        "View along the stone quay toward the ferry slip and Vaxholm Fortress.",
       body:
-        "Between Kajmagasin 4 and the car ferry slip (approx. 200 meters along the quay), something was dropped in haste just before the 19:40 ferry. Zoom in around the cast-iron bollard.",
+        "Harbor photo from Söderhamnen toward the car ferry slip, approximately 200 meters from Kajmagasin 4 along the quay.",
       photo: {
         alt: "Dusk view across Söderhamnen toward Vaxholm Fortress with a cast-iron bollard in the foreground.",
         hiddenClues: {
           "clue-vaxholm-nyckel":
-            "Glinting brass key with red wax tag tucked beneath the cast-iron bollard",
+            "Something lies on the quay below the bollard",
+          "clue-vaxholm-sigillvax-kaj": "A round red spot has hardened on the edge of the quay",
+          "clue-vaxholm-papperspase": "A crumpled paper bag lies beside a ring in the quay",
         },
       },
     },

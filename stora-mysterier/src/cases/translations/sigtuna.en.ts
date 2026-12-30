@@ -132,15 +132,15 @@ export const sigtunaEn: CaseTranslation = {
       title: "Crime Scene Photo · Boathouse Pavilion in Midsummer Twilight",
       source: "Forensics · Uppland Police",
       summary:
-        "Examine three details inside the Boathouse Pavilion: the overturned desk clock, the empty wrought-iron hook on the beam, and the torn green canvas.",
+        "Overview photo from inside the Boathouse Pavilion.",
       body:
-        "Overview photo taken immediately after police opened the Boathouse Pavilion overlooking Sigtunafjärden. Inspect the photo carefully to locate the exact timestamp, the missing weapon, and the fabric clue on the floor.",
+        "Overview photo taken immediately after police opened the Boathouse Pavilion overlooking Sigtunafjärden. Objects on the oak table may help narrow down the time.",
       photo: {
-        alt: "Crime scene photo inside the Boathouse Pavilion on Sigtunafjärden showing an overturned desk clock on the oak table, an empty hook on the ceiling beam, and a torn strip of dark-green boat canvas on the plank floor",
+        alt: "Crime scene photo inside the Boathouse Pavilion on Sigtunafjärden",
         hiddenClues: {
-          "clue-bordsur-2247": "Overturned brass desk clock on the oak table — the hands stopped at exactly 22:47",
-          "clue-tom-klockkrok": "Empty wrought-iron hook on the entry beam — the 2.0 kg cast-brass ship's bell is missing",
-          "clue-kapellvav": "Torn triangular strip of dark-green waxed boat canvas on the plank floor",
+          "clue-bordsur-2247": "A small clock lies tipped over on the table",
+          "clue-tom-klockkrok": "A hook on the beam is empty",
+          "clue-kapellvav": "A dark piece of cloth lies on the floor by the door",
         },
       },
     },
@@ -221,14 +221,14 @@ export const sigtunaEn: CaseTranslation = {
       title: "Crime Scene Photo · Main Hall, Strandudden Manor",
       source: "Forensics · Uppland Police",
       summary:
-        "Examine the open key cabinet on the left wall and the damp shoe print on the limestone floor.",
+        "Photo from the main hall of Strandudden Manor.",
       body:
         "Photo from the main hall just inside the manor's lakeside entrance. The key cabinet stood ajar when police arrived, and a fresh track from the shoreline is visible on the pale limestone floor.",
       photo: {
-        alt: "Manor hall in Midsummer twilight with an open dark key cabinet on the left wall and a damp shoe print with pine needles on the limestone floor",
+        alt: "Manor hall in Midsummer twilight",
         hiddenClues: {
-          "clue-nyckelskap-07": "Open key cabinet — hook #07 (the Boathouse Pavilion's spare tag) hangs empty",
-          "clue-skospar-barr": "Damp shoe print on the limestone floor carrying crushed pine needles and gravel from Strandpromenaden",
+          "clue-nyckelskap-07": "The cabinet in the hall stands open",
+          "clue-skospar-barr": "A damp impression is visible on the stone floor",
         },
       },
     },
@@ -343,13 +343,14 @@ export const sigtunaEn: CaseTranslation = {
       summary:
         "At 23:01, the harbor camera captures a man in a dark linen blazer carrying a heavy dark-green canvas bag heading toward the boathouse row at Sigtuna Harbor!",
       body:
-        "Still frame from the harbor camera at Sigtuna Harbor, 450 meters east of Strandudden along Strandpromenaden. At 23:01 — exactly 11 minutes after the 22:50 exit from the Boathouse Pavilion — a man in a dark linen blazer hurries east toward the boathouses. Inspect the three details in the image.",
+        "Still frame from the harbor camera at Sigtuna Harbor, 450 meters east of Strandudden along Strandpromenaden. At 23:01 — exactly 11 minutes after the 22:50 exit from the Boathouse Pavilion — a man in a dark linen blazer hurries east toward the boathouses.",
       photo: {
         alt: "Surveillance still in bright Midsummer twilight from Sigtuna Harbor showing a hurrying man in a dark linen blazer carrying a heavy dark-green canvas bag past the boathouses",
         hiddenClues: {
-          "clue-linnekavaj": "Hurrying man in a dark navy linen blazer — the exact jacket Martin wore at dinner",
-          "clue-kapellvaska": "Heavy dark-green waxed canvas bag in his right hand — matching the torn fabric in the Boathouse Pavilion",
-          "clue-batskjul": "Row of boathouses along Sigtunafjärden — the figure turns straight toward boathouse #09",
+          "clue-linnekavaj": "The person walks away along the path in a dark jacket",
+          "clue-kapellvaska": "The person carries a large dark bag in the right hand",
+          "clue-batskjul": "Red and light-colored boathouses stand along the shore to the right",
+          "sigtuna-reparationsverktyg": "A screwdriver and a roll of tape lie beside a small boat",
         },
       },
     },
@@ -820,7 +821,7 @@ export const sigtunaEn: CaseTranslation = {
       "On a bright Midsummer night along Sigtunafjärden, the Mälarkronan Foundation's executor is found lifeless inside the locked Boathouse Pavilion. A forged land parcel, 680,000 SEK missing, a silenced ship's bell, and an impossible drive toward Arlanda shatter a carefully planned alibi.",
     highlights: [
       "5 suspects with voiced interviews and fact-checked alibis around Stora gatan, Sigtuna Harbor, Märsta, Arlanda, Knivsta & Uppsala",
-      "NFC analysis of waxed boat canvas & ship's bell, ANPR log at St. Olof's Ruin, harbor camera & 8 hidden photo clues",
+      "NFC analysis of waxed boat canvas & ship's bell, ANPR log at St. Olof's Ruin, harbor camera & 9 hidden photo clues",
       "8-step TV resolution with narrated epilogue",
     ],
     badge: "Upcoming · Case File 12",

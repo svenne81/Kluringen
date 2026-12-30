@@ -1,3 +1,4 @@
+import { buildDebriefTimeline } from "../game/resolution";
 import type { Locale } from "../i18n";
 import { getCaseMap, type VisibleCaseMap } from "./maps";
 import { caseToCatalogItem, getCase, listPublishedCatalog, requireCase, type CaseCatalogItem } from "./registry";
@@ -10,7 +11,7 @@ import type {
   ResolutionStepMeta,
 } from "./types";
 import type { RoomView } from "../game/view";
-import type { InvestigatorRank } from "../game/resolution";
+import type { InvestigatorRank, DebriefClue } from "../game/resolution";
 
 export interface CaseTranslation {
   caseId: string;
@@ -500,14 +501,15 @@ const EN_RANK_LABELS: Record<InvestigatorRank, string> = {
 };
 
 const EN_STEP_KICKERS: Record<string, { kicker: string; title: string }> = {
-  intro: { kicker: "Step 1 of 8 · Prosecution summary", title: "The prosecution is presented" },
-  culprit: { kicker: "Step 2 of 8 · The culprit", title: "Who committed the crime?" },
-  motive: { kicker: "Step 3 of 8 · The motive", title: "Why did it happen?" },
-  weapon: { kicker: "Step 4 of 8 · Method & weapon", title: "How was it carried out?" },
-  scene: { kicker: "Step 5 of 8 · The crime scene", title: "Where did it happen?" },
-  window: { kicker: "Step 6 of 8 · Time window", title: "When did it happen?" },
-  evidence: { kicker: "Step 7 of 8 · Key evidence", title: "What proved the case?" },
-  epilogue: { kicker: "Step 8 of 8 · Final grade & epilogue", title: "Case closed" },
+  intro: { kicker: "Step 1 of 9 · Prosecution summary", title: "The prosecution is presented" },
+  culprit: { kicker: "Step 2 of 9 · The culprit", title: "Who committed the crime?" },
+  motive: { kicker: "Step 3 of 9 · The motive", title: "Why did it happen?" },
+  weapon: { kicker: "Step 4 of 9 · Method & weapon", title: "How was it carried out?" },
+  scene: { kicker: "Step 5 of 9 · The crime scene", title: "Where did it happen?" },
+  window: { kicker: "Step 6 of 9 · Time window", title: "When did it happen?" },
+  evidence: { kicker: "Step 7 of 9 · Key evidence", title: "What proved the case?" },
+  debrief: { kicker: "Step 8 of 9 · Debrief", title: "What actually happened" },
+  epilogue: { kicker: "Step 9 of 9 · Final grade & epilogue", title: "Case closed" },
 };
 
 function formatElapsedEnglish(minutes: number): string {
@@ -715,8 +717,28 @@ export function localizeRoomView(view: RoomView, locale: Locale): RoomView {
             "Play at spela.veckansfall.se",
           ].join("\n");
 
+          const hiddenById = new Map<string, string>();
+          for (const ev of localizedCase?.evidence ?? []) {
+            for (const clue of ev.photo?.hiddenClues ?? []) hiddenById.set(clue.id, clue.label);
+          }
+          const translateClue = (clue: DebriefClue) => ({
+            ...clue,
+            title:
+              clue.kind === "evidence"
+                ? (evidenceMap.get(clue.id)?.title ?? clue.title)
+                : clue.kind === "testimony"
+                  ? (testimonyMap.get(clue.id)?.title ?? clue.title)
+                  : (hiddenById.get(clue.id) ?? clue.title),
+          });
+          const enReveal = localizedCase?.solution.reveal;
           return {
             ...view.resolution,
+            debrief: {
+              ...view.resolution.debrief,
+              timeline: enReveal ? buildDebriefTimeline(enReveal) : view.resolution.debrief.timeline,
+              found: view.resolution.debrief.found.map(translateClue),
+              missed: view.resolution.debrief.missed.map(translateClue),
+            },
             audioTranscript: resTr?.audioTranscript ?? view.resolution.audioTranscript,
             audioUrl:
               view.resolution.audioUrl !== null
