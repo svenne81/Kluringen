@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { DebriefView } from "@/game/resolution";
+import type { DebriefClue, DebriefView } from "@/game/resolution";
 import type { Locale } from "@/i18n";
 import type { TvVideoState } from "@/game/types";
 import { TvVideoRemote } from "@/components/TvVideo";
@@ -59,6 +59,19 @@ const KIND_LABEL: Record<Locale, Record<string, string>> = {
   en: { evidence: "Evidence", testimony: "Testimony", hidden: "Hidden clue" },
 };
 
+const BREAKDOWN_LABEL: Record<Locale, Record<DebriefClue["kind"], [string, string]>> = {
+  sv: {
+    evidence: ["bevis", "bevis"],
+    testimony: ["vittnesmål", "vittnesmål"],
+    hidden: ["dolt spår", "dolda spår"],
+  },
+  en: {
+    evidence: ["piece of evidence", "pieces of evidence"],
+    testimony: ["testimony", "testimonies"],
+    hidden: ["hidden clue", "hidden clues"],
+  },
+};
+
 export function DebriefPanel({
   debrief,
   locale,
@@ -85,6 +98,15 @@ export function DebriefPanel({
     found: debrief.found.filter((c) => c.kind === kind),
     missed: debrief.missed.filter((c) => c.kind === kind),
   }));
+  const breakdown = (status: "found" | "missed") => {
+    const parts = groups
+      .filter((g) => g[status].length > 0)
+      .map((g) => {
+        const count = g[status].length;
+        return count + " " + BREAKDOWN_LABEL[locale][g.kind][count === 1 ? 0 : 1];
+      });
+    return parts.length ? <p className="debrief-breakdown">{parts.join(" · ")}</p> : null;
+  };
   return (
     <div className={"debrief debrief-" + variant} data-testid="debrief-panel">
       {video ? (
@@ -132,7 +154,8 @@ export function DebriefPanel({
 
       <div className="debrief-clues">
         <section data-testid="debrief-found">
-          <h3>{en ? "Clues your team found" : "Ledtrådar laget hittade"} <small>{debrief.found.length}</small></h3>
+          <h3>{en ? "Reviewed material" : "Granskat material"} <small>· {debrief.found.length}</small></h3>
+          {breakdown("found")}
           {groups.map((g) =>
             g.found.length ? (
               <div key={g.kind}>
@@ -144,7 +167,8 @@ export function DebriefPanel({
           {debrief.found.length === 0 ? <p className="fine">{en ? "None." : "Inga."}</p> : null}
         </section>
         <section data-testid="debrief-missed">
-          <h3>{en ? "Clues your team missed" : "Ledtrådar laget missade"} <small>{debrief.missed.length}</small></h3>
+          <h3>{en ? "Missed material" : "Material laget missade"} <small>· {debrief.missed.length}</small></h3>
+          {breakdown("missed")}
           {groups.map((g) =>
             g.missed.length ? (
               <div key={g.kind}>
