@@ -1,8 +1,8 @@
 /**
  * Bygger det statiska fallarkivet (/arkiv/ och /arkiv/vecka-N/) till dist.
- * Körs efter "vite build". En vecka tas bara med om dess måndag är samma dag
- * som eller tidigare än dagens datum i Europe/Stockholm – samma regel som
- * framtidsspärren i src/game/calendar.ts (isWeekUnlocked).
+ * Körs efter "vite build". Bara avslutade veckor tas med: veckans söndag måste
+ * ligga före dagens datum i Europe/Stockholm (samma regel som isPastWeek i
+ * src/game/calendar.ts).
  *
  * ARCHIVE_TODAY=YYYY-MM-DD kan användas för att testa ett annat datum.
  */
@@ -271,8 +271,8 @@ function renderIndex(weeks: WeekPack[]): string {
   const body = [
     breadcrumbs([["Start", "/"], ["Arkiv", "/arkiv/"]]),
     "<h1>Arkiv – tidigare fall i Veckans Fall</h1>",
-    '<p class="lead">Här finns de veckor av Veckans Fall som redan har publicerats. Varje vecka har fem kluringar, en för varje vardag, och ett deckarmysterium till helgen. På veckans sida kan du läsa kluringarna och mysteriet i text, och lösningarna ligger hopfällda tills du väljer att visa dem.</p>',
-    '<p>Vill du spela i stället för att läsa? Alla publicerade veckor går att spela gratis i <a href="/">spelet</a>, där du hittar dem i arkivet längst ner på startsidan. Nya veckor läggs till här när de har öppnats.</p>',
+    '<p class="lead">Här finns de avslutade veckorna av Veckans Fall. Varje vecka har fem kluringar, en för varje vardag, och ett deckarmysterium till helgen. På veckans sida kan du läsa kluringarna och mysteriet i text, och lösningarna ligger hopfällda tills du väljer att visa dem.</p>',
+    '<p>Vill du spela i stället för att läsa? Alla publicerade veckor går att spela gratis i <a href="/">spelet</a>, där du hittar dem i arkivet längst ner på startsidan. En ny vecka läggs till här på måndagen efter att veckan har avslutats.</p>',
     '<ol class="archive-list" reversed>',
     items,
     "</ol>",
@@ -281,7 +281,7 @@ function renderIndex(weeks: WeekPack[]): string {
   return layout({
     title: "Arkiv – tidigare fall och kluringar – Veckans Fall",
     description:
-      "Arkiv med publicerade veckor av Veckans Fall. Läs veckans kluringar och helgens deckarmysterium i text, visa lösningen när du vill och spela veckan i spelet.",
+      "Arkiv med avslutade veckor av Veckans Fall. Läs veckans kluringar och helgens deckarmysterium i text, visa lösningen när du vill och spela veckan i spelet.",
     canonical: SITE + "/arkiv/",
     body,
     jsonLd: breadcrumbLd([["Start", "/"], ["Arkiv", "/arkiv/"]]),
@@ -346,7 +346,7 @@ function updateSitemap(weeks: WeekPack[], today: string): void {
   const file = resolve(dist, "sitemap.xml");
   let xml = readFileSync(file, "utf8");
   xml = xml.replace(/\s*<url>\s*<loc>https:\/\/veckansfall\.se\/arkiv\/[^<]*<\/loc>[\s\S]*?<\/url>/g, "");
-  const entries = [["/arkiv/", today] as [string, string], ...weeks.map((w) => [weekPath(w), w.monday] as [string, string])]
+  const entries = [["/arkiv/", today] as [string, string], ...weeks.map((w) => [weekPath(w), addDays(w.monday, 7)] as [string, string])]
     .map(
       ([path, lastmod]) =>
         "  <url>\n    <loc>" + SITE + path + "</loc>\n    <lastmod>" + lastmod + "</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.6</priority>\n  </url>",
@@ -358,7 +358,7 @@ function updateSitemap(weeks: WeekPack[], today: string): void {
 
 const today = stockholmToday();
 if (!existsSync(dist)) throw new Error("dist saknas – kör vite build först.");
-const published = WEEKS.filter((w) => w.monday <= today).sort((a, b) => a.monday.localeCompare(b.monday));
+const published = WEEKS.filter((w) => addDays(w.monday, 6) < today).sort((a, b) => a.monday.localeCompare(b.monday));
 
 const arkivDir = resolve(dist, "arkiv");
 rmSync(arkivDir, { recursive: true, force: true });
