@@ -44,8 +44,9 @@ function nav(label: string, footer = false): string {
 }
 
 const articles = entries.map((e) => [
-  "<article>",
-  '<p class="meta"><time datetime="' + esc(e.date) + '">' + dateLabel(e.date) + "</time> · <strong>" + esc(e.product) + "</strong></p>",
+  '<article class="changelog-entry">',
+  '<p class="meta changelog-meta"><time datetime="' + esc(e.date) + '">' + dateLabel(e.date) + "</time> · " +
+    '<span class="changelog-tag ' + (e.product === "Veckans Fall" ? "changelog-tag-vf" : "changelog-tag-sm") + '">' + esc(e.product) + "</span></p>",
   "<h2>" + esc(e.title) + "</h2>",
   "<p>" + esc(e.text) + "</p>",
   "</article>",
