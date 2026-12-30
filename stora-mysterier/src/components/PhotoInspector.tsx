@@ -3,6 +3,7 @@ import type { PhotoView } from "@/game/types";
 import type { EvidenceView } from "@/game/view";
 import { t, useLocale } from "@/i18n";
 import { computePhotoClueStats, photoClueFoundCountLabel } from "@/lib/playtest-ux";
+import { foundPhotoClues, TvPhotoClueMarkers, TvPhotoClueSummary } from "@/components/TvPhotoClues";
 
 export interface PhotoViewReport extends PhotoView {
   evidenceId: string;
@@ -41,6 +42,7 @@ export function PhotoInspector({
   const [scale, setScale] = useState(1);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const [box, setBox] = useState({ w: 0, h: 0 });
+  const [imageOffset, setImageOffset] = useState({ left: 0, top: 0 });
   const stageRef = useRef<HTMLDivElement | null>(null);
   const imgRef = useRef<HTMLImageElement | null>(null);
   const drag = useRef<{ x: number; y: number; ox: number; oy: number; moved: boolean } | null>(null);
@@ -61,7 +63,18 @@ export function PhotoInspector({
   useLayoutEffect(() => {
     const img = imgRef.current;
     if (!img) return;
-    const measure = () => setBox({ w: img.offsetWidth, h: img.offsetHeight });
+    const measure = () => {
+      setBox({ w: img.offsetWidth, h: img.offsetHeight });
+      let left = 0;
+      let top = 0;
+      let node: HTMLElement | null = img;
+      while (node && node !== stageRef.current) {
+        left += node.offsetLeft;
+        top += node.offsetTop;
+        node = node.offsetParent as HTMLElement | null;
+      }
+      setImageOffset((prev) => (prev.left === left && prev.top === top ? prev : { left, top }));
+    };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(img);
@@ -209,9 +222,11 @@ export function PhotoInspector({
   }
 
   const clueStats = computePhotoClueStats(item);
+  const tvHasClues = following && foundPhotoClues(item).length > 0;
+  const followScale = follow && follow.scale > 1 ? follow.scale : 1;
 
   return (
-    <div className={"photo-inspector" + (following ? " is-following" : "")}>
+    <div className={"photo-inspector" + (following ? " is-following" : "") + (tvHasClues ? " has-tv-clues" : "")}>
       {!following && clueStats ? (
         <div
           className="photo-clue-callout pending"
@@ -268,9 +283,18 @@ export function PhotoInspector({
           draggable={false}
           style={{ transform }}
         />
+        {tvHasClues ? (
+          <TvPhotoClueMarkers
+            item={item}
+            rect={{ left: imageOffset.left, top: imageOffset.top, w: box.w, h: box.h }}
+            transform={transform}
+            scale={followScale}
+          />
+        ) : null}
       </div>
       {following ? null : <p className="fine">{t("photo.hint", undefined, locale)}</p>}
-      {photo.hiddenClues
+      {tvHasClues ? <TvPhotoClueSummary item={item} /> : null}
+      {(following ? [] : photo.hiddenClues)
         .filter((clue) => item.foundClueIds.includes(clue.id))
         .map((clue) => (
           <p className="note" key={clue.id}>{t("photo.notedClue", { label: clue.label }, locale)}</p>

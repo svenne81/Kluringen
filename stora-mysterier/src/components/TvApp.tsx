@@ -2,7 +2,7 @@ import { useMemo, useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
 import { getLocalizedCase, localizeRoomView } from "@/cases/localize";
 import { DebriefPanel, useExistingVideoState } from "@/components/DebriefPanel";
-import { CaseIntroVideoOverlay } from "@/components/CaseIntroVideoOverlay";
+import { TvVideoOverlay } from "@/components/TvVideo";
 import { CaseMapTimeline } from "@/components/CaseMapTimeline";
 import { LocaleSwitcher } from "@/components/LocaleSwitcher";
 import { CorkBoard } from "@/components/CorkBoard";
@@ -45,6 +45,21 @@ export function TvApp() {
   const sessionRef = useRef<TvBrowserSession | null>(null);
   const soundscapeRef = useRef<TvSoundscape | null>(null);
   const [introVideoOpen, setIntroVideoOpen] = useState(false);
+  const [sessionAudioUnlocked, setSessionAudioUnlocked] = useState<boolean | null>(null);
+  const [dismissedTvVideo, setDismissedTvVideo] = useState<string | null>(null);
+  const finishedLocalIntroRoom = useRef<string | null>(null);
+  const remoteVideo = view?.tv.video ?? null;
+  const remoteVideoKey = view && remoteVideo ? view.code + ":" + remoteVideo.id : "";
+  const [observedRemoteVideo, setObservedRemoteVideo] = useState("");
+  if (remoteVideoKey && observedRemoteVideo !== remoteVideoKey) {
+    setObservedRemoteVideo(remoteVideoKey);
+    setIntroVideoOpen(false);
+    if (remoteVideo?.auto && remoteVideo.playing && finishedLocalIntroRoom.current === view?.code) {
+      setDismissedTvVideo(remoteVideoKey);
+    }
+  }
+  const remoteVideoActive = Boolean(remoteVideo?.playing && dismissedTvVideo !== remoteVideoKey);
+  const tvVideoOpen = remoteVideoActive || introVideoOpen;
   const probedIntroVideoState = useExistingVideoState(view?.introVideoCandidates ?? (view?.introVideoUrl ? [view.introVideoUrl] : []));
   const probedIntroVideo = probedIntroVideoState.src;
   const introVideoSrc = view?.introVideoUrl ?? probedIntroVideo;
@@ -116,7 +131,7 @@ export function TvApp() {
 
     const pull = async () => {
       try {
-        const data = await api<{ paired: boolean; view: RoomView | null }>(
+        const data = await api<{ paired: boolean; view: RoomView | null; audioUnlocked?: boolean }>(
           `/api/tv/state?pairingCode=${encodeURIComponent(session.pairingCode)}&token=${encodeURIComponent(session.token)}`,
         );
         if (!alive) return;
@@ -138,6 +153,7 @@ export function TvApp() {
         }
         setPaired(data.paired);
         setView(data.view);
+        setSessionAudioUnlocked(typeof data.audioUnlocked === "boolean" ? data.audioUnlocked : null);
         const nextSession = {
           pairingCode: session.pairingCode,
           token: session.token,
@@ -198,7 +214,7 @@ export function TvApp() {
     const resolved = resolveClip(mystery, clip.clipId);
     if (!resolved) return;
     const testimonyId = parseTestimonyClipId(clip.clipId);
-    if (!clip.playing) {
+    if (tvVideoOpen || !clip.playing) {
       audio.pause();
       window.speechSynthesis?.cancel();
       setAudioElPlaying(false);
@@ -245,7 +261,7 @@ export function TvApp() {
       };
       window.speechSynthesis.speak(utterance);
     });
-  }, [view, audioReady, finishedPlaybackKey, locale]);
+  }, [view, audioReady, finishedPlaybackKey, locale, tvVideoOpen]);
 
   // Atmospheric intro clip: auto-play once per room on the TV at Etapp 1.
   useEffect(() => {
@@ -253,6 +269,10 @@ export function TvApp() {
     if (introVideoCheckedRoom.current === view.code) return;
     if (!view.introVideoUrl && probedIntroVideoState.pending) return;
     introVideoCheckedRoom.current = view.code;
+    if (view.tv.video) {
+      markCaseIntroVideoSeen(view.code);
+      return;
+    }
     if (shouldAutoPlayCaseIntroVideo(view ? { ...view, introVideoUrl: introVideoSrc } : view)) {
       markCaseIntroVideoSeen(view.code);
       setIntroVideoOpen(true);
@@ -266,15 +286,69 @@ export function TvApp() {
     const speechActive = Boolean(audioElPlaying || isTvClipActive(view?.tv.audio, finishedPlaybackKey));
     engine.configureAmbient({
       // Keep the ambient bed quiet while the intro clip plays so its background-sound clues are heard.
-      enabled: Boolean(audioReady && paired && view && sc.ambientEnabled && !introVideoOpen),
+      enabled: Boolean(audioReady && paired && view && sc.ambientEnabled && !tvVideoOpen),
       volume: sc.ambientVolume,
       ducked: speechActive,
     });
-  }, [audioReady, paired, view, audioElPlaying, finishedPlaybackKey, introVideoOpen]);
+  }, [audioReady, paired, view, audioElPlaying, finishedPlaybackKey, tvVideoOpen]);
 
   useEffect(() => {
-    if (introVideoOpen) audioRef.current?.pause();
-  }, [introVideoOpen]);
+    if (tvVideoOpen) {
+      audioRef.current?.pause();
+      window.speechSynthesis?.cancel();
+    }
+  }, [tvVideoOpen]);
+
+  useEffect(() => {
+    if (!paired || !view?.code || !remoteVideo || !sessionRef.current) return;
+    if (remoteVideo.kind === "intro") markCaseIntroVideoSeen(view.code);
+    if (remoteVideo.playing && dismissedTvVideo === remoteVideoKey) {
+      void reportTvVideoEnd(remoteVideo.id);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [paired, remoteVideoKey, dismissedTvVideo]);
+
+  async function reportTvVideoEnd(id: number) {
+    const current = sessionRef.current;
+    if (!current) return;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        await api("/api/tv/video", {
+          method: "POST",
+          body: JSON.stringify({ pairingCode: current.pairingCode, token: current.token, id }),
+        });
+        return;
+      } catch {
+        await new Promise((resolve) => window.setTimeout(resolve, 700));
+      }
+    }
+  }
+
+  function closeRemoteVideo(id: number) {
+    if (view) setDismissedTvVideo(view.code + ":" + id);
+    finishedLocalIntroRoom.current = view && remoteVideo?.kind === "intro" ? view.code : finishedLocalIntroRoom.current;
+    void reportTvVideoEnd(id);
+  }
+
+  async function unlockFromVideo() {
+    const current = sessionRef.current ?? session;
+    if (!current) return;
+    setSessionAudioUnlocked(true);
+    void soundscapeRef.current?.unlock();
+    try {
+      await api("/api/tv/audio", {
+        method: "POST",
+        body: JSON.stringify({ pairingCode: current.pairingCode, token: current.token }),
+      });
+      setAudioReady(true);
+      const next = { ...(sessionRef.current ?? current), audioReady: true };
+      saveTvSession(next);
+      sessionRef.current = next;
+      setSession(next);
+    } catch {
+      setError(locale === "en" ? "Could not save the TV sound setting." : "TV:ns ljudinställning kunde inte sparas.");
+    }
+  }
 
   useEffect(() => {
     if (!view) {
@@ -414,6 +488,7 @@ export function TvApp() {
       body: JSON.stringify({ pairingCode: session.pairingCode, token: session.token }),
     });
     setAudioReady(true);
+    setSessionAudioUnlocked(true);
     const next = { ...session, audioReady: true };
     saveTvSession(next);
     setSession(next);
@@ -488,12 +563,32 @@ export function TvApp() {
         </div>
       </header>
 
-      <CaseIntroVideoOverlay
-        open={introVideoOpen}
-        src={introVideoSrc}
-        caseTitle={view.caseTitle}
-        onClose={() => setIntroVideoOpen(false)}
-      />
+      {remoteVideoActive && remoteVideo ? (
+        <TvVideoOverlay
+          key={remoteVideo.auto && remoteVideo.kind === "intro" ? view.code + ":auto-intro" : view.code + ":video:" + remoteVideo.id}
+          src={remoteVideo.src}
+          kind={remoteVideo.kind}
+          caseTitle={view.caseTitle}
+          locale={locale}
+          soundUnlocked={sessionAudioUnlocked ?? view.tv.audioUnlocked}
+          onUnlock={() => void unlockFromVideo()}
+          onClose={() => closeRemoteVideo(remoteVideo.id)}
+        />
+      ) : introVideoOpen && introVideoSrc ? (
+        <TvVideoOverlay
+          key={view.code + ":auto-intro"}
+          src={introVideoSrc}
+          kind="intro"
+          caseTitle={view.caseTitle}
+          locale={locale}
+          soundUnlocked={sessionAudioUnlocked ?? view.tv.audioUnlocked}
+          onUnlock={() => void unlockFromVideo()}
+          onClose={() => {
+            finishedLocalIntroRoom.current = view.code;
+            setIntroVideoOpen(false);
+          }}
+        />
+      ) : null}
 
       {!audioReady ? (
         <button className="tv-start" onClick={() => void unlock()}>

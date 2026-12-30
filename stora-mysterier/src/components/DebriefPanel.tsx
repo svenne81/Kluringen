@@ -1,6 +1,16 @@
 import { useEffect, useState } from "react";
 import type { DebriefView } from "@/game/resolution";
 import type { Locale } from "@/i18n";
+import type { TvVideoState } from "@/game/types";
+import { TvVideoRemote } from "@/components/TvVideo";
+
+export interface DebriefTvControl {
+  video: TvVideoState | null;
+  audioUnlocked: boolean;
+  connected: boolean;
+  onPlay: (src: string) => Promise<boolean>;
+  onStop: (id: number) => Promise<boolean>;
+}
 
 async function firstExistingVideo(candidates: string[]): Promise<string | null> {
   for (const url of candidates) {
@@ -54,14 +64,22 @@ export function DebriefPanel({
   locale,
   variant,
   muted,
+  tv,
 }: {
   debrief: DebriefView;
   locale: Locale;
   variant: "phone" | "tv";
   muted: boolean;
+  /** Satt när mobilen har en kopplad TV. */
+  tv?: DebriefTvControl;
 }) {
   const en = locale === "en";
   const video = useExistingVideo(debrief.videoCandidates);
+  const [localFallback, setLocalFallback] = useState(false);
+  const tvPresent = Boolean(tv);
+  useEffect(() => {
+    if (!tvPresent) setLocalFallback(false);
+  }, [tvPresent]);
   const groups = (["evidence", "testimony", "hidden"] as const).map((kind) => ({
     kind,
     found: debrief.found.filter((c) => c.kind === kind),
@@ -72,8 +90,31 @@ export function DebriefPanel({
       {video ? (
         <div className="debrief-video" data-testid="resolution-video">
           <p className="kicker">{en ? "Resolution film" : "Upplösningens film"}</p>
-          <video src={video} controls playsInline preload="metadata" muted={muted} />
-          {muted ? <p className="fine">{en ? "Sound plays only on the TV." : "Ljudet spelas bara på TV:n."}</p> : null}
+          {tv && !localFallback ? (
+            <TvVideoRemote
+              kind="resolution"
+              playing={Boolean(tv.video?.playing && tv.video.kind === "resolution")}
+              locale={locale}
+              audioUnlocked={tv.audioUnlocked}
+              connected={tv.connected}
+              onPlay={() => tv.onPlay(video)}
+              onStop={() => (tv.video ? tv.onStop(tv.video.id) : undefined)}
+              onPlayLocally={() => {
+                if (tv.video?.playing) {
+                  void tv.onStop(tv.video.id).then((ok) => {
+                    if (ok) setLocalFallback(true);
+                  });
+                } else {
+                  setLocalFallback(true);
+                }
+              }}
+            />
+          ) : (
+            <>
+              <video src={video} controls playsInline autoPlay={localFallback} preload="metadata" muted={muted && !localFallback} />
+              {muted && !localFallback ? <p className="fine">{en ? "Sound plays only on the TV." : "Ljudet spelas bara på TV:n."}</p> : null}
+            </>
+          )}
         </div>
       ) : null}
 

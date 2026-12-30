@@ -4,6 +4,8 @@ import {
   applyAction,
   applySoundscapePatch,
   assignToken,
+  finishTvVideo,
+  stopTvVideo,
   createLobbyRoom,
   hydrateRoom,
   joinRoom,
@@ -88,6 +90,16 @@ export class CaseRoom extends DurableObject<Env> {
     if (url.pathname === "/tv-setting" && request.method === "POST") {
       const body = (await request.json()) as { pairingCode?: string; tvOnlyAudio?: boolean };
       return Response.json(await this.tvSetting(body.pairingCode ?? "", Boolean(body.tvOnlyAudio), now));
+    }
+    if (url.pathname === "/tv-video" && request.method === "POST") {
+      const body = (await request.json()) as { pairingCode?: string; id?: number };
+      const room = await this.load(now);
+      if (!room || !room.tv.paired || room.tv.pairingCode !== body.pairingCode || typeof body.id !== "number") {
+        return Response.json({ ok: false }, { status: 400 });
+      }
+      const next = finishTvVideo(room, body.id);
+      if (next !== room) await this.save(next);
+      return Response.json({ ok: true });
     }
     if (url.pathname === "/tv-audio" && request.method === "POST") {
       return Response.json(await this.unlockAudio(now));
@@ -253,7 +265,7 @@ export class CaseRoom extends DurableObject<Env> {
     await this.save({
       ...room,
       version: room.version + 1,
-      tv: { ...room.tv, paired: false, pairingCode: null, lastSeenAt: null },
+      tv: { ...stopTvVideo(room.tv), paired: false, pairingCode: null, lastSeenAt: null },
     });
     return { ok: true, disconnected: true };
   }

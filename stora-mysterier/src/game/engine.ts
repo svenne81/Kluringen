@@ -2,11 +2,11 @@ import { getCombinedProsecutionKey, getCombinedStageAnswers } from "../cases/loc
 import { getCase, requireCase } from "../cases/registry";
 import type { CaseStage, HintLevel, MysteryCase } from "../cases/types";
 import { parseStageIntroClipId, resolveClip, stageIntroClipId } from "./audio";
-import { RESOLUTION_STEP_COUNT, selectStageHint } from "./resolution";
+import { RESOLUTION_STEP_COUNT, introVideoCandidates, resolutionVideoCandidates, selectStageHint } from "./resolution";
 import { answersMatch, normalizeNote, sameEvidenceSet } from "./normalize";
 import { motiveMatches, timeWindowMatches } from "./prosecution-grading";
 import { fragmentIndexesForSlot } from "./split";
-import type { BoardFilter, BoardFilterCategory, BoardLink, BoardNote, BoardNoteColor, GameError, PlayerSlot, RoomState, SoundscapeState, SuspectNote, TvView } from "./types";
+import type { BoardFilter, BoardFilterCategory, BoardLink, BoardNote, BoardNoteColor, GameError, PlayerSlot, RoomState, SoundscapeState, SuspectNote, TvState, TvVideoKind, TvView } from "./types";
 
 export const CODE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 export const MAX_PHONES = 4;
@@ -351,9 +351,95 @@ export type RoomAction =
   | { type: "pairTv"; pairingCode: string }
   | { type: "unpairTv" }
   | { type: "setTvOnlyAudio"; enabled: boolean }
-  | { type: "scrollTvCard"; cardId: string; position: number };
+  | { type: "scrollTvCard"; cardId: string; position: number }
+  | { type: "tvVideo"; kind: TvVideoKind; playing: boolean; src?: string; auto?: boolean; id?: number };
+
+export function stopTvVideo(tv: TvState): TvState {
+  if (!tv.video?.playing) return tv;
+  return { ...tv, video: { ...tv.video, playing: false } };
+}
+
+export function finishTvVideo(room: RoomState, id: number): RoomState {
+  if (!room.tv.video?.playing || room.tv.video.id !== id) return room;
+  return bump({ ...room, tv: stopTvVideo(room.tv) });
+}
+
+function controlTvVideo(
+  room: RoomState,
+  action: Extract<RoomAction, { type: "tvVideo" }>,
+  now: Date,
+): { room: RoomState; message?: string } | { error: GameError } {
+  if (action.kind !== "intro" && action.kind !== "resolution") {
+    return { error: fail("video", "Videoklippet finns inte.") };
+  }
+  if (typeof action.playing !== "boolean") return { error: fail("video", "Ogiltig videostyrning.") };
+  if (!action.playing) {
+    const current = room.tv.video;
+    if (!current?.playing || current.kind !== action.kind) return { room };
+    if (action.id !== undefined && action.id !== current.id) return { room };
+    return { room: finishTvVideo(room, current.id) };
+  }
+  if (!room.tv.paired) return { error: fail("tv", "Ingen TV är kopplad.") };
+  if (room.status === "lobby") return { error: fail("lobby", "Starta utredningen först.") };
+  const consumed = room.status === "solved" || room.status === "revealed";
+  if (action.kind === "resolution" && !consumed) {
+    return { error: fail("video", "Upplösningen är inte öppnad än.") };
+  }
+  if (action.auto) {
+    if (action.kind !== "intro" || room.status !== "active") return { room };
+    // Flera mobiler startar introt automatiskt; bara den första styr TV:n.
+    if (room.tv.video) return { room };
+  }
+  const mystery = requireCase(room.caseId);
+  const candidates = action.kind === "intro" ? introVideoCandidates(mystery) : resolutionVideoCandidates(mystery);
+  const src = action.src ?? candidates[0];
+  if (typeof src !== "string" || !candidates.includes(src)) {
+    return { error: fail("video", "Videoklippet finns inte.") };
+  }
+  return {
+    room: bump({
+      ...room,
+      ...(action.kind === "resolution" ? { resolutionStep: RESOLUTION_STEP_COUNT - 2 } : {}),
+      tv: {
+        ...room.tv,
+        audio: room.tv.audio.playing ? { ...room.tv.audio, playing: false } : room.tv.audio,
+        video: {
+          id: (room.tv.video?.id ?? 0) + 1,
+          kind: action.kind,
+          src,
+          playing: true,
+          ...(action.auto ? { auto: true } : {}),
+          updatedAt: now.toISOString(),
+        },
+      },
+    }),
+  };
+}
 
 export function applyAction(
+  room: RoomState,
+  token: string,
+  action: RoomAction,
+  now: Date,
+): { room: RoomState; message?: string } | { error: GameError } {
+  const result = applyRoomAction(room, token, action, now);
+  if ("error" in result || !result.room.tv.video?.playing) return result;
+  const next = result.room;
+  const video = next.tv.video!;
+  const tvRemoved = !next.tv.paired || (action.type === "pairTv" && room.tv.pairingCode !== next.tv.pairingCode);
+  const ended =
+    video.kind === "intro" && room.status === "active" && (next.status === "solved" || next.status === "revealed");
+  const leftDebrief = video.kind === "resolution" && action.type === "setResolutionStep" && next.resolutionStep !== RESOLUTION_STEP_COUNT - 2;
+  const startedAudio =
+    (action.type === "audio" && action.playing) || action.type === "playStageIntro";
+  if (tvRemoved || ended || leftDebrief || startedAudio) {
+    const stopped = { ...next, tv: stopTvVideo(next.tv) };
+    return { ...result, room: next.version === room.version ? bump(stopped) : stopped };
+  }
+  return result;
+}
+
+function applyRoomAction(
   room: RoomState,
   token: string,
   action: RoomAction,
@@ -370,6 +456,10 @@ export function applyAction(
   if (isError(playerOrError)) return { error: playerOrError };
   const player = playerOrError;
   current = touch(current, player.slot, now);
+
+  if (action.type === "tvVideo") {
+    return controlTvVideo(current, action, now);
+  }
 
   if (action.type === "heartbeat") {
     const before = connectedSlots(room, now)

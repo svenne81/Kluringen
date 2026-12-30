@@ -343,6 +343,255 @@ try {
   check(true, "Knappen 'Kopiera resultat' visade 'Kopierat!'");
   await shot(home, "07-utredarbetyg");
 
+  // 10. Visby: intro och upplösningsvideo styrs från mobilen och spelas på TV:n
+  {
+    const created = await api(BASE, "/api/admin/codes", { caseId: "visby-ringmur", source: "test", count: 1 }, { Authorization: "Bearer " + ADMIN_TOKEN });
+    check(created.status === 201, "Visby: lokal testkod skapades");
+    const vcode = created.json.codes[0].code;
+    const joined = await api(BASE, "/api/join", { code: vcode, name: "Sven" });
+    check(joined.status === 200, "Visby: spelaren gick med");
+    const vtoken = joined.json.token;
+    const vact = (action) => api(BASE, "/api/action", { code: vcode, token: vtoken, action });
+
+    const vtv = await newPage({ viewport: { width: 1280, height: 720 } }, "visby-tv");
+    const vphone = await newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }, "visby-mobil");
+    await vtv.addInitScript(() => {
+      // Förläng de korta klippen så att testet hinner kontrollera uppspelningen.
+      document.addEventListener("playing", (e) => { if (e.target instanceof HTMLVideoElement) e.target.playbackRate = 0.25; }, true);
+    });
+    await vtv.goto(BASE + "/tv");
+    await vtv.locator(".pair-code").waitFor({ timeout: 15000 });
+    const vpair = (await vtv.locator(".pair-code").innerText()).trim();
+    const paired = await api(BASE, "/api/tv/pair", { code: vcode, token: vtoken, pairingCode: vpair });
+    check(paired.status === 200, "Visby: TV:n parkopplades före start");
+    await vtv.waitForSelector(".tv.board", { timeout: 15000 });
+    await vact({ type: "start" });
+
+    await vphone.addInitScript((s) => {
+      localStorage.setItem("vf-stora-session", JSON.stringify(s));
+      localStorage.setItem("vf-stora-intro-seen", "1");
+    }, { code: vcode, token: vtoken, slot: joined.json.slot, name: "Sven" });
+    await vphone.goto(BASE + "/?kod=" + encodeURIComponent(vcode));
+
+    const waitTvVideo = async (src, muted) => {
+      await vtv.waitForFunction(({ src, muted }) => {
+        const videos = [...document.querySelectorAll("video")];
+        const v = videos.find((el) => el.getAttribute("src") === src && !el.paused && el.currentTime > 0);
+        return Boolean(v && v.muted === muted);
+      }, { src, muted }, { timeout: 15000 });
+    };
+    const intro = "/video/intros/visby-intro.mp4";
+    const resolution = "/video/resolutions/visby-resolution.mp4";
+
+    await waitTvVideo(intro, true);
+    await vphone.getByTestId("tv-video-remote-intro").waitFor({ timeout: 15000 });
+    check(await vphone.locator("video").count() === 0, "Visby: automatiskt intro startar inte i mobilen när TV är kopplad");
+    check(await vtv.getByTestId("tv-video-unmute").isVisible(), "Låst TV spelar introt utan ljud och visar en knapp för att slå på ljudet");
+    await vphone.getByTestId("tv-video-stop").click();
+    await vphone.getByTestId("tv-video-remote-intro").waitFor({ state: "detached", timeout: 15000 });
+    await vtv.getByTestId("tv-video-el").waitFor({ state: "detached", timeout: 15000 });
+    check(true, "Mobilen stoppade introt på TV:n");
+
+    // Lås upp TV:n via dess egen knapp under en ny uppspelning.
+    await vphone.getByTestId("replay-intro-video-btn").click();
+    await waitTvVideo(intro, true);
+    // Knappen pulserar; dispatchEvent klickar utan att vänta på att animationen stannar.
+    await vtv.getByTestId("tv-video-unmute").focus();
+    await vtv.keyboard.press("Enter");
+    await waitTvVideo(intro, false);
+    check(true, "TV:ns ljudknapp låste upp ljudet under videon");
+    await vphone.getByTestId("tv-video-stop").click();
+    await vtv.getByTestId("tv-video-el").waitFor({ state: "detached", timeout: 15000 });
+
+    await vphone.getByTestId("replay-intro-video-btn").click();
+    await waitTvVideo(intro, false);
+    await vphone.getByTestId("tv-video-remote-intro").waitFor({ timeout: 15000 });
+    check((await vphone.getByTestId("tv-video-remote-intro").innerText()).includes("Spelas på TV:n"), "Mobilen visar att introt spelas på TV:n");
+    check(await vphone.locator("video").count() === 0, "Visby-introt spelas automatiskt med ljud på TV:n och inte i mobilen");
+    await shot(vphone, "08-visby-intro-mobil");
+    await shot(vtv, "09-visby-intro-tv");
+
+    const stateV = async () => (await api(BASE, "/api/state?code=" + encodeURIComponent(vcode) + "&token=" + encodeURIComponent(vtoken))).json.view;
+    const beforeReplay = (await stateV()).tv.video.id;
+    await vphone.getByTestId("tv-video-play").click();
+    await vphone.waitForTimeout(300);
+    check((await stateV()).tv.video.id === beforeReplay + 1, "Spela igen startar om introt på TV:n");
+    await waitTvVideo(intro, false);
+
+    const unauthorized = await api(BASE, "/api/tv/video", { pairingCode: vpair, token: "fel", id: beforeReplay + 1 });
+    check(unauthorized.status === 404, "Fel TV-token kan inte avsluta videon");
+
+    await vtv.getByTestId("tv-video-el").evaluate((el) => { el.playbackRate = 1; el.currentTime = Math.max(0, el.duration - 0.2); });
+    await vphone.getByTestId("tv-video-remote-intro").waitFor({ state: "detached", timeout: 15000 });
+    check((await stateV()).tv.video.playing === false, "När videon slutar på TV:n försvinner fjärrkontrollen i mobilen");
+
+    const spoiler = await vact({ type: "tvVideo", kind: "resolution", playing: true });
+    check(spoiler.status === 400, "Upplösningsvideon kan inte spelas innan fallet är avslutat");
+    await vact({ type: "reveal" });
+    await vact({ type: "setResolutionStep", step: 7 });
+    const debriefRemote = vphone.getByTestId("tv-video-remote-resolution");
+    await debriefRemote.waitFor({ timeout: 15000 });
+    await debriefRemote.getByTestId("tv-video-play").click();
+    await waitTvVideo(resolution, false);
+    check(await vphone.locator("video").count() === 0 && (await debriefRemote.innerText()).includes("Spelas på TV:n"), "Genomgångens upplösningsvideo spelas med ljud på TV:n");
+    await debriefRemote.getByTestId("tv-video-stop").click();
+    await vtv.getByTestId("tv-resolution-video").waitFor({ state: "detached", timeout: 15000 });
+    check(true, "Mobilen stoppade upplösningsvideon på TV:n");
+
+    // Utan TV: lokala spelare i mobilen.
+    const unpaired = await api(BASE, "/api/tv/unpair", { code: vcode, token: vtoken });
+    check(unpaired.status === 200, "Visby: TV:n kopplades från");
+    await vphone.locator('[data-testid="resolution-video"] video').waitFor({ timeout: 15000 });
+    check(await debriefRemote.count() === 0, "Utan TV visar Genomgången upplösningsvideon i mobilen");
+
+    // Introt utan TV: öppna en separat mobil i ett nytt aktivt rum.
+    const second = await api(BASE, "/api/admin/codes", { caseId: "visby-ringmur", source: "test", count: 1 }, { Authorization: "Bearer " + ADMIN_TOKEN });
+    const pcode = second.json.codes[0].code;
+    const pjoin = await api(BASE, "/api/join", { code: pcode, name: "Anna" });
+    await api(BASE, "/api/action", { code: pcode, token: pjoin.json.token, action: { type: "start" } });
+    const solo = await newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }, "visby-utan-tv");
+    await solo.addInitScript((s) => {
+      localStorage.setItem("vf-stora-session", JSON.stringify(s));
+      localStorage.setItem("vf-stora-intro-seen", "1");
+    }, { code: pcode, token: pjoin.json.token, slot: pjoin.json.slot, name: "Anna" });
+    await solo.goto(BASE + "/?kod=" + encodeURIComponent(pcode));
+    await solo.getByTestId("case-intro-video-skip").click({ timeout: 15000 });
+    await solo.getByTestId("case-intro-video").waitFor({ state: "detached", timeout: 15000 });
+    await solo.getByTestId("replay-intro-video-btn").click();
+    await solo.waitForFunction((src) => {
+      const v = document.querySelector("video");
+      return Boolean(v && v.getAttribute("src") === src && !v.paused && !v.muted);
+    }, intro, { timeout: 15000 });
+    check(true, "Utan TV spelas introt med ljud i mobilen");
+    await Promise.all([vtv.context().close(), vphone.context().close(), solo.context().close()]);
+  }
+
+  // 11. Funna dolda ledtrådar synkas live till TV:n och finns kvar efter återanslutning
+  {
+    const created = await api(BASE, "/api/admin/codes", { caseId: "visby-ringmur", source: "test", count: 1 }, { Authorization: "Bearer " + ADMIN_TOKEN });
+    const code = created.json.codes[0].code;
+    const joined = (await api(BASE, "/api/join", { code, name: "Sven" })).json;
+    const act = (action) => api(BASE, "/api/action", { code, token: joined.token, action });
+    await act({ type: "start" });
+
+    const tv = await newPage({ viewport: { width: 1280, height: 720 } }, "ledtrad-tv");
+    await tv.addInitScript((code) => localStorage.setItem("stora-mysterier-intro-seen-" + code, "1"), code);
+    await tv.goto(BASE + "/tv");
+    await tv.locator(".pair-code").waitFor({ timeout: 15000 });
+    const pairingCode = (await tv.locator(".pair-code").innerText()).trim();
+    await api(BASE, "/api/tv/pair", { code, token: joined.token, pairingCode });
+    await tv.waitForSelector(".corkboard", { timeout: 15000 });
+
+    const phone = await newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }, "ledtrad-mobil");
+    await phone.addInitScript((s) => {
+      localStorage.setItem("vf-stora-session", JSON.stringify(s));
+      localStorage.setItem("stora-mysterier-intro-seen-" + s.code, "1");
+      localStorage.setItem("vf-stora-intro-seen", "1");
+    }, { code, token: joined.token, slot: joined.slot, name: "Sven" });
+    await phone.goto(BASE + "/?kod=" + encodeURIComponent(code));
+    await phone.waitForSelector(".tabs", { timeout: 15000 });
+
+    const state = async () => (await api(BASE, "/api/state?code=" + encodeURIComponent(code) + "&token=" + encodeURIComponent(joined.token))).json.view;
+    let photo = (await state()).evidence.find((e) => e.photo?.hiddenClues?.length >= 2 && e.exhibit !== "receipt");
+    check(Boolean(photo), "Visby: ett foto med dolda ledtrådar finns tillgängligt");
+    const clues = photo.photo.hiddenClues;
+    await act({ type: "focusEvidence", evidenceId: photo.id });
+    await tv.locator(".photo-inspector.is-following img").waitFor({ timeout: 15000 });
+    check(await tv.getByTestId("tv-photo-clues").count() === 0, "TV:n visar inga dolda ledtrådar innan de hittats");
+
+    // Öppna rätt fotokort i mobilen
+    const card = phone.locator(".collapsible-title").filter({ hasText: photo.title }).first();
+    await card.waitFor({ timeout: 15000 });
+    const stage = phone.locator(".photo-stage").filter({ has: phone.locator('img[src="' + photo.photo.src + '"]') }).first();
+    if (!(await stage.isVisible().catch(() => false))) await card.click();
+    await stage.waitFor({ timeout: 15000 });
+
+    const findOnPhone = async (clue) => {
+      await stage.scrollIntoViewIfNeeded();
+      await stage.locator("img").evaluate((img) => img.complete ? undefined : new Promise((r) => img.addEventListener("load", r, { once: true })));
+      const point = await stage.evaluate((el, clue) => {
+        const r = el.getBoundingClientRect();
+        const img = el.querySelector("img");
+        return { x: r.left + clue.x / 100 * img.offsetWidth, y: r.top + clue.y / 100 * img.offsetHeight };
+      }, clue);
+      await phone.mouse.click(point.x, point.y);
+    };
+
+    const verifyTv = async (count, scope = tv.locator("body")) => {
+      await tv.waitForFunction((count) => document.querySelectorAll('[data-testid="tv-photo-clue-marker"]').length === count, count, { timeout: 15000 });
+      const summary = scope.getByTestId("tv-photo-clues");
+      await summary.waitFor({ timeout: 15000 });
+      const text = await summary.innerText();
+      const expected = count === 1 ? "1 dold ledtråd funnen" : count + " dolda ledtrådar funna";
+      return text.includes(expected) && clues.slice(0, count).every((c) => text.includes(c.label)) && clues.slice(count).every((c) => !text.includes(c.label));
+    };
+    const markersAligned = () => tv.evaluate(() => {
+      const img = document.querySelector(".tv-photo-clue-markers").parentElement.querySelector("img");
+      // Korten är lätt vridna. Räta till dem tillfälligt så att mätningen blir exakt.
+      const saved = [];
+      for (let node = img.parentElement; node; node = node.parentElement) {
+        const transform = getComputedStyle(node).transform;
+        if (!transform || transform === "none") continue;
+        const m = new DOMMatrix(transform);
+        if (Math.abs(m.b) < 0.00001 && Math.abs(m.c) < 0.00001) continue;
+        saved.push([node, node.getAttribute("style")]);
+        const scale = Math.hypot(m.a, m.b);
+        node.style.setProperty("transition", "none", "important");
+        node.style.setProperty("transform", "matrix(" + scale + ",0,0," + scale + "," + m.e + "," + m.f + ")", "important");
+      }
+      try {
+        const r = img.getBoundingClientRect();
+        return [...document.querySelectorAll('[data-testid="tv-photo-clue-marker"]')].every((m) => {
+          const b = m.getBoundingClientRect();
+          const x = r.left + parseFloat(m.style.left) / 100 * r.width;
+          const y = r.top + parseFloat(m.style.top) / 100 * r.height;
+          return Math.abs((b.left + b.right) / 2 - x) < 2 && Math.abs((b.top + b.bottom) / 2 - y) < 2;
+        });
+      } finally {
+        for (const [node, style] of saved) {
+          if (style === null) node.removeAttribute("style");
+          else node.setAttribute("style", style);
+        }
+      }
+    });
+
+    await findOnPhone(clues[0]);
+    check(await verifyTv(1), "TV:n visar direkt räknaren och texten för en ledtråd som hittats i mobilen");
+    await findOnPhone(clues[1]);
+    check(await verifyTv(2), "TV:n uppdaterar räknaren och visar båda funna ledtrådarna");
+    await tv.waitForTimeout(400);
+    check(await markersAligned(), "TV:ns markeringar ligger på de funna platserna i bilden");
+    const visible = await tv.getByTestId("tv-photo-clues").evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      return r.top >= 0 && r.bottom <= window.innerHeight && r.left >= 0 && r.right <= window.innerWidth;
+    });
+    check(visible, "De funna ledtrådarna syns på TV-skärmen utan att skrolla");
+    await shot(tv, "10-tv-funna-ledtrader");
+
+    await act({ type: "photoView", evidenceId: photo.id, scale: 1.5, x: 0, y: 0 });
+    await tv.waitForFunction(() => document.querySelector(".photo-inspector.is-following img")?.style.transform.includes("scale(1.5)"), null, { timeout: 15000 });
+    await tv.waitForTimeout(500);
+    check(await markersAligned(), "Markeringarna följer bildens zoom på TV:n");
+    await act({ type: "photoView", evidenceId: photo.id, scale: 1, x: 0, y: 0 });
+
+    await tv.reload();
+    check(await verifyTv(2), "TV:n visar samma funna ledtrådar efter omladdning");
+
+    await act({ type: "focusBoardCard", cardId: photo.id });
+    await tv.getByTestId("cork-found-clues").waitFor({ timeout: 15000 });
+    check(await verifyTv(2, tv.getByTestId("cork-found-clues")), "Inzoomat kort på TV-tavlan visar räknare, ledtrådstext och markeringar");
+    await tv.waitForTimeout(1200);
+    check(await markersAligned(), "Markeringarna på tavlans inzoomade kort stämmer med bilden");
+    await shot(tv, "11-tv-tavla-funna-ledtrader");
+
+    await act({ type: "setTvView", view: "tavla" });
+    await tv.locator(".tv-board-thumbnail").first().waitFor({ timeout: 15000 });
+    const boardCard = tv.locator('.cork-stage [data-board-id="' + photo.id + '"]');
+    const boardText = await boardCard.innerText();
+    check(boardText.includes("2 dolda ledtrådar funna") && boardText.includes(clues[0].label), "Tavlans översikt visar funna ledtrådar på fotokortet");
+    await Promise.all([tv.context().close(), phone.context().close()]);
+  }
+
   check(pageErrors.length === 0, `Inga JS-fel i webbläsaren (${pageErrors.length})` + (pageErrors.length ? ": " + pageErrors.join(" | ") : ""));
 } catch (err) {
   failures.push(String(err?.message ?? err));

@@ -24,7 +24,21 @@ export interface PhotoView {
   y: number;
 }
 
+export type TvVideoKind = "intro" | "resolution";
+
+export interface TvVideoState {
+  id: number;
+  kind: TvVideoKind;
+  src: string;
+  playing: boolean;
+  /** Automatisk start av introt vid spelets början. */
+  auto?: boolean;
+  updatedAt: string;
+}
+
 export interface TvState {
+  /** Video som mobilerna styr på TV:n. Saknas i äldre rum. */
+  video?: TvVideoState | null;
   paired: boolean;
   pairingCode: string | null;
   view: TvView;

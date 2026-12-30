@@ -7,6 +7,7 @@ import { boardCards, boardFilterLabel, filterBoardCards } from "@/components/Cor
 import { EvidenceDocument } from "@/components/EvidenceDocument";
 import { DebriefPanel, useExistingVideoState } from "@/components/DebriefPanel";
 import { CaseIntroVideoOverlay } from "@/components/CaseIntroVideoOverlay";
+import { TvVideoRemote } from "@/components/TvVideo";
 import { GameIntroModal } from "@/components/GameIntroModal";
 import { PurchasePanel } from "@/components/PurchasePanel";
 import { SuspectDossier } from "@/components/SuspectDossier";
@@ -113,6 +114,10 @@ export function PhoneApp() {
   const introVideoSrc = view?.introVideoUrl ?? probedIntroVideo;
   const introVideoCheckedRoom = useRef<string | null>(null);
   const introVideoWasAuto = useRef(false);
+  const [localIntroFallback, setLocalIntroFallback] = useState(false);
+  const [tvAutoGuide, setTvAutoGuide] = useState<"none" | "send" | "wait">("none");
+  const tvAutoGuideSent = useRef(false);
+  const tvGuideBlocked = useRef(false);
   const [seenEvidenceIds, setSeenEvidenceIds] = useState<string[]>([]);
   const [collapsedEvidence, setCollapsedEvidence] = useState<Record<string, boolean>>({});
   const [collapsedTestimonies, setCollapsedTestimonies] = useState<Record<string, boolean>>({});
@@ -138,22 +143,28 @@ export function PhoneApp() {
     introVideoCheckedRoom.current = view.code;
     if (shouldAutoPlayCaseIntroVideo(view ? { ...view, introVideoUrl: introVideoSrc } : view)) {
       markCaseIntroVideoSeen(view.code);
-      introVideoWasAuto.current = true;
-      setIntroVideoOpen(true);
+      if (view.tv.paired) {
+        tvGuideBlocked.current = true;
+        setTvAutoGuide("send");
+      } else {
+        introVideoWasAuto.current = true;
+        setIntroVideoOpen(true);
+      }
     }
   }, [view?.code, view?.status, view?.introVideoUrl, introVideoSrc, probedIntroVideoState.pending]);
 
   useEffect(() => {
     if (view?.status === "active" && !introAutoChecked.current) {
       // Wait until the intro clip decision is made, and while the clip is playing.
+      if (tvGuideBlocked.current) return;
       if (introVideoSrc && introVideoCheckedRoom.current !== view.code) return;
-      if (introVideoOpen || introVideoWasAuto.current) return;
+      if (introVideoOpen || introVideoWasAuto.current || tvAutoGuide !== "none") return;
       introAutoChecked.current = true;
       if (!hasSeenGameIntro()) {
         setIntroOpen(true);
       }
     }
-  }, [view?.status, view?.code, view?.introVideoUrl, introVideoOpen]);
+  }, [view?.status, view?.code, view?.introVideoUrl, introVideoOpen, tvAutoGuide]);
 
   useEffect(() => {
     if (!view?.code) return;
@@ -208,6 +219,7 @@ export function PhoneApp() {
 
   function closeIntroVideo() {
     setIntroVideoOpen(false);
+    setLocalIntroFallback(false);
     if (introVideoWasAuto.current) {
       introVideoWasAuto.current = false;
       // Cinematic order: intro clip first, then the quick guide if it has not been seen yet.
@@ -219,7 +231,12 @@ export function PhoneApp() {
   }
 
   function replayIntroVideo() {
+    if (view?.tv.paired) {
+      void playTvIntro();
+      return;
+    }
     introVideoWasAuto.current = false;
+    setLocalIntroFallback(false);
     setIntroVideoOpen(true);
   }
 
@@ -713,6 +730,41 @@ export function PhoneApp() {
     [view],
   );
 
+  useEffect(() => {
+    if (tvAutoGuide === "send") {
+      if (tvAutoGuideSent.current) return;
+      tvAutoGuideSent.current = true;
+      if (!view?.tv.paired || !introVideoSrc) {
+        setTvAutoGuide("wait");
+        return;
+      }
+      void act({ type: "tvVideo", kind: "intro", playing: true, src: introVideoSrc, auto: true }).then(() => {
+        setTvAutoGuide("wait");
+      });
+      return;
+    }
+    if (tvAutoGuide === "wait" && view) {
+      if (view.tv.paired && view.tv.video?.playing && view.tv.video.kind === "intro") return;
+      tvGuideBlocked.current = false;
+      setTvAutoGuide("none");
+      if (!introAutoChecked.current && !hasSeenGameIntro()) {
+        introAutoChecked.current = true;
+        setIntroOpen(true);
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tvAutoGuide, view]);
+
+  // Kopplas TV:n in medan introt går i mobilen: ta bort mobilens video.
+  useEffect(() => {
+    if (view?.tv.paired && introVideoOpen && !localIntroFallback) closeIntroVideo();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [view?.tv.paired, introVideoOpen, localIntroFallback]);
+
+  function playTvIntro(): Promise<boolean> {
+    return act({ type: "tvVideo", kind: "intro", playing: true, ...(introVideoSrc ? { src: introVideoSrc } : {}) });
+  }
+
   if (tvQrChoiceOpen) {
     const savedTitle = view?.caseTitle ?? "";
     return (
@@ -998,7 +1050,19 @@ export function PhoneApp() {
                 ) : null}
 
                 {activeStep.id === "debrief" && res.debrief ? (
-                  <DebriefPanel debrief={res.debrief} locale={locale} variant="phone" muted={phoneMuted} />
+                  <DebriefPanel
+                    debrief={res.debrief}
+                    locale={locale}
+                    variant="phone"
+                    muted={phoneMuted}
+                    tv={view.tv.paired ? {
+                      video: view.tv.video ?? null,
+                      audioUnlocked: view.tv.audioUnlocked,
+                      connected: view.tv.connected,
+                      onPlay: (src) => act({ type: "tvVideo", kind: "resolution", playing: true, src }),
+                      onStop: (id) => act({ type: "tvVideo", kind: "resolution", playing: false, id }),
+                    } : undefined}
+                  />
                 ) : null}
 
                 <p className="res-explanation">{activeStep.explanation}</p>
@@ -1217,12 +1281,32 @@ export function PhoneApp() {
         </div>
       </header>
       <CaseIntroVideoOverlay
-        open={introVideoOpen}
+        open={introVideoOpen && (!view.tv.paired || localIntroFallback)}
         src={introVideoSrc}
         caseTitle={view.caseTitle}
         onClose={closeIntroVideo}
-        forceMuted={phoneMuted}
+        forceMuted={phoneMuted && !localIntroFallback}
       />
+      {view.tv.paired && view.tv.video?.playing && view.tv.video.kind === "intro" ? (
+        <TvVideoRemote
+          kind="intro"
+          playing
+          floating
+          locale={locale}
+          audioUnlocked={view.tv.audioUnlocked}
+          connected={view.tv.connected}
+          onPlay={playTvIntro}
+          onStop={() => act({ type: "tvVideo", kind: "intro", playing: false, id: view.tv.video!.id })}
+          onPlayLocally={() => {
+            const id = view.tv.video!.id;
+            void act({ type: "tvVideo", kind: "intro", playing: false, id }).then((ok) => {
+              if (!ok) return;
+              setLocalIntroFallback(true);
+              setIntroVideoOpen(true);
+            });
+          }}
+        />
+      ) : null}
       <GameIntroModal open={introOpen && !introVideoOpen} onClose={closeIntro} />
       {newEvidenceToast ? (
         <div className="new-evidence-toast" role="status" aria-live="polite" data-testid="new-evidence-toast">

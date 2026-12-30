@@ -4271,3 +4271,112 @@ textarea {
 @media (max-width: 520px) {
   .debrief-phone .debrief-timeline li { grid-template-columns: 1fr; gap: 0; }
 }
+
+/* Mobilens fjärrkontroll för video på TV:n */
+.tv-video-remote {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid rgba(212, 174, 98, 0.55);
+  border-radius: 12px;
+  background: #111820;
+  color: #f3e6c8;
+  font-size: 0.92rem;
+}
+.tv-video-remote.floating {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  max-width: 520px;
+  margin: 0 auto;
+  z-index: 1300;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
+}
+.tv-video-remote-buttons { display: flex; gap: 8px; margin-left: auto; }
+.tv-video-remote button { padding: 7px 11px; font-size: 0.85rem; }
+.tv-video-remote-fallback { flex-basis: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.tv-video-remote-fallback .fine { margin: 0; }
+
+/* Funna dolda ledtrådar på TV:n. Bara redan hittade ledtrådar visas. */
+.tv-photo-clue-markers {
+  position: absolute;
+  pointer-events: none;
+  transform-origin: center center;
+  transition: transform 0.25s ease;
+}
+.tv-photo-clue-marker {
+  position: absolute;
+  box-sizing: border-box;
+  width: 34px;
+  height: 34px;
+  border: 3px solid #ffe08a;
+  border-radius: 50%;
+  background: rgba(26, 22, 18, 0.35);
+  color: #fff4d6;
+  text-shadow: 0 1px 2px #000, 0 0 3px #000;
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.7), 0 0 8px rgba(255, 224, 138, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: 800 13px/1 system-ui, sans-serif;
+}
+.tv-photo-clues {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #fbf3de;
+  color: #1a1612;
+  border: 1px solid rgba(166, 124, 50, 0.75);
+  font-size: clamp(1rem, 1.3vw, 1.25rem);
+  line-height: 1.3;
+}
+.tv-photo-clues-count { font-weight: 800; margin-bottom: 8px; }
+.tv-photo-clues ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; }
+.tv-photo-clues li { display: flex; align-items: flex-start; gap: 9px; margin: 0; }
+.tv-photo-clue-number {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.55em;
+  height: 1.55em;
+  border-radius: 50%;
+  background: #3d3428;
+  color: #fff4d6;
+  font-size: 0.82em;
+  font-weight: 800;
+}
+.photo-inspector.is-following.has-tv-clues {
+  display: grid;
+  grid-template-columns: minmax(0, 2.15fr) minmax(220px, 1fr);
+  gap: 16px;
+  align-items: center;
+}
+.photo-inspector.is-following.has-tv-clues .photo-stage { margin-inline: auto; }
+.photo-inspector.is-following.has-tv-clues .tv-photo-clues { max-height: 50vh; overflow-y: auto; }
+.cork-found-clues {
+  position: absolute;
+  z-index: 5;
+  right: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 32%;
+  max-height: 86%;
+  overflow-y: auto;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  border-radius: 10px;
+  pointer-events: none;
+}
+.tv-photo-clues.compact {
+  margin-top: 6px;
+  padding: 6px 8px;
+  font-size: 0.9rem;
+}
+.tv-photo-clues.compact .tv-photo-clues-count { margin-bottom: 4px; }
+.tv-photo-clues.compact ol { gap: 3px; }
+.tv-board-thumbnail { position: relative; }
+.tv-board-thumbnail-clip { position: absolute; left: 0; right: 0; overflow: hidden; pointer-events: none; }
+.tv-board-thumbnail .tv-photo-clue-marker { width: 24px; height: 24px; border-width: 2px; font-size: 11px; }

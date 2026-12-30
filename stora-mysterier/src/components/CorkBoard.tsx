@@ -2,6 +2,7 @@ import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useLocale } from "@/i18n";
 import { evidenceKindLabel } from "@/lib/evidence-kind";
 import { TvScrollArea } from "@/components/TvScrollArea";
+import { foundPhotoClues, TvBoardThumbnail, TvPhotoClueMarkers, TvPhotoClueSummary } from "@/components/TvPhotoClues";
 import type { BoardFilter, BoardFilterCategory, BoardLink, BoardNote, PhotoView } from "@/game/types";
 import type { EvidenceView, RoomView } from "@/game/view";
 
@@ -288,12 +289,15 @@ export function CorkBoard({ view }: { view: RoomView }) {
         const cw = target.offsetWidth;
         const ch = target.offsetHeight;
         const margin = 0.86;
-        let scale = Math.min((availW * margin) / cw, (availH * margin) / ch);
+        const focusPhoto = view.evidence.find((entry) => entry.id === focusId);
+        const withClues = Boolean(focusPhoto && focusPhoto.exhibit !== "receipt" && foundPhotoClues(focusPhoto).length > 0);
+        const cardAreaW = withClues ? availW * 0.64 : availW;
+        let scale = Math.min((cardAreaW * margin) / cw, (availH * margin) / ch);
         scale = Math.max(scale, overviewScale * 1.15);
         scale = Math.min(scale, 2.4);
         const cx = target.offsetLeft + cw / 2;
         const cy = target.offsetTop + ch / 2;
-        const x = availW / 2 - cx * scale;
+        const x = cardAreaW / 2 - cx * scale;
         const y = availH / 2 - cy * scale;
         next = { scale, x, y };
       }
@@ -433,7 +437,9 @@ export function CorkBoard({ view }: { view: RoomView }) {
                   zoomed && focusId === item.id && item.exhibit !== "receipt" ? (
                     <BoardPhoto item={item} view={view.tv.photoViews?.[item.id] ?? null} />
                   ) : (
-                    <img src={item.photo.src} alt="" />
+                    foundPhotoClues(item).length > 0 && item.exhibit !== "receipt"
+                      ? <TvBoardThumbnail item={item} />
+                      : <img src={item.photo.src} alt="" />
                   )
                 ) : zoomed && focusId === item.id ? (
                   <TvScrollArea position={view.tv.cardScroll?.[item.id] ?? 0} className="tv-scroll-board">
@@ -442,6 +448,9 @@ export function CorkBoard({ view }: { view: RoomView }) {
                 ) : (
                   <p>{item.body ?? item.summary}</p>
                 )}
+                {item.photo?.src && item.exhibit !== "receipt" && !(zoomed && focusId === item.id) ? (
+                  <TvPhotoClueSummary item={item} compact />
+                ) : null}
               </article>
             );
           })}
@@ -461,6 +470,14 @@ export function CorkBoard({ view }: { view: RoomView }) {
       {zoomed && focusedConnections.length > 0 ? (
         <p className="cork-focus-links">Kopplad till: {focusedConnections.join(" · ")}</p>
       ) : null}
+      {zoomed && focusId && (() => {
+        const item = evidenceById.get(focusId);
+        return item?.photo?.src && item.exhibit !== "receipt" && foundPhotoClues(item).length > 0 ? (
+          <aside className="cork-found-clues" data-testid="cork-found-clues">
+            <TvPhotoClueSummary item={item} />
+          </aside>
+        ) : null;
+      })()}
       {zoomed ? <p className="cork-zoom-hint">Inzoomat · välj ”Visa hela tavlan” på mobilen</p> : null}
     </section>
   );
@@ -624,6 +641,12 @@ function BoardPhoto({ item, view }: { item: EvidenceView; view: PhotoView | null
             transformOrigin: "center center",
             transform: `translate(${tx.toFixed(2)}px, ${ty.toFixed(2)}px) scale(${scale})`,
           }}
+        />
+        <TvPhotoClueMarkers
+          item={item}
+          rect={{ left: 0, top: 0, w: layout.w, h: layout.h }}
+          transform={"translate(" + tx.toFixed(2) + "px, " + ty.toFixed(2) + "px) scale(" + scale + ")"}
+          scale={scale}
         />
       </div>
     </div>

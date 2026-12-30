@@ -342,7 +342,7 @@ export default {
       }
       await setTvRoom(env, pairingCode, session.room_code, new Date().toISOString());
       if (state.room) await saveCodeFromRoom(env, state.room);
-      return json({ pairingCode, paired: true, view: state.view });
+      return json({ pairingCode, paired: true, view: state.view, audioUnlocked: Boolean(session.audio_unlocked) });
     }
 
     if (url.pathname === "/api/tv/audio" && request.method === "POST") {
@@ -355,6 +355,19 @@ export default {
         await roomStub(env, session.room_code).fetch("https://case-room/tv-audio", { method: "POST" });
       }
       return json({ ok: true });
+    }
+
+    if (url.pathname === "/api/tv/video" && request.method === "POST") {
+      const body = await readJson<{ pairingCode?: string; token?: string; id?: number }>(request);
+      if (!body?.pairingCode || !body.token || typeof body.id !== "number") return json({ error: "TV-session saknas." }, 400);
+      const session = await getTvSession(env, body.pairingCode, body.token);
+      if (!session) return json({ error: "TV-session saknas." }, 404);
+      if (!session.room_code) return json({ ok: false }, 400);
+      const response = await roomStub(env, session.room_code).fetch("https://case-room/tv-video", {
+        method: "POST",
+        body: JSON.stringify({ pairingCode: normalizeCode(body.pairingCode), id: body.id }),
+      });
+      return json(await response.json(), response.status);
     }
 
     if (url.pathname === "/api/tv/soundscape" && request.method === "POST") {
