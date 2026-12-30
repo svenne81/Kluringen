@@ -1,5 +1,5 @@
 /**
- * Bygger det statiska fallarkivet (/arkiv/ och /arkiv/vecka-N/) till dist.
+ * Bygger det statiska fallarkivet (/arkiv/ och /arkiv/2027-v1/ osv.) till dist.
  * Körs efter "vite build". Bara avslutade veckor tas med: veckans söndag måste
  * ligga före dagens datum i Europe/Stockholm (samma regel som isPastWeek i
  * src/game/calendar.ts).
@@ -10,6 +10,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { WEEKS } from "../src/game/weeks/index.ts";
+import { isoWeekLabel, swedishWeekText } from "../src/game/isoWeek.ts";
 import type { AnswerSpec, Block, DailyPuzzle, WeekPack } from "../src/game/types.ts";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -52,7 +53,7 @@ function weekNumber(week: WeekPack): number {
 }
 
 function weekPath(week: WeekPack): string {
-  return "/arkiv/vecka-" + weekNumber(week) + "/";
+  return "/arkiv/" + isoWeekLabel(week.monday).toLowerCase() + "/";
 }
 
 function rangeLabel(week: WeekPack): string {
@@ -84,7 +85,7 @@ function autoIntro(week: WeekPack): string[] {
   const names = week.weekend.suspects.map((s) => s.name + " (" + s.role.toLocaleLowerCase("sv-SE") + ")");
   const nameList = names.slice(0, -1).join(", ") + " och " + names[names.length - 1];
   return [
-    week.season + " av Veckans Fall, ”" + week.title + "”, publicerades " + rangeLabel(week) + ". " + week.weekend.intro.join(" "),
+    "Fallet ”" + week.title + "” (" + week.season + ") i Veckans Fall publicerades " + rangeLabel(week) + ". " + week.weekend.intro.join(" "),
     "Bland de inblandade finns " + nameList + ". Var och en har ett alibi, men det som sägs i helgens mysterium är bara påståenden. Bara ledtrådarna från vardagarnas kluringar är kontrollerade fakta.",
     "Veckans fem kluringar är av typerna " + kinds + ". På den här sidan kan du läsa alla kluringar och helgens mysterium ”" + week.weekend.title + "” i text. Lösningarna ligger hopfällda under Visa lösning.",
   ];
@@ -306,7 +307,7 @@ function renderWeek(week: WeekPack, prev: WeekPack | undefined, next: WeekPack |
     breadcrumbs([["Start", "/"], ["Arkiv", "/arkiv/"], [week.season, weekPath(week)]]),
     "<h1>" + esc(week.season) + ": " + esc(week.title) + "</h1>",
     '<p class="meta">' + esc(rangeLabel(week)) + " · Helgens mysterium: " + esc(w.title) + "</p>",
-    '<p class="play"><a class="button" href="/">Spela ' + esc(week.season.toLocaleLowerCase("sv-SE")) + " i spelet</a></p>",
+    '<p class="play"><a class="button" href="/">Spela ' + esc(swedishWeekText(week.monday)) + " i spelet</a></p>",
     "<h2>Om veckans fall</h2>",
     ...intro.map((p) => "<p>" + esc(p) + "</p>"),
     "<h2>Vardagarnas kluringar</h2>",
@@ -328,7 +329,7 @@ function renderWeek(week: WeekPack, prev: WeekPack | undefined, next: WeekPack |
     "<p><strong>Bonusledtråd – " + esc(week.bonus.title) + ":</strong> " + esc(week.bonus.text) + "</p>",
     "</details>",
     "<h2>Spela veckan</h2>",
-    '<p>Vill du lösa kluringarna interaktivt, med försök, ledtrådar och bevistavla? <a href="/">Öppna Veckans Fall</a> och välj ' + esc(week.season.toLocaleLowerCase("sv-SE")) + " i arkivet längst ner på startsidan.</p>",
+    '<p>Vill du lösa kluringarna interaktivt, med försök, ledtrådar och bevistavla? <a href="/">Öppna Veckans Fall</a> och välj ' + esc(swedishWeekText(week.monday)) + " i arkivet längst ner på startsidan.</p>",
     pager,
     storaMysterier(),
   ].join("\n");
@@ -365,9 +366,30 @@ rmSync(arkivDir, { recursive: true, force: true });
 mkdirSync(arkivDir, { recursive: true });
 writeFileSync(resolve(arkivDir, "index.html"), renderIndex(published));
 published.forEach((week, i) => {
-  const dir = resolve(dist, "arkiv", "vecka-" + weekNumber(week));
+  const dir = resolve(dist, "arkiv", isoWeekLabel(week.monday).toLowerCase());
   mkdirSync(dir, { recursive: true });
   writeFileSync(resolve(dir, "index.html"), renderWeek(week, published[i - 1], published[i + 1]));
+
+  // Gamla adresser skickas vidare, men tas inte med i webbplatskartan.
+  const legacyDir = resolve(dist, "arkiv", "vecka-" + weekNumber(week));
+  mkdirSync(legacyDir, { recursive: true });
+  const target = weekPath(week);
+  writeFileSync(resolve(legacyDir, "index.html"), [
+    "<!doctype html>",
+    '<html lang="sv">',
+    "<head>",
+    '<meta charset="UTF-8" />',
+    "<title>" + esc(week.season) + ": " + esc(week.title) + " – sidan har flyttats</title>",
+    '<link rel="canonical" href="' + SITE + target + '" />',
+    '<meta http-equiv="refresh" content="0; url=' + target + '" />',
+    "<script>location.replace(" + JSON.stringify(target) + ");<\/script>",
+    "</head>",
+    "<body>",
+    '<p>Sidan har flyttats till <a href="' + target + '">' + esc(week.season) + ": " + esc(week.title) + "</a>.</p>",
+    "</body>",
+    "</html>",
+    "",
+  ].join("\n"));
 });
 updateSitemap(published, today);
 console.log(

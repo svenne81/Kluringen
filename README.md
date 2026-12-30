@@ -18,10 +18,12 @@ npm run dev
 
 `src/game/weeks/week01.ts`–`week04.ts` är kalenderlagda:
 
-- Vecka 1: 14–20 december 2026, Herrgård Solvik
-- Vecka 2: 21–27 december 2026, Fyrplatsen på Väderön
-- Vecka 3: 28 december 2026–3 januari 2027, Julbordet på Brukshotellet
-- Vecka 4: 4–10 januari 2027, Observatoriet på Kvarnberget
+- 2026-V51 (internt v1): 14–20 december 2026, Herrgård Solvik
+- 2026-V52 (internt v2): 21–27 december 2026, Fyrplatsen på Väderön
+- 2026-V53 (internt v3): 28 december 2026–3 januari 2027, Julbordet på Brukshotellet
+- 2027-V1 (internt v4): 4–10 januari 2027, Observatoriet på Kvarnberget
+
+Visningsnamnen beräknas från veckornas startdatum som ISO-veckor. Interna id:n (v1, v2 …) används oförändrade för sparade framsteg, topplistan och delningslänkar.
 
 Varje vardag har ledtrådstext och en `holds`-funktion. `npm test` brute-force:ar alla fyra mysterierna och kräver en unik lösning där varje vardagsledtråd behövs. Bonusledtråden ska stämma med den unika lösningen.
 

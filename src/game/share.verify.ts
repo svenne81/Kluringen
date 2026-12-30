@@ -39,7 +39,7 @@ assert.equal(compactWeekLabel("Special"), "Special");
   const save = emptySave();
   const text = buildShare(save, week01, 0);
   assert.deepEqual(shareLines(save, week01, 0), [
-    "🔎 VECKANS FALL · v.1",
+    "🔎 VECKANS FALL · 2026-V51",
     "⬜⬜⬜⬜⬜ (0/5 ledtrådar)",
     "Samlar ledtrådar till helgens mysterium – hänger du på?",
     "",
@@ -54,7 +54,7 @@ assert.equal(compactWeekLabel("Special"), "Special");
   save.weeks.v1.days.mon = solvedDay(1, true);
   const text = buildShare(save, week01, 1);
   assert.deepEqual(shareLines(save, week01, 1), [
-    "🔎 VECKANS FALL · v.1",
+    "🔎 VECKANS FALL · 2026-V51",
     "🟩⬜⬜⬜⬜ (1/5 ledtråd) · 🔥 1 i rad",
     "Spikad på första försöket – ännu en ledtråd till helgens mysterium!",
     "",
@@ -71,7 +71,7 @@ assert.equal(compactWeekLabel("Special"), "Special");
   save.weeks.v1.days.mon = solvedDay(2, true);
   const text = buildShare(save, week01, 0);
   assert.deepEqual(shareLines(save, week01, 0), [
-    "🔎 VECKANS FALL · v.1",
+    "🔎 VECKANS FALL · 2026-V51",
     "🟩⬜⬜⬜⬜ (1/5 ledtråd)",
     "Ännu en ledtråd till helgens mysterium! Spåren tätnar.",
     "",
@@ -99,7 +99,7 @@ assert.equal(compactWeekLabel("Special"), "Special");
   save.weeks.v1.days.tue = failedDay();
   const text = buildShare(save, week01, 0);
   assert.deepEqual(shareLines(save, week01, 0), [
-    "🔎 VECKANS FALL · v.1",
+    "🔎 VECKANS FALL · 2026-V51",
     "🟩🟥⬜⬜⬜ (1/5 ledtråd)",
     "Fick ge mig på dagens kluring… men spåren lever inför helgens mysterium. Klarar du den?",
     "",
@@ -114,7 +114,7 @@ assert.equal(compactWeekLabel("Special"), "Special");
   for (const id of WEEKDAY_IDS) save.weeks.v1.days[id] = solvedDay(1, true);
   const text = buildShare(save, week01, 5);
   assert.deepEqual(shareLines(save, week01, 5), [
-    "🔎 VECKANS FALL · v.1",
+    "🔎 VECKANS FALL · 2026-V51",
     "🟩🟩🟩🟩🟩 (5/5 ledtrådar) · 🔥 5 i rad · ⭐ Bonusledtråd",
     "Full pott på första försöket – alla fem ledtrådar och bonusledtråden i hamn inför helgens mysterium!",
     "",
@@ -131,7 +131,7 @@ assert.equal(compactWeekLabel("Special"), "Special");
   save.weeks.v1.days.fri = solvedDay(2, true);
   const text = buildShare(save, week01, 0);
   assert.deepEqual(shareLines(save, week01, 0), [
-    "🔎 VECKANS FALL · v.1",
+    "🔎 VECKANS FALL · 2026-V51",
     "🟩🟩🟩🟩🟩 (5/5 ledtrådar)",
     "Alla fem ledtrådar i hamn inför helgens mysterium! Spåren tätnar.",
     "",
@@ -149,7 +149,7 @@ assert.equal(compactWeekLabel("Special"), "Special");
   save.weeks.v1.weekend.attempts = 1;
   const text = buildShare(save, week01, 5);
   assert.deepEqual(shareLines(save, week01, 5), [
-    "🔎 VECKANS FALL · v.1",
+    "🔎 VECKANS FALL · 2026-V51",
     "🟩🟩🟩🟩🟩 → ✅ Fallet uppklarat på 1 försök! · 🔥 5 i rad · ⭐ Bonusledtråd",
     "Knäckt på första försöket! Klarar du veckans mysterium?",
     "",
@@ -166,7 +166,7 @@ assert.equal(compactWeekLabel("Special"), "Special");
   save.weeks.v1.weekend.attempts = 2;
   const text = buildShare(save, week01, 0);
   assert.deepEqual(shareLines(save, week01, 0), [
-    "🔎 VECKANS FALL · v.1",
+    "🔎 VECKANS FALL · 2026-V51",
     "🟨🟨🟨🟨🟨 → ✅ Fallet uppklarat på 2 försök!",
     "Mysteriet är uppklarat! Klarar du veckans fall?",
     "",
@@ -182,7 +182,7 @@ assert.equal(compactWeekLabel("Special"), "Special");
   save.weeks.v1.weekend.failed = true;
   const text = buildShare(save, week01, 0);
   assert.deepEqual(shareLines(save, week01, 0), [
-    "🔎 VECKANS FALL · v.1",
+    "🔎 VECKANS FALL · 2026-V51",
     "⬜⬜⬜⬜⬜ → ❌ Fallet förblev olöst (5 försök)",
     "Veckans fall gick mig förbi… klarar du det?",
     "",
@@ -199,7 +199,7 @@ assert.equal(compactWeekLabel("Special"), "Special");
   save.weeks.v1.weekend.attempts = 2;
   const text = buildShare(save, week01, 3);
   assert.deepEqual(shareLines(save, week01, 3), [
-    "🔎 VECKANS FALL · v.1",
+    "🔎 VECKANS FALL · 2026-V51",
     "🟩⬜⬜⬜⬜ → 🔎 Jobbar på helgmysteriet (2 försök) · 🔥 3 i rad",
     "Spåren tätnar – klarar du helgens mysterium?",
     "",
@@ -210,9 +210,9 @@ assert.equal(compactWeekLabel("Special"), "Special");
 }
 
 {
-  const labeled: WeekPack = { ...week01, label: "Vecka 52" };
+  const labeled: WeekPack = { ...week01, monday: "2027-01-04" };
   const text = buildShare(emptySave(), labeled, 0);
-  assert.equal(text.startsWith("🔎 VECKANS FALL · v.52\n"), true);
+  assert.equal(text.startsWith("🔎 VECKANS FALL · 2027-V1\n"), true);
 }
 
 async function checkShareProgressOmitsUrl() {

@@ -333,7 +333,7 @@ function checkAttemptsAndBonus() {
   assert.equal(
     buildShare(failedShare, week01, 0),
     [
-      "🔎 VECKANS FALL · v.1",
+      "🔎 VECKANS FALL · 2026-V51",
       "🟥🟩⬜⬜⬜ (1/5 ledtråd)",
       "Spikad på första försöket – ännu en ledtråd till helgens mysterium!",
       "",
@@ -474,7 +474,7 @@ function checkCalendarAndShare() {
   assert.equal(
     buildShare(onTime, week01, 5),
     [
-      "🔎 VECKANS FALL · v.1",
+      "🔎 VECKANS FALL · 2026-V51",
       "🟩🟩🟩🟩🟩 → ✅ Fallet uppklarat på 1 försök! · 🔥 5 i rad · ⭐ Bonusledtråd",
       "Knäckt på första försöket! Klarar du veckans mysterium?",
       "",
@@ -500,7 +500,7 @@ function checkCalendarAndShare() {
   assert.equal(
     buildShare(mixed, week01, 0),
     [
-      "🔎 VECKANS FALL · v.1",
+      "🔎 VECKANS FALL · 2026-V51",
       "🟩🟨⬜⬜⬜ → 🔎 Jobbar på helgmysteriet (3 försök)",
       "Spåren tätnar – klarar du helgens mysterium?",
       "",

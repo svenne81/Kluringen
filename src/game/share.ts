@@ -1,4 +1,5 @@
 import { SITE_NAME, SITE_URL } from "../config/site";
+import { isoWeekLabel } from "./isoWeek";
 import { allFlawlessOnTime, hintWasUsed, isDayFailed, isWeekendFailed } from "./attempts";
 import { allWeekdayDates, stockholmYmd } from "./calendar";
 import { weekSave } from "./storage";
@@ -132,7 +133,7 @@ export function buildShare(save: Save, week: WeekPack, streak: number): string {
   const led = count === 1 ? "1/5 ledtråd" : `${count}/5 ledtrådar`;
   const weekendStarted = progress.weekend.solved || progress.weekend.attempts > 0;
   const bonus = allOnTimeFirstTry(progress);
-  const header = `🔎 VECKANS FALL · ${compactWeekLabel(week.label)}`;
+  const header = `🔎 VECKANS FALL · ${isoWeekLabel(week.monday)}`;
 
   if (!weekendStarted) {
     return [

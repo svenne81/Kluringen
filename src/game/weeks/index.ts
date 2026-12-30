@@ -1,4 +1,5 @@
 import type { WeekPack } from "../types";
+import { isoWeekLabel } from "../isoWeek";
 import { week01 } from "./week01";
 import { week02 } from "./week02";
 import { week03 } from "./week03";
@@ -90,6 +91,13 @@ export const WEEKS: WeekPack[] = [
   week43,
   week44,
 ];
+
+// Visningsnamnen beräknas från datumen. Interna id:n ändras inte.
+for (const week of WEEKS) {
+  const suffix = week.season.includes(" · ") ? week.season.slice(week.season.indexOf(" · ")) : "";
+  week.label = isoWeekLabel(week.monday);
+  week.season = week.label + suffix;
+}
 
 export function weekById(id: string): WeekPack | undefined {
   return WEEKS.find((week) => week.id === id);
