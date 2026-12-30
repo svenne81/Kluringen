@@ -54,3 +54,8 @@ details[open] summary{margin-bottom:10px}
 .changelog-tag{display:inline-flex;align-items:center;padding:1px 9px;border-radius:999px;font-size:.82rem;font-weight:700;line-height:1.5}
 .changelog-tag-vf{background:#dce8df;color:#1b4332}
 .changelog-tag-sm{background:#f1e1c8;color:#6a4514}
+.changelog-upcoming{margin:28px 0 24px;padding:20px;background:#fffaf0;border:1px solid var(--line);border-left:4px solid var(--green);border-radius:8px}
+.changelog-upcoming h2{margin:0 0 14px}
+.changelog-upcoming ul{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.changelog-upcoming li{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px;margin:0}
+.changelog-upcoming+.changelog-entry{margin-top:0;padding-top:28px;border-top:1px solid var(--line)}
