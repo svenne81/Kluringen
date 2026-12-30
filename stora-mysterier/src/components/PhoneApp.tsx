@@ -38,7 +38,7 @@ function getTabs(locale: "sv" | "en"): { id: Tab; label: string }[] {
       { id: "forhor", label: "Suspects & Interviews" },
       { id: "tidslinje", label: "Timeline" },
       { id: "etapp", label: "Stages & Prosecution" },
-      { id: "ledtrad", label: "Hint Ladder" },
+      { id: "ledtrad", label: "Stuck? Get help" },
       { id: "tavla", label: "Board & Threads" },
     ];
   }
@@ -47,9 +47,14 @@ function getTabs(locale: "sv" | "en"): { id: Tab; label: string }[] {
     { id: "forhor", label: "Misstänkta & Förhör" },
     { id: "tidslinje", label: "Tidslinje" },
     { id: "etapp", label: "Etapper & Lösning" },
-    { id: "ledtrad", label: "Ledtrådstrappa" },
+    { id: "ledtrad", label: "Kört fast? Få hjälp" },
     { id: "tavla", label: "Tavla & trådar" },
   ];
+}
+
+function formatWindowPick(from: string, to: string): string {
+  if (from && to) return from + "–" + to;
+  return from || to;
 }
 
 function canSeek(media: HTMLMediaElement): boolean {
@@ -66,12 +71,13 @@ export function PhoneApp() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [tab, setTab] = useState<Tab>("bevis");
-  const [showMobileMap, setShowMobileMap] = useState(false);
   const [suspectId, setSuspectId] = useState("");
   const [claimId, setClaimId] = useState("");
   const [evidenceA, setEvidenceA] = useState("");
   const [evidenceB, setEvidenceB] = useState("");
   const [checkpointAnswer, setCheckpointAnswer] = useState("");
+  const [atalFrom, setAtalFrom] = useState("");
+  const [atalTo, setAtalTo] = useState("");
   const [atal, setAtal] = useState({
     culprit: "",
     motive: "",
@@ -1216,14 +1222,14 @@ export function PhoneApp() {
             {newEvidenceToast.count === 1
               ? t(
                   "evidence.newToastSingle",
-                  { stage: t("evidence.stageBadge", { stage: newEvidenceToast.stage ?? 1 }, locale) },
+                  { stage: (newEvidenceToast.stage ?? 1) >= 9 ? t("evidence.labBadge", undefined, locale) : t("evidence.stageBadge", { stage: newEvidenceToast.stage ?? 1 }, locale) },
                   locale,
                 )
               : t(
                   "evidence.newToastPlural",
                   {
                     count: newEvidenceToast.count,
-                    stage: t("evidence.stageBadge", { stage: newEvidenceToast.stage ?? 1 }, locale),
+                    stage: (newEvidenceToast.stage ?? 1) >= 9 ? t("evidence.labBadge", undefined, locale) : t("evidence.stageBadge", { stage: newEvidenceToast.stage ?? 1 }, locale),
                   },
                   locale,
                 )}
@@ -1347,8 +1353,8 @@ export function PhoneApp() {
                     <span className="collapsible-header-main">
                       <span className="evidence-badge-row">
                         <span className="kicker">{evidenceKindLabel(item.kind, locale)}</span>
-                        <span className="stage-badge" data-testid="evidence-stage-badge">
-                          {t("evidence.stageBadge", { stage: item.stage }, locale)}
+                        <span className={"stage-badge" + (item.labResult ? " lab-badge" : "")} data-testid="evidence-stage-badge">
+                          {item.labResult ? t("evidence.labBadge", undefined, locale) : t("evidence.stageBadge", { stage: item.stage }, locale)}
                         </span>
                         {isUnread ? (
                           <span className="new-badge" data-testid="evidence-new-badge">
@@ -1433,6 +1439,28 @@ export function PhoneApp() {
                           {t("evidence.showOnTv", undefined, locale)}
                         </button>
                       ) : null}
+                      {tvPaired ? (() => {
+                        const pos = view.tv.cardScroll?.[item.id] ?? 0;
+                        const onTv = (view.tv.view === "bevis" && view.tv.focusEvidenceId === item.id) || (view.tv.view === "tavla" && view.tv.boardFocusId === item.id);
+                        const scrollTo = (next: number) => void act({ type: "scrollTvCard", cardId: item.id, position: Math.max(0, Math.min(1, Math.round(next * 100) / 100)) });
+                        return (
+                          <div className={"tv-scroll-controls" + (onTv ? " on-tv" : "")} data-testid="tv-scroll-controls" role="group" aria-label={t("tvScroll.label", undefined, locale)}>
+                            <span className="tv-scroll-label">{t("tvScroll.label", undefined, locale)}</span>
+                            <button type="button" onClick={() => scrollTo(0)} disabled={pos <= 0}>{t("tvScroll.top", undefined, locale)}</button>
+                            <button type="button" onClick={() => scrollTo(pos - 0.25)} disabled={pos <= 0}>{t("tvScroll.up", undefined, locale)}</button>
+                            <button type="button" onClick={() => scrollTo(pos + 0.25)} disabled={pos >= 1}>{t("tvScroll.down", undefined, locale)}</button>
+                            <input
+                              type="range"
+                              min={0}
+                              max={100}
+                              step={5}
+                              value={Math.round(pos * 100)}
+                              aria-label={t("tvScroll.label", undefined, locale)}
+                              onChange={(event) => scrollTo(Number(event.target.value) / 100)}
+                            />
+                          </div>
+                        );
+                      })() : null}
                       <TimelineAdder sourceKind="evidence" sourceId={item.id} sourceTitle={item.title} act={act} />
                     </div>
                   ) : null}
@@ -1559,18 +1587,13 @@ export function PhoneApp() {
 
       {tab === "tidslinje" ? (
         <section className="stack">
+          <h2 className="timeline-heading">{t("timeline.heading", undefined, locale)}</h2>
           {view.map ? (
-            <div className="mobile-map-toggle-wrap">
-              <button
-                type="button"
-                className={`ghost-btn mobile-map-toggle ${showMobileMap ? "active" : ""}`}
-                onClick={() => setShowMobileMap((prev) => !prev)}
-              >
-                🗺️ {showMobileMap ? t("map.mobileToggleHide", undefined, locale) : t("map.mobileToggleShow", undefined, locale)}
-              </button>
-              {showMobileMap ? <CaseMapTimeline view={view} mode="compact" /> : null}
+            <div className="mobile-map-expanded" data-testid="mobile-map-expanded">
+              <CaseMapTimeline view={view} mode="compact" />
             </div>
           ) : null}
+          <h3 className="timeline-subheading">{t("timeline.eventsHeading", undefined, locale)}</h3>
           {view.timeline.some((event) => event.unverified) ? (
             <p className="fine">Streckade poster är overifierade: klockslag som ni själva skrivit ner från utsagor och bevis.</p>
           ) : null}
@@ -1651,12 +1674,18 @@ export function PhoneApp() {
               ) : null}
               {stage.open && stage.kind === "accusation" ? (
                 <>
-                  <label>Gärningsperson<input value={atal.culprit} onChange={(event) => setAtal({ ...atal, culprit: event.target.value })} /></label>
-                  <label>Motiv<input value={atal.motive} onChange={(event) => setAtal({ ...atal, motive: event.target.value })} /></label>
-                  <label>Vapen eller tillvägagångssätt<input value={atal.weapon} onChange={(event) => setAtal({ ...atal, weapon: event.target.value })} /></label>
-                  <label>Verklig brottsplats<input value={atal.scene} onChange={(event) => setAtal({ ...atal, scene: event.target.value })} /></label>
-                  <label>Tidsfönster<input value={atal.window} onChange={(event) => setAtal({ ...atal, window: event.target.value })} /></label>
-                  <p className="fine">Välj minst två bevis som ni menar håller i åtalet.</p>
+                  <label>{t("atal.culprit", undefined, locale)}<input value={atal.culprit} onChange={(event) => setAtal({ ...atal, culprit: event.target.value })} /></label>
+                  <label>{t("atal.motive", undefined, locale)}<input value={atal.motive} onChange={(event) => setAtal({ ...atal, motive: event.target.value })} /></label>
+                  <p className="fine">{t("atal.motiveHint", undefined, locale)}</p>
+                  <label>{t("atal.weapon", undefined, locale)}<input value={atal.weapon} onChange={(event) => setAtal({ ...atal, weapon: event.target.value })} /></label>
+                  <label>{t("atal.scene", undefined, locale)}<input value={atal.scene} onChange={(event) => setAtal({ ...atal, scene: event.target.value })} /></label>
+                  <label>{t("atal.window", undefined, locale)}<input value={atal.window} onChange={(event) => setAtal({ ...atal, window: event.target.value })} data-testid="atal-window" /></label>
+                  <p className="fine">{t("atal.windowHint", undefined, locale)}</p>
+                  <div className="atal-time-pickers" data-testid="atal-time-pickers">
+                    <label>{t("atal.windowFrom", undefined, locale)}<input type="time" value={atalFrom} onChange={(event) => { setAtalFrom(event.target.value); setAtal({ ...atal, window: formatWindowPick(event.target.value, atalTo) }); }} /></label>
+                    <label>{t("atal.windowTo", undefined, locale)}<input type="time" value={atalTo} onChange={(event) => { setAtalTo(event.target.value); setAtal({ ...atal, window: formatWindowPick(atalFrom, event.target.value) }); }} /></label>
+                  </div>
+                  <p className="fine">{t("atal.evidenceHint", undefined, locale)}</p>
                   {view.evidence.map((item) => (
                     <label key={item.id} className="check">
                       <input
@@ -1675,7 +1704,7 @@ export function PhoneApp() {
                     </label>
                   ))}
                   <button className="primary" onClick={() => void act({ type: "prosecute", ...atal })}>
-                    Lägg fram åtalet
+                    {t("atal.submit", undefined, locale)}
                   </button>
                 </>
               ) : null}
@@ -1694,7 +1723,7 @@ export function PhoneApp() {
         <section className="card hint-panel" data-testid="hint-panel">
           <div className="hint-panel-head">
             <div>
-              <p className="kicker">{locale === "en" ? "Hint Ladder · 3 levels" : "Ledtrådstrappa · 3 nivåer"}</p>
+              <p className="kicker">{locale === "en" ? "Stuck? Get help · 3 levels" : "Kört fast? Få hjälp · 3 nivåer"}</p>
               <h2>{openStage.title}</h2>
             </div>
             <span className="hint-counter" data-testid="room-hints-count">

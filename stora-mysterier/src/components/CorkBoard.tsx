@@ -1,6 +1,7 @@
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useLocale } from "@/i18n";
 import { evidenceKindLabel } from "@/lib/evidence-kind";
+import { TvScrollArea } from "@/components/TvScrollArea";
 import type { BoardFilter, BoardFilterCategory, BoardLink, BoardNote, PhotoView } from "@/game/types";
 import type { EvidenceView, RoomView } from "@/game/view";
 
@@ -434,6 +435,10 @@ export function CorkBoard({ view }: { view: RoomView }) {
                   ) : (
                     <img src={item.photo.src} alt="" />
                   )
+                ) : zoomed && focusId === item.id ? (
+                  <TvScrollArea position={view.tv.cardScroll?.[item.id] ?? 0} className="tv-scroll-board">
+                    <p>{item.body ?? item.summary}</p>
+                  </TvScrollArea>
                 ) : (
                   <p>{item.body ?? item.summary}</p>
                 )}

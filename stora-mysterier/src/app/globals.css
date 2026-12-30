@@ -4206,3 +4206,45 @@ textarea {
 .tvbar { flex-wrap: wrap; }
 .row { flex-wrap: wrap; }
 .stamp { max-width: 100%; overflow-wrap: anywhere; }
+
+/* Omgång 2: tidslinje/karta, TV-skroll, labbmärke, Åtalet */
+.timeline-heading { margin: 0 0 4px; }
+.timeline-subheading { margin: 10px 0 2px; font-size: 1.05rem; }
+.mobile-map-expanded { min-width: 0; max-width: 100%; }
+.mobile-map-expanded .case-map-shell { margin-top: 0; }
+.tv-scroll-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 6px 8px;
+  border: 1px dashed rgba(196, 161, 90, 0.55);
+  border-radius: 10px;
+  min-width: 0;
+  max-width: 100%;
+}
+.tv-scroll-controls.on-tv { border-style: solid; }
+.tv-scroll-controls button { margin: 0; padding: 5px 10px; font-size: 0.85rem; }
+.tv-scroll-controls input[type="range"] { flex: 1 1 90px; min-width: 80px; max-width: 100%; margin: 0; }
+.tv-scroll-label { font-size: 0.82rem; font-weight: 700; color: var(--brass); }
+.tv-panel.focus { display: flex; flex-direction: column; }
+.tv-scroll-area {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+  scrollbar-width: thin;
+}
+.tv-scroll-area .evidence-doc.compact .body {
+  display: block;
+  -webkit-line-clamp: unset;
+  line-clamp: unset;
+  overflow: visible;
+}
+.tv-scroll-board { max-height: 58vh; margin-top: 4px; }
+.stage-badge.lab-badge { background: #2c4a5c; color: #f6efe2; }
+.atal-time-pickers { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; max-width: 100%; }
+.atal-time-pickers label { flex: 1 1 130px; min-width: 0; }
+.atal-time-pickers input { width: 100%; max-width: 100%; }

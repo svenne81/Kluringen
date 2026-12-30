@@ -5,6 +5,7 @@ import { CaseIntroVideoOverlay } from "@/components/CaseIntroVideoOverlay";
 import { CaseMapTimeline } from "@/components/CaseMapTimeline";
 import { LocaleSwitcher } from "@/components/LocaleSwitcher";
 import { CorkBoard } from "@/components/CorkBoard";
+import { TvScrollArea } from "@/components/TvScrollArea";
 import { EvidenceDocument } from "@/components/EvidenceDocument";
 import { SuspectDossier } from "@/components/SuspectDossier";
 import { parseStageIntroClipId, parseTestimonyClipId, RESOLUTION_CLIP_ID, resolveClip, speechText } from "@/game/audio";
@@ -693,7 +694,9 @@ export function TvApp() {
           <span className="pushpin" aria-hidden="true" />
           <p className="kicker">Bevis i fokus · {focus.kind}</p>
           <h2>{focus.title}</h2>
-          <EvidenceDocument item={focus} compact hideAudio photoFollow={view.tv.photoViews?.[focus.id] ?? null} />
+          <TvScrollArea position={view.tv.cardScroll?.[focus.id] ?? 0}>
+            <EvidenceDocument item={focus} compact hideAudio photoFollow={view.tv.photoViews?.[focus.id] ?? null} />
+          </TvScrollArea>
         </section>
       ) : null}
 

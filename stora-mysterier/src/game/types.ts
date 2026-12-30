@@ -34,6 +34,8 @@ export interface TvState {
   boardFocusId?: string | null;
   /** Senaste zoom/panorering per foto (bevis-id) från mobilerna. Saknas i äldre rum. */
   photoViews?: Record<string, PhotoView>;
+  /** Skrolläge 0..1 per kort (bevis-id) som mobilerna styr på TV:n. Saknas i äldre rum. */
+  cardScroll?: Record<string, number>;
   audio: AudioState;
   lastSeenAt: string | null;
 }
@@ -162,7 +164,7 @@ export interface RoomState {
   boardFilter?: BoardFilter;
   /** Synkade inställningar för TV-ljudlandskap (bakgrundsatmosfär & ljudsignaler). Saknas i äldre rum. */
   soundscape?: SoundscapeState;
-  /** Ljud (förhör, intro, upplösning, uppläsning) spelas bara på TV:n; mobilerna är tysta. Saknas i äldre rum (= av). */
+  /** Ljud (förhör, intro, upplösning, uppläsning) spelas bara på TV:n; mobilerna är tysta. Saknas = på (standard när en TV är kopplad). */
   tvOnlyAudio?: boolean;
 }
 

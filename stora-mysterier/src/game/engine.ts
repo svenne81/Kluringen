@@ -4,6 +4,7 @@ import type { CaseStage, HintLevel, MysteryCase } from "../cases/types";
 import { parseStageIntroClipId, resolveClip, stageIntroClipId } from "./audio";
 import { RESOLUTION_STEP_COUNT, selectStageHint } from "./resolution";
 import { answersMatch, normalizeNote, sameEvidenceSet } from "./normalize";
+import { motiveMatches, timeWindowMatches } from "./prosecution-grading";
 import { fragmentIndexesForSlot } from "./split";
 import type { BoardFilter, BoardFilterCategory, BoardLink, BoardNote, BoardNoteColor, GameError, PlayerSlot, RoomState, SoundscapeState, SuspectNote, TvView } from "./types";
 
@@ -118,7 +119,7 @@ export function hydrateRoom(room: RoomState): RoomState {
     boardNotes: Array.isArray(room.boardNotes) ? room.boardNotes : [],
     boardFilter: normalizeBoardFilter(room.boardFilter),
     soundscape: normalizeSoundscape(room.soundscape),
-    tv: { ...room.tv, lastSeenAt: room.tv.lastSeenAt ?? null, boardFocusId: room.tv.boardFocusId ?? null, photoViews: room.tv.photoViews ?? {} },
+    tv: { ...room.tv, lastSeenAt: room.tv.lastSeenAt ?? null, boardFocusId: room.tv.boardFocusId ?? null, photoViews: room.tv.photoViews ?? {}, cardScroll: room.tv.cardScroll ?? {} },
   };
 }
 
@@ -349,7 +350,8 @@ export type RoomAction =
   | { type: "playStageIntro"; stageNumber: number }
   | { type: "pairTv"; pairingCode: string }
   | { type: "unpairTv" }
-  | { type: "setTvOnlyAudio"; enabled: boolean };
+  | { type: "setTvOnlyAudio"; enabled: boolean }
+  | { type: "scrollTvCard"; cardId: string; position: number };
 
 export function applyAction(
   room: RoomState,
@@ -401,6 +403,7 @@ export function applyAction(
       action.type === "pairTv" ||
       action.type === "unpairTv" ||
       action.type === "setTvOnlyAudio" ||
+      action.type === "scrollTvCard" ||
       action.type === "setTvView" ||
       action.type === "focusEvidence" ||
       action.type === "focusBoardCard" ||
@@ -485,7 +488,8 @@ export function applyAction(
       action.type === "playStageIntro" ||
       action.type === "pairTv" ||
       action.type === "unpairTv" ||
-      action.type === "setTvOnlyAudio"
+      action.type === "setTvOnlyAudio" ||
+      action.type === "scrollTvCard"
     ) {
       return applyShared(current, action, now, isHost);
     }
@@ -523,7 +527,8 @@ export function applyAction(
     action.type === "playStageIntro" ||
     action.type === "pairTv" ||
     action.type === "unpairTv" ||
-      action.type === "setTvOnlyAudio"
+      action.type === "setTvOnlyAudio" ||
+      action.type === "scrollTvCard"
   ) {
     return applyShared(current, action, now, isHost);
   }
@@ -532,7 +537,7 @@ export function applyAction(
 
 function applyShared(
   room: RoomState,
-  action: Extract<RoomAction, { type: "setTvView" | "focusEvidence" | "focusBoardCard" | "photoView" | "audio" | "setSoundscape" | "playStageIntro" | "pairTv" | "unpairTv" | "setTvOnlyAudio" }>,
+  action: Extract<RoomAction, { type: "setTvView" | "focusEvidence" | "focusBoardCard" | "photoView" | "audio" | "setSoundscape" | "playStageIntro" | "pairTv" | "unpairTv" | "setTvOnlyAudio" | "scrollTvCard" }>,
   now: Date,
   isHost: boolean,
 ): { room: RoomState; message?: string } | { error: GameError } {
@@ -617,9 +622,22 @@ function applyShared(
   if (action.type === "setSoundscape") {
     return { room: applySoundscapePatch(room, action) };
   }
+  if (action.type === "scrollTvCard") {
+    const cardId = String(action.cardId ?? "");
+    if (!room.unlockedEvidenceIds.includes(cardId)) {
+      return { error: fail("evidence", "Beviset är inte öppnat än.") };
+    }
+    const raw = typeof action.position === "number" && Number.isFinite(action.position) ? action.position : 0;
+    const position = Math.round(Math.max(0, Math.min(1, raw)) * 1000) / 1000;
+    const scrolls = { ...(room.tv.cardScroll ?? {}) };
+    if ((scrolls[cardId] ?? 0) === position) return { room };
+    if (position === 0) delete scrolls[cardId];
+    else scrolls[cardId] = position;
+    return { room: bump({ ...room, tv: { ...room.tv, cardScroll: scrolls } }) };
+  }
   if (action.type === "setTvOnlyAudio") {
     const enabled = Boolean(action.enabled);
-    if (Boolean(room.tvOnlyAudio) === enabled) return { room };
+    if ((room.tvOnlyAudio ?? true) === enabled) return { room };
     return { room: bump({ ...room, tvOnlyAudio: enabled }) };
   }
   const mystery = requireCase(room.caseId);
@@ -950,10 +968,10 @@ function prosecute(
   const key = getCombinedProsecutionKey(mystery.id, mystery.solution.prosecution);
   const hits = [
     answersLoose(pick.culprit, key.culprit),
-    answersLoose(pick.motive, key.motive),
+    answersLoose(pick.motive, key.motive) || motiveMatches(mystery.id, pick.motive, key.motive),
     answersLoose(pick.weapon, key.weapon),
     answersLoose(pick.scene, key.scene),
-    answersLoose(pick.window, key.window),
+    timeWindowMatches(mystery.id, pick.window) ?? answersLoose(pick.window, key.window),
     pick.evidenceIds.filter((id) => key.evidenceIds.includes(id)).length >= 2,
   ];
   const score = hits.filter(Boolean).length;

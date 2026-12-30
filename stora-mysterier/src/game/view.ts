@@ -35,6 +35,8 @@ export interface EvidenceView {
   exhibit: CaseEvidence["exhibit"] | null;
   photo: CaseEvidence["photo"] | null;
   labPending: string | null;
+  /** Beviset är ett labbsvar som låsts upp via en labbegäran. */
+  labResult: boolean;
   requestableFindingId: string | null;
   foundClueIds: string[];
 }
@@ -197,7 +199,7 @@ export function buildView(roomInput: RoomState, viewer: Viewer, now: Date, local
     boardNotes: room.boardNotes ?? [],
     boardFilter: room.boardFilter ?? { kind: "all" },
     soundscape: room.soundscape ?? { ...DEFAULT_SOUNDSCAPE },
-    tvOnlyAudio: Boolean(room.tvOnlyAudio),
+    tvOnlyAudio: room.tvOnlyAudio ?? true,
     evidence,
     suspects: mystery.suspects.map((suspect) => ({
       ...suspect,
@@ -374,6 +376,7 @@ function viewEvidence(
     source: item.source ?? null,
     exhibit: item.exhibit ?? null,
     photo: revealBody ? item.photo ?? null : null,
+    labResult: isLabResult(room.caseId, item.id),
     labPending:
       item.lab && !room.unlockedEvidenceIds.includes(item.lab.resultEvidenceId) ? item.lab.pendingText : null,
     requestableFindingId: item.lab?.requestableFindingId ?? null,
@@ -390,4 +393,16 @@ function buildProsecutionReport(mystery: MysteryCase, room: RoomState) {
     foundClues: evaluation.foundClues,
     missedClues: evaluation.missedClues,
   };
+}
+
+const labResultCache = new Map<string, Set<string>>();
+function isLabResult(caseId: string, evidenceId: string): boolean {
+  let set = labResultCache.get(caseId);
+  if (!set) {
+    set = new Set<string>();
+    const mystery = requireCase(caseId);
+    for (const ev of mystery.evidence) if (ev.lab?.resultEvidenceId) set.add(ev.lab.resultEvidenceId);
+    labResultCache.set(caseId, set);
+  }
+  return set.has(evidenceId);
 }

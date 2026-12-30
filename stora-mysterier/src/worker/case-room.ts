@@ -261,7 +261,7 @@ export class CaseRoom extends DurableObject<Env> {
   private async tvSetting(pairingCode: string, tvOnlyAudio: boolean, now: Date) {
     const room = await this.load(now);
     if (!room || !room.tv.paired || room.tv.pairingCode !== pairingCode) return { ok: false };
-    if (Boolean(room.tvOnlyAudio) !== tvOnlyAudio) {
+    if ((room.tvOnlyAudio ?? true) !== tvOnlyAudio) {
       await this.save({ ...room, version: room.version + 1, tvOnlyAudio });
     }
     return { ok: true, tvOnlyAudio };
