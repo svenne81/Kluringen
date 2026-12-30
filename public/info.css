@@ -45,3 +45,12 @@ details[open] summary{margin-bottom:10px}
 .button:hover{background:var(--green-deep)}
 .pager{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;margin:26px 0 10px;padding-top:14px;border-top:1px solid var(--line)}
 .cipher strong{letter-spacing:.15em}
+.changelog-entry{margin:0;padding:28px 0}
+.changelog-entry+.changelog-entry{border-top:1px solid var(--line)}
+.changelog-entry:first-of-type{margin-top:12px;padding-top:20px}
+.changelog-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin:0 0 8px}
+.changelog-entry h2{margin:0 0 10px}
+.changelog-entry>p:last-child{margin-bottom:0}
+.changelog-tag{display:inline-flex;align-items:center;padding:1px 9px;border-radius:999px;font-size:.82rem;font-weight:700;line-height:1.5}
+.changelog-tag-vf{background:#dce8df;color:#1b4332}
+.changelog-tag-sm{background:#f1e1c8;color:#6a4514}
