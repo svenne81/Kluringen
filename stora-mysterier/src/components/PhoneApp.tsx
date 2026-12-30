@@ -897,6 +897,9 @@ export function PhoneApp() {
           Alla personer, företag, fartyg och händelser i fallen är påhittade. Geografiska platser är verkliga.
         </p>
         <a className="tv-link" href="/tv">{t("phone.tvLink", undefined, locale)}</a>
+        <footer style={{ marginTop: 12, fontSize: 13 }}>
+          <a href="https://veckansfall.se/uppdateringar/">Uppdateringar</a>
+        </footer>
       </main>
     );
   }
