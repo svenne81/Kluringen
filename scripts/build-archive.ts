@@ -162,6 +162,7 @@ const NAV = [
   ["/om/", "Om Veckans Fall"],
   ["/sa-spelar-du/", "Så spelar du"],
   ["/artiklar/", "Artiklar"],
+  ["/uppdateringar/", "Uppdateringar"],
   ["/faq/", "Vanliga frågor"],
   ["/kontakt/", "Kontakt"],
   ["/integritetspolicy/", "Integritetspolicy"],

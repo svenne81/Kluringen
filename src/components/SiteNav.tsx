@@ -7,6 +7,7 @@ const LINKS: { view?: View; path: string; label: string; testId: string }[] = [
   { view: { name: "home" }, path: "/", label: "Spelet", testId: "nav-home" },
   { view: { name: "scoreboard" }, path: SCOREBOARD_PATH, label: "Topplista", testId: "nav-scoreboard" },
   { path: "/om/", label: "Om oss", testId: "nav-about" },
+  { path: "/uppdateringar/", label: "Uppdateringar", testId: "nav-updates" },
   { path: "/kontakt/", label: "Kontakt", testId: "nav-contact" },
 ];
 

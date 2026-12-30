@@ -204,6 +204,7 @@ export function App() {
             <a href="/sa-spelar-du/">Så spelar du</a>
             <a href="/arkiv/">Arkiv</a>
             <a href="/artiklar/">Artiklar</a>
+            <a href="/uppdateringar/">Uppdateringar</a>
             <a href="/faq/">Vanliga frågor</a>
             <a href="/kontakt/" data-testid="contact-link">Kontakt</a>
             <a href="/integritetspolicy/" data-testid="privacy-link">Integritetspolicy</a>
