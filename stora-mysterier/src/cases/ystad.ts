@@ -475,7 +475,7 @@ export const ystad: MysteryCase = {
         src: "/cases/ystad/photo-kustvagen-cctv.jpg",
         alt: "Skymningsbild från trafikkamera på kustväg med en mörkgrön personbil på väg österut",
         hiddenClues: [
-          { id: "clue-cctv-2203", label: "En mörk bil kör över bron bort från staden", x: 48, y: 42, radius: 8 },
+          { id: "clue-cctv-2203", label: "En mörkgrön bil kör över bron bort från staden", x: 48, y: 42, radius: 8 },
           { id: "ystad-linnetrad", label: "En tunn ljus tråd hänger från vägräcket", x: 25, y: 79, radius: 5 },
         ],
       },

@@ -321,10 +321,9 @@ export const siljan: MysteryCase = {
         src: "/cases/siljan/photo-cctv.jpg",
         alt: "Infraröd övervakningsbild från Strandpromenaden vid Långbryggan 21:29",
         hiddenClues: [
-          { id: "cctv-tid-2129", label: "Kameran visar datumet 16 OKT och klockslaget på samma rad", x: 13, y: 7, radius: 10 },
+          { id: "cctv-tid-2129", label: "Kameran visar datumet 16 OKT och klockslaget på samma rad", x: 13, y: 6, radius: 10 },
           { id: "cctv-regnkappa", label: "Personen går nära det högra räcket och bär något mörkt vid sidan", x: 60, y: 37, radius: 10 },
-          { id: "siljan-pensel-vit", label: "En pensel med ljusa borst ligger bland löven", x: 18, y: 82, radius: 7 },
-          { id: "siljan-farg-racke", label: "En ljus färgfläck syns på det närmaste räcket", x: 59, y: 81, radius: 6 },
+          { id: "siljan-pensel-vit", label: "En pensel med ljusa borst ligger bland löven", x: 20.5, y: 86, radius: 5 },
         ],
       },
     },

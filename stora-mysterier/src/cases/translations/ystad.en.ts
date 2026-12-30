@@ -343,7 +343,7 @@ export const ystadEn: CaseTranslation = {
       photo: {
         alt: "Dusk traffic camera image on a coastal highway showing a dark green sedan driving east",
         hiddenClues: {
-          "clue-cctv-2203": "A dark car drives across the bridge away from town",
+          "clue-cctv-2203": "A dark green car drives across the bridge away from town",
           "ystad-linnetrad": "A thin pale thread hangs from the guardrail",
         },
       },

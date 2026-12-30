@@ -441,6 +441,19 @@ export default {
       return serveAudio(request, env, url);
     }
 
+    if (url.pathname.startsWith("/video/resolutions/") || url.pathname.startsWith("/video/resolution-")) {
+      const asset = await env.ASSETS.fetch(request);
+      const type = asset.headers.get("content-type") ?? "";
+      if (asset.status === 404 || type.toLowerCase().startsWith("text/html")) {
+        await asset.body?.cancel();
+        return new Response(request.method === "HEAD" ? null : "Not found", {
+          status: 404,
+          headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" },
+        });
+      }
+      return asset;
+    }
+
     return env.ASSETS.fetch(request);
   },
 };

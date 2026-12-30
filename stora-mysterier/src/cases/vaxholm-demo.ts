@@ -181,8 +181,8 @@ export const vaxholmDemo: MysteryCase = {
         alt: "Skymningsvy över Söderhamnen mot Vaxholms Kastell med en gjutjärnspollare i förgrunden.",
         hiddenClues: [
           { id: "clue-vaxholm-nyckel", label: "Något ligger på kajen nedanför pollaren", x: 69, y: 87, radius: 7 },
-          { id: "clue-vaxholm-sigillvax-kaj", label: "En röd, rund fläck har stelnat på kajkanten", x: 34, y: 89, radius: 5 },
-          { id: "clue-vaxholm-papperspase", label: "En skrynklig papperspåse ligger vid en ring i kajen", x: 14, y: 69, radius: 10 },
+          { id: "clue-vaxholm-sigillvax-kaj", label: "En röd, rund fläck har stelnat på kajkanten", x: 33, y: 89, radius: 4 },
+          { id: "clue-vaxholm-papperspase", label: "En skrynklig papperspåse ligger vid en ring i kajen", x: 14.5, y: 71.5, radius: 8 },
         ],
       },
     },

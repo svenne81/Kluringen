@@ -259,7 +259,6 @@ export const siljanEn: CaseTranslation = {
           "cctv-tid-2129": "The camera shows the date 16 OCT and the time on the same line",
           "cctv-regnkappa": "The person walks close to the right railing and carries something dark at their side",
           "siljan-pensel-vit": "A brush with pale bristles lies among the leaves",
-          "siljan-farg-racke": "A pale patch of paint marks the nearest railing",
         },
       },
     },
