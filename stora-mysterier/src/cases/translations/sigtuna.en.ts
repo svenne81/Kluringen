@@ -249,11 +249,11 @@ export const sigtunaEn: CaseTranslation = {
         "At 22:45:12, Hanna Berglund entered her personal code at the kitchen entrance (north side of the main house) and armed the kitchen hallway's night alarm at 22:48:05 — right as the attack took place down in the Boathouse Pavilion at 22:47.",
     },
     "labb-kapell-request": {
-      title: "NFC Lab Request · Analysis of Green Waxed Canvas & Floor Trace",
+      title: "Sent to NFC · Analysis of Green Waxed Canvas & Floor Trace",
       summary:
-        "Send the torn green boat-canvas strip from the Boathouse Pavilion and the pine-needle/tar sample from the hall floor to NFC.",
+        "The torn green boat-canvas strip from the Boathouse Pavilion and the pine-needle/tar sample from the hall floor have been sent to NFC.",
       body:
-        "The triangular strip of dark-green waxed boat canvas on the boathouse floor may tie directly to a specific boat or shed. Request rush lab analysis from NFC.",
+        "The triangular strip of dark-green waxed boat canvas on the boathouse floor may tie directly to a specific boat or shed. Rush lab analysis has been requested from NFC.",
       lab: {
         pendingText: "NFC is analyzing the wax blend, textile weave, and traces of linseed-oil pine tar...",
       },
@@ -444,11 +444,11 @@ export const sigtunaEn: CaseTranslation = {
       },
     },
     "labb-klocka-request": {
-      title: "NFC Lab Request · DNA & Fingerprints on the Ship's Bell",
+      title: "Sent to NFC · DNA & Fingerprints on the Ship's Bell",
       summary:
-        "Request rush NFC analysis on the seized brass ship's bell and green boat canvas.",
+        "Rush NFC analysis requested on the seized brass ship's bell and green boat canvas.",
       body:
-        "Forensics secured blood swabs along the bell rim and latent prints inside the clapper and waxed canvas. Send straight to NFC for conclusive evidence ahead of indictment.",
+        "Forensics secured blood swabs along the bell rim and latent prints inside the clapper and waxed canvas. Sent straight to NFC for conclusive evidence ahead of indictment.",
       lab: {
         pendingText: "NFC is running DNA and fingerprint analysis on the brass ship's bell...",
       },
@@ -619,7 +619,7 @@ export const sigtunaEn: CaseTranslation = {
         },
       ],
       introAudioTranscript:
-        "Stage two. The missing spare tag. Six minutes before the assault, the Boathouse Pavilion was unlocked with the manor's own electronic tag without a single pry mark. Examine the main hall photo, verify the guests' movements along Stora gatan and in the kitchen hallway, and send the torn green boat canvas to NFC to find out which tag was used.",
+        "Stage two. The missing spare tag. Six minutes before the assault, the Boathouse Pavilion was unlocked with the manor's own electronic tag without a single pry mark. Examine the main hall photo, verify the guests' movements along Stora gatan and in the kitchen hallway, the torn green boat canvas has been sent to NFC to find out which tag was used.",
       englishIntroAudioUrl: "/audio/en/sigtuna/intro-etapp-2.mp3",
       success: "Spare key tag #07 confirmed — and the housekeeper saw Martin Lindholm alone at the key cabinet at 22:28!",
     },
@@ -687,7 +687,7 @@ export const sigtunaEn: CaseTranslation = {
         "Assemble the indictment: who murdered Birgitta Ekström, with what motive, weapon, crime scene, and time window — and which decisive evidence ties the killer to the crime?",
       hints: [
         "Make sure you questioned Göran Sjöberg about his Uppsala trip so his harbor sighting unlocks, then confront Martin Lindholm about boathouse #09.",
-        "Send the cast-brass ship's bell from the search warrant to NFC so the DNA and fingerprint report unlocks.",
+        "The cast-brass ship's bell from the search warrant has been sent to NFC. Wait for the DNA and fingerprint report.",
         "Indict Martin Lindholm for the murder in the Boathouse Pavilion at 22:47 (22:35–23:05) with the cast-brass ship's bell.",
       ],
       stageHints: [
@@ -697,7 +697,7 @@ export const sigtunaEn: CaseTranslation = {
         },
         {
           focusLabel: "NFC result on the ship's bell",
-          text: "Request NFC analysis on the ship's bell from boathouse #09 and wait for the final report.",
+          text: "The ship's bell from boathouse #09 has been sent for NFC analysis. Wait for the final report.",
         },
         {
           focusLabel: "Final indictment",

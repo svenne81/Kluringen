@@ -531,14 +531,14 @@ export const orebro: MysteryCase = {
     },
     {
       id: "labb-filt-request",
-      title: "Labbegäran · Mörkgröna filtfibrer & syntetisk urmakarolja",
+      title: "Skickat till labbet · Mörkgröna filtfibrer & syntetisk urmakarolja",
       kind: "lab",
       stage: 3,
-      stamp: "NFC · KLAR FÖR BESTÄLLNING",
+      stamp: "NFC · SKICKAT",
       source: "Kriminaltekniska gruppen Örebro",
-      summary: "Skicka de säkrade gröna filtfibrerna och oljespåren från brottsplatsen till NFC för jämförelse.",
+      summary: "De säkrade gröna filtfibrerna och oljespåren från brottsplatsen är skickade till NFC för jämförelse.",
       body:
-        "Begär kemisk och mikroskopisk jämförelse mellan den avrivna remsan av mörkgrön bänkfilt i valvet, fibrerna på Edvards krage och oljespåren i det förfalskade urverket.",
+        "Kemisk och mikroskopisk jämförelse är begärd mellan den avrivna remsan av mörkgrön bänkfilt i valvet, fibrerna på Edvards krage och oljespåren i det förfalskade urverket.",
       lab: {
         pendingText: "NFC analyserar filtfibrer och syntetisk urmakarolja...",
         resultEvidenceId: "labb-filt-result",
@@ -694,14 +694,14 @@ export const orebro: MysteryCase = {
     },
     {
       id: "labb-lod-request",
-      title: "Labbegäran · DNA & fingeravtryck på mässingslodet",
+      title: "Skickat till labbet · DNA & fingeravtryck på mässingslodet",
       kind: "lab",
       stage: 5,
       stamp: "NFC · PRIORITERAD ANALYS",
       source: "Kriminaltekniska gruppen Örebro",
-      summary: "Skicka mässingslodet och passerkort #03 från bod #07 på expressanalys för DNA och fingeravtryck.",
+      summary: "Mässingslodet och passerkort #03 från bod #07 är skickade på expressanalys för DNA och fingeravtryck.",
       body:
-        "Expressbegäran till NFC om DNA-matchning av blodspåren på mässingslodet samt fingeravtryck på lodets krok och det stulna passerkortet #03.",
+        "Expressanalys begärd hos NFC för DNA-matchning av blodspåren på mässingslodet samt fingeravtryck på lodets krok och det stulna passerkortet #03.",
       lab: {
         pendingText: "NFC kör DNA- och fingeravtrycksmatchning på mässingslodet...",
         resultEvidenceId: "labb-lod-result",
@@ -812,7 +812,7 @@ export const orebro: MysteryCase = {
       evidenceIds: ["varderingsintyg-380", "exhibit-proveniens-kopia"],
       testimonyId: "test-martin-motiv",
       unlocksEvidenceIds: ["labb-filt-request"],
-      success: "Martin kan inte bortförklara varken värderingsintyget eller det fejkade proveniensintyget — ni kan nu beställa NFC-analys på filtfibrerna!",
+      success: "Martin kan inte bortförklara varken värderingsintyget eller det fejkade proveniensintyget — filtfibrerna är nu skickade på NFC-analys!",
     },
     {
       id: "int-martin-alibi",
@@ -1045,7 +1045,7 @@ export const orebro: MysteryCase = {
           text: "Gömslet var förrådsbod #07.",
         },
       ],
-      success: "Förrådsbod #07 avslöjad — konfrontera Martin om förrådet och passerkort #03, beställ NFC-analys på mässingslodet och väck slutligt åtal!",
+      success: "Förrådsbod #07 avslöjad — konfrontera Martin om förrådet och passerkort #03, invänta NFC-analysen på mässingslodet och väck slutligt åtal!",
     },
     {
       id: "etapp-5",
@@ -1063,7 +1063,7 @@ export const orebro: MysteryCase = {
       ],
       hints: [
         "Konfrontera Martin Ekblad med hyresavtalet för förrådsbod #07 och garderobiärens vittnesmål om passerkort #03.",
-        "Skicka mässingslodet från husrannsakan till NFC så att DNA- och fingeravtryckssvaret låses upp.",
+        "Mässingslodet från husrannsakan är skickat till NFC. Invänta DNA- och fingeravtryckssvaret.",
         "Bind Martin Ekblad till mordet i värderingsvalvet kl. 21:24 (fönster 21:15–21:40) med golvurets mässingslod, beslaget i bod #07 och NFC-svaret.",
       ],
       stageHints: [
@@ -1077,7 +1077,7 @@ export const orebro: MysteryCase = {
           level: 2,
           focusLabel: "NFC-svar på mässingslodet",
           whenMissingEvidenceIds: ["labb-lod-result"],
-          text: "Beställ NFC-analys på mässingslodet från förrådsbod #07 och invänta slutrapporten.",
+          text: "Mässingslodet från förrådsbod #07 är skickat på NFC-analys. Invänta slutrapporten.",
         },
         {
           level: 3,

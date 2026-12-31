@@ -422,8 +422,8 @@ export const are: MysteryCase = {
       title: "Forensiskt fynd · Textilfibrer & valla vid bakdörren",
       kind: "lab",
       stage: 3,
-      summary: "Mörkblå gore-tex-fibrer och blå glidvalla säkrade på bakdörrens karm — kan skickas på labbanalys.",
-      body: "Teknikerna säkrade två mörkblå skaljacksfibrer samt spår av blå glidvalla från fjäderlåsets handtag. Skicka fyndet till NFC för jämförelse mot misstänktas kläder och verkstadsutrustning.",
+      summary: "Mörkblå gore-tex-fibrer och blå glidvalla säkrade på bakdörrens karm — har skickats på labbanalys.",
+      body: "Teknikerna säkrade två mörkblå skaljacksfibrer samt spår av blå glidvalla från fjäderlåsets handtag. Fyndet skickades till NFC för jämförelse mot misstänktas kläder och verkstadsutrustning.",
       lab: {
         pendingText: "NFC analyserar skaljacksfibrer och vallasammansättning (klart efter 1 ny ledtråd)...",
         resultEvidenceId: "labbsvar-valla-fibrer",
@@ -523,11 +523,11 @@ export const are: MysteryCase = {
     },
     {
       id: "labb-bultnyckel-request",
-      title: "Labbförfrågan · Bultnyckeln ur skidskåp #17",
+      title: "Skickat till labbet · Bultnyckeln ur skidskåp #17",
       kind: "lab",
       stage: 4,
-      summary: "Begär DNA- och fingeravtrycksanalys på den 3,1 kg tunga bultnyckeln.",
-      body: "På bultnyckelns skaft finns en tydlig tumavtrycksrest i blå glidvalla och blodstänk på nyckelkäften. Skicka föremålet på snabbanalys.",
+      summary: "DNA- och fingeravtrycksanalys begärd på den 3,1 kg tunga bultnyckeln.",
+      body: "På bultnyckelns skaft finns en tydlig tumavtrycksrest i blå glidvalla och blodstänk på nyckelkäften. Föremålet skickades på snabbanalys.",
       lab: {
         pendingText: "NFC analyserar blodspår och tumavtryck på bultnyckeln...",
         resultEvidenceId: "labbsvar-bultnyckel",

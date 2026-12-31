@@ -312,8 +312,8 @@ export const ystadEn: CaseTranslation = {
     },
     "labb-linne-request": {
       title: "Forensic Finding · Light-Beige Linen Fibers & Cobalt-Blue Paint",
-      summary: "Linen fibers recovered from the wound edge and studio doorframe — ready for lab analysis.",
-      body: "Technicians recovered light-beige linen fibers and smudges of cobalt-blue oil paint by the worktable. Submit to NFC for comparison against suspects' preview attire.",
+      summary: "Linen fibers recovered from the wound edge and studio doorframe — sent for lab analysis.",
+      body: "Technicians recovered light-beige linen fibers and smudges of cobalt-blue oil paint by the worktable. Sent to NFC for comparison against suspects' preview attire.",
       lab: {
         pendingText: "NFC is analyzing linen fibers and oil paint (ready after 1 new clue)...",
       },
@@ -377,9 +377,9 @@ export const ystadEn: CaseTranslation = {
       source: "Skåne Police · Seizure Report",
     },
     "labb-brons-request": {
-      title: "Lab Request · Bronze Statuette from Boathouse #08",
-      summary: "Request DNA and fingerprint analysis on the 2.4 kg bronze statuette.",
-      body: "The statuette's cast base shows blood traces, cobalt-blue oil paint, and a partial thumbprint. Submit the item for rush analysis.",
+      title: "Sent to the Lab · Bronze Statuette from Boathouse #08",
+      summary: "DNA and fingerprint analysis requested on the 2.4 kg bronze statuette.",
+      body: "The statuette's cast base shows blood traces, cobalt-blue oil paint, and a partial thumbprint. The item was sent for rush analysis.",
       lab: {
         pendingText: "NFC is analyzing blood traces and thumbprint on the bronze statuette...",
       },

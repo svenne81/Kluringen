@@ -59,6 +59,8 @@ function formatWindowPick(from: string, to: string): string {
   return from || to;
 }
 
+const FETCH_ERROR = "Kunde inte hämta utredningen. Försök återansluta.";
+
 function canSeek(media: HTMLMediaElement): boolean {
   return media.seekable.length > 0 && media.seekable.end(media.seekable.length - 1) > 0;
 }
@@ -78,6 +80,7 @@ export function PhoneApp() {
   const [evidenceA, setEvidenceA] = useState("");
   const [evidenceB, setEvidenceB] = useState("");
   const [checkpointAnswer, setCheckpointAnswer] = useState("");
+  const checkpointStageRef = useRef<string | null>(null);
   const [atalFrom, setAtalFrom] = useState("");
   const [atalTo, setAtalTo] = useState("");
   const [atal, setAtal] = useState({
@@ -353,14 +356,25 @@ export function PhoneApp() {
   useEffect(() => {
     if (!session) return;
     let alive = true;
+    let failures = 0;
     const pull = async () => {
       try {
         const data = await api<{ view: RoomView }>(
           `/api/state?code=${encodeURIComponent(session.code)}&token=${encodeURIComponent(session.token)}`,
         );
-        if (alive) setView(data.view);
+        if (!alive) return;
+        failures = 0;
+        setView(data.view);
+        // Ett tidigare anslutningsfel försvinner så fort hämtningen lyckas igen.
+        setError((prev) => (prev === FETCH_ERROR ? "" : prev));
       } catch {
-        if (alive) setError("Kunde inte hämta utredningen. Försök återansluta.");
+        if (!alive) return;
+        failures += 1;
+        // Ett enstaka misslyckat anrop medan anslutningen finns kvar ska inte visa fel.
+        // Visa felet först när flera hämtningar i rad misslyckats eller webbläsaren är offline.
+        if (failures >= 3 || (typeof navigator !== "undefined" && navigator.onLine === false)) {
+          setError(FETCH_ERROR);
+        }
       }
     };
     void pull();
@@ -567,6 +581,14 @@ export function PhoneApp() {
   const tvConnected = Boolean(view?.tv.connected);
   /** "Ljud bara på TV:n": mobilerna spelar inget eget ljud medan en TV är kopplad. */
   const openStage = view?.stages.find((stage) => stage.open);
+  const openStageId = openStage?.id ?? null;
+  // När en ny etapp öppnas töms svarsfältet så att föregående etapps svar inte ligger kvar.
+  useEffect(() => {
+    if (checkpointStageRef.current !== null && checkpointStageRef.current !== openStageId) {
+      setCheckpointAnswer("");
+    }
+    if (openStageId !== null) checkpointStageRef.current = openStageId;
+  }, [openStageId]);
   const hostCanManageTv = Boolean(view?.you?.actingHost || view?.you?.isHost);
 
   useEffect(() => {
@@ -1479,9 +1501,23 @@ export function PhoneApp() {
                         if (isUnread) markEvidenceSeen(item.id);
                       }}
                     >
+                      {tvPaired && !(item.photo && item.exhibit !== "receipt") ? (
+                        <div className="card-tv-toolbar" data-testid="card-tv-toolbar">
+                          <button type="button" onClick={() => void act({ type: "focusEvidence", evidenceId: item.id })}>
+                            {t("evidence.showOnTv", undefined, locale)}
+                          </button>
+                        </div>
+                      ) : null}
                       <p>{item.summary}</p>
                       <EvidenceDocument
                         item={item}
+                        toolbarExtra={
+                          tvPaired && item.photo && item.exhibit !== "receipt" ? (
+                            <button type="button" onClick={() => void act({ type: "focusEvidence", evidenceId: item.id })}>
+                              {t("evidence.showOnTv", undefined, locale)}
+                            </button>
+                          ) : null
+                        }
                         hideAudio
                         onFindClue={(clueId) => {
                           markEvidenceSeen(item.id);
@@ -1529,11 +1565,6 @@ export function PhoneApp() {
                             </button>
                           </div>
                         </div>
-                      ) : null}
-                      {tvPaired ? (
-                        <button type="button" onClick={() => void act({ type: "focusEvidence", evidenceId: item.id })}>
-                          {t("evidence.showOnTv", undefined, locale)}
-                        </button>
                       ) : null}
                       {tvPaired ? (() => {
                         const pos = view.tv.cardScroll?.[item.id] ?? 0;
@@ -1755,6 +1786,7 @@ export function PhoneApp() {
                   <label>
                     Ert svar
                     <input
+                      data-testid="checkpoint-answer"
                       value={checkpointAnswer}
                       onChange={(event) => setCheckpointAnswer(event.target.value)}
                       placeholder={stage.placeholder ?? ""}

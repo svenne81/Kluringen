@@ -76,18 +76,11 @@ export function TvBoardThumbnail({ item }: { item: EvidenceView }) {
       const fw = img.offsetWidth;
       const fh = img.offsetHeight;
       if (!fw || !fh) return;
-      const ratio = img.naturalWidth && img.naturalHeight ? img.naturalWidth / img.naturalHeight : fw / fh;
-      let w = fw;
-      let h = fw / ratio;
-      if (h < fh) {
-        h = fh;
-        w = fh * ratio;
-      }
       const next = {
-        left: img.offsetLeft + (fw - w) / 2,
+        left: img.offsetLeft,
         top: 0,
-        w,
-        h,
+        w: fw,
+        h: fh,
         topImage: img.offsetTop,
         heightImage: fh,
       };
@@ -112,7 +105,50 @@ export function TvBoardThumbnail({ item }: { item: EvidenceView }) {
         style={{ top: rect.topImage, height: rect.heightImage }}
       >
         <TvPhotoClueMarkers item={item} rect={{ left: rect.left, top: (rect.heightImage - rect.h) / 2, w: rect.w, h: rect.h }} />
+        <PhotoClueCircles item={item} rect={{ left: rect.left, top: (rect.heightImage - rect.h) / 2, w: rect.w, h: rect.h }} />
       </div>
+    </div>
+  );
+}
+
+/** Röda ringar runt hittade dolda ledtrådar, på både mobil och TV. */
+export function PhotoClueCircles({
+  item,
+  rect,
+  transform = "none",
+  scale = 1,
+}: {
+  item: EvidenceView;
+  rect: { left: number; top: number; w: number; h: number };
+  transform?: string;
+  scale?: number;
+}) {
+  const found = foundPhotoClues(item);
+  if (found.length === 0 || !rect.w || !rect.h) return null;
+  return (
+    <div
+      className="photo-clue-circles"
+      aria-hidden="true"
+      style={{ left: rect.left, top: rect.top, width: rect.w, height: rect.h, transform }}
+    >
+      {found.map((clue) => {
+        const size = Math.max(clue.radius * 2, 8);
+        return (
+          <span
+            key={clue.id}
+            className="photo-clue-circle"
+            data-testid="photo-clue-circle"
+            data-clue-id={clue.id}
+            style={{
+              left: clue.x + "%",
+              top: clue.y + "%",
+              width: size + "%",
+              paddingBottom: size + "%",
+              borderWidth: Math.max(2, 3 / scale),
+            }}
+          />
+        );
+      })}
     </div>
   );
 }

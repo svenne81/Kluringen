@@ -394,13 +394,13 @@ export const marstrand: MysteryCase = {
     // === ETAPP 3 (Sabotaget, bronsvinschveven & labbsvar) ===
     {
       id: "labb-vinschvev-bestallning",
-      title: "Kriminalteknisk analys · Bronsvinschveven (beställning)",
+      title: "Kriminalteknisk analys · Bronsvinschveven (skickad till labbet)",
       kind: "lab",
       stage: 3,
-      summary: "Begär spåranalys av den 2,6 kg tunga bronsvinschveven som hittades i en verktygslåda på Skagerak Båtvarv AB.",
-      body: "Polisen säkrade en avsköljd men repig bronsvinschvev (#2, 25 cm, 2,6 kg) på Skagerak Båtvarv AB på Koön. Skicka den till tekniska labbet för blod-, färg- och fiberanalys.",
+      summary: "Spåranalys begärd av den 2,6 kg tunga bronsvinschveven som hittades i en verktygslåda på Skagerak Båtvarv AB.",
+      body: "Polisen säkrade en avsköljd men repig bronsvinschvev (#2, 25 cm, 2,6 kg) på Skagerak Båtvarv AB på Koön. Den skickades till tekniska labbet för blod-, färg- och fiberanalys.",
       lab: {
-        pendingText: "Skicka bronsvinschveven från Skagerak Båtvarv till tekniska labbet.",
+        pendingText: "Skickat till labbet: bronsvinschveven från Skagerak Båtvarv. Spåranalys begärd.",
         resultEvidenceId: "labb-vinschvev-resultat",
         unlockAfterClues: 2,
       },
@@ -456,13 +456,13 @@ export const marstrand: MysteryCase = {
     },
     {
       id: "labb-oljerock-bestallning",
-      title: "Kriminalteknisk analys · Gul oljerock (beställning)",
+      title: "Kriminalteknisk analys · Gul oljerock (skickad till labbet)",
       kind: "lab",
       stage: 3,
       summary: "Jämför Viktors gula oljerock på båtvarvet mot fiberfyndet från färjeläget.",
-      body: "På Skagerak Båtvarv AB hängde en fuktig gul PVC-oljerock med en färsk reva vid högra fickan. Begär fiber- och brottytesanalys mot tygfliken från Marstrandsöns färjeläge.",
+      body: "På Skagerak Båtvarv AB hängde en fuktig gul PVC-oljerock med en färsk reva vid högra fickan. Fiber- och brottytsanalys är begärd mot tygfliken från Marstrandsöns färjeläge.",
       lab: {
-        pendingText: "Skicka Viktors gula oljerock för passformskontroll mot fiberfyndet vid färjeläget.",
+        pendingText: "Skickat till labbet: Viktors gula oljerock för passformskontroll mot fiberfyndet vid färjeläget.",
         resultEvidenceId: "labb-oljerock-resultat",
         unlockAfterClues: 2,
       },
@@ -786,7 +786,7 @@ export const marstrand: MysteryCase = {
       number: 3,
       introAudioUrl: "/audio/marstrand/intro-etapp-3.mp3",
       introAudioTranscript:
-        "Etapp tre. Sabotaget i båtverkstaden. Teledata från Marstrandsön och larmloggen på Koön visar att någon ljugit om sin färjetur i dimman. Skicka verktygsfyndet och oljerocken till tekniska labbet och fastställ vilket föremål från båtverkstaden som användes som tillhygge.",
+        "Etapp tre. Sabotaget i båtverkstaden. Teledata från Marstrandsön och larmloggen på Koön visar att någon ljugit om sin färjetur i dimman. Verktygsfyndet och oljerocken är skickade till tekniska labbet och fastställ vilket föremål från båtverkstaden som användes som tillhygge.",
       kind: "deduction",
       title: "Etapp 3 · Sabotaget i båtverkstaden",
       prompt: "Vilket tungt verktyg från båtverkstaden användes som tillhygge enligt labbsvaret?",
@@ -798,16 +798,16 @@ export const marstrand: MysteryCase = {
         { evidenceIds: ["labb-vinschvev-resultat"], minUnlockedEvidence: 14 },
       ],
       hints: [
-        "Skicka in labbbeställningen på verktyget som säkrades på Skagerak Båtvarv AB.",
+        "Verktyget som säkrades på Skagerak Båtvarv AB är skickat till labbet. Invänta svaret.",
         "Jämför med den tomma kroken (#2) på verktygstavlan i brottsplatsfotot från kajboden.",
         "Tillhygget var en bronsvinschvev (2,6 kg).",
       ],
       stageHints: [
         {
           level: 1,
-          focusLabel: "Labbbeställning",
+          focusLabel: "Skickat till labbet",
           whenMissingEvidenceIds: ["labb-vinschvev-resultat"],
-          text: "Skicka verktyget från Skagerak Båtvarv till tekniska labbet och granska under tiden mastloggen.",
+          text: "Verktyget från Skagerak Båtvarv är skickat till tekniska labbet. Granska under tiden mastloggen.",
         },
         {
           level: 2,

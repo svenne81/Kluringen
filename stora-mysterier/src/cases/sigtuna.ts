@@ -362,12 +362,12 @@ export const sigtuna: MysteryCase = {
     },
     {
       id: "labb-kapell-request",
-      title: "NFC-uppdrag · Analys av grön vaxad kapellväv & golvspår",
+      title: "Skickat till NFC · Analys av grön vaxad kapellväv & golvspår",
       kind: "lab",
       stage: 2,
-      summary: "Skicka den avrivna gröna kapellvävsremsan från Båthuspaviljongen och barr-/tjära-provet från hallgolvet till NFC.",
+      summary: "Den avrivna gröna kapellvävsremsan från Båthuspaviljongen och barr-/tjära-provet från hallgolvet är skickade till NFC.",
       body:
-        "Den trekantiga remsan mörkgrön vaxad kapellväv på båthusgolvet kan bindas till en specifik båt eller sjöbod. Begär snabbspårsanalys hos NFC.",
+        "Den trekantiga remsan mörkgrön vaxad kapellväv på båthusgolvet kan bindas till en specifik båt eller sjöbod. Snabbspårsanalys är begärd hos NFC.",
       lab: {
         pendingText: "NFC analyserar vaxblandning, textilväv och spår av linoljetjära...",
         resultEvidenceId: "labb-kapell-result",
@@ -611,12 +611,12 @@ export const sigtuna: MysteryCase = {
     },
     {
       id: "labb-klocka-request",
-      title: "NFC-uppdrag · DNA & fingeravtryck på skeppsklockan",
+      title: "Skickat till NFC · DNA & fingeravtryck på skeppsklockan",
       kind: "lab",
       stage: 5,
-      summary: "Begär snabbspårsanalys hos NFC på den beslagtagna skeppsklockan i mässing och den gröna kapellväven.",
+      summary: "Snabbspårsanalys begärd hos NFC på den beslagtagna skeppsklockan i mässing och den gröna kapellväven.",
       body:
-        "Kriminalteknikern har säkrat blodspår längs klockbrättet och latenta avtryck på insidan av kläppen och den vaxade kapellväven. Skicka direkt till NFC för slutgiltig bindning inför åtal.",
+        "Kriminalteknikern har säkrat blodspår längs klockbrättet och latenta avtryck på insidan av kläppen och den vaxade kapellväven. Skickat direkt till NFC för slutgiltig bindning inför åtal.",
       lab: {
         pendingText: "NFC kör DNA- och fingeravtrycksanalys på skeppsklockan i mässing...",
         resultEvidenceId: "labb-klocka-result",
@@ -858,7 +858,7 @@ export const sigtuna: MysteryCase = {
       number: 2,
       introAudioUrl: "/audio/sigtuna/intro-etapp-2.mp3",
       introAudioTranscript:
-        "Etapp två. Den saknade reservbrickan. Sex minuter före överfallet låstes Båthuspaviljongen upp med herrgårdens egen passerbricka utan ett enda brytmärke. Granska fotot från stora hallen, kontrollera gästernas rörelser längs Stora gatan och i köksgången, och skicka den avrivna gröna kapellväven till NFC för att ta reda på vilken bricka som användes.",
+        "Etapp två. Den saknade reservbrickan. Sex minuter före överfallet låstes Båthuspaviljongen upp med herrgårdens egen passerbricka utan ett enda brytmärke. Granska fotot från stora hallen, kontrollera gästernas rörelser längs Stora gatan och i köksgången. Den avrivna gröna kapellväven är skickad till NFC för att ta reda på vilken bricka som användes.",
       kind: "deduction",
       title: "Etapp 2 · Den saknade reservbrickan",
       prompt: "Vilket nummer har reservbrickan som låste upp Båthuspaviljongen kl. 22:41?",
@@ -995,7 +995,7 @@ export const sigtuna: MysteryCase = {
       ],
       hints: [
         "Se till att du förhört Göran Sjöberg om Uppsala-resan så hans hamnvittnesmål låses upp, och konfrontera sedan Martin Lindholm om båtskjul #09.",
-        "Skicka skeppsklockan i gjuten mässing från husrannsakan till NFC så att DNA- och fingeravtrycksrapporten låses upp.",
+        "Skeppsklockan i gjuten mässing från husrannsakan är skickad till NFC. Invänta DNA- och fingeravtrycksrapporten.",
         "Åtala Martin Lindholm för mordet i Båthuspaviljongen kl. 22:47 (22:35–23:05) med skeppsklockan i gjuten mässing.",
       ],
       stageHints: [
@@ -1009,7 +1009,7 @@ export const sigtuna: MysteryCase = {
           level: 2,
           focusLabel: "NFC-svar på skeppsklockan",
           whenMissingEvidenceIds: ["labb-klocka-result"],
-          text: "Beställ NFC-analys på skeppsklockan från båtskjul #09 och invänta slutrapporten.",
+          text: "Skeppsklockan från båtskjul #09 är skickad på NFC-analys. Invänta slutrapporten.",
         },
         {
           level: 3,

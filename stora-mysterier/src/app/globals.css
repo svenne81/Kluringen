@@ -300,7 +300,8 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 .photo-stage { position: relative; overflow: hidden; border-radius: 12px; background: #0c1218; touch-action: none; }
 .photo-stage img { width: 100%; display: block; transform-origin: center center; object-fit: contain; }
 .tv .photo-stage { width: fit-content; max-width: 100%; margin-inline: auto; }
-.tv .photo-stage img { width: auto; max-width: 100%; max-height: 48vh; transition: transform 0.25s ease; }
+.tv .photo-stage img { width: 100%; height: auto; max-width: 100%; max-height: none; object-fit: contain; transition: transform 0.25s ease; }
+.tv .photo-stage { width: 100%; }
 .board-photo { position: relative; width: 100%; height: 170px; margin-top: 4px; overflow: hidden; background: #0c1218; }
 .board-photo img { transition: transform 0.25s ease; }
 .receipt-photos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -533,7 +534,7 @@ html.tv-root, body.tv-root {
 .pinned h2, .pinned p, .pinned li, .pinned .kicker { color: var(--ink); }
 .pinned h2 { font-size: clamp(.95rem, 1.3vw, 1.25rem); margin: 0 0 4px; }
 .pinned p, .pinned li { font-size: clamp(.78rem, 1.05vw, 1rem); margin: 2px 0; }
-.pinned img { display: block; width: 100%; max-height: 18vh; object-fit: cover; margin-top: 4px; }
+.pinned img { display: block; width: 100%; height: auto; max-height: none; object-fit: contain; margin-top: 4px; }
 .pinned ul { margin: 4px 0 0; padding-left: 16px; }
 .pushpin {
   position: absolute;
@@ -689,7 +690,7 @@ html.tv-root, body.tv-root {
 .cork-stage .pinned {
   transition: opacity 0.6s ease, filter 0.6s ease, box-shadow 0.6s ease;
 }
-.cork-stage .pinned img { max-height: 170px; }
+.cork-stage .pinned img { max-height: none; height: auto; object-fit: contain; }
 .cork-stage .pinned.is-dim {
   filter: saturate(0.35);
 }
@@ -4391,3 +4392,40 @@ textarea {
 .tv-board-thumbnail { position: relative; }
 .tv-board-thumbnail-clip { position: absolute; left: 0; right: 0; overflow: hidden; pointer-events: none; }
 .tv-board-thumbnail .tv-photo-clue-marker { width: 24px; height: 24px; border-width: 2px; font-size: 11px; }
+
+/* Röda ringar runt hittade dolda ledtrådar på foton (mobil och TV). */
+.photo-clue-circles {
+  position: absolute;
+  pointer-events: none;
+  transform-origin: center center;
+}
+.photo-clue-circle {
+  position: absolute;
+  box-sizing: border-box;
+  height: 0;
+  border: 3px solid #e0182d;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.75), inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+}
+.card-tv-toolbar { display: flex; gap: 8px; margin: 0 0 8px; }
+.card-tv-toolbar button { margin: 0; }
+.photo-tools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+/* TV: intro och upplösning spelas i helskärm ovanför allt annat, utan beskärning. */
+.tv-video-fullscreen {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  z-index: 2000;
+  background: #000;
+}
+.tv-video-fullscreen .case-intro-video {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  object-fit: contain;
+  background: #000;
+}

@@ -592,6 +592,100 @@ try {
     await Promise.all([tv.context().close(), phone.context().close()]);
   }
 
+
+  // 12. Runda A: svarsfältet töms när nästa etapp öppnas, foton visas helt och TV-video spelas i helskärm
+  {
+    const created = await api(BASE, "/api/admin/codes", { caseId: "visby-ringmur", source: "test", count: 1 }, { Authorization: "Bearer " + ADMIN_TOKEN });
+    const rcode = created.json.codes[0].code;
+    const joined = await api(BASE, "/api/join", { code: rcode, name: "Sven" });
+    const rtoken = joined.json.token;
+    const ract = (action) => api(BASE, "/api/action", { code: rcode, token: rtoken, action });
+    const rtv = await newPage({ viewport: { width: 1920, height: 1080 } }, "runda-a-tv");
+    const rphone = await newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }, "runda-a-mobil");
+    await rtv.goto(BASE + "/tv");
+    await rtv.locator(".pair-code").waitFor({ timeout: 15000 });
+    const rpair = (await rtv.locator(".pair-code").innerText()).trim();
+    await api(BASE, "/api/tv/pair", { code: rcode, token: rtoken, pairingCode: rpair });
+    await ract({ type: "start" });
+    await rphone.addInitScript((s) => {
+      localStorage.setItem("vf-stora-session", JSON.stringify(s));
+      localStorage.setItem("vf-stora-intro-seen", "1");
+    }, { code: rcode, token: rtoken, slot: joined.json.slot, name: "Sven" });
+    await rphone.goto(BASE + "/?kod=" + encodeURIComponent(rcode));
+    await rphone.waitForSelector(".tabs", { timeout: 15000 });
+    for (const sel of ['[data-testid="case-intro-video-skip"]', '[data-testid="intro-skip-btn"]']) {
+      const b = rphone.locator(sel).first();
+      if (await b.count()) { await b.click().catch(() => {}); }
+    }
+    await rphone.getByTestId("tab-stages").click();
+    const answer = rphone.getByTestId("checkpoint-answer");
+    await answer.waitFor({ timeout: 15000 });
+    await answer.fill("21:14");
+    await rphone.getByRole("button", { name: "Lämna in" }).click();
+    await rphone.waitForFunction(() => {
+      const input = document.querySelector('[data-testid="checkpoint-answer"]');
+      return input && input.value === "";
+    }, null, { timeout: 15000 });
+    check(await answer.inputValue() === "", "Svarsfältet är tomt när nästa etapp öppnas");
+
+    const state = await api(BASE, "/api/state?code=" + encodeURIComponent(rcode) + "&token=" + encodeURIComponent(rtoken));
+    const early = (state.json.view?.evidence ?? []).filter((e) => e.stage > 2 && e.stage < 9);
+    check(early.length === 0, "Visby etapp 2 visar inga kort från senare etapper");
+
+    await rphone.locator(".tabs button").filter({ hasText: "Bevis" }).first().click().catch(() => {});
+    if (await rphone.locator(".photo-stage img").count() === 0) {
+      const headers = rphone.locator(".collapsible-header-btn");
+      const n = await headers.count();
+      for (let i = 0; i < n; i++) {
+        await headers.nth(i).click().catch(() => {});
+        if (await rphone.locator(".photo-stage img").count()) break;
+      }
+    }
+    if (await rphone.locator(".photo-stage img").count()) {
+      const prompt = await rphone.getByTestId("photo-clue-callout").first().innerText().catch(() => "");
+      check(prompt.includes("Granska bilden noga"), "Fotot visar den allmänna instruktionen");
+      const tvBtn = rphone.locator(".photo-tools").getByRole("button", { name: /Visa på TV/ });
+      check(await tvBtn.count() > 0, "Visa på TV:n ligger i verktygsraden ovanför fotot");
+    } else {
+      check(false, "Hittade inget brottsplatsfoto i Visby");
+    }
+
+    const photoId = (state.json.view?.evidence ?? []).find((e) => e.photo)?.id;
+    if (photoId) await ract({ type: "focusEvidence", evidenceId: photoId });
+    const measure = async (page) => page.evaluate(() => {
+      const img = document.querySelector(".photo-stage img");
+      if (!img) return null;
+      const r = img.getBoundingClientRect();
+      const natural = img.naturalWidth / img.naturalHeight;
+      return { ratio: r.width / r.height, natural, fit: getComputedStyle(img).objectFit };
+    });
+    for (const vp of [{ width: 1920, height: 1080 }, { width: 3840, height: 2160 }]) {
+      await rtv.setViewportSize(vp);
+      await rtv.waitForTimeout(800);
+      const tvM = await measure(rtv);
+      const phM = await measure(rphone);
+      const ok = tvM && phM && Math.abs(tvM.ratio - tvM.natural) < 0.03 && Math.abs(phM.ratio - phM.natural) < 0.03 && tvM.fit === "contain" && phM.fit === "contain";
+      check(Boolean(ok), "Foto " + vp.width + "x" + vp.height + ": TV och mobil visar hela bilden i samma proportion " + JSON.stringify({ tvM, phM }));
+      await shot(rtv, "runda-a-tv-" + vp.width);
+    }
+
+    await ract({ type: "tvVideo", kind: "intro", playing: true });
+    const overlay = rtv.getByTestId("case-intro-video");
+    await overlay.waitFor({ timeout: 15000 });
+    const box = await overlay.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      const v = el.querySelector("video");
+      return { w: r.width, h: r.height, fit: v ? getComputedStyle(v).objectFit : "", pos: getComputedStyle(el).position, parent: el.parentElement?.tagName };
+    });
+    const vp = rtv.viewportSize();
+    check(box.pos === "fixed" && box.parent === "BODY" && Math.abs(box.w - vp.width) < 2 && Math.abs(box.h - vp.height) < 2 && box.fit === "contain", "TV-introt spelas i helskärm " + JSON.stringify(box));
+    await shot(rtv, "runda-a-tv-video");
+    const stopped = await ract({ type: "tvVideo", kind: "intro", playing: false });
+    await overlay.waitFor({ state: "detached", timeout: 15000 }).catch(() => {});
+    check(await overlay.count() === 0, "Helskärmsöverlägget stängs när mobilen stoppar klippet (" + stopped.status + ")");
+    await Promise.all([rtv.context().close(), rphone.context().close()]);
+  }
+
   check(pageErrors.length === 0, `Inga JS-fel i webbläsaren (${pageErrors.length})` + (pageErrors.length ? ": " + pageErrors.join(" | ") : ""));
 } catch (err) {
   failures.push(String(err?.message ?? err));

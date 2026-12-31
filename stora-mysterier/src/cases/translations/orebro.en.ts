@@ -341,10 +341,10 @@ export const orebroEn: CaseTranslation = {
       source: "Found in Edvard Lindholm's breast pocket",
     },
     "labb-filt-request": {
-      title: "Lab Request · Dark Green Felt Fibers & Synthetic Watchmaker's Oil",
-      summary: "Send the recovered green felt fibers and oil traces from the crime scene to NFC for comparison.",
-      body: "Request chemical and microscopic comparison between the torn strip of dark green workbench felt in the vault, the fibers on Edvard's collar, and the oil traces inside the fake movement.",
-      stamp: "NFC · READY TO ORDER",
+      title: "Sent to the Lab · Dark Green Felt Fibers & Synthetic Watchmaker's Oil",
+      summary: "The recovered green felt fibers and oil traces from the crime scene have been sent to NFC for comparison.",
+      body: "A chemical and microscopic comparison has been requested between the torn strip of dark green workbench felt in the vault, the fibers on Edvard's collar, and the oil traces inside the fake movement.",
+      stamp: "NFC · SENT",
       source: "Örebro Forensics Unit",
       lab: {
         pendingText: "NFC is analyzing the felt fibers and synthetic watchmaker's oil...",
@@ -438,9 +438,9 @@ export const orebroEn: CaseTranslation = {
       },
     },
     "labb-lod-request": {
-      title: "Lab Request · DNA & Fingerprints on the Brass Weight",
-      summary: "Submit the brass weight and keycard #03 from shed #07 for rush DNA and fingerprint analysis.",
-      body: "Expedited request to NFC for DNA matching of the bloodstains on the brass weight plus latent prints on the weight's suspension hook and stolen keycard #03.",
+      title: "Sent to the Lab · DNA & Fingerprints on the Brass Weight",
+      summary: "The brass weight and keycard #03 from shed #07 have been sent for rush DNA and fingerprint analysis.",
+      body: "Expedited analysis requested from NFC for DNA matching of the bloodstains on the brass weight plus latent prints on the weight's suspension hook and stolen keycard #03.",
       stamp: "NFC · PRIORITY ANALYSIS",
       source: "Örebro Forensics Unit",
       lab: {
@@ -499,7 +499,7 @@ export const orebroEn: CaseTranslation = {
       success: "Olof is cleared via Hotell Kvarnbacken — and he turns over his copy of the forged provenance certificate!",
     },
     "int-martin-motiv": {
-      success: "Martin cannot explain away the appraisal certificate or the faked provenance — you can now order NFC analysis on the felt fibers!",
+      success: "Martin cannot explain away the appraisal certificate or the faked provenance — the felt fibers have now been sent for NFC analysis!",
     },
     "int-martin-alibi": {
       success: "The Arboga alibi collapses completely — Kanslibron at 21:33, the Wadköping tower at 21:48, and the 22:14 train lead straight to the lease for storage shed #07!",
@@ -649,14 +649,14 @@ export const orebroEn: CaseTranslation = {
       introAudioTranscript:
         "Stage Four. The shattered train alibi. While one suspect insists he was already aboard the regional train to Arboga, the footpath camera at Kanslibron, the rail logs from Örebro Central Station, and the base station at Stadsparken reveal an entirely different path. Break the alibi and identify the storage shed number along Svartån where the hideout is located.",
       englishIntroAudioUrl: "/audio/en/orebro/intro-etapp-4.mp3",
-      success: "Storage shed #07 exposed — confront Martin about the shed and keycard #03, order NFC analysis on the brass weight, and file your final prosecution!",
+      success: "Storage shed #07 exposed — confront Martin about the shed and keycard #03, wait for the NFC analysis of the brass weight, and file your final prosecution!",
     },
     "etapp-5": {
       title: "Stage 5 · Final Prosecution",
       prompt: "Compile the prosecution in The Hour Strikes by Svartån: culprit, motive, murder weapon, crime scene, time window, and decisive evidence.",
       hints: [
         "Confront Martin Ekblad with the lease for storage shed #07 and the coatroom attendant's statement about keycard #03.",
-        "Send the brass weight from the search to NFC so the DNA and fingerprint report unlocks.",
+        "The brass weight from the search has been sent to NFC. Wait for the DNA and fingerprint report.",
         "Tie Martin Ekblad to the murder in the appraisal vault at 21:24 (window 21:15–21:40) with the grandfather clock's brass weight, the shed #07 seizure, and the NFC report.",
       ],
       stageHints: [
@@ -666,7 +666,7 @@ export const orebroEn: CaseTranslation = {
         },
         {
           focusLabel: "NFC report on brass weight",
-          text: "Order NFC analysis on the brass weight from storage shed #07 and wait for the final report.",
+          text: "The brass weight from storage shed #07 has been sent for NFC analysis. Wait for the final report.",
         },
         {
           focusLabel: "Final prosecution",

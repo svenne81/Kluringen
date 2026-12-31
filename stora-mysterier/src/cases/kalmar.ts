@@ -196,7 +196,7 @@ export const kalmar: MysteryCase = {
         ],
       },
       lab: {
-        pendingText: "Skicka gåvobrevet på bläck- och pappersanalys — inväntar NFC-svar.",
+        pendingText: "Skickat till labbet: gåvobrevet. Bläck- och pappersanalys begärd — inväntar NFC-svar.",
         resultEvidenceId: "labbsvar-gavobrev",
         unlockAfterClues: 1,
         requestableFindingId: "lab-gavobrev",
@@ -480,9 +480,9 @@ export const kalmar: MysteryCase = {
       kind: "exhibit",
       stage: 4,
       summary: "Den saknade 2,7 kg tunga brevpressen i svartlackerat gjutjärn hittades inkastad i en syrenhäck 25 meter från sidodörren.",
-      body: "Hundpatrull hittade brevpressen kl. 22:25 i syrenbuskaget längs kastanjeallén. På hörnet syns färska blodspår och på basen sitter mörkblå textilfibrer som bör analyseras.",
+      body: "Hundpatrull hittade brevpressen kl. 22:25 i syrenbuskaget längs kastanjeallén. På hörnet syns färska blodspår och på basen sitter mörkblå textilfibrer som har skickats till labbet för analys.",
       lab: {
-        pendingText: "Skicka gjutjärnsbrevpressen på fiber- och fingeravtrycksanalys — inväntar NFC-svar.",
+        pendingText: "Skickat till labbet: gjutjärnsbrevpressen. Fiber- och fingeravtrycksanalys begärd — inväntar NFC-svar.",
         resultEvidenceId: "labbsvar-brevpress",
         unlockAfterClues: 1,
         requestableFindingId: "lab-brevpress",
@@ -896,7 +896,7 @@ export const kalmar: MysteryCase = {
         { testimonyIds: ["test-fredrik-oland"], evidenceIds: ["beslag-box-22", "labbsvar-brevpress"] },
       ],
       hints: [
-        "Skicka gjutjärnsbrevpressen på labbanalys, förhör Fredrik om Färjestaden och granska den tappade gula lappen i Slottsparken.",
+        "Gjutjärnsbrevpressen är skickad på labbanalys, förhör Fredrik om Färjestaden och granska den tappade gula lappen i Slottsparken.",
         "Öppningsprotokollet från Kalmar Centralstation pekar ut exakt vilken bagagebox som användes kl. 21:14.",
         "Ringen K-09 och originaltestamentet hittades i förvaringsbox #22.",
       ],
@@ -905,7 +905,7 @@ export const kalmar: MysteryCase = {
           level: 1,
           focusLabel: "Labbanalys av brevpressen",
           whenMissingEvidenceIds: ["labbsvar-brevpress"],
-          text: "Skicka in gjutjärnsbrevpressen från Slottsparken för labbanalys så ni säkrar fibrer och tumavtryck.",
+          text: "Gjutjärnsbrevpressen från Slottsparken är skickad för labbanalys så ni säkrar fibrer och tumavtryck. Invänta svaret.",
         },
         {
           level: 1,

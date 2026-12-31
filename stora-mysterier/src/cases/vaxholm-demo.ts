@@ -195,7 +195,7 @@ export const vaxholmDemo: MysteryCase = {
       source: "Fynd vid pollaren & skrivbordet i Kajmagasin 4",
       summary: "Mässingsnyckeln bär röda vaxspår — och intill låg ett kvitto från Rådhustorget stämplat kl. 19:02.",
       body:
-        "Under pollaren mot färjeläget låg den försvunna mässingsnyckeln med röd sigillbricka #4, ihopknycklad med ett kvitto från det fiktiva Torgets Bageri vid Rådhustorget (4 minuters promenad från Söderhamnen). Kvittot är stämplat kl. 19:02 och betalt med företagskort slutsiffror 8841 — registrerat på Skärgårdsantikvariatet Nord AB (Henrik Solberg). På både nyckeln och den tunga mässingsvikten från skrivbordet sitter små flagor av rött bokbinderivax. Beställ labbanalys för att binda vaxet till gärningspersonen.",
+        "Under pollaren mot färjeläget låg den försvunna mässingsnyckeln med röd sigillbricka #4, ihopknycklad med ett kvitto från det fiktiva Torgets Bageri vid Rådhustorget (4 minuters promenad från Söderhamnen). Kvittot är stämplat kl. 19:02 och betalt med företagskort slutsiffror 8841 — registrerat på Skärgårdsantikvariatet Nord AB (Henrik Solberg). På både nyckeln och den tunga mässingsvikten från skrivbordet sitter små flagor av rött bokbinderivax. Labbanalys är begärd för att binda vaxet till gärningspersonen.",
       photo: {
         src: "/cases/vaxholm/exhibit-nyckel.jpg",
         alt: "Antik mässingsnyckel med röd vaxsigillbricka, mässingsvikt och hopvikt kvitto på mörk skiffer.",
@@ -446,7 +446,7 @@ export const vaxholmDemo: MysteryCase = {
         { evidenceIds: ["ev-08", "ev-09"] },
       ],
       hints: [
-        "Begär labbanalys på mässingsnyckel #4 (i beslagsbeviset) och läs det avbrutna förmedlingsavtalet.",
+        "Labbanalys är begärd på mässingsnyckel #4 (i beslagsbeviset). Läs det avbrutna förmedlingsavtalet.",
         "Håll koll på alla delar: vem, varför (skatteskuld/avtal), hur (stulen nyckel #4 + mässingsvikt), var (Kajmagasin 4) och när (19:20–19:35).",
         "Gärningsperson: Henrik Solberg. Motiv: skatteskuld och avbrutet förmedlingsavtal. Vapen/metod: mässingsvikt & stulen nyckel #4. Plats: Kajmagasin 4. Tid: 19:20–19:35.",
       ],
@@ -455,7 +455,7 @@ export const vaxholmDemo: MysteryCase = {
           level: 1,
           focusLabel: "Labbsvar & motiv",
           whenMissingEvidenceIds: ["ev-09"],
-          text: "Glöm inte att beställa labbanalys på vaxspåren i beslagsbeviset (mässingsnyckel #4) så att tekniken binder samman brottsplatsen.",
+          text: "Labbanalys är begärd på vaxspåren i beslagsbeviset (mässingsnyckel #4) så att tekniken binder samman brottsplatsen. Invänta svaret.",
         },
         {
           level: 1,

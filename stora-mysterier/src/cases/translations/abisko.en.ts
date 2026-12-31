@@ -157,7 +157,7 @@ export const abiskoEn: CaseTranslation = {
         },
       },
       lab: {
-        pendingText: "Send the dropped black glove for DNA and fluid analysis — awaiting NFC lab report.",
+        pendingText: "Sent to the lab: the dropped black glove. DNA and fluid analysis requested — awaiting NFC lab report.",
       },
       stamp: "CRIME SCENE PHOTO",
       source: "Forensics Unit",
@@ -353,9 +353,9 @@ export const abiskoEn: CaseTranslation = {
     "fynd-borrhylsa": {
       title: "Recovered Item · Drill Sleeve in Snowbank Outside Ski Shed",
       summary: "The missing 2.4 kg stainless-steel drill sleeve was found jammed into a snowbank 18 meters from the rear door.",
-      body: "A metal-detector sweep hit 18 meters north of the ski shed's rear door. The drill sleeve measures 8 cm in diameter, has a grooved rim, and weighs exactly 2.42 kg — matching the medical examiner's report. Pale textile fibers cling to the grip and should be sent to the lab.",
+      body: "A metal-detector sweep hit 18 meters north of the ski shed's rear door. The drill sleeve measures 8 cm in diameter, has a grooved rim, and weighs exactly 2.42 kg — matching the medical examiner's report. Pale textile fibers cling to the grip and have been sent to the lab.",
       lab: {
-        pendingText: "Send the drill sleeve for fiber and trace analysis — awaiting NFC lab report.",
+        pendingText: "Sent to the lab: the drill sleeve. Fiber and trace analysis requested — awaiting NFC lab report.",
       },
       stamp: "SEIZURE",
       source: "Forensics Unit · Search Team",
@@ -617,14 +617,14 @@ export const abiskoEn: CaseTranslation = {
       placeholder: "Locker number (e.g. 14)",
       answers: ["14", "#14", "locker 14", "locker #14", "ski locker 14", "ski locker #14"],
       hints: [
-        "Send the drill sleeve to the lab, question Astrid about the sauna lounge, and examine the brass tag in the Abiskojåkka track photo.",
+        "The drill sleeve has been sent to the lab. Question Astrid about the sauna lounge, and examine the brass tag in the Abiskojåkka track photo.",
         "The basement search warrant targeted the locker whose brass tag was dropped by the footbridge.",
         "Ice core T-44 and the logbook were hidden in ski locker #14.",
       ],
       stageHints: [
         {
           focusLabel: "Lab Analysis & Questioning",
-          text: "Send the recovered drill sleeve for lab analysis to tie the murder weapon forensically.",
+          text: "The recovered drill sleeve has been sent for lab analysis to tie the murder weapon forensically. Wait for the result.",
         },
         {
           focusLabel: "Question Astrid About the Sauna Lounge",

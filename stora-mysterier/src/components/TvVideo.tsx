@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import type { Locale } from "@/i18n";
 import type { TvVideoKind } from "@/game/types";
 
@@ -107,9 +108,9 @@ export function TvVideoOverlay({
     onUnlock();
   }
 
-  return (
+  const overlay = (
     <div
-      className="case-intro-video-backdrop"
+      className="case-intro-video-backdrop tv-video-fullscreen"
       role="dialog"
       aria-modal="true"
       aria-label={kind === "intro" ? (en ? "Case intro clip" : "Introklipp till fallet") : (en ? "Resolution film" : "Upplösningens film")}
@@ -153,6 +154,7 @@ export function TvVideoOverlay({
       </div>
     </div>
   );
+  return typeof document === "undefined" ? overlay : createPortal(overlay, document.body);
 }
 
 /** Liten fjärrkontroll på mobilen för en video som spelas på TV:n. */

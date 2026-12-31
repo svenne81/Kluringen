@@ -400,7 +400,7 @@ export const en: Record<TranslationKey, string> = {
   "intro.step1Title": "Tabs & controls",
   "intro.step1Body": "Switch between Dossier & Evidence, Suspects & Interviews, Timeline, Stages & Prosecution, Stuck? Get help, and Board & Threads. Under Stuck? Get help you can unlock hints in three levels when you are stuck. The highlighted Stages & Prosecution tab shows which stage you are on, for example Stage 3 of 9. Answer the stage question there to move forward, and submit the prosecution at the end. The lead investigator also controls the TV screen from the top bar.",
   "intro.step2Title": "Evidence & new clues",
-  "intro.step2Body": "New evidence unlocks as you clear stages and is labeled with Stage X and NEW. Tap any evidence header to collapse or expand it so your list stays easy to scan.",
+  "intro.step2Body": "New evidence unlocks as you clear stages and is labeled with Stage X and NEW. Tap any evidence header to collapse or expand it so your list stays easy to scan. On crime-scene photos: examine the photo closely and tap details that could be hidden clues.",
   "intro.step3Title": "Hidden clues in photos",
   "intro.step3Body": "Many photo exhibits contain hidden details. Open a photo and examine it closely. Tap the image to mark a find and earn extra credit.",
   "intro.step4Title": "Your TV evidence board",
@@ -425,7 +425,7 @@ export const en: Record<TranslationKey, string> = {
   "evidence.testimoniesHeading": "Testimonies ({count})",
 
   // Hidden clues on photos
-  "photo.cluesPrompt": "Examine the photo closely",
+  "photo.cluesPrompt": "Examine the photo closely – tap details that could be hidden clues",
   "photo.cluesFoundZero": "0 found",
   "photo.cluesFoundOne": "1 found",
   "photo.cluesFoundMany": "{found} found",
@@ -453,7 +453,7 @@ export const en: Record<TranslationKey, string> = {
   "tvScroll.up": "▲ Up",
   "tvScroll.down": "▼ Down",
   "tvScroll.top": "⤒ Top",
-  "evidence.labBadge": "LAB REQUESTED",
+  "evidence.labBadge": "SENT TO LAB",
   "atal.culprit": "Culprit",
   "atal.motive": "Motive",
   "atal.weapon": "Weapon or method",

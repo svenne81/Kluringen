@@ -14,6 +14,7 @@ export function EvidenceDocument({
   onPhotoView,
   photoShared,
   hideAudio = false,
+  toolbarExtra,
 }: {
   item: EvidenceView;
   compact?: boolean;
@@ -26,6 +27,8 @@ export function EvidenceDocument({
   photoShared?: PhotoView | null;
   /** Dölj inbyggd <audio>-spelare när föräldern (t.ex. PhoneApp eller TV) hanterar ljudet. */
   hideAudio?: boolean;
+  /** Mobil: knapp som visas i verktygsraden ovanför fotot, t.ex. Visa på TV:n. */
+  toolbarExtra?: React.ReactNode;
 }) {
   const [locale] = useLocale();
   const primarySender = item.smsThread?.[0]?.sender;
@@ -39,12 +42,9 @@ export function EvidenceDocument({
       </div>
       {item.fragmentBadge ? <p className="badge">{item.fragmentBadge}</p> : null}
       {item.diagram === "brygga" ? <PierDiagram /> : null}
-      {item.photo && item.exhibit !== "receipt" ? <PhotoInspector item={item} onFind={onFindClue} follow={photoFollow} onViewChange={onPhotoView} sharedView={photoShared} /> : null}
+      {item.photo && item.exhibit !== "receipt" ? <PhotoInspector item={item} onFind={onFindClue} follow={photoFollow} onViewChange={onPhotoView} sharedView={photoShared} toolbarExtra={toolbarExtra} /> : null}
       {item.exhibit === "receipt" ? <ReceiptExhibit item={item} onFindClue={onFindClue} /> : null}
       {item.labPending ? <p className="lab-pending">{item.labPending}</p> : null}
-      {item.requestableFindingId && onRequestLab ? (
-        <button type="button" onClick={() => onRequestLab(item.requestableFindingId!)}>{t("evidence.requestLab", undefined, locale)}</button>
-      ) : null}
       {item.exhibit !== "receipt" && item.fragments.length > 0
         ? item.fragments.map((fragment) => (
             <pre className={`fragment exhibit-${item.exhibit ?? "document"}`} key={fragment.id}>

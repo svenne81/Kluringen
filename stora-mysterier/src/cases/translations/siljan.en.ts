@@ -238,10 +238,10 @@ export const siljanEn: CaseTranslation = {
     "lab-lykta-pending": {
       title: "Lab Report, Cast-Iron Lantern from the Reeds",
       stamp: "LAB",
-      source: "Requestable Forensic Analysis",
-      summary: "A heavy cast-iron lantern pulled from the reeds beside the boathouse can be sent for trace analysis.",
+      source: "Sent for Forensic Analysis",
+      summary: "A heavy cast-iron lantern pulled from the reeds beside the boathouse has been sent for trace analysis.",
       body:
-        "Divers recovered a 3.4 kg cast-iron storm lantern from the reeds just beside Siljans Båthus. The handle and base ring are still unexamined — send it to the lab for DNA and pigment analysis.",
+        "Divers recovered a 3.4 kg cast-iron storm lantern from the reeds just beside Siljans Båthus. The handle and base ring are still unexamined — it has been sent to the lab for DNA and pigment analysis.",
       lab: {
         pendingText: "Lantern submitted to the forensic lab for blood and pigment analysis.",
       },
@@ -873,7 +873,7 @@ export const siljanEn: CaseTranslation = {
       stageHints: [
         {
           focusLabel: "Lantern lab report",
-          text: "Don't forget to send the cast-iron lantern pulled from the reeds to the lab — traces on the handle and base ring tie everything together.",
+          text: "The cast-iron lantern pulled from the reeds has been sent to the lab — traces on the handle and base ring tie everything together.",
         },
         {
           focusLabel: "Final pieces",

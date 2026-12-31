@@ -417,12 +417,12 @@ export const karlskrona: MysteryCase = {
     },
     {
       id: "labb-segelduk-request",
-      title: "NFC-uppdrag · Vaxad segelduk & trätjära från korridoren",
+      title: "Skickat till NFC · Vaxad segelduk & trätjära från korridoren",
       kind: "lab",
       stage: 2,
-      summary: "Skicka den avrivna segelduken från Sjökortsrummet och tjärspåren från entrékorridoren till NFC för fiber- och kemianalys.",
+      summary: "Den avrivna segelduken från Sjökortsrummet och tjärspåren från entrékorridoren är skickade till NFC för fiber- och kemianalys.",
       body:
-        "Kriminalteknikerna har säkrat den mörka, vaxade segelduken intill mässingskompassen samt skrapprover från de mörka tjärfläckarna i stövelspåren vid sidodörren. Begär laboratorieanalys för att koppla materialet till verkstad eller båthus.",
+        "Kriminalteknikerna har säkrat den mörka, vaxade segelduken intill mässingskompassen samt skrapprover från de mörka tjärfläckarna i stövelspåren vid sidodörren. Laboratorieanalys är begärd för att koppla materialet till verkstad eller båthus.",
       lab: {
         pendingText: "NFC analyserar vävstruktur i vaxad segelduk och kemisk profil på trätjäran...",
         resultEvidenceId: "labb-segelduk-result",
@@ -678,10 +678,10 @@ export const karlskrona: MysteryCase = {
     },
     {
       id: "labb-lykta-request",
-      title: "NFC-uppdrag · DNA & fingeravtryck på bronslyktan",
+      title: "Skickat till NFC · DNA & fingeravtryck på bronslyktan",
       kind: "lab",
       stage: 5,
-      summary: "Begär snabbspårsanalys hos NFC på signallyktan i brons och den vaxade segelduken från sjöbod #11.",
+      summary: "Snabbspårsanalys begärd hos NFC på signallyktan i brons och den vaxade segelduken från sjöbod #11.",
       body:
         "Signallyktan från sjöbod #11 sänds direkt till NFC för DNA-matchning mot Evert Holmberg samt avtrycks- och epitelanalys under den vaxade segelduken.",
       lab: {
@@ -912,7 +912,7 @@ export const karlskrona: MysteryCase = {
       number: 2,
       introAudioUrl: "/audio/karlskrona/intro-etapp-2.mp3",
       introAudioTranscript:
-        "Etapp två. Den försvunna nyckelbrickan. Fem minuter före överfallet låstes Sjökortsrummet upp inifrån korridoren utan minsta brytmärke. Granska fotot från entrékorridoren, ställ arkivassistenten och ordföranden mot bevisen och skicka den avrivna segelduken på analys för att ta reda på vilken nyckelbricka som användes.",
+        "Etapp två. Den försvunna nyckelbrickan. Fem minuter före överfallet låstes Sjökortsrummet upp inifrån korridoren utan minsta brytmärke. Granska fotot från entrékorridoren, ställ arkivassistenten och ordföranden mot bevisen. Den avrivna segelduken är skickad på analys för att ta reda på vilken nyckelbricka som användes.",
       kind: "deduction",
       title: "Etapp 2 · Den försvunna nyckelbrickan",
       prompt: "Vilket nummer har reservnyckelbrickan som öppnade Sjökortsrummet kl. 21:11?",
@@ -1038,7 +1038,7 @@ export const karlskrona: MysteryCase = {
       number: 5,
       introAudioUrl: "/audio/karlskrona/intro-etapp-5.mp3",
       introAudioTranscript:
-        "Etapp fem. Slutligt åtal. Med spåret mot sjöbod elva vid Bryggudden har ni allt som krävs för att framtvinga en husrannsakan och säkra mordvapnet. Konfrontera den misstänkte, beställ NFC-analys på beslaget och lägg sedan fram ert samlade åtal inför åklagaren — gärningsman, motiv, mordvapen, brottsplats, tidsfönster och de mest avgörande bevisen.",
+        "Etapp fem. Slutligt åtal. Med spåret mot sjöbod elva vid Bryggudden har ni allt som krävs för att framtvinga en husrannsakan och säkra mordvapnet. Konfrontera den misstänkte, invänta NFC-analysen på beslaget och lägg sedan fram ert samlade åtal inför åklagaren — gärningsman, motiv, mordvapen, brottsplats, tidsfönster och de mest avgörande bevisen.",
       kind: "accusation",
       title: "Etapp 5 · Slutligt åtal",
       prompt: "Sammanställ åtalet i Signalerna i Karlskrona skärgård: gärningsman, motiv, mordvapen, brottsplats, tidsfönster och avgörande bevis.",
@@ -1049,7 +1049,7 @@ export const karlskrona: MysteryCase = {
       ],
       hints: [
         "Se till att du förhört Oskar Bergström om Hasslö-turen så att hans Fisktorget-vittnesmål är upplåst, och konfrontera sedan Henrik Sandqvist om sjöbod #11.",
-        "Skicka signallyktan i brons från husrannsakan till NFC så att DNA- och fingeravtryckssvaret låses upp.",
+        "Signallyktan i brons från husrannsakan är skickad till NFC. Invänta DNA- och fingeravtryckssvaret.",
         "Åtala Henrik Sandqvist för mordet i Sjökortsrummet på Stumholmen kl. 21:16 (21:05–21:35) med signallyktan i gjuten brons.",
       ],
       stageHints: [
@@ -1063,7 +1063,7 @@ export const karlskrona: MysteryCase = {
           level: 2,
           focusLabel: "NFC-svar på bronslyktan",
           whenMissingEvidenceIds: ["labb-lykta-result"],
-          text: "Beställ NFC-analys på signallyktan från sjöbod #11 och invänta slutrapporten.",
+          text: "Signallyktan från sjöbod #11 är skickad på NFC-analys. Invänta slutrapporten.",
         },
         {
           level: 3,

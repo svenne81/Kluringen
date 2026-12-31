@@ -3,7 +3,7 @@ import type { PhotoView } from "@/game/types";
 import type { EvidenceView } from "@/game/view";
 import { t, useLocale } from "@/i18n";
 import { computePhotoClueStats, photoClueFoundCountLabel } from "@/lib/playtest-ux";
-import { foundPhotoClues, TvPhotoClueMarkers, TvPhotoClueSummary } from "@/components/TvPhotoClues";
+import { foundPhotoClues, PhotoClueCircles, TvPhotoClueMarkers, TvPhotoClueSummary } from "@/components/TvPhotoClues";
 
 export interface PhotoViewReport extends PhotoView {
   evidenceId: string;
@@ -23,6 +23,7 @@ export function PhotoInspector({
   follow,
   onViewChange,
   sharedView,
+  toolbarExtra,
 }: {
   item: EvidenceView;
   onFind?: (clueId: string) => void;
@@ -35,6 +36,7 @@ export function PhotoInspector({
    * sedan den här mobilen sist skickade, återställs det inte när fliken lämnas.
    */
   sharedView?: PhotoView | null;
+  toolbarExtra?: React.ReactNode;
 }) {
   const [locale] = useLocale();
   const photo = item.photo;
@@ -241,10 +243,15 @@ export function PhotoInspector({
           </span>
         </div>
       ) : null}
-      {following ? null : (
+      {following && !toolbarExtra ? null : (
         <div className="photo-tools">
-          <button type="button" onClick={() => zoom(0.25)}>{t("photo.zoomIn", undefined, locale)}</button>
-          <button type="button" onClick={() => zoom(-0.25)}>{t("photo.zoomOut", undefined, locale)}</button>
+          {following ? null : (
+            <>
+              <button type="button" onClick={() => zoom(0.25)}>{t("photo.zoomIn", undefined, locale)}</button>
+              <button type="button" onClick={() => zoom(-0.25)}>{t("photo.zoomOut", undefined, locale)}</button>
+            </>
+          )}
+          {toolbarExtra}
         </div>
       )}
       <div
@@ -282,6 +289,12 @@ export function PhotoInspector({
           alt={photo.alt}
           draggable={false}
           style={{ transform }}
+        />
+        <PhotoClueCircles
+          item={item}
+          rect={{ left: imageOffset.left, top: imageOffset.top, w: box.w, h: box.h }}
+          transform={transform}
+          scale={following ? followScale : scale}
         />
         {tvHasClues ? (
           <TvPhotoClueMarkers

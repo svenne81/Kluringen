@@ -294,10 +294,10 @@ export const siljan: MysteryCase = {
       kind: "lab",
       stage: 1,
       stamp: "LAB",
-      source: "Begärbar kriminalteknisk analys",
-      summary: "En tung gjutjärnslykta hittad i vassen intill båthuset kan skickas på spåranalys.",
+      source: "Skickad till kriminaltekniskt labb",
+      summary: "En tung gjutjärnslykta hittad i vassen intill båthuset har skickats på spåranalys.",
       body:
-        "Dykare har bärgat en 3,4 kg tung gjutjärnslykta ur vassen strax intill Siljans Båthus. Handtaget och fotringen är ännu oanalyserade — skicka in den till labbet för DNA- och pigmentanalys.",
+        "Dykare har bärgat en 3,4 kg tung gjutjärnslykta ur vassen strax intill Siljans Båthus. Handtaget och fotringen är ännu oanalyserade — den har skickats in till labbet för DNA- och pigmentanalys.",
       lab: {
         pendingText: "Lykta inlämnad till kriminaltekniskt labb för blod- och pigmentanalys.",
         resultEvidenceId: "lab-lykta-svar",
@@ -1235,7 +1235,7 @@ export const siljan: MysteryCase = {
           level: 1,
           focusLabel: "Labbsvaret på lyktan",
           whenMissingEvidenceIds: ["lab-lykta-svar"],
-          text: "Glöm inte att skicka in den bärgade gjutjärnslyktan från vassen till labbet — spåren på handtaget och fotringen knyter samman allt.",
+          text: "Den bärgade gjutjärnslyktan från vassen är skickad till labbet — spåren på handtaget och fotringen knyter samman allt.",
         },
         {
           level: 1,

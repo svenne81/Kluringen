@@ -398,7 +398,7 @@ export const sv = {
   "intro.step1Title": "Flikarna & knapparna",
   "intro.step1Body": "Växla mellan Aktmapp & Bevis, Misstänkta & Förhör, Tidslinje, Etapper & Lösning, Kört fast? Få hjälp samt Tavla & trådar. Under Kört fast? Få hjälp kan ni låsa upp ledtrådar i tre nivåer när ni har kört fast. Den markerade fliken Etapper & Lösning visar vilken etapp ni är på, till exempel Etapp 3 av 9. Där svarar ni på etappens fråga för att gå vidare och lämnar till sist in Åtalet. Utredningsledaren styr även TV-skärmen högst upp.",
   "intro.step2Title": "Bevis & nya ledtrådar",
-  "intro.step2Body": "Nya bevis låses upp allt eftersom ni klarar etapper och märks med Etapp X och NYTT. Tryck på ett beviskorts rubrik för att fälla ihop eller öppna det — perfekt när listan växer.",
+  "intro.step2Body": "Nya bevis låses upp allt eftersom ni klarar etapper och märks med Etapp X och NYTT. Tryck på ett beviskorts rubrik för att fälla ihop eller öppna det — perfekt när listan växer. På brottsplatsfoton: granska bilden noga och tryck på detaljer som kan vara dolda ledtrådar.",
   "intro.step3Title": "Dolda ledtrådar i foton",
   "intro.step3Body": "Många fotobevis innehåller dolda detaljer. Öppna ett foto och granska bilden noga. Tryck i bilden för att markera ett fynd och samla poäng.",
   "intro.step4Title": "TV-skärmen som anslagstavla",
@@ -423,7 +423,7 @@ export const sv = {
   "evidence.testimoniesHeading": "Vittnesmål ({count})",
 
   // Dolda ledtrådar på foton
-  "photo.cluesPrompt": "Granska bilden noga",
+  "photo.cluesPrompt": "Granska bilden noga – tryck på detaljer som kan vara dolda ledtrådar",
   "photo.cluesFoundZero": "0 funna",
   "photo.cluesFoundOne": "1 funnen",
   "photo.cluesFoundMany": "{found} funna",
@@ -452,7 +452,7 @@ export const sv = {
   "tvScroll.up": "▲ Upp",
   "tvScroll.down": "▼ Ner",
   "tvScroll.top": "⤒ Överst",
-  "evidence.labBadge": "BEGÄRT LABB",
+  "evidence.labBadge": "SKICKAT TILL LABB",
   "atal.culprit": "Gärningsperson",
   "atal.motive": "Motiv",
   "atal.weapon": "Vapen eller tillvägagångssätt",

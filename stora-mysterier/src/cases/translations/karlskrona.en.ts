@@ -293,11 +293,11 @@ export const karlskronaEn: CaseTranslation = {
         "\"I came out of the boiler room at 20:58 and saw Henrik Sandqvist leaning right over the key cabinet in the entrance hallway. When he heard me, he pretended to tie his left boot and said he'd forgotten his gloves. Seconds later he didn't head out the main entrance — he disappeared farther down the back corridor.\"",
     },
     "labb-segelduk-request": {
-      title: "NFC Lab Request · Waxed Sailcloth & Pine Tar from the Corridor",
+      title: "Sent to NFC · Waxed Sailcloth & Pine Tar from the Corridor",
       summary:
-        "Send the torn sailcloth from the Chart Room and the tar residue from the entrance corridor to NFC for fiber and chemical analysis.",
+        "The torn sailcloth from the Chart Room and the tar residue from the entrance corridor have been sent to NFC for fiber and chemical analysis.",
       body:
-        "Crime scene technicians secured the dark waxed sailcloth beside the brass compass along with scrapings from the dark tar smudges in the boot tracks by the side door. Request lab analysis to link the material to a workshop or boathouse.",
+        "Crime scene technicians secured the dark waxed sailcloth beside the brass compass along with scrapings from the dark tar smudges in the boot tracks by the side door. Lab analysis has been requested to link the material to a workshop or boathouse.",
       lab: {
         pendingText: "NFC is analyzing the weave of the waxed sailcloth and the chemical profile of the pine tar...",
       },
@@ -485,9 +485,9 @@ export const karlskronaEn: CaseTranslation = {
       },
     },
     "labb-lykta-request": {
-      title: "NFC Lab Request · DNA & Fingerprints on the Bronze Lantern",
+      title: "Sent to NFC · DNA & Fingerprints on the Bronze Lantern",
       summary:
-        "Request rush NFC analysis on the bronze signal lantern and waxed sailcloth seized from boathouse #11.",
+        "Rush NFC analysis requested on the bronze signal lantern and waxed sailcloth seized from boathouse #11.",
       body:
         "The signal lantern from boathouse #11 is sent directly to NFC for DNA matching against Evert Holmberg plus latent print and touch-DNA analysis beneath the waxed sailcloth.",
       lab: {
@@ -652,7 +652,7 @@ export const karlskronaEn: CaseTranslation = {
         },
       ],
       introAudioTranscript:
-        "Stage two. The missing key tag. Five minutes before the assault, the Chart Room was unlocked from the corridor without a single pry mark. Inspect the entrance hallway photo, confront the archive assistant and the board chair with the evidence, and send the torn sailcloth to the lab to find out which key tag was used.",
+        "Stage two. The missing key tag. Five minutes before the assault, the Chart Room was unlocked from the corridor without a single pry mark. Inspect the entrance hallway photo, confront the archive assistant and the board chair with the evidence, the torn sailcloth has been sent to the lab to find out which key tag was used.",
       englishIntroAudioUrl: "/audio/en/karlskrona/intro-etapp-2.mp3",
       success: "Spare key tag #04 confirmed — and the caretaker saw Henrik Sandqvist right by the key cabinet at 20:58!",
     },
@@ -720,7 +720,7 @@ export const karlskronaEn: CaseTranslation = {
         "Assemble the final indictment in Signals in the Karlskrona Archipelago: culprit, motive, murder weapon, crime scene, time window, and decisive evidence.",
       hints: [
         "Make sure you questioned Oskar Bergström about the Hasslö trip so his Fisktorget statement is unlocked, then confront Henrik Sandqvist about boathouse #11.",
-        "Send the cast-bronze signal lantern from the search warrant to NFC so the DNA and fingerprint report unlocks.",
+        "The cast-bronze signal lantern from the search warrant has been sent to NFC. Wait for the DNA and fingerprint report.",
         "Indict Henrik Sandqvist for the murder in the Chart Room on Stumholmen at 21:16 (21:05–21:35) with the cast-bronze signal lantern.",
       ],
       stageHints: [
@@ -730,7 +730,7 @@ export const karlskronaEn: CaseTranslation = {
         },
         {
           focusLabel: "NFC result on the bronze lantern",
-          text: "Request NFC analysis on the signal lantern from boathouse #11 and wait for the final report.",
+          text: "The signal lantern from boathouse #11 has been sent for NFC analysis. Wait for the final report.",
         },
         {
           focusLabel: "Final indictment",
@@ -738,7 +738,7 @@ export const karlskronaEn: CaseTranslation = {
         },
       ],
       introAudioTranscript:
-        "Stage five. Final indictment. With the trail pointing to boathouse eleven at Bryggudden, you have everything needed to force a search warrant and recover the murder weapon. Confront the suspect, order NFC analysis on the seized exhibit, and then present your full indictment to the prosecutor — culprit, motive, weapon, crime scene, time window, and decisive evidence.",
+        "Stage five. Final indictment. With the trail pointing to boathouse eleven at Bryggudden, you have everything needed to force a search warrant and recover the murder weapon. Confront the suspect, wait for the NFC analysis of the seized exhibit, and then present your full indictment to the prosecutor — culprit, motive, weapon, crime scene, time window, and decisive evidence.",
       englishIntroAudioUrl: "/audio/en/karlskrona/intro-etapp-5.mp3",
       success: "Indictment filed — playing the TV resolution!",
     },

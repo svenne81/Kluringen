@@ -328,11 +328,11 @@ export const marstrandEn: CaseTranslation = {
       ],
     },
     "labb-vinschvev-bestallning": {
-      title: "Forensic Lab Request · The Bronze Winch Handle",
-      summary: "Order trace analysis on the 2.6 kg bronze winch handle found in a toolbox at Skagerak Båtvarv AB.",
-      body: "Police recovered a rinsed but scuffed bronze winch handle (#2, 25 cm, 2.6 kg) at Skagerak Båtvarv AB on Koön. Submit it to the forensics lab for blood, paint, and fiber testing.",
+      title: "Sent to the Lab · The Bronze Winch Handle",
+      summary: "Trace analysis requested on the 2.6 kg bronze winch handle found in a toolbox at Skagerak Båtvarv AB.",
+      body: "Police recovered a rinsed but scuffed bronze winch handle (#2, 25 cm, 2.6 kg) at Skagerak Båtvarv AB on Koön. It was sent to the forensics lab for blood, paint, and fiber testing.",
       lab: {
-        pendingText: "Submit the bronze winch handle from Skagerak Båtvarv to the forensics lab.",
+        pendingText: "Sent to the lab: the bronze winch handle from Skagerak Båtvarv. Trace analysis requested.",
       },
     },
     "labb-vinschvev-resultat": {
@@ -370,11 +370,11 @@ export const marstrandEn: CaseTranslation = {
       body: "“Göran, we cannot purchase three new GPS buoys without a board vote. Bring a quote before the annual meeting and we'll see what the treasury can handle. / Sven-Olof”",
     },
     "labb-oljerock-bestallning": {
-      title: "Forensic Lab Request · Yellow Oilskin Coat",
+      title: "Sent to the Lab · Yellow Oilskin Coat",
       summary: "Compare Viktor's yellow oilskin coat from the boatyard against the torn fiber from the ferry landing.",
-      body: "A damp yellow PVC oilskin coat hung at Skagerak Båtvarv AB with a fresh tear near the right pocket. Request fiber and physical-fit analysis against the fabric scrap from Marstrandsön's ferry landing.",
+      body: "A damp yellow PVC oilskin coat hung at Skagerak Båtvarv AB with a fresh tear near the right pocket. Fiber and physical-fit analysis has been requested against the fabric scrap from Marstrandsön's ferry landing.",
       lab: {
-        pendingText: "Submit Viktor's yellow oilskin coat for physical-fit comparison against the fiber from the ferry landing.",
+        pendingText: "Sent to the lab: Viktor's yellow oilskin coat for physical-fit comparison against the fiber from the ferry landing.",
       },
     },
     "labb-oljerock-resultat": {
@@ -575,14 +575,14 @@ export const marstrandEn: CaseTranslation = {
       placeholder: "Tool (e.g. wrench)",
       answers: ["winch handle", "bronze winch handle", "the bronze winch handle", "winch handle #2", "bronze winch handle #2", "winch crank"],
       hints: [
-        "Submit the lab request for the tool recovered at Skagerak Båtvarv AB.",
+        "The tool recovered at Skagerak Båtvarv AB has been sent to the lab. Wait for the result.",
         "Compare it with the empty hook (#2) on the tool board in the quayside shed crime scene photo.",
         "The weapon was a bronze winch handle (2.6 kg).",
       ],
       stageHints: [
         {
-          focusLabel: "Lab request",
-          text: "Send the tool from Skagerak Båtvarv to the forensics lab while reviewing the cell tower log.",
+          focusLabel: "Sent to the lab",
+          text: "The tool from Skagerak Båtvarv has been sent to the forensics lab. Review the cell tower log in the meantime.",
         },
         {
           focusLabel: "3.8 cm bronze impression",
@@ -594,7 +594,7 @@ export const marstrandEn: CaseTranslation = {
         },
       ],
       introAudioTranscript:
-        "Stage three. Sabotage at the boatyard. Telecom data from Marstrandsön and the alarm log on Koön prove someone lied about their ferry crossing in the fog. Submit the recovered tool and yellow oilskin coat to the forensics lab and identify which piece of boatyard gear served as the murder weapon.",
+        "Stage three. Sabotage at the boatyard. Telecom data from Marstrandsön and the alarm log on Koön prove someone lied about their ferry crossing in the fog. The recovered tool and yellow oilskin coat have been sent to the forensics lab. Identify which piece of boatyard gear served as the murder weapon.",
       englishIntroAudioUrl: "/audio/en/marstrand/intro-etapp-3.mp3",
       success: "Bronze winch handle #2 is confirmed with blood, hull paint, and oilskin fibers. Envelope 4 is now open.",
     },

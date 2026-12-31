@@ -422,8 +422,8 @@ export const ystad: MysteryCase = {
       title: "Forensiskt fynd · Ljusbeige linnefibrer & koboltblå färg",
       kind: "lab",
       stage: 3,
-      summary: "Linnefibrer säkrade i sårkanten och på ateljédörrens karm — kan skickas på labbanalys.",
-      body: "Teknikerna säkrade ljusbeige linnefibrer och fläckar av koboltblå oljefärg vid arbetsbordet. Skicka till NFC för jämförelse mot misstänktas vernissagekläder.",
+      summary: "Linnefibrer säkrade i sårkanten och på ateljédörrens karm — har skickats på labbanalys.",
+      body: "Teknikerna säkrade ljusbeige linnefibrer och fläckar av koboltblå oljefärg vid arbetsbordet. Skickat till NFC för jämförelse mot misstänktas vernissagekläder.",
       lab: {
         pendingText: "NFC analyserar linnefibrer och oljefärg (klart efter 1 ny ledtråd)...",
         resultEvidenceId: "labbsvar-linne",
@@ -519,11 +519,11 @@ export const ystad: MysteryCase = {
     },
     {
       id: "labb-brons-request",
-      title: "Labbförfrågan · Bronsstatyetten ur sjöbod #08",
+      title: "Skickat till labbet · Bronsstatyetten ur sjöbod #08",
       kind: "lab",
       stage: 4,
-      summary: "Begär DNA- och fingeravtrycksanalys på den 2,4 kg tunga bronsstatyetten.",
-      body: "På statyettens gjutna sockel syns både blodspår, koboltblå oljefärg och ett delvis tumavtryck. Skicka föremålet på snabbanalys.",
+      summary: "DNA- och fingeravtrycksanalys begärd på den 2,4 kg tunga bronsstatyetten.",
+      body: "På statyettens gjutna sockel syns både blodspår, koboltblå oljefärg och ett delvis tumavtryck. Föremålet skickades på snabbanalys.",
       lab: {
         pendingText: "NFC analyserar blodspår och tumavtryck på bronsstatyetten...",
         resultEvidenceId: "labbsvar-brons",

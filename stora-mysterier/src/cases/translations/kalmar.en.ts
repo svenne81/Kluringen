@@ -157,7 +157,7 @@ export const kalmarEn: CaseTranslation = {
         },
       },
       lab: {
-        pendingText: "Send the deed of gift for ink and paper analysis — awaiting NFC lab report.",
+        pendingText: "Sent to the lab: the deed of gift. Ink and paper analysis requested — awaiting NFC lab report.",
       },
       stamp: "CRIME SCENE PHOTO",
       source: "Forensics Unit",
@@ -368,9 +368,9 @@ export const kalmarEn: CaseTranslation = {
     "fynd-brevpress": {
       title: "Recovered Item · Cast-Iron Paperweight in Slottsparken Hedge",
       summary: "The missing 2.7 kg black-lacquered cast-iron paperweight was found tossed into a lilac hedge 25 meters from the side door.",
-      body: "A K-9 unit recovered the paperweight at 22:25 in the lilac hedge along the chestnut lane. Fresh blood smears appear on the corner and dark-blue textile fibers cling to the base — send to the lab.",
+      body: "A K-9 unit recovered the paperweight at 22:25 in the lilac hedge along the chestnut lane. Fresh blood smears appear on the corner and dark-blue textile fibers cling to the base — sent to the lab.",
       lab: {
-        pendingText: "Send the cast-iron paperweight for fiber and fingerprint analysis — awaiting NFC lab report.",
+        pendingText: "Sent to the lab: the cast-iron paperweight. Fiber and fingerprint analysis requested — awaiting NFC lab report.",
       },
       stamp: "SEIZURE",
       source: "Forensics Unit · K-9 Patrol",
@@ -623,14 +623,14 @@ export const kalmarEn: CaseTranslation = {
       placeholder: "Locker number (e.g. 22)",
       answers: ["22", "#22", "box 22", "box #22", "locker 22", "locker #22", "storage locker 22", "storage locker #22"],
       hints: [
-        "Send the cast-iron paperweight to the lab, question Fredrik about Färjestaden, and inspect the dropped yellow slip in Slottsparken.",
+        "The cast-iron paperweight has been sent to the lab. Question Fredrik about Färjestaden, and inspect the dropped yellow slip in Slottsparken.",
         "The opening protocol from Kalmar Central Station names the exact luggage locker used at 21:14.",
         "Ring K-09 and the original will were hidden in storage locker #22.",
       ],
       stageHints: [
         {
           focusLabel: "Paperweight Lab Analysis",
-          text: "Send the cast-iron paperweight from Slottsparken for lab analysis to secure the fibers and thumbprint.",
+          text: "The cast-iron paperweight from Slottsparken has been sent for lab analysis to secure the fibers and thumbprint. Wait for the result.",
         },
         {
           focusLabel: "Question Fredrik About the Öland Bridge",

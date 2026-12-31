@@ -312,8 +312,8 @@ export const areEn: CaseTranslation = {
     },
     "labb-jacka-request": {
       title: "Forensic Finding · Textile Fibers & Wax by Rear Door",
-      summary: "Dark blue Gore-Tex fibers and blue glide wax recovered from the rear doorframe — ready for lab analysis.",
-      body: "Technicians recovered two dark blue shell-jacket fibers and traces of blue glide wax from the spring-latch handle. Submit the sample to NFC for comparison against suspects' clothing and workshop gear.",
+      summary: "Dark blue Gore-Tex fibers and blue glide wax recovered from the rear doorframe — sent for lab analysis.",
+      body: "Technicians recovered two dark blue shell-jacket fibers and traces of blue glide wax from the spring-latch handle. The sample was sent to NFC for comparison against suspects' clothing and workshop gear.",
       lab: {
         pendingText: "NFC is analyzing shell-jacket fibers and wax composition (ready after 1 new clue)...",
       },
@@ -375,9 +375,9 @@ export const areEn: CaseTranslation = {
       source: "Jämtland Police · Seizure Report",
     },
     "labb-bultnyckel-request": {
-      title: "Lab Request · Wrench from Ski Locker #17",
-      summary: "Request DNA and fingerprint analysis on the 3.1 kg wrench.",
-      body: "On the wrench handle there is a clear partial thumbprint in blue glide wax and blood spatter on the jaw. Submit the item for rush analysis.",
+      title: "Sent to the Lab · Wrench from Ski Locker #17",
+      summary: "DNA and fingerprint analysis requested on the 3.1 kg wrench.",
+      body: "On the wrench handle there is a clear partial thumbprint in blue glide wax and blood spatter on the jaw. The item was sent for rush analysis.",
       lab: {
         pendingText: "NFC is analyzing blood traces and thumbprint on the wrench...",
       },

@@ -196,7 +196,7 @@ export const abisko: MysteryCase = {
         ],
       },
       lab: {
-        pendingText: "Skicka den tappade svarta handsken på DNA- och vätskeanalys — inväntar NFC-svar.",
+        pendingText: "Skickat till labbet: den tappade svarta handsken. DNA- och vätskeanalys begärd — inväntar NFC-svar.",
         resultEvidenceId: "labbsvar-handske",
         unlockAfterClues: 1,
         requestableFindingId: "lab-handske",
@@ -465,9 +465,9 @@ export const abisko: MysteryCase = {
       kind: "exhibit",
       stage: 4,
       summary: "Den saknade 2,4 kg borrhylsan i rostfritt stål hittades nedstucken i en snödriva 18 meter från bakdörren.",
-      body: "Metalldetektorsök gav träff 18 meter norr om skidbodens bakdörr. Borrhylsan har diameter 8 cm, räfflad kant och väger exakt 2,42 kg — helt i linje med rättsläkarens utlåtande. På greppytan syns ljusa textilfibrer som bör analyseras av labbet.",
+      body: "Metalldetektorsök gav träff 18 meter norr om skidbodens bakdörr. Borrhylsan har diameter 8 cm, räfflad kant och väger exakt 2,42 kg — helt i linje med rättsläkarens utlåtande. På greppytan syns ljusa textilfibrer som har skickats till labbet för analys.",
       lab: {
-        pendingText: "Skicka borrhylsan på fiber- och avtrycksanalys — inväntar NFC-svar.",
+        pendingText: "Skickat till labbet: borrhylsan. Fiber- och avtrycksanalys begärd — inväntar NFC-svar.",
         resultEvidenceId: "labbsvar-borrhylsa",
         unlockAfterClues: 1,
         requestableFindingId: "lab-borrhylsa",
@@ -891,7 +891,7 @@ export const abisko: MysteryCase = {
         { testimonyIds: ["test-astrid-lounge"], evidenceIds: ["beslag-skap-14", "labbsvar-borrhylsa"] },
       ],
       hints: [
-        "Skicka borrhylsan på labbanalys, förhör Astrid om bastuloungen och granska mässingsbrickan på spårfotot vid Abiskojåkka.",
+        "Borrhylsan är skickad på labbanalys, förhör Astrid om bastuloungen och granska mässingsbrickan på spårfotot vid Abiskojåkka.",
         "Husrannsakan i huvudbyggnadens källare gjordes i det skåp vars mässingsbricka tappades vid spången.",
         "Iskärnan T-44 och loggboken hittades i skidskåp #14.",
       ],
@@ -900,7 +900,7 @@ export const abisko: MysteryCase = {
           level: 1,
           focusLabel: "Labbanalys & förhör",
           whenMissingEvidenceIds: ["labbsvar-borrhylsa"],
-          text: "Skicka in den hittade borrhylsan för labbanalys så ni binder tillhygget tekniskt.",
+          text: "Den hittade borrhylsan är skickad för labbanalys så ni binder tillhygget tekniskt. Invänta svaret.",
         },
         {
           level: 1,

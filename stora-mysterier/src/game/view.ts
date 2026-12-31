@@ -3,7 +3,7 @@ import { localizeRoomView } from "../cases/localize";
 import { isCaseDemo, requireCase } from "../cases/registry";
 import type { Locale } from "../i18n";
 import type { CaseEvidence, CaseStage, HintLevel, MysteryCase } from "../cases/types";
-import { connectedSlots, DEFAULT_SOUNDSCAPE, hydrateRoom, PRESENCE_MS, tvIsConnected } from "./engine";
+import { connectedSlots, DEFAULT_SOUNDSCAPE, evidenceVisibleAtStage, hydrateRoom, PRESENCE_MS, tvIsConnected } from "./engine";
 import { fragmentIndexesForSlot } from "./split";
 import {
   buildResolutionView,
@@ -156,13 +156,19 @@ export function buildView(roomInput: RoomState, viewer: Viewer, now: Date, local
     room.status === "revealed";
 
   const evidence = mystery.evidence
-    .filter((item) => room.unlockedEvidenceIds.includes(item.id))
+    .filter((item) => evidenceVisibleAtStage(mystery, room, item.id))
     .map((item) => viewEvidence(item, room, player?.slot ?? null, playerCount, showAllFragments, viewer.kind));
 
   const openStage = mystery.stages.find((stage) => !room.completedStageIds.includes(stage.id));
   const consumed = room.status === "solved" || room.status === "revealed";
   const mapSpec = mystery.map ?? getCaseMap(mystery.id);
-  const visibleMap = mapSpec ? buildVisibleCaseMap(mapSpec, room.unlockedEvidenceIds, consumed) : null;
+  const visibleMap = mapSpec
+    ? buildVisibleCaseMap(
+        mapSpec,
+        room.unlockedEvidenceIds.filter((id) => evidenceVisibleAtStage(mystery, room, id)),
+        consumed,
+      )
+    : null;
   const accusationOpen = openStage?.kind === "accusation" && room.status === "active";
 
   const result: RoomView = {
@@ -213,36 +219,30 @@ export function buildView(roomInput: RoomState, viewer: Viewer, now: Date, local
       .filter((item) => room.unlockedTestimonyIds.includes(item.id))
       .map((item) => ({ id: item.id, suspectId: item.suspectId, title: item.title, body: item.body })),
     map: visibleMap,
-    timeline: [...mystery.timeline
-      .filter((item) => room.timelineEventIds.includes(item.id))
-      .sort((a, b) => a.time.localeCompare(b.time, "sv"))
-      .map((item, index) => ({
-        id: item.id,
-        time: item.time,
-        title: item.title,
-        detail: item.detail,
-        unverified: false,
-        sourceLabel: null,
-        addedBy: null,
-        order: index,
-      })),
-    ...((room.playerTimeline ?? []).map((entry, index) => ({
-      id: entry.id,
-      time: entry.time,
-      title: entry.note,
-      detail: "",
-      unverified: true,
-      sourceLabel: entry.sourceTitle,
-      addedBy: entry.createdBy,
-      order: 1000 + index,
-    }))),
-  ]
-    .sort((a, b) => {
-      const byTime = a.time.localeCompare(b.time, "sv");
-      if (byTime !== 0) return byTime;
-      return a.order - b.order;
-    })
-    .map(({ order: _order, ...item }) => item),
+    timeline: sortTimelineChronologically([
+      ...mystery.timeline
+        .filter((item) => room.timelineEventIds.includes(item.id))
+        .map((item, index) => ({
+          id: item.id,
+          time: item.time,
+          title: item.title,
+          detail: item.detail,
+          unverified: false,
+          sourceLabel: null,
+          addedBy: null,
+          order: index,
+        })),
+      ...((room.playerTimeline ?? []).map((entry, index) => ({
+        id: entry.id,
+        time: entry.time,
+        title: entry.note,
+        detail: "",
+        unverified: true,
+        sourceLabel: entry.sourceTitle,
+        addedBy: entry.createdBy,
+        order: 1000 + index,
+      }))),
+    ]).map(({ order: _order, ...item }) => item),
     stages: mystery.stages.map((stage) => {
       const used = room.hintsUsed[stage.id] ?? 0;
       const maxHints = Math.min(3, Math.max(stage.hints.length, stage.stageHints?.length ? 3 : 0));
@@ -381,8 +381,9 @@ function viewEvidence(
     photo: revealBody ? item.photo ?? null : null,
     labResult: isLabResult(room.caseId, item.id),
     labPending:
-      item.lab && !room.unlockedEvidenceIds.includes(item.lab.resultEvidenceId) ? item.lab.pendingText : null,
-    requestableFindingId: item.lab?.requestableFindingId ?? null,
+      item.lab && !evidenceVisibleAtStage(requireCase(room.caseId), room, item.lab.resultEvidenceId) ? item.lab.pendingText : null,
+    // Labbet skickas automatiskt, så ingen knapp för att begära analys visas.
+    requestableFindingId: null,
     foundClueIds: room.foundHiddenClueIds,
   };
 }
@@ -408,4 +409,32 @@ function isLabResult(caseId: string, evidenceId: string): boolean {
     labResultCache.set(caseId, set);
   }
   return set.has(evidenceId);
+}
+
+/** Första klockslaget i en tidslinjetext, t.ex. "21:46–21:49" eller "21:36 & 21:41". */
+export function timelineClockMinutes(time: string): number | null {
+  const match = /(?:^|[^\d])(\d{1,2})[:.](\d{2})(?!\d)/.exec(time);
+  if (!match) return null;
+  const h = Number(match[1]);
+  const m = Number(match[2]);
+  if (h > 23 || m > 59) return null;
+  return h * 60 + m;
+}
+
+/**
+ * Sorterar fasta och egna (overifierade) poster kronologiskt.
+ * Poster utan klockslag (datum, månader) ligger först, i sin ursprungliga ordning.
+ * Tider efter midnatt (före 05:00) hör till kvällen innan om fallet har kvällstider.
+ */
+export function sortTimelineChronologically<T extends { time: string; order: number }>(items: T[]): T[] {
+  const clocks = items.map((item) => timelineClockMinutes(item.time));
+  const hasEvening = clocks.some((mins) => mins !== null && mins >= 18 * 60);
+  const key = (mins: number | null) => {
+    if (mins === null) return -1;
+    return hasEvening && mins < 5 * 60 ? mins + 1440 : mins;
+  };
+  return items
+    .map((item, index) => ({ item, index, key: key(clocks[index]!) }))
+    .sort((a, b) => a.key - b.key || a.item.order - b.item.order || a.index - b.index)
+    .map((entry) => entry.item);
 }

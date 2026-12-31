@@ -161,7 +161,7 @@ export const vaxholmDemoEn: CaseTranslation = {
       summary:
         "The brass key carries red wax traces — and beside it lay a receipt from Rådhustorget stamped 19:02.",
       body:
-        "Beneath the bollard toward the ferry slip lay the missing brass key with red wax tag #4, crumpled together with a receipt from the fictional Torgets Bageri at Rådhustorget (a 4-minute walk from Söderhamnen). The receipt is stamped 19:02 and paid with corporate card ending in 8841 — registered to Skärgårdsantikvariatet Nord AB (Henrik Solberg). Both the key and the heavy brass paperweight from the desk carry tiny flakes of red bookbinder's wax. Request a lab analysis to link the wax to the culprit.",
+        "Beneath the bollard toward the ferry slip lay the missing brass key with red wax tag #4, crumpled together with a receipt from the fictional Torgets Bageri at Rådhustorget (a 4-minute walk from Söderhamnen). The receipt is stamped 19:02 and paid with corporate card ending in 8841 — registered to Skärgårdsantikvariatet Nord AB (Henrik Solberg). Both the key and the heavy brass paperweight from the desk carry tiny flakes of red bookbinder's wax. A lab analysis has been requested to link the wax to the culprit.",
       photo: {
         alt: "Antique brass key with red wax seal tag, brass weight, and folded receipt on dark slate.",
       },
@@ -334,14 +334,14 @@ export const vaxholmDemoEn: CaseTranslation = {
       prompt:
         "Connect motive, method, crime scene, time window, and at least two key exhibits — and file your prosecution against the culprit.",
       hints: [
-        "Request a lab analysis on brass key #4 (in the exhibits item) and read the canceled brokerage agreement.",
+        "A lab analysis has been requested on brass key #4 (in the exhibits item). Read the canceled brokerage agreement.",
         "Keep track of every part: who, why (tax debt/contract), how (stolen key #4 + brass weight), where (Kajmagasin 4), and when (19:20–19:35).",
         "Culprit: Henrik Solberg. Motive: tax debt and canceled brokerage deal. Weapon/method: brass weight & stolen key #4. Scene: Kajmagasin 4. Window: 19:20–19:35.",
       ],
       stageHints: [
         {
           focusLabel: "Lab & motive",
-          text: "Don't forget to request a lab analysis on the wax traces in the exhibits item (brass key #4) so forensics ties the scene together.",
+          text: "A lab analysis has been requested on the wax traces in the exhibits item (brass key #4) so forensics ties the scene together. Wait for the result.",
         },
         {
           focusLabel: "Full picture",

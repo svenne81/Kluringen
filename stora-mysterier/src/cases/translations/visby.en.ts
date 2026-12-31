@@ -347,11 +347,11 @@ export const visbyEn: CaseTranslation = {
       ],
     },
     "labb-sigillpress-bestallning": {
-      title: "Forensic Lab Request · The Bronze Seal Press",
-      summary: "Order trace analysis on the heavy bronze press (2.9 kg) and the brass wedge from the alley.",
-      body: "The seal press in the vault chamber sat crookedly on its wooden stand with fresh wipe marks. Submit it along with the spring wedge from S:ta Karins gränd to the forensics lab for blood, DNA, and trace analysis.",
+      title: "Sent to the Lab · The Bronze Seal Press",
+      summary: "Trace analysis requested on the heavy bronze press (2.9 kg) and the brass wedge from the alley.",
+      body: "The seal press in the vault chamber sat crookedly on its wooden stand with fresh wipe marks. It was sent along with the spring wedge from S:ta Karins gränd to the forensics lab for blood, DNA, and trace analysis.",
       lab: {
-        pendingText: "Submit the bronze press and brass wedge to the forensics lab for blood and trace analysis.",
+        pendingText: "Sent to the lab: the bronze press and brass wedge. Trace analysis requested; the report arrives as the investigation moves forward.",
       },
     },
     "labb-sigillpress-resultat": {
@@ -396,11 +396,11 @@ export const visbyEn: CaseTranslation = {
       body: "“Henrik, you cannot brush off forty years of craftsmanship with a shrug. That medieval cross in the summer catalog was repaired in the 1800s and you know it. If you keep cutting corners on provenance, I will raise it openly at the autumn meeting. / Folke”",
     },
     "labb-fiber-bestallning": {
-      title: "Forensic Lab Request · Limestone Dust & Wool Fibers",
+      title: "Sent to the Lab · Limestone Dust & Wool Fibers",
       summary: "Compare the limestone dust on Clara's boots and the wool fibers from the bronze press.",
-      body: "Police seized a pair of damp leather boots and a dark-gray wool coat from Room 4 at Pensionat Norderport. Request comparative lab analysis against the traces in S:ta Karins gränd and on the seal press.",
+      body: "Police seized a pair of damp leather boots and a dark-gray wool coat from Room 4 at Pensionat Norderport. Comparative lab analysis has been requested against the traces in S:ta Karins gränd and on the seal press.",
       lab: {
-        pendingText: "Submit Clara's wool coat and boots for comparative trace analysis against the crime scene.",
+        pendingText: "Sent to the lab: Clara's wool coat and boots. Comparative trace analysis requested.",
       },
     },
     "labb-fiber-resultat": {
@@ -626,14 +626,14 @@ export const visbyEn: CaseTranslation = {
       placeholder: "Object (e.g. candlestick)",
       answers: ["seal press", "bronze seal press", "the bronze seal press", "bronze press", "press"],
       hints: [
-        "Send the trace request from the vault chamber to the forensics lab and compare it with the medical examiner's 11 cm circular metal imprint.",
+        "The traces from the vault chamber have been sent to the forensics lab. Compare them with the medical examiner's 11 cm circular metal imprint.",
         "Look at the wooden stand on the right side of the vault crime scene photo.",
         "The weapon was the heavy bronze seal press (2.9 kg).",
       ],
       stageHints: [
         {
           focusLabel: "Forensic lab",
-          text: "Submit the lab request on the object from the vault chamber and wait for the result while reviewing the cell tower log.",
+          text: "The object from the vault chamber has been sent to the lab. Wait for the result while reviewing the cell tower log.",
         },
         {
           focusLabel: "11 cm circular bronze base",
@@ -645,7 +645,7 @@ export const visbyEn: CaseTranslation = {
         },
       ],
       introAudioTranscript:
-        "Stage three. The locked-room trick. The main door was bolted from inside, yet the cellar door and the brass spring wedge in the alley explain how the killer slipped in and out without leaving the door unlocked. Send your finds to the forensics lab and identify which object inside the vault chamber was used as the weapon.",
+        "Stage three. The locked-room trick. The main door was bolted from inside, yet the cellar door and the brass spring wedge in the alley explain how the killer slipped in and out without leaving the door unlocked. Your finds have been sent to the forensics lab. Identify which object inside the vault chamber was used as the weapon.",
       englishIntroAudioUrl: "/audio/en/visby/intro-etapp-3.mp3",
       success: "The bronze seal press is confirmed as the murder weapon. Envelope 4 is now open.",
     },

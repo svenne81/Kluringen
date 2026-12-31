@@ -357,10 +357,10 @@ export const hogakustenEn: CaseTranslation = {
       source: "Forensics Unit · Victim's Clothing",
     },
     "labb-tjara-request": {
-      title: "Lab Request · Pine Tar & Dark Blue Textile Fibers",
-      summary: "Send the red pine tar and dark blue cotton fiber samples from the boatyard hall and bollard to NFC.",
-      body: "Trace samples from the workbench, the victim's shirt collar, and the wooden bollard by the slipway have been sealed in evidence cassettes. Request NFC analysis to establish the exact brand of tar and fabric.",
-      stamp: "NFC · REQUEST",
+      title: "Sent to the Lab · Pine Tar & Dark Blue Textile Fibers",
+      summary: "The red pine tar and dark blue cotton fiber samples from the boatyard hall and bollard have been sent to NFC.",
+      body: "Trace samples from the workbench, the victim's shirt collar, and the wooden bollard by the slipway have been sealed in evidence cassettes. NFC analysis has been requested to establish the exact brand of tar and fabric.",
+      stamp: "NFC · SENT",
       source: "Västernorrland Police · Trace Forensics",
       lab: {
         pendingText: "NFC is analyzing the resin profile of the pine tar and weave structure of the dark blue fibers...",
@@ -464,10 +464,10 @@ export const hogakustenEn: CaseTranslation = {
       },
     },
     "labb-drevklubba-request": {
-      title: "Lab Request · DNA & Fingerprints on the Caulking Mallet",
-      summary: "Request immediate NFC analysis of the bloodstains on the bronze head and the oak handle of the caulking mallet from boathouse #11.",
+      title: "Sent to the Lab · DNA & Fingerprints on the Caulking Mallet",
+      summary: "Immediate NFC analysis requested of the bloodstains on the bronze head and the oak handle of the caulking mallet from boathouse #11.",
       body: "The caulking mallet recovered from the drybag in boathouse #11 is submitted for DNA swabbing along the bronze edge and latent fingerprint development on the lower oak handle.",
-      stamp: "NFC · REQUEST",
+      stamp: "NFC · SENT",
       source: "Västernorrland Police · Trace Forensics",
       lab: {
         pendingText: "NFC is extracting DNA from the bronze edge and developing latent prints on the oak handle...",
@@ -525,7 +525,7 @@ export const hogakustenEn: CaseTranslation = {
       success: "Astrid is cleared by refueling in Kramfors at 21:42 — and she turns over the copy of the forged 1974 easement!",
     },
     "int-henrik-motiv": {
-      success: "Henrik cannot explain away the 480,000 SEK valuation or the fake 1974 deed — you can now order NFC analysis on the tar and fiber samples!",
+      success: "Henrik cannot explain away the 480,000 SEK valuation or the fake 1974 deed — the tar and fiber samples have now been sent for NFC analysis!",
     },
     "int-henrik-alibi": {
       success: "The Härnösand alibi collapses completely — the E4 camera at 22:18 and the Bönhamn tower at 21:49 lead straight to the lease for boathouse #11!",
@@ -682,7 +682,7 @@ export const hogakustenEn: CaseTranslation = {
       prompt: "Present your final prosecution: culprit, motive, murder weapon, crime scene, time window, and decisive evidence.",
       hints: [
         "Confront Henrik Norlander about boathouse #11 using the lease agreement and the innkeeper's witness statement to obtain a search warrant.",
-        "Submit both lab requests to NFC (the pine tar and the caulking mallet) so the DNA and fingerprint matches come through.",
+        "Both samples have been sent to NFC (the pine tar and the caulking mallet). Wait for the DNA and fingerprint matches.",
         "Prosecute Henrik Norlander for the 21:38 assault with the oak-handled bronze caulking mallet in Rödbergets boatyard hall, motivated by the 480,000 SEK fraud and the forged 1974 easement.",
       ],
       stageHints: [
@@ -692,7 +692,7 @@ export const hogakustenEn: CaseTranslation = {
         },
         {
           focusLabel: "NFC results",
-          text: "Submit the lab request for the caulking mallet from boathouse #11 so DNA and fingerprints tie the killer to the weapon.",
+          text: "The caulking mallet from boathouse #11 has been sent to the lab. Wait for the result so DNA and fingerprints tie the killer to the weapon.",
         },
         {
           focusLabel: "Final prosecution",

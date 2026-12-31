@@ -523,12 +523,12 @@ export const hogakusten: MysteryCase = {
     },
     {
       id: "labb-tjara-request",
-      title: "Labbegäran · Furutjära & mörkblå textilfibrer",
+      title: "Skickat till labbet · Furutjära & mörkblå textilfibrer",
       kind: "lab",
       stage: 3,
-      summary: "Skicka spårproverna av röd furutjära och mörkblå bomullsfibrer från varvshallen och pollaren till NFC.",
-      body: "Spåren vid hyvelbänken, på offrets skjortkrage och på träpollaren vid slipen har säkrats i beviskasetter. Begär NFC-analys för att fastställa exakt fabrikat på tjäran och tyget.",
-      stamp: "NFC · FÖRFRÅGAN",
+      summary: "Spårproverna av röd furutjära och mörkblå bomullsfibrer från varvshallen och pollaren är skickade till NFC.",
+      body: "Spåren vid hyvelbänken, på offrets skjortkrage och på träpollaren vid slipen har säkrats i beviskasetter. NFC-analys är begärd för att fastställa exakt fabrikat på tjäran och tyget.",
+      stamp: "NFC · SKICKAT",
       source: "Polisen Västernorrland · Spårsäkring",
       lab: {
         pendingText: "NFC analyserar hartsprofilen i furutjäran och vävstrukturen i de mörkblå fibrerna...",
@@ -685,12 +685,12 @@ export const hogakusten: MysteryCase = {
     },
     {
       id: "labb-drevklubba-request",
-      title: "Labbegäran · DNA & fingeravtryck på drevklubban",
+      title: "Skickat till labbet · DNA & fingeravtryck på drevklubban",
       kind: "lab",
       stage: 5,
-      summary: "Begär omedelbar NFC-analys av blodspåren på bronshuvudet och ekskaftet på drevklubban från sjöbod #11.",
+      summary: "NFC-analys begärd av blodspåren på bronshuvudet och ekskaftet på drevklubban från sjöbod #11.",
       body: "Drevklubban som påträffades i sjösäcken i sjöbod #11 säkras för DNA-topsning på bronskanten och fingeravtryckssökning längst ner på ekskaftet.",
-      stamp: "NFC · FÖRFRÅGAN",
+      stamp: "NFC · SKICKAT",
       source: "Polisen Västernorrland · Spårsäkring",
       lab: {
         pendingText: "NFC extraherar DNA från bronskanten och framkallar latenta avtryck på ekskaftet...",
@@ -801,7 +801,7 @@ export const hogakusten: MysteryCase = {
       evidenceIds: ["forsakringsbrev-480", "exhibit-gransbrev-kopia"],
       testimonyId: "test-henrik-motiv",
       unlocksEvidenceIds: ["labb-tjara-request"],
-      success: "Henrik kan inte bortförklara varken 480 000 kr-värderingen eller det falska 1974-brevet — ni kan nu beställa NFC-analys på tjär- och fiberproverna!",
+      success: "Henrik kan inte bortförklara varken 480 000 kr-värderingen eller det falska 1974-brevet — tjär- och fiberproverna är nu skickade på NFC-analys!",
     },
     {
       id: "int-henrik-alibi",
@@ -1058,7 +1058,7 @@ export const hogakusten: MysteryCase = {
       ],
       hints: [
         "Konfrontera Henrik Norlander om sjöbod #11 med hyresavtalet och stugvärdinnans vittnesmål för att få husrannsakan.",
-        "Skicka båda labbegärandena till NFC (furutjäran och drevklubban) så att DNA- och fingeravtrycksträffarna blir klara.",
+        "Båda proverna är skickade till NFC (furutjäran och drevklubban). Invänta DNA- och fingeravtrycksträffarna.",
         "Åtala Henrik Norlander för överfallet kl. 21:38 med den ekskaftade drevklubban i brons i Rödbergets varvshall, motiverat av 480 000 kr-bedrägeriet och det falska 1974-servitutet.",
       ],
       stageHints: [
@@ -1072,7 +1072,7 @@ export const hogakusten: MysteryCase = {
           level: 2,
           focusLabel: "NFC-svar",
           whenMissingEvidenceIds: ["labb-drevklubba-result"],
-          text: "Skicka in labbegäran för drevklubban från sjöbod #11 så att DNA och fingeravtryck knyter gärningsmannen till vapnet.",
+          text: "Drevklubban från sjöbod #11 är skickad till labbet. Invänta svaret så att DNA och fingeravtryck knyter gärningsmannen till vapnet.",
         },
         {
           level: 3,

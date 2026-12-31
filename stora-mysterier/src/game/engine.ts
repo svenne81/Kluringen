@@ -422,7 +422,17 @@ export function applyAction(
   action: RoomAction,
   now: Date,
 ): { room: RoomState; message?: string } | { error: GameError } {
-  const result = applyRoomAction(room, token, action, now);
+  const applied = applyRoomAction(room, token, action, now);
+  let result = applied;
+  if (!("error" in applied) && applied.room.status !== "lobby") {
+    const advanced = maybeAdvanceLabs(applied.room);
+    if (
+      advanced.unlockedEvidenceIds.length !== applied.room.unlockedEvidenceIds.length ||
+      advanced.labRequests.length !== applied.room.labRequests.length
+    ) {
+      result = { ...applied, room: bump(advanced) };
+    }
+  }
   if ("error" in result || !result.room.tv.video?.playing) return result;
   const next = result.room;
   const video = next.tv.video!;
@@ -918,20 +928,65 @@ function missingRequirements(room: RoomState, stage: CaseStage): boolean {
   return missingTestimony.length > 0 || missingEvidence.length > 0;
 }
 
+/** Etappnumret som är öppet nu. När fallet är löst räknas alla etapper som öppna. */
+export function openStageNumber(mystery: MysteryCase, room: RoomState): number {
+  if (room.status === "solved" || room.status === "revealed") return 99;
+  const open = mystery.stages.find((stage) => !room.completedStageIds.includes(stage.id));
+  return open?.number ?? 99;
+}
+
+/**
+ * Ett kort syns först när dess etapp är öppen. Etapp 9 är märkningen för labbsvar
+ * som kommer efter ett visst antal fynd och styrs inte av etapperna.
+ */
+export function evidenceVisibleAtStage(mystery: MysteryCase, room: RoomState, evidenceId: string): boolean {
+  const item = mystery.evidence.find((entry) => entry.id === evidenceId);
+  if (!item) return false;
+  if (!room.unlockedEvidenceIds.includes(evidenceId)) return false;
+  if (item.stage >= 9) return true;
+  return item.stage <= openStageNumber(mystery, room);
+}
+
+function labKey(item: { id: string; lab?: { requestableFindingId?: string } }): string {
+  return item.lab?.requestableFindingId ?? item.id;
+}
+
 function maybeAdvanceLabs(room: RoomState): RoomState {
   const mystery = requireCase(room.caseId);
+  if (room.status === "lobby") return room;
   const count = room.unlockedEvidenceIds.length + room.foundHiddenClueIds.length;
+  const open = openStageNumber(mystery, room);
+  const reached = (stage: number) => stage >= 9 || stage <= open;
   let unlocked = [...room.unlockedEvidenceIds];
-  const requests = room.labRequests.map((request) => {
-    const spec = mystery.evidence.find((item) => item.lab?.requestableFindingId === request.findingId)?.lab;
-    const ready = request.ready || count >= request.requestedAtCount + 3;
-    if (ready && spec) unlocked = unique([...unlocked, spec.resultEvidenceId]);
+  let requests = [...(room.labRequests ?? [])];
+
+  // Spelet skickar själv in labbfynden när kortet har blivit synligt. Väntetiden räknas därifrån.
+  for (const item of mystery.evidence) {
+    if (!item.lab || !unlocked.includes(item.id) || !reached(item.stage)) continue;
+    const key = labKey(item);
+    if (requests.some((request) => request.findingId === key)) continue;
+    requests.push({ findingId: key, requestedAtCount: count, ready: false });
+  }
+
+  requests = requests.map((request) => {
+    const source = mystery.evidence.find((item) => item.lab && labKey(item) === request.findingId);
+    const spec = source?.lab;
+    if (!source || !spec) return request;
+    const result = mystery.evidence.find((item) => item.id === spec.resultEvidenceId);
+    let ready = request.ready;
+    if (!ready) {
+      if (spec.requestableFindingId) {
+        ready = count >= request.requestedAtCount + 3;
+      } else if (source.stage <= 1) {
+        // Tidiga väntande analyser räknas från utredningens början, men svaret kommer först efter att utredningen gått vidare.
+        ready = count >= Math.max(spec.unlockAfterClues, request.requestedAtCount + 1);
+      } else {
+        ready = count >= request.requestedAtCount + Math.max(1, spec.unlockAfterClues);
+      }
+    }
+    if (ready && result && reached(result.stage)) unlocked = unique([...unlocked, result.id]);
     return { ...request, ready };
   });
-  for (const item of mystery.evidence) {
-    if (!item.lab || item.lab.requestableFindingId) continue;
-    if (count >= item.lab.unlockAfterClues) unlocked = unique([...unlocked, item.lab.resultEvidenceId, item.id]);
-  }
   return { ...room, unlockedEvidenceIds: unlocked, labRequests: requests };
 }
 

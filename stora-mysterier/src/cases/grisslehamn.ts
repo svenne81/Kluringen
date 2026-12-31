@@ -575,7 +575,7 @@ export const grisslehamn: MysteryCase = {
       stamp: "BESLAG",
       source: "GS-0918",
       summary: "Kroken som saknades på kontoret, funnen vid piren.",
-      body: "Mässingskrok med tjära och en mörk beläggning vid hylsan. Kan skickas till labbet.",
+      body: "Mässingskrok med tjära och en mörk beläggning vid hylsan. Skickad till labbet.",
       photo: {
         src: "/photos/massingskrok.jpg",
         alt: "Beslagtagen mässingskrok",

@@ -414,13 +414,13 @@ export const visby: MysteryCase = {
     // === ETAPP 3 (Det låsta rummets knep & tillhygget) ===
     {
       id: "labb-sigillpress-bestallning",
-      title: "Kriminalteknisk analys · Sigillpressen i brons (beställning)",
+      title: "Kriminalteknisk analys · Sigillpressen i brons (skickad till labbet)",
       kind: "lab",
       stage: 3,
-      summary: "Begär spåranalys av den tunga bronspressen (2,9 kg) och mässingskilen från gränden.",
-      body: "Sigillpressen i valvkammaren stod snett på sitt träställ med färska torkmärken. Skicka den tillsammans med fjäderkilen från S:ta Karins gränd till tekniska labbet för blod-, DNA- och spåranalys.",
+      summary: "Spåranalys begärd av den tunga bronspressen (2,9 kg) och mässingskilen från gränden.",
+      body: "Sigillpressen i valvkammaren stod snett på sitt träställ med färska torkmärken. Den skickades tillsammans med fjäderkilen från S:ta Karins gränd till tekniska labbet för blod-, DNA- och spåranalys.",
       lab: {
-        pendingText: "Skicka bronspressen och mässingskilen till tekniska labbet för blod- och spåranalys.",
+        pendingText: "Skickat till labbet: bronspressen och mässingskilen. Spåranalys begärd, svaret kommer när utredningen gått vidare.",
         resultEvidenceId: "labb-sigillpress-resultat",
         unlockAfterClues: 2,
       },
@@ -487,13 +487,13 @@ export const visby: MysteryCase = {
     },
     {
       id: "labb-fiber-bestallning",
-      title: "Kriminalteknisk analys · Kalkdamm & ullfiber (beställning)",
+      title: "Kriminalteknisk analys · Kalkdamm & ullfiber (skickad till labbet)",
       kind: "lab",
       stage: 3,
       summary: "Jämför kalkdammet på Claras skor och ullfibrerna från bronspressen.",
-      body: "Polisen säkrade ett par fuktiga läderkängor och en mörkgrå ullkappa från rum 4 på Pensionat Norderport. Begär jämförande labbanalys mot spåren i S:ta Karins gränd och på sigillpressen.",
+      body: "Polisen säkrade ett par fuktiga läderkängor och en mörkgrå ullkappa från rum 4 på Pensionat Norderport. Jämförande labbanalys är begärd mot spåren i S:ta Karins gränd och på sigillpressen.",
       lab: {
-        pendingText: "Skicka Claras ullkappa och kängor på jämförande spåranalys mot brottsplatsen.",
+        pendingText: "Skickat till labbet: Claras ullkappa och kängor. Jämförande spåranalys begärd.",
         resultEvidenceId: "labb-fiber-resultat",
         unlockAfterClues: 2,
       },
@@ -860,7 +860,7 @@ export const visby: MysteryCase = {
       number: 3,
       introAudioUrl: "/audio/visby/intro-etapp-3.mp3",
       introAudioTranscript:
-        "Etapp tre. Det låsta rummets knep. Huvuddörren var reglad inifrån, men källardörren och fjäderkilen i gränden förklarar hur gärningspersonen tog sig in och ut utan att lämna dörren olåst. Skicka fynden till tekniska labbet och avgör vilket föremål inne i valvkammaren som användes vid överfallet.",
+        "Etapp tre. Det låsta rummets knep. Huvuddörren var reglad inifrån, men källardörren och fjäderkilen i gränden förklarar hur gärningspersonen tog sig in och ut utan att lämna dörren olåst. Fynden är skickade till tekniska labbet. Avgör vilket föremål inne i valvkammaren som användes vid överfallet.",
       kind: "deduction",
       title: "Etapp 3 · Det låsta rummets knep",
       prompt: "Vilket tungt föremål inne i valvkammaren användes som tillhygge enligt rättsläkaren och labbsvaret?",
@@ -872,7 +872,7 @@ export const visby: MysteryCase = {
         { evidenceIds: ["labb-sigillpress-resultat"], minUnlockedEvidence: 14 },
       ],
       hints: [
-        "Skicka spårbeställningen från valvkammaren till tekniska labbet och jämför med rättsläkarens 11 cm breda cirkulära metallavtryck.",
+        "Spåren från valvkammaren är skickade till tekniska labbet. Jämför med rättsläkarens 11 cm breda cirkulära metallavtryck.",
         "Titta på trästället till höger i brottsplatsfotot från valvkammaren.",
         "Tillhygget var den tunga sigillpressen i brons (2,9 kg).",
       ],
@@ -881,7 +881,7 @@ export const visby: MysteryCase = {
           level: 1,
           focusLabel: "Labbanalys",
           whenMissingEvidenceIds: ["labb-sigillpress-resultat"],
-          text: "Skicka in labbbeställningen på föremålet från valvkammaren och vänta in svaret medan ni granskar mastloggen.",
+          text: "Föremålet från valvkammaren är skickat till labbet. Vänta in svaret medan ni granskar mastloggen.",
         },
         {
           level: 2,

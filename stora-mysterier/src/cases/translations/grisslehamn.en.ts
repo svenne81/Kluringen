@@ -490,7 +490,7 @@ export const grisslehamnEn: CaseTranslation = {
       stamp: "SEIZED",
       source: "GS-0918",
       summary: "The hook missing from the harbor office, recovered by the pier.",
-      body: "Brass boat hook with tar and a dark residue near the ferrule. Can be sent to the lab.",
+      body: "Brass boat hook with tar and a dark residue near the ferrule. Sent to the lab.",
       photo: {
         alt: "Seized brass boat hook",
         hiddenClues: {
