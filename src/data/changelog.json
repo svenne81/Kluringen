@@ -13,6 +13,12 @@
     {
       "date": "2026-12-31",
       "product": "Stora Mysterier",
+      "title": "Vittnena har fått egna röster",
+      "text": "Vittneskorten börjar nu med en kort replik med vittnets egen röst, på svenska och engelska, följt av den vanliga uppläsningen; dessutom har flera fel i spelflödet, kartan, tidslinjen och mobilvyn rättats."
+    },
+    {
+      "date": "2026-12-31",
+      "product": "Stora Mysterier",
       "title": "Svårighetsgrad och beräknad speltid",
       "text": "Köpsidan och listan över fall visar nu varje falls svårighetsgrad och beräknade speltid, på svenska och engelska."
     },
