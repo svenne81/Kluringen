@@ -1,6 +1,6 @@
-import { getCombinedProsecutionKey } from "../cases/localize";
 import type { CaseStage, HintLevel, MysteryCase, StageHint } from "../cases/types";
-import { normalizeAnswer } from "./normalize";
+import { CASE_PROSECUTION_OPTIONS } from "../cases/prosecution-options";
+import { gradeProsecution } from "./prosecution-grading";
 import type { RevealedHint, RoomState } from "./types";
 
 export const RESOLUTION_STEP_COUNT = 9;
@@ -26,6 +26,7 @@ export const HINT_LEVEL_META: Record<HintLevel, { level: HintLevel; label: strin
 export interface ProsecutionPartEvaluation {
   id: "culprit" | "motive" | "weapon" | "scene" | "window" | "evidence";
   label: string;
+  mandatory?: boolean;
   hit: boolean;
   groupAnswer: string | null;
 }
@@ -196,15 +197,6 @@ export interface ResolutionView {
   introVideoCandidates: string[];
 }
 
-function answersLoose(input: string, accepted: string[]): boolean {
-  const clean = normalizeAnswer(input);
-  if (!clean) return false;
-  return accepted.some((item) => {
-    const target = normalizeAnswer(item);
-    return clean === target || clean.includes(target);
-  });
-}
-
 function hintMatchesMissing(hint: StageHint, room: RoomState): boolean {
   const hasCondition =
     Boolean(hint.whenMissingEvidenceIds?.length) ||
@@ -255,9 +247,37 @@ export function totalHintsUsed(room: RoomState): number {
   return Object.values(room.hintsUsed ?? {}).reduce((sum, count) => sum + Math.max(0, count), 0);
 }
 
+function resolveOptionDisplay(
+  mystery: MysteryCase,
+  field: "culprit" | "motive" | "weapon" | "scene",
+  raw: string,
+): string | null {
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  if (field === "culprit") {
+    const sp = mystery.suspects.find((s) => s.id === trimmed);
+    if (sp) return sp.name;
+  }
+  const opts = CASE_PROSECUTION_OPTIONS[mystery.id];
+  if (opts) {
+    if (field === "motive") {
+      for (const list of Object.values(opts.motivesBySuspect)) {
+        const hit = list.find((o) => o.id === trimmed);
+        if (hit) return hit.sv;
+      }
+    } else if (field === "weapon") {
+      const hit = opts.weapons.find((o) => o.id === trimmed);
+      if (hit) return hit.sv;
+    } else if (field === "scene") {
+      const hit = opts.scenes.find((o) => o.id === trimmed);
+      if (hit) return hit.sv;
+    }
+  }
+  return trimmed;
+}
+
 export function evaluateProsecution(mystery: MysteryCase, room: RoomState): ProsecutionEvaluation {
   const pick = room.lastProsecution;
-  const key = getCombinedProsecutionKey(mystery.id, mystery.solution.prosecution);
   const allClues = mystery.evidence.flatMap((item) => item.photo?.hiddenClues ?? []);
   const foundClues = allClues.filter((clue) => room.foundHiddenClueIds.includes(clue.id)).map((clue) => clue.label);
   const missedClues = allClues.filter((clue) => !room.foundHiddenClueIds.includes(clue.id)).map((clue) => clue.label);
@@ -267,12 +287,12 @@ export function evaluateProsecution(mystery: MysteryCase, room: RoomState): Pros
       score: 0,
       max: 6,
       parts: [
-        { id: "culprit", label: "Gärningsperson", hit: false, groupAnswer: null },
-        { id: "motive", label: "Motiv", hit: false, groupAnswer: null },
-        { id: "weapon", label: "Vapen eller tillvägagångssätt", hit: false, groupAnswer: null },
-        { id: "scene", label: "Brottsplats", hit: false, groupAnswer: null },
-        { id: "window", label: "Tidsfönster", hit: false, groupAnswer: null },
-        { id: "evidence", label: "Bärande bevis", hit: false, groupAnswer: null },
+        { id: "culprit", label: "Gärningsperson", mandatory: true, hit: false, groupAnswer: null },
+        { id: "motive", label: "Motiv", mandatory: false, hit: false, groupAnswer: null },
+        { id: "weapon", label: "Vapen eller tillvägagångssätt", mandatory: true, hit: false, groupAnswer: null },
+        { id: "scene", label: "Brottsplats", mandatory: true, hit: false, groupAnswer: null },
+        { id: "window", label: "Tidsfönster", mandatory: false, hit: false, groupAnswer: null },
+        { id: "evidence", label: "Bärande bevis", mandatory: false, hit: false, groupAnswer: null },
       ],
       lines: ["Åtalet lades inte fram i sin helhet. Facit visar ändå vad som hade burit."],
       foundClues,
@@ -280,55 +300,43 @@ export function evaluateProsecution(mystery: MysteryCase, room: RoomState): Pros
     };
   }
 
+  const grade = gradeProsecution(mystery, pick, "sv");
   const evidenceTitles = pick.evidenceIds
     .map((id) => mystery.evidence.find((item) => item.id === id)?.title ?? id)
     .filter(Boolean);
 
-  const parts: ProsecutionPartEvaluation[] = [
-    {
-      id: "culprit",
-      label: "Gärningsperson",
-      hit: answersLoose(pick.culprit, key.culprit),
-      groupAnswer: pick.culprit.trim() || null,
-    },
-    {
-      id: "motive",
-      label: "Motiv",
-      hit: answersLoose(pick.motive, key.motive),
-      groupAnswer: pick.motive.trim() || null,
-    },
-    {
-      id: "weapon",
-      label: "Vapen eller tillvägagångssätt",
-      hit: answersLoose(pick.weapon, key.weapon),
-      groupAnswer: pick.weapon.trim() || null,
-    },
-    {
-      id: "scene",
-      label: "Brottsplats",
-      hit: answersLoose(pick.scene, key.scene),
-      groupAnswer: pick.scene.trim() || null,
-    },
-    {
-      id: "window",
-      label: "Tidsfönster",
-      hit: answersLoose(pick.window, key.window),
-      groupAnswer: pick.window.trim() || null,
-    },
-    {
-      id: "evidence",
-      label: "Bärande bevis",
-      hit: pick.evidenceIds.filter((id) => key.evidenceIds.includes(id)).length >= 2,
-      groupAnswer: evidenceTitles.length > 0 ? evidenceTitles.join(", ") : null,
-    },
-  ];
+  const labelById: Record<ProsecutionPartEvaluation["id"], string> = {
+    culprit: "Gärningsperson",
+    motive: "Motiv",
+    weapon: "Vapen eller tillvägagångssätt",
+    scene: "Brottsplats",
+    window: "Tidsfönster",
+    evidence: "Bärande bevis",
+  };
+  const answerById: Record<ProsecutionPartEvaluation["id"], string | null> = {
+    culprit: resolveOptionDisplay(mystery, "culprit", pick.culprit),
+    motive: resolveOptionDisplay(mystery, "motive", pick.motive),
+    weapon: resolveOptionDisplay(mystery, "weapon", pick.weapon),
+    scene: resolveOptionDisplay(mystery, "scene", pick.scene),
+    window: pick.window.trim() || null,
+    evidence: evidenceTitles.length > 0 ? evidenceTitles.join(", ") : null,
+  };
 
-  const score = parts.filter((item) => item.hit).length;
+  const parts: ProsecutionPartEvaluation[] = grade.checks.map((check) => ({
+    id: check.id,
+    label: labelById[check.id],
+    mandatory: check.mandatory,
+    hit: check.passed,
+    groupAnswer: answerById[check.id],
+  }));
+
   return {
-    score,
-    max: 6,
+    score: grade.score,
+    max: grade.max,
     parts,
-    lines: parts.map((item) => `${item.label}: ${item.hit ? "håller" : "brister"}`),
+    lines: parts.map((item) =>
+      `${item.label}${item.mandatory ? " (obligatorisk)" : ""}: ${item.hit ? "håller" : "brister"}`,
+    ),
     foundClues,
     missedClues,
   };
@@ -481,7 +489,7 @@ export function buildResolutionView(mystery: MysteryCase, room: RoomState, now: 
     {
       index: 4,
       id: "scene",
-      kicker: "Steg 5 av 9 · Brottsplats",
+      kicker: "Steg 5 av 9 · Brottsplats · Obligatorisk",
       title: "Var skedde överfallet?",
       groupAnswer: scenePart.groupAnswer,
       correctAnswer: res?.scene.correctLabel ?? sol.prosecution.scene[0] ?? mystery.location,

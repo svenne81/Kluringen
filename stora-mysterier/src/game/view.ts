@@ -1,4 +1,5 @@
 import { buildVisibleCaseMap, getCaseMap, type VisibleCaseMap } from "../cases/maps";
+import { getCaseProsecutionOptionsView } from "../cases/prosecution-options";
 import { localizeRoomView } from "../cases/localize";
 import { isCaseDemo, requireCase } from "../cases/registry";
 import type { Locale } from "../i18n";
@@ -132,6 +133,11 @@ export interface RoomView {
     lines: string[];
     foundClues: string[];
     missedClues: string[];
+  };
+  prosecutionOptions: null | {
+    motivesBySuspect: Record<string, { id: string; label: string }[]>;
+    weapons: { id: string; label: string }[];
+    scenes: { id: string; label: string }[];
   };
   accusation: null | {
     suspects: { id: string; label: string }[];
@@ -377,6 +383,7 @@ export function buildView(roomInput: RoomState, viewer: Viewer, now: Date, local
     foundHiddenClueIds: room.foundHiddenClueIds,
     labRequests: room.labRequests,
     prosecutionReport: consumed ? buildProsecutionReport(mystery, room) : null,
+    prosecutionOptions: getCaseProsecutionOptionsView(mystery.id, locale),
     accusation: accusationOpen
       ? {
           suspects: mystery.suspects.map((suspect) => ({ id: suspect.id, label: suspect.name })),
@@ -497,7 +504,6 @@ function isLabResult(caseId: string, evidenceId: string): boolean {
   }
   return set.has(evidenceId);
 }
-
 /** Första klockslaget i en tidslinjetext, t.ex. "21:46–21:49" eller "21:36 & 21:41". */
 export function timelineClockMinutes(time: string): number | null {
   const match = /(?:^|[^\d])(\d{1,2})[:.](\d{2})(?!\d)/.exec(time);

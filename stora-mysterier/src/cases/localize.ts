@@ -11,6 +11,7 @@ import type {
   ResolutionStepMeta,
 } from "./types";
 import type { RoomView } from "../game/view";
+import { getCaseProsecutionOptionsView } from "./prosecution-options";
 import type { InvestigatorRank, DebriefClue } from "../game/resolution";
 
 export interface CaseTranslation {

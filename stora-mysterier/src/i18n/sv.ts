@@ -478,6 +478,23 @@ export const sv = {
   "stage.reviewAllPrompt": "När ni har granskat alla bevis i den här etappen kan ni ta er vidare till nästa.",
   "stage.reviewProgress": "{seen} av {total} bevis granskade",
   "stage.tvGateHint": "Etapp {stage}: {seen} av {total} bevis granskade — granska alla bevis för att gå vidare.",
+
+  // Förenklad konfrontation & nytt åtal
+  "confront.intro": "Välj en misstänkt och ett bevis eller vittnesmål som motsäger vad personen har sagt.",
+  "confront.suspectLabel": "Misstänkt",
+  "confront.claimsRef": "Personens påståenden:",
+  "confront.pickLabel": "Bevis eller vittnesmål att konfrontera med",
+  "confront.evidenceGroup": "Bevis",
+  "confront.testimonyGroup": "Vittnesmål",
+  "confront.submit": "Konfrontera",
+  "atal.rulesBanner": "För att åtalet ska hålla krävs minst 5 av 6 rätt — och Gärningsperson, Vapen/metod samt Brottsplats är obligatoriska.",
+  "atal.mandatory": "Obligatorisk",
+  "atal.chooseSuspect": "Välj misstänkt…",
+  "atal.chooseMotive": "Välj motiv…",
+  "atal.pickSuspectFirst": "Välj misstänkt först för att se motiv",
+  "atal.chooseWeapon": "Välj vapen eller metod…",
+  "atal.chooseScene": "Välj brottsplats…",
+  "atal.windowManual": "Eller skriv tidsfönster manuellt (t.ex. 21:00–21:30)",
 } as const;
 
 export type TranslationKey = keyof typeof sv;

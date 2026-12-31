@@ -222,9 +222,9 @@ test("Utredargrad kalibreras korrekt för Kriminalinspektör, Utredare och Aspir
       type: "prosecute",
       culprit: "Ingrid Holm",
       motive: "18500 kr och B-14",
-      weapon: "Okänt vapen", // miss (5/6)
+      weapon: "Mässingskrok",
       scene: "Södra piren",
-      window: "21:42",
+      window: "04:00", // miss på icke-obligatoriskt fält (5/6)
       evidenceIds: ["telefonlista", "larmlogg"],
     },
     new Date(start.getTime() + 65 * 60_000),
@@ -256,9 +256,9 @@ test("Utredargrad kalibreras korrekt för Kriminalinspektör, Utredare och Aspir
       type: "prosecute",
       culprit: "Ingrid Holm",
       motive: "18500 kr och B-14",
-      weapon: "Okänt vapen", // 5/6
+      weapon: "Mässingskrok",
       scene: "Södra piren",
-      window: "21:42",
+      window: "04:00", // 5/6
       evidenceIds: ["telefonlista", "larmlogg"],
     },
     new Date(start.getTime() + 90 * 60_000),

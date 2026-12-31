@@ -479,4 +479,21 @@ export const en: Record<TranslationKey, string> = {
   "stage.reviewAllPrompt": "Once you have reviewed all evidence in this stage, you can move on to the next.",
   "stage.reviewProgress": "{seen} of {total} evidence items reviewed",
   "stage.tvGateHint": "Stage {stage}: {seen} of {total} evidence items reviewed — review all evidence to advance.",
+
+  // Simplified confrontation & unified prosecution
+  "confront.intro": "Pick a suspect and a piece of evidence or testimony that contradicts what they said.",
+  "confront.suspectLabel": "Suspect",
+  "confront.claimsRef": "What they claimed:",
+  "confront.pickLabel": "Evidence or testimony to confront with",
+  "confront.evidenceGroup": "Evidence",
+  "confront.testimonyGroup": "Testimonies",
+  "confront.submit": "Confront",
+  "atal.rulesBanner": "For the indictment to hold, you need at least 5 of 6 points — and Culprit, Weapon/method, and Crime scene are mandatory.",
+  "atal.mandatory": "Mandatory",
+  "atal.chooseSuspect": "Choose suspect…",
+  "atal.chooseMotive": "Choose motive…",
+  "atal.pickSuspectFirst": "Choose a suspect first to see motives",
+  "atal.chooseWeapon": "Choose weapon or method…",
+  "atal.chooseScene": "Choose crime scene…",
+  "atal.windowManual": "Or type a time window manually (e.g. 21:00–21:30)",
 } as const;

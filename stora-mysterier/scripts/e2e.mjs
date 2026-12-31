@@ -295,11 +295,34 @@ try {
   }
   await shot(home, "04-ledtradstrappa");
 
-  // 6. Lös etapp 1–4 och lämna in åtalet via API
+  // 6. Lös etapp 1–4, verifiera förenklad konfrontation + nya Åtal-UI:t på mobil & TV
   for (const [stageId, answer] of [["etapp-1", "21:42"], ["etapp-2", "B-14"], ["etapp-3", "18500"], ["etapp-4", "SE-Ö 418"]]) {
     const r = await api(BASE, "/api/action", { code, token, action: { type: "solveCheckpoint", stageId, answer } });
     check(r.status === 200, "Löste " + stageId);
   }
+  // 6a. Förenklad konfrontation i mobil-UI (välj misstänkt + 1 bevis)
+  await home.getByRole("button", { name: /Misstänkta/ }).click();
+  await home.waitForSelector('[data-testid="confront-card"]', { timeout: 10000 });
+  await home.getByTestId("confront-suspect").selectOption("ingrid");
+  await home.getByTestId("confront-evidence").selectOption("telefonlista");
+  await home.getByTestId("confront-submit").click();
+  await home.waitForSelector('[data-testid="confront-result"]', { timeout: 10000 });
+  const confOk = await home.getByTestId("confront-result").evaluate((el) => el.classList.contains("note"));
+  check(confOk, "Förenklad 1-klicks konfrontation lyckades i UI (Ingrid Holm + telefonlista)");
+
+  // 6b. Åtalets regelruta & val-listor på mobil och TV
+  await home.getByRole("button", { name: /Etapper/ }).click();
+  await home.waitForSelector('[data-testid="atal-rules"]', { timeout: 10000 });
+  const rulesText = await home.getByTestId("atal-rules").innerText();
+  check(rulesText.includes("5 av 6") && rulesText.includes("obligatoriska"), "Åtalsreglerna visas tydligt ovanför valen på mobilen");
+  await tv.waitForSelector('[data-testid="tv-atal-rules"]', { timeout: 10000 });
+  check(true, "Åtalsreglerna visas på TV:n när åtalet är öppet");
+  check((await home.getByTestId("atal-culprit").count()) === 1, "Åtalet har rullista för gärningsperson");
+  await home.getByTestId("atal-culprit").selectOption("ingrid");
+  const motiveOpts = await home.getByTestId("atal-motive").locator("option").count();
+  check(motiveOpts >= 5, "Motiv-rullistan fylls med alternativ för vald misstänkt (" + (motiveOpts - 1) + " val)");
+  check((await home.getByTestId("atal-weapon").count()) === 1, "Åtalet har rullista för vapen/metod");
+  check((await home.getByTestId("atal-scene").count()) === 1, "Åtalet har rullista för brottsplats");
   const pros = await api(BASE, "/api/action", {
     code,
     token,
@@ -724,6 +747,39 @@ try {
     await overlay.waitFor({ state: "detached", timeout: 15000 }).catch(() => {});
     check(await overlay.count() === 0, "Helskärmsöverlägget stängs när mobilen stoppar klippet (" + stopped.status + ")");
     await Promise.all([rtv.context().close(), rphone.context().close()]);
+  }
+
+  // 12. Runda B del 2: Lyckad förenklad konfrontation i alla publicerade fall + smakprovet mot körande Worker
+  {
+    const LIVE_CONFRONT_CASES = [
+      { caseId: "grisslehamn-pilot", suspectId: "mats", evidenceId: "tidtabell", stages: [] },
+      { caseId: "siljan-langbryggan", suspectId: "astrid", evidenceId: "passerlogg-bathus", stages: [["etapp-1", "21:38"]] },
+      { caseId: "visby-ringmur", suspectId: "clara", evidenceId: "passerlogg-kallare", stages: [["etapp-1", "21:14"]] },
+      { caseId: "smakprov-vaxholm", suspectId: "astrid", evidenceId: "ev-07", stages: [] },
+    ];
+    for (const tc of LIVE_CONFRONT_CASES) {
+      let cCode;
+      if (tc.caseId === "smakprov-vaxholm") {
+        const d = await api(BASE, "/api/demo/start", {});
+        cCode = d.json?.roomCode ?? d.json?.code;
+      } else {
+        const c = await api(BASE, "/api/admin/codes", { caseId: tc.caseId, source: "test", count: 1 }, { Authorization: "Bearer " + ADMIN_TOKEN });
+        cCode = c.json?.codes?.[0]?.code;
+      }
+      if (!cCode) { check(false, "Kunde skapa testkod för " + tc.caseId); continue; }
+      const j = await api(BASE, "/api/join", { code: cCode, name: "KonfrontTest" });
+      const cTok = j.json?.token;
+      await api(BASE, "/api/action", { code: cCode, token: cTok, action: { type: "start" } });
+      for (const [stageId, answer] of tc.stages) {
+        await api(BASE, "/api/action", { code: cCode, token: cTok, action: { type: "solveCheckpoint", stageId, answer } });
+      }
+      const r = await api(BASE, "/api/action", {
+        code: cCode,
+        token: cTok,
+        action: { type: "confront", suspectId: tc.suspectId, evidenceIds: [tc.evidenceId] },
+      });
+      check(r.status === 200 && Boolean(r.json?.view?.lastInterrogation?.ok), "Konfrontation lyckades i " + tc.caseId + " (" + tc.suspectId + " + " + tc.evidenceId + ")");
+    }
   }
 
   check(pageErrors.length === 0, `Inga JS-fel i webbläsaren (${pageErrors.length})` + (pageErrors.length ? ": " + pageErrors.join(" | ") : ""));

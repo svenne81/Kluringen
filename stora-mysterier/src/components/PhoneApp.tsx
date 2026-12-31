@@ -1767,46 +1767,56 @@ export function PhoneApp() {
 
       {!showBriefing && tab === "forhor" ? (
         <section className="stack">
-          <div className="card">
+          <div className="card" data-testid="confront-card">
             <h2>{locale === "en" ? "Confrontation" : "Konfrontation"}</h2>
-            <p className="fine">Välj misstänkt, det påstående ni utmanar och den bevisning som faktiskt motsäger det. Gissningar sänker tillförlitligheten.</p>
+            <p className="fine">{t("confront.intro", undefined, locale)}</p>
             <label>
-              Misstänkt
-              <select value={selectedSuspect?.id ?? ""} onChange={(event) => setSuspectId(event.target.value)}>
+              {t("confront.suspectLabel", undefined, locale)}
+              <select data-testid="confront-suspect" value={selectedSuspect?.id ?? ""} onChange={(event) => setSuspectId(event.target.value)}>
                 {view.suspects.map((suspect) => <option key={suspect.id} value={suspect.id}>{suspect.name}</option>)}
               </select>
             </label>
+            {(selectedSuspect?.claims ?? []).length > 0 ? (
+              <div className="confront-claims-ref">
+                <span className="fine">{t("confront.claimsRef", undefined, locale)}</span>
+                <ul>
+                  {(selectedSuspect?.claims ?? []).map((claim) => (
+                    <li key={claim.id}>{claim.label}</li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
             <label>
-              Påstående
-              <select value={claimId} onChange={(event) => setClaimId(event.target.value)}>
-                {(selectedSuspect?.claims ?? []).map((claim) => (
-                  <option key={claim.id} value={claim.id}>{claim.label}</option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Bevis A
-              <select value={evidenceA} onChange={(event) => setEvidenceA(event.target.value)}>
-                {view.evidence.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
-              </select>
-            </label>
-            <label>
-              Bevis B (om kombination krävs)
-              <select value={evidenceB} onChange={(event) => setEvidenceB(event.target.value)}>
-                <option value="">Inget andra bevis</option>
-                {view.evidence.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
+              {t("confront.pickLabel", undefined, locale)}
+              <select data-testid="confront-evidence" value={evidenceA} onChange={(event) => setEvidenceA(event.target.value)}>
+                <optgroup label={t("confront.evidenceGroup", undefined, locale)}>
+                  {view.evidence.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
+                </optgroup>
+                {view.testimonies.length > 0 ? (
+                  <optgroup label={t("confront.testimonyGroup", undefined, locale)}>
+                    {view.testimonies.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
+                  </optgroup>
+                ) : null}
               </select>
             </label>
             <button
+              type="button"
               className="primary"
+              data-testid="confront-submit"
+              disabled={!selectedSuspect || !evidenceA}
               onClick={() =>
                 selectedSuspect &&
-                void act({ type: "confront", suspectId: selectedSuspect.id, claimId, evidenceIds: confrontEvidence })
+                evidenceA &&
+                void act({ type: "confront", suspectId: selectedSuspect.id, evidenceIds: [evidenceA] })
               }
             >
-              Konfrontera
+              {t("confront.submit", undefined, locale)}
             </button>
-            {view.lastInterrogation ? <p className={view.lastInterrogation.ok ? "note" : "error"}>{view.lastInterrogation.message}</p> : null}
+            {view.lastInterrogation ? (
+              <p className={view.lastInterrogation.ok ? "note" : "error"} data-testid="confront-result">
+                {view.lastInterrogation.message}
+              </p>
+            ) : null}
           </div>
           <div ref={testimonyRef} className="stack">
             {view.testimonies.length > 1 ? (() => {
@@ -1988,18 +1998,129 @@ export function PhoneApp() {
                   </div>
                 )
               ) : null}
-              {stage.open && stage.kind === "accusation" ? (
+              {stage.open && stage.kind === "accusation" ? (() => {
+                const opts = view.prosecutionOptions;
+                const motiveList = opts && atal.culprit ? (opts.motivesBySuspect[atal.culprit] ?? []) : [];
+                return (
                 <>
-                  <label>{t("atal.culprit", undefined, locale)}<input value={atal.culprit} onChange={(event) => setAtal({ ...atal, culprit: event.target.value })} /></label>
-                  <label>{t("atal.motive", undefined, locale)}<input value={atal.motive} onChange={(event) => setAtal({ ...atal, motive: event.target.value })} /></label>
-                  <p className="fine">{t("atal.motiveHint", undefined, locale)}</p>
-                  <label>{t("atal.weapon", undefined, locale)}<input value={atal.weapon} onChange={(event) => setAtal({ ...atal, weapon: event.target.value })} /></label>
-                  <label>{t("atal.scene", undefined, locale)}<input value={atal.scene} onChange={(event) => setAtal({ ...atal, scene: event.target.value })} /></label>
-                  <label>{t("atal.window", undefined, locale)}<input value={atal.window} onChange={(event) => setAtal({ ...atal, window: event.target.value })} data-testid="atal-window" /></label>
-                  <p className="fine">{t("atal.windowHint", undefined, locale)}</p>
-                  <div className="atal-time-pickers" data-testid="atal-time-pickers">
-                    <label>{t("atal.windowFrom", undefined, locale)}<input type="time" value={atalFrom} onChange={(event) => { setAtalFrom(event.target.value); setAtal({ ...atal, window: formatWindowPick(event.target.value, atalTo) }); }} /></label>
-                    <label>{t("atal.windowTo", undefined, locale)}<input type="time" value={atalTo} onChange={(event) => { setAtalTo(event.target.value); setAtal({ ...atal, window: formatWindowPick(atalFrom, event.target.value) }); }} /></label>
+                  <div className="atal-rules-banner" data-testid="atal-rules" role="note">
+                    {t("atal.rulesBanner", undefined, locale)}
+                  </div>
+                  <label>
+                    <span>
+                      {t("atal.culprit", undefined, locale)}{" "}
+                      <span className="mandatory-badge">{t("atal.mandatory", undefined, locale)}</span>
+                    </span>
+                    <select
+                      data-testid="atal-culprit"
+                      value={atal.culprit}
+                      onChange={(event) => setAtal({ ...atal, culprit: event.target.value, motive: "" })}
+                    >
+                      <option value="">{t("atal.chooseSuspect", undefined, locale)}</option>
+                      {view.suspects.map((sp) => (
+                        <option key={sp.id} value={sp.id}>{sp.name}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    {t("atal.motive", undefined, locale)}
+                    {opts ? (
+                      <select
+                        data-testid="atal-motive"
+                        value={atal.motive}
+                        disabled={!atal.culprit}
+                        onChange={(event) => setAtal({ ...atal, motive: event.target.value })}
+                      >
+                        <option value="">
+                          {atal.culprit
+                            ? t("atal.chooseMotive", undefined, locale)
+                            : t("atal.pickSuspectFirst", undefined, locale)}
+                        </option>
+                        {motiveList.map((m) => (
+                          <option key={m.id} value={m.id}>{m.label}</option>
+                        ))}
+                      </select>
+                    ) : (
+                      <input value={atal.motive} onChange={(event) => setAtal({ ...atal, motive: event.target.value })} />
+                    )}
+                  </label>
+                  <label>
+                    <span>
+                      {t("atal.weapon", undefined, locale)}{" "}
+                      <span className="mandatory-badge">{t("atal.mandatory", undefined, locale)}</span>
+                    </span>
+                    {opts?.weapons.length ? (
+                      <select
+                        data-testid="atal-weapon"
+                        value={atal.weapon}
+                        onChange={(event) => setAtal({ ...atal, weapon: event.target.value })}
+                      >
+                        <option value="">{t("atal.chooseWeapon", undefined, locale)}</option>
+                        {opts.weapons.map((w) => (
+                          <option key={w.id} value={w.id}>{w.label}</option>
+                        ))}
+                      </select>
+                    ) : (
+                      <input value={atal.weapon} onChange={(event) => setAtal({ ...atal, weapon: event.target.value })} />
+                    )}
+                  </label>
+                  <label>
+                    <span>
+                      {t("atal.scene", undefined, locale)}{" "}
+                      <span className="mandatory-badge">{t("atal.mandatory", undefined, locale)}</span>
+                    </span>
+                    {opts?.scenes.length ? (
+                      <select
+                        data-testid="atal-scene"
+                        value={atal.scene}
+                        onChange={(event) => setAtal({ ...atal, scene: event.target.value })}
+                      >
+                        <option value="">{t("atal.chooseScene", undefined, locale)}</option>
+                        {opts.scenes.map((sc) => (
+                          <option key={sc.id} value={sc.id}>{sc.label}</option>
+                        ))}
+                      </select>
+                    ) : (
+                      <input value={atal.scene} onChange={(event) => setAtal({ ...atal, scene: event.target.value })} />
+                    )}
+                  </label>
+                  <div className="atal-window-group">
+                    <span className="atal-window-label">{t("atal.window", undefined, locale)}</span>
+                    <div className="atal-time-pickers" data-testid="atal-time-pickers">
+                      <label>
+                        {t("atal.windowFrom", undefined, locale)}
+                        <input
+                          type="time"
+                          data-testid="atal-from"
+                          value={atalFrom}
+                          onChange={(event) => {
+                            setAtalFrom(event.target.value);
+                            setAtal({ ...atal, window: formatWindowPick(event.target.value, atalTo) });
+                          }}
+                        />
+                      </label>
+                      <label>
+                        {t("atal.windowTo", undefined, locale)}
+                        <input
+                          type="time"
+                          data-testid="atal-to"
+                          value={atalTo}
+                          onChange={(event) => {
+                            setAtalTo(event.target.value);
+                            setAtal({ ...atal, window: formatWindowPick(atalFrom, event.target.value) });
+                          }}
+                        />
+                      </label>
+                    </div>
+                    <label className="fine">
+                      {t("atal.windowManual", undefined, locale)}
+                      <input
+                        value={atal.window}
+                        onChange={(event) => setAtal({ ...atal, window: event.target.value })}
+                        placeholder="21:00–21:30"
+                        data-testid="atal-window"
+                      />
+                    </label>
                   </div>
                   <p className="fine">{t("atal.evidenceHint", undefined, locale)}</p>
                   {view.evidence.map((item) => (
@@ -2019,11 +2140,12 @@ export function PhoneApp() {
                       {item.title}
                     </label>
                   ))}
-                  <button className="primary" onClick={() => void act({ type: "prosecute", ...atal })}>
+                  <button type="button" className="primary" data-testid="atal-submit" onClick={() => void act({ type: "prosecute", ...atal })}>
                     {t("atal.submit", undefined, locale)}
                   </button>
                 </>
-              ) : null}
+                );
+              })() : null}
               {!stage.open && !stage.completed ? <p className="fine">Låst tills föregående etapp är löst.</p> : null}
             </article>
           ))}

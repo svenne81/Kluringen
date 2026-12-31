@@ -1,3 +1,10 @@
+import { getCombinedProsecutionKey } from "../cases/localize";
+import { CASE_PROSECUTION_OPTIONS } from "../cases/prosecution-options";
+import type { MysteryCase } from "../cases/types";
+import type { Locale } from "../i18n";
+import { fuzzyAnswerMatch } from "./normalize";
+import type { ProsecutionPick } from "./types";
+
 /**
  * Rättvisa men inte ledande bedömning av Åtalet: tidsfönster (intervall/överlapp med tolerans)
  * och motiv (bredare nyckelord och synonymer per fall, sv + en-US).
@@ -136,4 +143,181 @@ export function motiveMatches(caseId: string, raw: string, accepted: string[]): 
     // Ordprefix: "förskingr" matchar "förskingring", och hela ord matchas från ordstart.
     return words.some((w) => w === key || (key.length >= 4 && w.startsWith(key)) || (w.length >= 5 && key.startsWith(w)));
   });
+}
+
+export type ProsecutionCheckId = "culprit" | "motive" | "weapon" | "scene" | "window" | "evidence";
+
+export interface ProsecutionCheck {
+  id: ProsecutionCheckId;
+  label: string;
+  mandatory: boolean;
+  passed: boolean;
+  detail: string;
+}
+
+export interface ProsecutionGrade {
+  score: number;
+  max: number;
+  passed: boolean;
+  mandatoryPassed: boolean;
+  missingMandatory: ("culprit" | "weapon" | "scene")[];
+  checks: ProsecutionCheck[];
+  lines: string[];
+}
+
+function optionMatches(input: string, options: { id: string; sv: string; en: string; correct?: boolean }[]): boolean {
+  const trimmed = input.trim();
+  if (!trimmed) return false;
+  const correctOpts = options.filter((o) => o.correct);
+  return correctOpts.some((o) => trimmed === o.id || trimmed === o.sv || trimmed === o.en);
+}
+
+/**
+ * EN gemensam bedömningsfunktion för Åtalet (används av både engine.ts prosecute() och resolution.ts evaluateProsecution()).
+ * Regel: minst 5 av 6 rätt, OCH gärningsperson, vapen/metod samt brottsplats är obligatoriska.
+ */
+export function gradeProsecution(
+  mystery: MysteryCase,
+  pick: ProsecutionPick | null | undefined,
+  locale: Locale = "sv",
+): ProsecutionGrade {
+  const en = locale === "en";
+  if (!pick) {
+    return {
+      score: 0,
+      max: 6,
+      passed: false,
+      mandatoryPassed: false,
+      missingMandatory: ["culprit", "weapon", "scene"],
+      checks: [],
+      lines: [en ? "No prosecution was submitted." : "Inget åtal lämnades in."],
+    };
+  }
+
+  const key = getCombinedProsecutionKey(mystery.id, mystery.solution.prosecution);
+  const opts = CASE_PROSECUTION_OPTIONS[mystery.id];
+
+  // 1. Culprit (mandatory)
+  const culpritTrim = pick.culprit.trim();
+  const matchedSuspectById = mystery.suspects.find((s) => s.id === culpritTrim);
+  const culpritSuspect = opts ? mystery.suspects.find((s) => s.id === opts.culpritId) : null;
+  const culpritAccepted = [
+    ...key.culprit,
+    ...(culpritSuspect ? [culpritSuspect.id, culpritSuspect.name] : []),
+  ];
+  const culpritOk = matchedSuspectById && opts
+    ? matchedSuspectById.id === opts.culpritId
+    : Boolean(opts && culpritTrim === opts.culpritId) || fuzzyAnswerMatch(pick.culprit, culpritAccepted);
+
+  // 2. Motive
+  const motiveTrim = pick.motive.trim();
+  const allMotives = opts ? Object.values(opts.motivesBySuspect).flat() : [];
+  const matchedMotiveOpt = allMotives.find((m) => m.id === motiveTrim || m.sv === motiveTrim || m.en === motiveTrim);
+  const motiveOk = matchedMotiveOpt
+    ? Boolean(matchedMotiveOpt.correct)
+    : fuzzyAnswerMatch(pick.motive, key.motive) || motiveMatches(mystery.id, pick.motive, key.motive);
+
+  // 3. Weapon / method (mandatory)
+  const weaponTrim = pick.weapon.trim();
+  const weaponOpts = opts?.weapons ?? [];
+  const matchedWeaponOpt = weaponOpts.find((w) => w.id === weaponTrim || w.sv === weaponTrim || w.en === weaponTrim);
+  const weaponAccepted = [
+    ...key.weapon,
+    ...weaponOpts.filter((w) => w.correct).flatMap((w) => [w.sv, w.en]),
+  ];
+  const weaponOk = matchedWeaponOpt
+    ? Boolean(matchedWeaponOpt.correct)
+    : fuzzyAnswerMatch(pick.weapon, weaponAccepted);
+
+  // 4. Crime scene (mandatory)
+  const sceneTrim = pick.scene.trim();
+  const sceneOpts = opts?.scenes ?? [];
+  const matchedSceneOpt = sceneOpts.find((sc) => sc.id === sceneTrim || sc.sv === sceneTrim || sc.en === sceneTrim);
+  const sceneAccepted = [
+    ...key.scene,
+    ...sceneOpts.filter((sc) => sc.correct).flatMap((sc) => [sc.sv, sc.en]),
+  ];
+  const sceneOk = matchedSceneOpt
+    ? Boolean(matchedSceneOpt.correct)
+    : fuzzyAnswerMatch(pick.scene, sceneAccepted);
+
+  // 5. Time window
+  const windowOk = timeWindowMatches(mystery.id, pick.window) ?? fuzzyAnswerMatch(pick.window, key.window);
+
+  // 6. Evidence (>= 2 key exhibits)
+  const evidenceHits = (pick.evidenceIds ?? []).filter((id) => key.evidenceIds.includes(id)).length;
+  const evidenceOk = evidenceHits >= 2;
+
+  const checks: ProsecutionCheck[] = [
+    {
+      id: "culprit",
+      label: en ? "Culprit" : "Gärningsperson",
+      mandatory: true,
+      passed: culpritOk,
+      detail: culpritOk
+        ? (en ? "Culprit: right" : "Gärningsperson: rätt")
+        : (en ? "Culprit: missed" : "Gärningsperson: missad"),
+    },
+    {
+      id: "motive",
+      label: en ? "Motive" : "Motiv",
+      mandatory: false,
+      passed: motiveOk,
+      detail: motiveOk
+        ? (en ? "Motive: right" : "Motiv: rätt")
+        : (en ? "Motive: missed" : "Motiv: missat"),
+    },
+    {
+      id: "weapon",
+      label: en ? "Weapon or method" : "Vapen / metod",
+      mandatory: true,
+      passed: weaponOk,
+      detail: weaponOk
+        ? (en ? "Weapon/method: right" : "Vapen/metod: rätt")
+        : (en ? "Weapon/method: missed" : "Vapen/metod: missat"),
+    },
+    {
+      id: "scene",
+      label: en ? "Crime scene" : "Brottsplats",
+      mandatory: true,
+      passed: sceneOk,
+      detail: sceneOk
+        ? (en ? "Crime scene: right" : "Brottsplats: rätt")
+        : (en ? "Crime scene: missed" : "Brottsplats: missad"),
+    },
+    {
+      id: "window",
+      label: en ? "Time window" : "Tidsfönster",
+      mandatory: false,
+      passed: windowOk,
+      detail: windowOk
+        ? (en ? "Time window: right" : "Tidsfönster: rätt")
+        : (en ? "Time window: missed" : "Tidsfönster: missat"),
+    },
+    {
+      id: "evidence",
+      label: en ? "Key evidence (at least 2)" : "Avgörande bevis (minst 2)",
+      mandatory: false,
+      passed: evidenceOk,
+      detail: en
+        ? `Evidence: ${evidenceHits} of at least 2 key exhibits`
+        : `Bevis: ${evidenceHits} av minst 2 avgörande`,
+    },
+  ];
+
+  const score = checks.filter((c) => c.passed).length;
+  const missingMandatory: ("culprit" | "weapon" | "scene")[] = [];
+  if (!culpritOk) missingMandatory.push("culprit");
+  if (!weaponOk) missingMandatory.push("weapon");
+  if (!sceneOk) missingMandatory.push("scene");
+  const mandatoryPassed = missingMandatory.length === 0;
+  const passed = score >= 5 && mandatoryPassed;
+
+  const lines = checks.map((c) =>
+    c.mandatory
+      ? `${c.detail} (${en ? "mandatory" : "obligatorisk"})`
+      : c.detail,
+  );
+
+  return { score, max: 6, passed, mandatoryPassed, missingMandatory, checks, lines };
 }

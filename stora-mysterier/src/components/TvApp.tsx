@@ -788,6 +788,14 @@ export function TvApp() {
             </div>
           );
         }
+        const openAccusation = view.stages.find((s) => s.open && s.kind === "accusation");
+        if (openAccusation) {
+          return (
+            <div className="tv-onboarding-bar tv-atal-rules" data-testid="tv-atal-rules" role="note">
+              ⚖ {t("atal.rulesBanner", undefined, locale)}
+            </div>
+          );
+        }
         return null;
       })() : null}
 

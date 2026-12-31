@@ -1,10 +1,10 @@
-import { getCombinedProsecutionKey, getCombinedStageAnswers } from "../cases/localize";
+import { getCombinedStageAnswers } from "../cases/localize";
 import { getCase, requireCase } from "../cases/registry";
 import type { CaseStage, HintLevel, MysteryCase } from "../cases/types";
 import { parseStageIntroClipId, parseTestimonyClipId, resolveClip, stageIntroClipId } from "./audio";
 import { RESOLUTION_STEP_COUNT, introVideoCandidates, resolutionVideoCandidates, selectStageHint } from "./resolution";
 import { answersMatch, normalizeNote, sameEvidenceSet } from "./normalize";
-import { motiveMatches, timeWindowMatches } from "./prosecution-grading";
+import { gradeProsecution } from "./prosecution-grading";
 import { fragmentIndexesForSlot } from "./split";
 import type { BoardFilter, BoardFilterCategory, BoardLink, BoardNote, BoardNoteColor, GameError, OnboardingState, PlayerSlot, RoomState, SoundscapeState, SuspectNote, TvState, TvVideoKind, TvView } from "./types";
 
@@ -351,7 +351,7 @@ export type RoomAction =
   | { type: "ackGlow"; key: string }
   | { type: "start" }
   | { type: "releaseFragments" }
-  | { type: "confront"; suspectId: string; claimId: string; evidenceIds: string[] }
+  | { type: "confront"; suspectId: string; claimId?: string; evidenceIds: string[] }
   | { type: "solveCheckpoint"; stageId: string; answer: string }
   | { type: "accuse"; culpritId: string; motiveId: string; decisiveId: string }
   | { type: "prosecute"; culprit: string; motive: string; weapon: string; scene: string; window: string; evidenceIds: string[] }
@@ -949,38 +949,55 @@ function confront(
   room: RoomState,
   player: PlayerSlot,
   suspectId: string,
-  claimId: string,
+  claimId: string | undefined,
   evidenceIds: string[],
   now: Date,
 ): { room: RoomState; message?: string } | { error: GameError } {
   const mystery = requireCase(room.caseId);
   const suspect = mystery.suspects.find((item) => item.id === suspectId);
   if (!suspect) return { error: fail("suspect", "Okänd misstänkt.") };
-  if (!suspect.claims.some((claim) => claim.id === claimId)) {
+  if (claimId && !suspect.claims.some((claim) => claim.id === claimId)) {
     return { error: fail("claim", "Välj vilket påstående ni utmanar.") };
   }
   const uniqueEvidence = unique(evidenceIds.filter(Boolean));
   if (uniqueEvidence.length < 1) {
-    return { error: fail("evidence", "Välj den bevisning som ska läggas fram.") };
+    return { error: fail("evidence", "Välj ett bevis eller vittnesmål att konfrontera med.") };
   }
   if (cooldownActive(room, suspectId, now)) {
     return { error: fail("cooldown", mystery.cooldownFeedback) };
   }
-  for (const evidenceId of uniqueEvidence) {
-    if (!playerCanUseEvidence(room, player, evidenceId)) {
+  for (const id of uniqueEvidence) {
+    const isUnlockedTestimony = room.unlockedTestimonyIds.includes(id);
+    if (!isUnlockedTestimony && !playerCanUseEvidence(room, player, id)) {
       return { error: fail("evidence", "Du har inte tillgång till det beviset.") };
     }
   }
 
-  const rule = mystery.interrogations.find(
-    (item) =>
-      item.suspectId === suspectId &&
-      item.claimId === claimId &&
-      sameEvidenceSet(uniqueEvidence, item.evidenceIds),
-  );
+  let rule = claimId
+    ? mystery.interrogations.find(
+        (item) =>
+          item.suspectId === suspectId &&
+          item.claimId === claimId &&
+          sameEvidenceSet(uniqueEvidence, item.evidenceIds),
+      )
+    : undefined;
+
+  if (!rule) {
+    const candidates = mystery.interrogations.filter((item) => {
+      if (item.suspectId !== suspectId) return false;
+      if (claimId && item.claimId !== claimId) return false;
+      const allAvailable = item.evidenceIds.every(
+        (evId) => room.unlockedEvidenceIds.includes(evId) && evidenceVisibleAtStage(mystery, room, evId),
+      );
+      if (!allAvailable) return false;
+      return uniqueEvidence.some((picked) => item.evidenceIds.includes(picked));
+    });
+    rule = candidates.find((item) => !room.unlockedTestimonyIds.includes(item.testimonyId)) ?? candidates[0];
+  }
 
   if (!rule) {
     const until = new Date(now.getTime() + COOLDOWN_MS).toISOString();
+    const missMsg = "Hen viftar bort det – det motsäger inget hen sagt.";
     const next = bump({
       ...room,
       credibility: dropCredibility(room, 10),
@@ -990,11 +1007,11 @@ function confront(
         claimId,
         evidenceIds: uniqueEvidence,
         ok: false,
-        message: `${mystery.missFeedback} ${mystery.cooldownFeedback}`,
+        message: missMsg,
         at: now.toISOString(),
       },
     });
-    return { room: next, message: next.lastInterrogation!.message };
+    return { room: next, message: missMsg };
   }
 
   const testimony = mystery.testimonies.find((item) => item.id === rule.testimonyId)!;
@@ -1018,7 +1035,7 @@ function confront(
       timelineEventIds: timeline,
       lastInterrogation: {
         suspectId,
-        claimId,
+        claimId: rule.claimId,
         evidenceIds: uniqueEvidence,
         ok: true,
         message: rule.success,
@@ -1211,12 +1228,6 @@ function requestLab(
   return { room: next, message: "Labbet har tagit emot fyndet. Svaret kommer när utredningen gått vidare." };
 }
 
-function answersLoose(raw: string, accepted: string[]): boolean {
-  if (answersMatch(raw, accepted)) return true;
-  const got = raw.trim().toLowerCase();
-  return accepted.some((answer) => got.includes(answer.toLowerCase()) || answer.toLowerCase().includes(got));
-}
-
 function prosecute(
   room: RoomState,
   pick: { culprit: string; motive: string; weapon: string; scene: string; window: string; evidenceIds: string[] },
@@ -1230,33 +1241,35 @@ function prosecute(
   if (missingRequirements(room, stage)) {
     return { error: fail("locked", "Ni behöver mer av materialet innan åtalet kan läggas fram.") };
   }
-  const key = getCombinedProsecutionKey(mystery.id, mystery.solution.prosecution);
-  const hits = [
-    answersLoose(pick.culprit, key.culprit),
-    answersLoose(pick.motive, key.motive) || motiveMatches(mystery.id, pick.motive, key.motive),
-    answersLoose(pick.weapon, key.weapon),
-    answersLoose(pick.scene, key.scene),
-    timeWindowMatches(mystery.id, pick.window) ?? answersLoose(pick.window, key.window),
-    pick.evidenceIds.filter((id) => key.evidenceIds.includes(id)).length >= 2,
-  ];
-  const score = hits.filter(Boolean).length;
-  if (score < 5) {
+  const cleanPick = {
+    culprit: pick.culprit,
+    motive: pick.motive,
+    weapon: pick.weapon,
+    scene: pick.scene,
+    window: pick.window,
+    evidenceIds: unique(pick.evidenceIds),
+  };
+  const grade = gradeProsecution(mystery, cleanPick, "sv");
+  const withPick: RoomState = {
+    ...room,
+    lastProsecution: cleanPick,
+  };
+  if (grade.passed) {
     return {
-      room: bump({
-        ...room,
-        credibility: dropCredibility(room, 12),
-        lastProsecution: pick,
-      }),
-      message: `Åtalet håller inte än. ${score} av 6 punkter står sig. Gå tillbaka till fynden.`,
+      room: unlockAfterStage(withPick, mystery, stage, now),
+      message: `Åtalet håller (${grade.score}/${grade.max}). Fallet är löst.`,
     };
   }
+  const missingNames = grade.missingMandatory.map((id) =>
+    id === "culprit" ? "gärningsperson" : id === "weapon" ? "vapen/metod" : "brottsplats",
+  );
+  const reason =
+    !grade.mandatoryPassed
+      ? `Obligatoriska punkter saknas: ${missingNames.join(", ")}.`
+      : "Minst 5 av 6 punkter krävs.";
   return {
-    room: {
-      ...unlockAfterStage(room, mystery, stage, now),
-      lastProsecution: pick,
-      resolutionStep: 0,
-    },
-    message: stage.success,
+    room: bump({ ...withPick, credibility: dropCredibility(room, 15) }),
+    message: `Åtalet håller inte ännu (${grade.score}/${grade.max}). ${reason}`,
   };
 }
 
