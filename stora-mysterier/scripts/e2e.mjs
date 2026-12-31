@@ -263,14 +263,22 @@ try {
   check(/^TV-/.test(pairingCode), "TV-vyn visar en parkopplingskod");
   await home.getByPlaceholder("TV-4821").fill(pairingCode);
   await home.getByRole("button", { name: "Anslut / återanslut TV" }).click();
-  await tv.waitForSelector(".corkboard", { timeout: 20000 });
-  check(true, "TV:n parkopplades från mobilen och visar korktavlan (1280×720)");
-  await shot(tv, "03-tv-korktavla");
+  await tv.getByTestId("tv-case-briefing").waitFor({ timeout: 20000 });
+  check(true, "TV:n parkopplades från mobilen och visar fallbeskrivningen först");
 
   // Hämta spelarens token ur webbläsaren för API-genvägar längre fram
   const session = await home.evaluate(() => JSON.parse(localStorage.getItem("vf-stora-session") || "null"));
   check(Boolean(session?.token), "Mobilens session finns sparad lokalt");
   const token = session.token;
+
+  // Bekräfta fallbeskrivningen och granska misstänkta så korktavlan låses upp
+  await home.getByTestId("briefing-continue-btn").click();
+  const s0 = (await api(BASE, "/api/state?code=" + encodeURIComponent(code) + "&token=" + encodeURIComponent(token))).json.view;
+  await api(BASE, "/api/action", { code, token, action: { type: "markSeen", kind: "suspect", ids: s0.suspects.map((s) => s.id) } });
+  await api(BASE, "/api/action", { code, token, action: { type: "setTvView", view: "tavla" } });
+  await tv.waitForSelector(".corkboard", { timeout: 20000 });
+  check(true, "TV:n visar korktavlan när personmapparna granskats (1280×720)");
+  await shot(tv, "03-tv-korktavla");
 
   // 5. 3-nivås ledtrådstrappa
   await home.getByRole("button", { name: "Kört fast? Få hjälp" }).click();
@@ -473,6 +481,10 @@ try {
     const joined = (await api(BASE, "/api/join", { code, name: "Sven" })).json;
     const act = (action) => api(BASE, "/api/action", { code, token: joined.token, action });
     await act({ type: "start" });
+    await act({ type: "ackBriefing" });
+    const initView = (await api(BASE, "/api/state?code=" + encodeURIComponent(code) + "&token=" + encodeURIComponent(joined.token))).json.view;
+    await act({ type: "markSeen", kind: "suspect", ids: initView.suspects.map((s) => s.id) });
+    await act({ type: "setTvView", view: "tavla" });
 
     const tv = await newPage({ viewport: { width: 1280, height: 720 } }, "ledtrad-tv");
     await tv.addInitScript((code) => localStorage.setItem("stora-mysterier-intro-seen-" + code, "1"), code);
@@ -499,7 +511,8 @@ try {
     await tv.locator(".photo-inspector.is-following img").waitFor({ timeout: 15000 });
     check(await tv.getByTestId("tv-photo-clues").count() === 0, "TV:n visar inga dolda ledtrådar innan de hittats");
 
-    // Öppna rätt fotokort i mobilen
+    // Öppna fliken Bevis och rätt fotokort i mobilen
+    await phone.getByTestId("tab-bevis").click();
     const card = phone.locator(".collapsible-title").filter({ hasText: photo.title }).first();
     await card.waitFor({ timeout: 15000 });
     const stage = phone.locator(".photo-stage").filter({ has: phone.locator('img[src="' + photo.photo.src + '"]') }).first();
@@ -617,16 +630,43 @@ try {
       const b = rphone.locator(sel).first();
       if (await b.count()) { await b.click().catch(() => {}); }
     }
+    // Runda B punkt 5 & 8: guidat flöde steg för steg på mobil och TV
+    await rphone.getByTestId("case-briefing-card").waitFor({ timeout: 15000 });
+    await rtv.getByTestId("tv-case-briefing").waitFor({ timeout: 15000 });
+    check(await rphone.getByTestId("tab-bevis").isDisabled() && await rphone.getByTestId("tab-stages").isDisabled(), "Flikar är låsta medan fallbeskrivningen visas");
+    await rphone.getByTestId("briefing-continue-btn").click();
+    await rphone.getByTestId("onboarding-hint").waitFor({ timeout: 15000 });
+    check(await rphone.getByTestId("tab-forhor").isEnabled() && await rphone.getByTestId("tab-bevis").isDisabled(), "Efter fallbeskrivningen är bara Misstänkta upplåst");
+    // Öppna alla personmappar i mobilen
+    const suspectBtns = rphone.locator(".personmapp-collapsed-toggle");
+    while (await suspectBtns.count() > 0) {
+      await suspectBtns.first().click();
+      await rphone.waitForTimeout(150);
+    }
+    await rphone.waitForFunction(() => !document.querySelector('[data-testid="tab-bevis"]')?.hasAttribute("disabled"), null, { timeout: 15000 });
+    check(await rphone.getByTestId("tab-bevis").isEnabled() && await rphone.getByTestId("tab-stages").isDisabled(), "När alla personmappar öppnats låses Bevis upp medan Etapper förblir låst");
+    const hasGlow = await rphone.getByTestId("tab-bevis").evaluate((el) => el.classList.contains("btn-unlock-glow"));
+    check(hasGlow, "Nyligen upplåst Bevis-flik glöder tills den klickas");
+    await rphone.getByTestId("tab-bevis").click();
+    // Granska alla bevis i etapp 1 via Visa alla
+    await rphone.getByTestId("toggle-all-evidence-btn").click();
+    await rphone.waitForFunction(() => !document.querySelector('[data-testid="tab-stages"]')?.hasAttribute("disabled"), null, { timeout: 15000 });
+    check(await rphone.getByTestId("tab-stages").isEnabled(), "När etapp 1-bevisen granskats låses Etapper & Lösning upp");
     await rphone.getByTestId("tab-stages").click();
     const answer = rphone.getByTestId("checkpoint-answer");
     await answer.waitFor({ timeout: 15000 });
     await answer.fill("21:14");
     await rphone.getByRole("button", { name: "Lämna in" }).click();
+    // I etapp 2 ska svarsfältet vara dolt tills etapp 2-bevisen granskats (punkt 8)
+    await rphone.getByTestId("stage-evidence-gate").waitFor({ timeout: 15000 });
+    check((await rphone.getByTestId("stage-evidence-progress").innerText()).includes("av"), "Etapp 2 visar framstegstext tills alla etapp 2-bevis granskats");
+    const s2State = (await api(BASE, "/api/state?code=" + encodeURIComponent(rcode) + "&token=" + encodeURIComponent(rtoken))).json.view;
+    await ract({ type: "markSeen", kind: "evidence", ids: s2State.evidence.filter((e) => e.stage === 2).map((e) => e.id) });
     await rphone.waitForFunction(() => {
       const input = document.querySelector('[data-testid="checkpoint-answer"]');
       return input && input.value === "";
     }, null, { timeout: 15000 });
-    check(await answer.inputValue() === "", "Svarsfältet är tomt när nästa etapp öppnas");
+    check(await answer.inputValue() === "", "Svarsfältet är tomt när etapp 2 öppnas efter granskning");
 
     const state = await api(BASE, "/api/state?code=" + encodeURIComponent(rcode) + "&token=" + encodeURIComponent(rtoken));
     const early = (state.json.view?.evidence ?? []).filter((e) => e.stage > 2 && e.stage < 9);

@@ -396,7 +396,7 @@ export const sv = {
   "introVideo.replayTitle": "Spela introklippet igen",
   "intro.reopenHint": "Du kan alltid öppna guiden igen via ?-knappen högst upp.",
   "intro.step1Title": "Flikarna & knapparna",
-  "intro.step1Body": "Växla mellan Aktmapp & Bevis, Misstänkta & Förhör, Tidslinje, Etapper & Lösning, Kört fast? Få hjälp samt Tavla & trådar. Under Kört fast? Få hjälp kan ni låsa upp ledtrådar i tre nivåer när ni har kört fast. Den markerade fliken Etapper & Lösning visar vilken etapp ni är på, till exempel Etapp 3 av 9. Där svarar ni på etappens fråga för att gå vidare och lämnar till sist in Åtalet. Utredningsledaren styr även TV-skärmen högst upp.",
+  "intro.step1Body": "Spelet öppnas steg för steg: först visas Fallbeskrivningen, sedan Misstänkta & Förhör. När ni gått igenom alla personmappar låses Aktmapp & Bevis, Tidslinje och Tavla upp. När ni granskat alla bevis i etapp 1 öppnas Etapper & Lösning. I varje etapp låses svarsfältet upp så snart ni har granskat alla bevis i den etappen. Nyligen upplåsta knappar lyser tills ni trycker på dem.",
   "intro.step2Title": "Bevis & nya ledtrådar",
   "intro.step2Body": "Nya bevis låses upp allt eftersom ni klarar etapper och märks med Etapp X och NYTT. Tryck på ett beviskorts rubrik för att fälla ihop eller öppna det — perfekt när listan växer. På brottsplatsfoton: granska bilden noga och tryck på detaljer som kan vara dolda ledtrådar.",
   "intro.step3Title": "Dolda ledtrådar i foton",
@@ -464,6 +464,20 @@ export const sv = {
   "atal.motiveHint": "Beskriv med egna ord varför gärningspersonen gjorde det.",
   "atal.evidenceHint": "Välj minst två bevis som ni menar håller i åtalet.",
   "atal.submit": "Lägg fram åtalet",
+
+  // Guidat flöde & etapp-granskning
+  "onboarding.briefingKicker": "Fallbeskrivning",
+  "onboarding.briefingPlayAudio": "🔊 Lyssna på fallbeskrivningen",
+  "onboarding.briefingPauseAudio": "⏸ Pausa uppläsning",
+  "onboarding.briefingContinue": "Fortsätt till personmappar",
+  "onboarding.briefingPlayingTv": "Fallbeskrivningen läses upp på TV:n.",
+  "onboarding.hintSuspects": "Gå igenom alla personmappar för att öppna bevisen ({seen} av {total} granskade).",
+  "onboarding.hintEvidence": "Granska alla bevis i etapp 1 för att öppna Etapper & Lösning ({seen} av {total} granskade).",
+  "onboarding.lockedTabTitle": "Låses upp i nästa steg",
+  "onboarding.suspectReviewed": "✓ Granskad",
+  "stage.reviewAllPrompt": "När ni har granskat alla bevis i den här etappen kan ni ta er vidare till nästa.",
+  "stage.reviewProgress": "{seen} av {total} bevis granskade",
+  "stage.tvGateHint": "Etapp {stage}: {seen} av {total} bevis granskade — granska alla bevis för att gå vidare.",
 } as const;
 
 export type TranslationKey = keyof typeof sv;

@@ -129,6 +129,21 @@ export interface PlayerTimelineEntry {
   createdBy: string;
 }
 
+export interface OnboardingState {
+  /** Äldre live-rum som startades före det guidade flödet behandlas som helt upplåsta. */
+  legacyUnlocked?: boolean;
+  /** Fallbeskrivningen har visats och bekräftats. */
+  briefingSeen: boolean;
+  /** Personmappar som öppnats eller lyssnats på. */
+  seenSuspectIds: string[];
+  /** Beviskort som öppnats, visats på TV eller lyssnats på. */
+  seenEvidenceIds: string[];
+  /** Vittnesmål som öppnats. */
+  seenTestimonyIds: string[];
+  /** Nyligen upplåsta knappar som redan klickats (slutar glöda). */
+  clickedGlowIds: string[];
+}
+
 export interface RoomState {
   id: string;
   code: string;
@@ -180,6 +195,8 @@ export interface RoomState {
   soundscape?: SoundscapeState;
   /** Ljud (förhör, intro, upplösning, uppläsning) spelas bara på TV:n; mobilerna är tysta. Saknas = på (standard när en TV är kopplad). */
   tvOnlyAudio?: boolean;
+  /** Guidat flöde och läst-spårning, synkat över mobiler och TV. Saknas i äldre rum. */
+  onboarding?: OnboardingState;
 }
 
 export type CodeSource = "stripe" | "gift" | "admin" | "test";

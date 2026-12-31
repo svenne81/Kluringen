@@ -465,4 +465,18 @@ export const en: Record<TranslationKey, string> = {
   "atal.motiveHint": "Describe in your own words why the culprit did it.",
   "atal.evidenceHint": "Select at least two exhibits that you believe support the prosecution.",
   "atal.submit": "Submit the prosecution",
+
+  // Guided onboarding & stage evidence gating
+  "onboarding.briefingKicker": "Case Briefing",
+  "onboarding.briefingPlayAudio": "🔊 Listen to case briefing",
+  "onboarding.briefingPauseAudio": "⏸ Pause briefing",
+  "onboarding.briefingContinue": "Continue to suspect folders",
+  "onboarding.briefingPlayingTv": "The case briefing is being read aloud on the TV.",
+  "onboarding.hintSuspects": "Review all suspect folders to unlock the evidence ({seen} of {total} reviewed).",
+  "onboarding.hintEvidence": "Review all Stage 1 evidence to unlock Stages & Prosecution ({seen} of {total} reviewed).",
+  "onboarding.lockedTabTitle": "Unlocks in the next step",
+  "onboarding.suspectReviewed": "✓ Reviewed",
+  "stage.reviewAllPrompt": "Once you have reviewed all evidence in this stage, you can move on to the next.",
+  "stage.reviewProgress": "{seen} of {total} evidence items reviewed",
+  "stage.tvGateHint": "Stage {stage}: {seen} of {total} evidence items reviewed — review all evidence to advance.",
 } as const;

@@ -106,6 +106,9 @@ export function PhoneApp() {
   const [hostMenu, setHostMenu] = useState(false);
   const [tvFormOpen, setTvFormOpen] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const briefingAudioRef = useRef<HTMLAudioElement | null>(null);
+  const [briefingLocalPlaying, setBriefingLocalPlaying] = useState(false);
+  const briefingAutoPlayedRoom = useRef<string | null>(null);
   const startedPlayback = useRef("");
   const testimonyRef = useRef<HTMLDivElement | null>(null);
   const attemptedTv = useRef("");
@@ -198,6 +201,12 @@ export function PhoneApp() {
     prevRoomEvidenceRef.current = { code: view.code, ids: currentIds };
   }, [view?.code, view?.status, view?.evidence]);
 
+  const effectiveSeenEvidenceIds = useMemo(() => {
+    const roomSeen = view?.onboarding?.seenEvidenceIds ?? [];
+    if (roomSeen.length === 0) return seenEvidenceIds;
+    return Array.from(new Set([...seenEvidenceIds, ...roomSeen]));
+  }, [seenEvidenceIds, view?.onboarding?.seenEvidenceIds]);
+
   function markEvidenceSeen(id: string) {
     if (!view?.code) return;
     setSeenEvidenceIds((prev) => {
@@ -206,6 +215,9 @@ export function PhoneApp() {
       saveSeenEvidenceIds(view.code, next);
       return next;
     });
+    if (!view.onboarding?.seenEvidenceIds.includes(id)) {
+      void act({ type: "markSeen", kind: "evidence", id });
+    }
   }
 
   function markAllEvidenceSeen() {
@@ -213,6 +225,7 @@ export function PhoneApp() {
     const allIds = view.evidence.map((e) => e.id);
     setSeenEvidenceIds(allIds);
     saveSeenEvidenceIds(view.code, allIds);
+    void act({ type: "markSeen", kind: "evidence", ids: allIds });
   }
 
   function closeIntro() {
@@ -589,6 +602,41 @@ export function PhoneApp() {
     }
     if (openStageId !== null) checkpointStageRef.current = openStageId;
   }, [openStageId]);
+
+  const showBriefing = Boolean(
+    view &&
+      view.status === "active" &&
+      !view.onboarding.briefingSeen &&
+      !view.onboarding.legacyUnlocked &&
+      !introVideoOpen &&
+      !(view.tv.paired && view.tv.video?.playing && view.tv.video.kind === "intro"),
+  );
+
+  useEffect(() => {
+    if (!view || view.status !== "active" || !view.onboarding.briefingSeen) return;
+    if (!view.onboarding.unlockedTabs[tab]) {
+      setTab(view.onboarding.unlockedTabs.forhor ? "forhor" : "bevis");
+    }
+  }, [view?.status, view?.onboarding.briefingSeen, view?.onboarding.allSuspectsSeen, view?.onboarding.allStage1EvidenceSeen, tab]);
+
+  useEffect(() => {
+    if (!showBriefing || !view?.code) return;
+    if (briefingAutoPlayedRoom.current === view.code) return;
+    briefingAutoPlayedRoom.current = view.code;
+    const stage1Audio = view.stages.find((s) => s.number === 1)?.introAudioUrl;
+    if (!stage1Audio) return;
+    if (view.tv.paired) {
+      void act({ type: "playStageIntro", stageNumber: 1 });
+    } else {
+      const el = briefingAudioRef.current;
+      if (el) {
+        el.play().then(() => setBriefingLocalPlaying(true)).catch(() => {
+          // Webbläsaren kan blockera autouppspelning; spelaren kan trycka på Lyssna.
+        });
+      }
+    }
+  }, [showBriefing, view?.code, view?.tv.paired]);
+
   const hostCanManageTv = Boolean(view?.you?.actingHost || view?.you?.isHost);
 
   useEffect(() => {
@@ -670,18 +718,33 @@ export function PhoneApp() {
           📺 {t("audio.tvOnly", undefined, locale)}: {tvOnly ? t("common.on", undefined, locale) : t("common.off", undefined, locale)}
         </button>
         <span>{tvConnected ? t("tv.connected", undefined, locale) : t("tv.disconnected", undefined, locale)}</span>
-        <button className={current === "tavla" ? "active" : ""} onClick={() => void act({ type: "setTvView", view: "tavla" })}>
-          {t("tv.view.tavla", undefined, locale)}
-        </button>
-        <button className={current === "karta" ? "active" : ""} onClick={() => void act({ type: "setTvView", view: "karta" })}>
-          {t("tv.view.karta", undefined, locale)}
-        </button>
-        <button className={current === "misstankta" ? "active" : ""} onClick={() => void act({ type: "setTvView", view: "misstankta" })}>
-          {t("tv.view.misstankta", undefined, locale)}
-        </button>
-        <button className={current === "tidslinje" ? "active" : ""} onClick={() => void act({ type: "setTvView", view: "tidslinje" })}>
-          {t("tv.view.tidslinje", undefined, locale)}
-        </button>
+        {(["tavla", "karta", "misstankta", "tidslinje"] as const).map((v) => {
+          const unlocked = view ? view.onboarding.unlockedTvViews[v] : true;
+          const glowing = Boolean(
+            view &&
+              unlocked &&
+              !view.onboarding.legacyUnlocked &&
+              !view.onboarding.clickedGlowIds.includes("tv:" + v),
+          );
+          return (
+            <button
+              key={v}
+              type="button"
+              disabled={!unlocked}
+              title={!unlocked ? t("onboarding.lockedTabTitle", undefined, locale) : undefined}
+              className={
+                (current === v ? "active" : "") +
+                (!unlocked ? " is-locked" : "") +
+                (glowing ? " btn-unlock-glow" : "")
+              }
+              data-testid={"tv-view-btn-" + v}
+              onClick={() => void act({ type: "setTvView", view: v })}
+            >
+              {!unlocked ? "🔒 " : ""}
+              {t(("tv.view." + v) as "tv.view.tavla", undefined, locale)}
+            </button>
+          );
+        })}
       </div>
     );
   }
@@ -1382,19 +1445,111 @@ export function PhoneApp() {
       {tvHostPanel(true)}
       {tvControls()}
       {boardPicker()}
+      {showBriefing ? (() => {
+        const stage1 = view.stages.find((s) => s.number === 1);
+        const stage1Audio = stage1?.introAudioUrl ?? null;
+        const tvPlayingBriefing = Boolean(
+          view.tv.paired &&
+            view.tv.audio.playing &&
+            view.tv.audio.clipId &&
+            parseStageIntroClipId(view.tv.audio.clipId) === 1,
+        );
+        return (
+          <section className="card case-briefing-card" data-testid="case-briefing-card">
+            <p className="kicker">{t("onboarding.briefingKicker", undefined, locale)}</p>
+            <h2>{view.caseTitle}</h2>
+            <p className="fine">{view.location} · {locale === "en" ? "Victim:" : "Offer:"} {view.victim}</p>
+            <p className="case-briefing-text">{view.intro}</p>
+            {stage1Audio ? (
+              <div className="case-briefing-audio">
+                {!view.tv.paired ? (
+                  <audio
+                    ref={briefingAudioRef}
+                    src={stage1Audio}
+                    onPlay={() => setBriefingLocalPlaying(true)}
+                    onPause={() => setBriefingLocalPlaying(false)}
+                    onEnded={() => setBriefingLocalPlaying(false)}
+                  />
+                ) : null}
+                <button
+                  type="button"
+                  className="ghost"
+                  data-testid="briefing-audio-btn"
+                  onClick={() => {
+                    if (view.tv.paired) {
+                      if (tvPlayingBriefing) {
+                        void act({ type: "audio", clipId: stageIntroClipId(1), playing: false, offsetMs: 0 });
+                      } else {
+                        void act({ type: "playStageIntro", stageNumber: 1 });
+                      }
+                    } else {
+                      const el = briefingAudioRef.current;
+                      if (!el) return;
+                      if (briefingLocalPlaying) {
+                        el.pause();
+                      } else {
+                        void el.play().catch(() => {});
+                      }
+                    }
+                  }}
+                >
+                  {(view.tv.paired ? tvPlayingBriefing : briefingLocalPlaying)
+                    ? t("onboarding.briefingPauseAudio", undefined, locale)
+                    : t("onboarding.briefingPlayAudio", undefined, locale)}
+                </button>
+                {tvPlayingBriefing ? <p className="fine">{t("onboarding.briefingPlayingTv", undefined, locale)}</p> : null}
+              </div>
+            ) : null}
+            <button
+              type="button"
+              className="primary full-width btn-unlock-glow"
+              data-testid="briefing-continue-btn"
+              onClick={() => {
+                briefingAudioRef.current?.pause();
+                setBriefingLocalPlaying(false);
+                void act({ type: "ackBriefing" });
+                setTab("forhor");
+              }}
+            >
+              {t("onboarding.briefingContinue", undefined, locale)}
+            </button>
+          </section>
+        );
+      })() : null}
+
       <nav className="tabs">
         {tabs.map((item) => {
-          const unreadCount = item.id === "bevis" ? computeUnreadEvidence(view.evidence, seenEvidenceIds).unreadCount : 0;
+          const unreadCount = item.id === "bevis" ? computeUnreadEvidence(view.evidence, effectiveSeenEvidenceIds).unreadCount : 0;
           const isStages = item.id === "etapp";
+          const isUnlocked = view.onboarding.unlockedTabs[item.id];
+          const isGlowing = Boolean(
+            isUnlocked &&
+              !view.onboarding.legacyUnlocked &&
+              item.id !== "ledtrad" &&
+              !view.onboarding.clickedGlowIds.includes("tab:" + item.id),
+          );
           const openStageIndex = view.stages.findIndex((stage) => !stage.completed);
           const stageNumber = openStageIndex === -1 ? view.stages.length : openStageIndex + 1;
           return (
             <button
               key={item.id}
-              className={(tab === item.id ? "active" : "") + (isStages ? " tab-stages" : "")}
-              onClick={() => setTab(item.id)}
-              data-testid={isStages ? "tab-stages" : undefined}
+              type="button"
+              disabled={!isUnlocked}
+              title={!isUnlocked ? t("onboarding.lockedTabTitle", undefined, locale) : undefined}
+              className={
+                (tab === item.id ? "active" : "") +
+                (isStages ? " tab-stages" : "") +
+                (!isUnlocked ? " is-locked" : "") +
+                (isGlowing ? " btn-unlock-glow" : "")
+              }
+              onClick={() => {
+                if (!isUnlocked) return;
+                setTab(item.id);
+                if (isGlowing) void act({ type: "ackGlow", key: "tab:" + item.id });
+              }}
+              data-testid={isStages ? "tab-stages" : "tab-" + item.id}
             >
+              {!isUnlocked ? "🔒 " : ""}
               {isStages ? <span className="tab-stages-label">⚖ {item.label}</span> : item.label}
               {isStages && view.stages.length > 0 ? (
                 <span className="tab-stage-progress" data-testid="tab-stage-progress">
@@ -1411,11 +1566,21 @@ export function PhoneApp() {
         })}
       </nav>
 
-      {tab === "bevis" ? (() => {
-        const unreadInfo = computeUnreadEvidence(view.evidence, seenEvidenceIds);
-        const seenSet = new Set(seenEvidenceIds);
+      {!showBriefing && view.onboarding.briefingSeen && !view.onboarding.allStage1EvidenceSeen && !view.onboarding.legacyUnlocked ? (
+        <div className="onboarding-hint-bar" data-testid="onboarding-hint" role="status">
+          {!view.onboarding.allSuspectsSeen
+            ? t("onboarding.hintSuspects", { seen: view.onboarding.suspectsSeen, total: view.onboarding.suspectsTotal }, locale)
+            : t("onboarding.hintEvidence", { seen: view.onboarding.stage1EvidenceSeen, total: view.onboarding.stage1EvidenceTotal }, locale)}
+        </div>
+      ) : null}
+
+      {!showBriefing && tab === "bevis" ? (() => {
+        const unreadInfo = computeUnreadEvidence(view.evidence, effectiveSeenEvidenceIds);
+        const seenSet = new Set(effectiveSeenEvidenceIds);
+        const isEvidenceCollapsed = (id: string) =>
+          collapsedEvidence[id] ?? (!view.onboarding.legacyUnlocked && !seenSet.has(id));
         const allCollapsed =
-          view.evidence.length > 0 && view.evidence.every((item) => Boolean(collapsedEvidence[item.id]));
+          view.evidence.length > 0 && view.evidence.every((item) => isEvidenceCollapsed(item.id));
         return (
           <section className="stack">
             <p>{view.intro}</p>
@@ -1441,6 +1606,7 @@ export function PhoneApp() {
                       const nextState: Record<string, boolean> = {};
                       for (const item of view.evidence) nextState[item.id] = !allCollapsed;
                       setCollapsedEvidence(nextState);
+                      if (allCollapsed) markAllEvidenceSeen();
                     }}
                   >
                     {allCollapsed
@@ -1451,7 +1617,7 @@ export function PhoneApp() {
               </div>
             ) : null}
             {view.evidence.map((item) => {
-              const isCollapsed = Boolean(collapsedEvidence[item.id]);
+              const isCollapsed = isEvidenceCollapsed(item.id);
               const isUnread = !seenSet.has(item.id);
               const photoStats = computePhotoClueStats(item);
               return (
@@ -1547,6 +1713,7 @@ export function PhoneApp() {
                             ref={view.tv.audio.clipId === item.id ? audioRef : undefined}
                             controls
                             src={item.audioSrc}
+                            onPlay={() => markEvidenceSeen(item.id)}
                           />
                           )}
                           {item.audioCaption ? <p className="fine">{item.audioCaption}</p> : null}
@@ -1598,7 +1765,7 @@ export function PhoneApp() {
         );
       })() : null}
 
-      {tab === "forhor" ? (
+      {!showBriefing && tab === "forhor" ? (
         <section className="stack">
           <div className="card">
             <h2>{locale === "en" ? "Confrontation" : "Konfrontation"}</h2>
@@ -1692,27 +1859,39 @@ export function PhoneApp() {
               );
             })}
           </div>
-          {view.suspects.map((suspect) => (
-            <SuspectDossier
-              key={suspect.id}
-              suspect={suspect}
-              editable
-              collapsible
-              collapsed={Boolean(collapsedSuspects[suspect.id])}
-              onToggleCollapse={() =>
-                setCollapsedSuspects((prev) => ({ ...prev, [suspect.id]: !prev[suspect.id] }))
-              }
-              tvPaired={(tvPaired && tvConnected) || phoneMuted}
-              remotePlaying={view.tv.audio.playing && view.tv.audio.clipId === testimonyClipId(suspect.id)}
-              onPlayTv={() => void act({ type: "audio", clipId: testimonyClipId(suspect.id), playing: true, offsetMs: 0 })}
-              onPauseTv={() => void act({ type: "audio", clipId: testimonyClipId(suspect.id), playing: false, offsetMs: 0 })}
-              onSave={(text) => void act({ type: "note", suspectId: suspect.id, text })}
-            />
-          ))}
+          {view.suspects.map((suspect) => {
+            const suspectSeen = view.onboarding.seenSuspectIds.includes(suspect.id);
+            const suspectCollapsed = collapsedSuspects[suspect.id] ?? (!view.onboarding.legacyUnlocked && !suspectSeen);
+            return (
+              <SuspectDossier
+                key={suspect.id}
+                suspect={suspect}
+                editable
+                collapsible
+                reviewed={suspectSeen}
+                collapsed={suspectCollapsed}
+                onToggleCollapse={() => {
+                  const nextCollapsed = !suspectCollapsed;
+                  setCollapsedSuspects((prev) => ({ ...prev, [suspect.id]: nextCollapsed }));
+                  if (!nextCollapsed && !suspectSeen) {
+                    void act({ type: "markSeen", kind: "suspect", id: suspect.id });
+                  }
+                }}
+                tvPaired={(tvPaired && tvConnected) || phoneMuted}
+                remotePlaying={view.tv.audio.playing && view.tv.audio.clipId === testimonyClipId(suspect.id)}
+                onPlayTv={() => void act({ type: "audio", clipId: testimonyClipId(suspect.id), playing: true, offsetMs: 0 })}
+                onPauseTv={() => void act({ type: "audio", clipId: testimonyClipId(suspect.id), playing: false, offsetMs: 0 })}
+                onPlayLocal={() => {
+                  if (!suspectSeen) void act({ type: "markSeen", kind: "suspect", id: suspect.id });
+                }}
+                onSave={(text) => void act({ type: "note", suspectId: suspect.id, text })}
+              />
+            );
+          })}
         </section>
       ) : null}
 
-      {tab === "tidslinje" ? (
+      {!showBriefing && tab === "tidslinje" ? (
         <section className="stack">
           <h2 className="timeline-heading">{t("timeline.heading", undefined, locale)}</h2>
           {view.map ? (
@@ -1749,7 +1928,7 @@ export function PhoneApp() {
         </section>
       ) : null}
 
-      {tab === "etapp" ? (
+      {!showBriefing && tab === "etapp" ? (
         <section className="stack">
           {view.stages.map((stage) => (
             <article className="card" key={stage.id}>
@@ -1782,23 +1961,32 @@ export function PhoneApp() {
               ) : null}
               {stage.completed ? <p className="note">Löst.</p> : null}
               {stage.open && stage.kind === "deduction" ? (
-                <>
-                  <label>
-                    Ert svar
-                    <input
-                      data-testid="checkpoint-answer"
-                      value={checkpointAnswer}
-                      onChange={(event) => setCheckpointAnswer(event.target.value)}
-                      placeholder={stage.placeholder ?? ""}
-                    />
-                  </label>
-                  <button
-                    className="primary"
-                    onClick={() => void act({ type: "solveCheckpoint", stageId: stage.id, answer: checkpointAnswer })}
-                  >
-                    Lämna in
-                  </button>
-                </>
+                stage.evidenceReady ? (
+                  <>
+                    <label>
+                      Ert svar
+                      <input
+                        data-testid="checkpoint-answer"
+                        value={checkpointAnswer}
+                        onChange={(event) => setCheckpointAnswer(event.target.value)}
+                        placeholder={stage.placeholder ?? ""}
+                      />
+                    </label>
+                    <button
+                      className="primary"
+                      onClick={() => void act({ type: "solveCheckpoint", stageId: stage.id, answer: checkpointAnswer })}
+                    >
+                      Lämna in
+                    </button>
+                  </>
+                ) : (
+                  <div className="stage-evidence-gate" data-testid="stage-evidence-gate">
+                    <p>{t("stage.reviewAllPrompt", undefined, locale)}</p>
+                    <p className="fine" data-testid="stage-evidence-progress">
+                      {t("stage.reviewProgress", { seen: stage.evidenceSeen, total: stage.evidenceTotal }, locale)}
+                    </p>
+                  </div>
+                )
               ) : null}
               {stage.open && stage.kind === "accusation" ? (
                 <>
@@ -1843,7 +2031,7 @@ export function PhoneApp() {
         </section>
       ) : null}
 
-      {tab === "tavla" ? (
+      {!showBriefing && tab === "tavla" ? (
         <BoardToolsPanel view={view} act={act} />
       ) : null}
 

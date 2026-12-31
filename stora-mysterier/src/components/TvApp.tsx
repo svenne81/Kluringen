@@ -497,7 +497,6 @@ export function TvApp() {
   if (!session) {
     return <main className="tv"><h1>Startar TV-vyn…</h1>{error ? <p>{error}</p> : null}</main>;
   }
-
   if (!paired || !view) {
     return (
       <main className="tv pair">
@@ -759,15 +758,48 @@ export function TvApp() {
         );
       })() : null}
 
-      {view.tv.view === "tavla" && !view.consumed ? (
+      {!view.consumed && !view.onboarding.briefingSeen && !view.onboarding.legacyUnlocked ? (
+        <section className="tv-panel dossier tv-fill tv-case-briefing" data-testid="tv-case-briefing">
+          <p className="kicker">{t("onboarding.briefingKicker", undefined, locale)}</p>
+          <h2>{view.caseTitle}</h2>
+          <p className="fine">{view.location} · {locale === "en" ? "Victim:" : "Offer:"} {view.victim}</p>
+          <p className="tv-briefing-text">{view.intro}</p>
+          {isTvClipActive(view.tv.audio, finishedPlaybackKey) ? (
+            <p className="tv-briefing-audio-status">{t("onboarding.briefingPlayingTv", undefined, locale)}</p>
+          ) : null}
+        </section>
+      ) : null}
+
+      {!view.consumed && view.onboarding.briefingSeen ? (() => {
+        const openDeduction = view.stages.find((s) => s.open && s.kind === "deduction");
+        if (!view.onboarding.allStage1EvidenceSeen && !view.onboarding.legacyUnlocked) {
+          return (
+            <div className="tv-onboarding-bar" data-testid="tv-onboarding-hint" role="status">
+              {!view.onboarding.allSuspectsSeen
+                ? t("onboarding.hintSuspects", { seen: view.onboarding.suspectsSeen, total: view.onboarding.suspectsTotal }, locale)
+                : t("onboarding.hintEvidence", { seen: view.onboarding.stage1EvidenceSeen, total: view.onboarding.stage1EvidenceTotal }, locale)}
+            </div>
+          );
+        }
+        if (openDeduction && !openDeduction.evidenceReady) {
+          return (
+            <div className="tv-onboarding-bar" data-testid="tv-stage-evidence-gate" role="status">
+              {t("stage.tvGateHint", { stage: openDeduction.number, seen: openDeduction.evidenceSeen, total: openDeduction.evidenceTotal }, locale)}
+            </div>
+          );
+        }
+        return null;
+      })() : null}
+
+      {view.tv.view === "tavla" && !view.consumed && (view.onboarding.briefingSeen || view.onboarding.legacyUnlocked) ? (
         <CorkBoard view={view} />
       ) : null}
 
-      {view.tv.view === "karta" && !view.consumed ? (
+      {view.tv.view === "karta" && !view.consumed && (view.onboarding.briefingSeen || view.onboarding.legacyUnlocked) ? (
         <CaseMapTimeline view={view} mode="tv" />
       ) : null}
 
-      {view.tv.view === "misstankta" && !view.consumed ? (
+      {view.tv.view === "misstankta" && !view.consumed && (view.onboarding.briefingSeen || view.onboarding.legacyUnlocked) ? (
         <section className="tv-suspects">
           {view.suspects.map((suspect) => (
             <SuspectDossier
@@ -781,7 +813,7 @@ export function TvApp() {
         </section>
       ) : null}
 
-      {view.tv.view === "tidslinje" && !view.consumed ? (
+      {view.tv.view === "tidslinje" && !view.consumed && (view.onboarding.briefingSeen || view.onboarding.legacyUnlocked) ? (
         <ol className="tv-timeline">
           {view.timeline.map((event) => (
             <li key={event.id} className={event.unverified ? "unverified" : undefined}>
@@ -793,7 +825,7 @@ export function TvApp() {
         </ol>
       ) : null}
 
-      {view.tv.view === "bevis" && focus ? (
+      {view.tv.view === "bevis" && focus && (view.onboarding.briefingSeen || view.onboarding.legacyUnlocked) ? (
         <section className={`tv-panel focus dossier kind-${focus.kind} tv-fill pinned-focus`}>
           <span className="pushpin" aria-hidden="true" />
           <p className="kicker">Bevis i fokus · {focus.kind}</p>
@@ -804,7 +836,7 @@ export function TvApp() {
         </section>
       ) : null}
 
-      {view.tv.view === "forhor" && !view.consumed ? (
+      {view.tv.view === "forhor" && !view.consumed && (view.onboarding.briefingSeen || view.onboarding.legacyUnlocked) ? (
         <section className="tv-panel dossier tv-fill">
           <p className="kicker">{locale === "en" ? "Interrogation Log" : "Förhörsprotokoll"}</p>
           <h2>{locale === "en" ? "Interviews & Audio" : "Förhör och ljudklipp"}</h2>

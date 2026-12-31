@@ -11,6 +11,7 @@ export function TestimonyPlayer({
   listenOnly = false,
   onPlayTv,
   onPauseTv,
+  onPlayLocal,
 }: {
   audio: TestimonyAudio;
   compact?: boolean;
@@ -19,6 +20,7 @@ export function TestimonyPlayer({
   listenOnly?: boolean;
   onPlayTv?: () => void;
   onPauseTv?: () => void;
+  onPlayLocal?: () => void;
 }) {
   const [locale] = useLocale();
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -51,6 +53,7 @@ export function TestimonyPlayer({
 
   async function playLocal() {
     stopLocal();
+    onPlayLocal?.();
     const element = audioRef.current;
     if (element && fileReady) {
       try {

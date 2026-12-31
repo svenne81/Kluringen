@@ -3,7 +3,7 @@ import { localizeRoomView } from "../cases/localize";
 import { isCaseDemo, requireCase } from "../cases/registry";
 import type { Locale } from "../i18n";
 import type { CaseEvidence, CaseStage, HintLevel, MysteryCase } from "../cases/types";
-import { connectedSlots, DEFAULT_SOUNDSCAPE, evidenceVisibleAtStage, hydrateRoom, PRESENCE_MS, tvIsConnected } from "./engine";
+import { connectedSlots, DEFAULT_SOUNDSCAPE, evidenceVisibleAtStage, hydrateRoom, normalizeOnboarding, PRESENCE_MS, tvIsConnected } from "./engine";
 import { fragmentIndexesForSlot } from "./split";
 import {
   buildResolutionView,
@@ -102,6 +102,9 @@ export interface RoomView {
     introAudioTranscript: string | null;
     completed: boolean;
     open: boolean;
+    evidenceSeen: number;
+    evidenceTotal: number;
+    evidenceReady: boolean;
     hints: string[];
     hintsUsed: number;
     maxHints: number;
@@ -139,6 +142,34 @@ export interface RoomView {
   resolution: ResolutionView | null;
   expiresAt: string;
   consumed: boolean;
+  onboarding: {
+    legacyUnlocked: boolean;
+    briefingSeen: boolean;
+    suspectsSeen: number;
+    suspectsTotal: number;
+    allSuspectsSeen: boolean;
+    stage1EvidenceSeen: number;
+    stage1EvidenceTotal: number;
+    allStage1EvidenceSeen: boolean;
+    unlockedTabs: {
+      forhor: boolean;
+      bevis: boolean;
+      tidslinje: boolean;
+      tavla: boolean;
+      etapp: boolean;
+      ledtrad: boolean;
+    };
+    unlockedTvViews: {
+      misstankta: boolean;
+      tavla: boolean;
+      karta: boolean;
+      tidslinje: boolean;
+    };
+    seenSuspectIds: string[];
+    seenEvidenceIds: string[];
+    seenTestimonyIds: string[];
+    clickedGlowIds: string[];
+  };
   missFeedback: string;
   cooldownFeedback: string;
 }
@@ -170,6 +201,46 @@ export function buildView(roomInput: RoomState, viewer: Viewer, now: Date, local
       )
     : null;
   const accusationOpen = openStage?.kind === "accusation" && room.status === "active";
+  const ob = normalizeOnboarding(room.onboarding, room.status);
+  const fullLegacy = Boolean(ob.legacyUnlocked || room.status === "solved" || room.status === "revealed");
+  const onboardingComplete = Boolean(fullLegacy || room.completedStageIds.length > 0);
+  const briefingSeen = onboardingComplete || ob.briefingSeen;
+  const suspectsTotal = mystery.suspects.length;
+  const suspectsSeen = mystery.suspects.filter((sp) => ob.seenSuspectIds.includes(sp.id)).length;
+  const allSuspectsSeen = onboardingComplete || (briefingSeen && suspectsTotal > 0 && suspectsSeen >= suspectsTotal);
+  const stage1Visible = mystery.evidence.filter((e) => e.stage === 1 && evidenceVisibleAtStage(mystery, room, e.id));
+  const stage1EvidenceTotal = stage1Visible.length;
+  const stage1EvidenceSeen = stage1Visible.filter((e) => ob.seenEvidenceIds.includes(e.id)).length;
+  const allStage1EvidenceSeen =
+    onboardingComplete || (allSuspectsSeen && (stage1EvidenceTotal === 0 || stage1EvidenceSeen >= stage1EvidenceTotal));
+  const onboardingView = {
+    legacyUnlocked: fullLegacy,
+    briefingSeen,
+    suspectsSeen,
+    suspectsTotal,
+    allSuspectsSeen,
+    stage1EvidenceSeen,
+    stage1EvidenceTotal,
+    allStage1EvidenceSeen,
+    unlockedTabs: {
+      forhor: briefingSeen,
+      bevis: allSuspectsSeen,
+      tidslinje: allSuspectsSeen,
+      tavla: allSuspectsSeen,
+      etapp: allStage1EvidenceSeen,
+      ledtrad: true,
+    },
+    unlockedTvViews: {
+      misstankta: briefingSeen,
+      tavla: allSuspectsSeen,
+      karta: allSuspectsSeen,
+      tidslinje: allSuspectsSeen,
+    },
+    seenSuspectIds: ob.seenSuspectIds,
+    seenEvidenceIds: ob.seenEvidenceIds,
+    seenTestimonyIds: ob.seenTestimonyIds,
+    clickedGlowIds: ob.clickedGlowIds,
+  };
 
   const result: RoomView = {
     code: room.code,
@@ -265,6 +336,18 @@ export function buildView(roomInput: RoomState, viewer: Viewer, now: Date, local
       const revealedHints: RevealedHint[] = hintLevels
         .filter((h) => h.unlocked && h.text)
         .map((h) => ({ level: h.level, text: h.text!, ...(h.focusLabel ? { focusLabel: h.focusLabel } : {}) }));
+      const stageItems = mystery.evidence.filter(
+        (item) => item.stage === stage.number && evidenceVisibleAtStage(mystery, room, item.id),
+      );
+      const stageEvidenceTotal = stageItems.length;
+      const stageEvidenceSeen = stageItems.filter((item) => ob.seenEvidenceIds.includes(item.id)).length;
+      const stageCompleted = room.completedStageIds.includes(stage.id);
+      const stageEvidenceReady =
+        fullLegacy ||
+        stageCompleted ||
+        stage.kind === "accusation" ||
+        stageEvidenceTotal === 0 ||
+        stageEvidenceSeen >= stageEvidenceTotal;
       return {
         id: stage.id,
         number: stage.number,
@@ -274,8 +357,11 @@ export function buildView(roomInput: RoomState, viewer: Viewer, now: Date, local
         placeholder: stage.kind === "deduction" ? stage.placeholder : null,
         introAudioUrl: stage.introAudioUrl ?? null,
         introAudioTranscript: stage.introAudioTranscript ?? null,
-        completed: room.completedStageIds.includes(stage.id),
+        completed: stageCompleted,
         open: openStage?.id === stage.id && room.status === "active",
+        evidenceSeen: stageEvidenceSeen,
+        evidenceTotal: stageEvidenceTotal,
+        evidenceReady: stageEvidenceReady,
         hints: revealedHints.map((h) => h.text),
         hintsUsed: used,
         maxHints,
@@ -308,6 +394,7 @@ export function buildView(roomInput: RoomState, viewer: Viewer, now: Date, local
     resolution: consumed ? buildResolutionView(mystery, room, now) : null,
     expiresAt: room.expiresAt,
     consumed,
+    onboarding: onboardingView,
     missFeedback: mystery.missFeedback,
     cooldownFeedback: mystery.cooldownFeedback,
   };

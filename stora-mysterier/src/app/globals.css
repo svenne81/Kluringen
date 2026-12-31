@@ -2497,7 +2497,6 @@ textarea {
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
   min-height: 0;
 }
-
 .case-map-shell.mode-tv .case-map-stage {
   flex: 7 1 0;
 }
@@ -4428,4 +4427,88 @@ textarea {
   max-height: none;
   object-fit: contain;
   background: #000;
+}
+
+/* Guidat flöde: nyligen upplåsta knappar glöder subtilt tills de klickas. */
+@keyframes unlock-glow-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(212, 168, 83, 0.55), 0 0 10px rgba(212, 168, 83, 0.35);
+    border-color: var(--brass, #d4a853);
+  }
+  50% {
+    box-shadow: 0 0 0 4px rgba(212, 168, 83, 0.22), 0 0 18px rgba(212, 168, 83, 0.65);
+    border-color: #f0c97a;
+  }
+}
+.btn-unlock-glow {
+  animation: unlock-glow-pulse 2s ease-in-out infinite;
+}
+.tabs button.is-locked,
+.tvbar button.is-locked {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.case-briefing-card {
+  border: 1px solid rgba(212, 168, 83, 0.45);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.case-briefing-text {
+  line-height: 1.6;
+  white-space: pre-line;
+}
+.case-briefing-audio {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-start;
+}
+.onboarding-hint-bar {
+  margin: 0 0 10px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(212, 168, 83, 0.14);
+  border: 1px solid rgba(212, 168, 83, 0.38);
+  color: #f5ead2;
+  font-size: 0.92rem;
+}
+.tv-onboarding-bar {
+  margin: 0;
+  padding: 8px 16px;
+  border-radius: 10px;
+  background: rgba(212, 168, 83, 0.16);
+  border: 1px solid rgba(212, 168, 83, 0.42);
+  color: #f5ead2;
+  font-size: clamp(0.9rem, 1.15vw, 1.1rem);
+}
+.tv-case-briefing {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  padding: clamp(20px, 3vw, 44px);
+}
+.tv-briefing-text {
+  font-size: clamp(1.1rem, 1.65vw, 1.55rem);
+  line-height: 1.6;
+  max-width: 72ch;
+}
+.tv-briefing-audio-status {
+  color: var(--brass, #d4a853);
+  font-weight: 600;
+}
+.stage-evidence-gate {
+  margin-top: 10px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: rgba(212, 168, 83, 0.1);
+  border: 1px solid rgba(212, 168, 83, 0.32);
+}
+.stage-evidence-gate p {
+  margin: 0 0 4px;
+}
+.suspect-reviewed-badge {
+  color: #4a7c59;
+  font-weight: 600;
 }

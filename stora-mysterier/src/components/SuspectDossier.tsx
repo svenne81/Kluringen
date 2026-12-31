@@ -18,6 +18,8 @@ export function SuspectDossier({
   collapsible = false,
   collapsed = false,
   onToggleCollapse,
+  onPlayLocal,
+  reviewed = false,
 }: {
   suspect: Suspect;
   compact?: boolean;
@@ -31,6 +33,8 @@ export function SuspectDossier({
   collapsible?: boolean;
   collapsed?: boolean;
   onToggleCollapse?: () => void;
+  onPlayLocal?: () => void;
+  reviewed?: boolean;
 }) {
   const [locale] = useLocale();
   const [draft, setDraft] = useState(suspect.note?.text ?? "");
@@ -51,7 +55,7 @@ export function SuspectDossier({
         >
           <span className="personmapp-collapsed-id">
             <span className="collapsible-header-main">
-              <span className="kicker">{t("suspect.dossierKicker", undefined, locale)}</span>
+              <span className="kicker">{t("suspect.dossierKicker", undefined, locale)}{reviewed ? <span className="suspect-reviewed-badge"> · {t("onboarding.suspectReviewed", undefined, locale)}</span> : null}</span>
               <strong>{suspect.name}</strong>
               <span className="fine">
                 {t("suspect.ageYears", { age: suspect.age }, locale)} · {suspect.role}
@@ -133,6 +137,7 @@ export function SuspectDossier({
           listenOnly={listenOnly}
           onPlayTv={onPlayTv}
           onPauseTv={onPauseTv}
+          onPlayLocal={onPlayLocal}
         />
       </div>
     </article>

@@ -1,12 +1,12 @@
 import { getCombinedProsecutionKey, getCombinedStageAnswers } from "../cases/localize";
 import { getCase, requireCase } from "../cases/registry";
 import type { CaseStage, HintLevel, MysteryCase } from "../cases/types";
-import { parseStageIntroClipId, resolveClip, stageIntroClipId } from "./audio";
+import { parseStageIntroClipId, parseTestimonyClipId, resolveClip, stageIntroClipId } from "./audio";
 import { RESOLUTION_STEP_COUNT, introVideoCandidates, resolutionVideoCandidates, selectStageHint } from "./resolution";
 import { answersMatch, normalizeNote, sameEvidenceSet } from "./normalize";
 import { motiveMatches, timeWindowMatches } from "./prosecution-grading";
 import { fragmentIndexesForSlot } from "./split";
-import type { BoardFilter, BoardFilterCategory, BoardLink, BoardNote, BoardNoteColor, GameError, PlayerSlot, RoomState, SoundscapeState, SuspectNote, TvState, TvVideoKind, TvView } from "./types";
+import type { BoardFilter, BoardFilterCategory, BoardLink, BoardNote, BoardNoteColor, GameError, OnboardingState, PlayerSlot, RoomState, SoundscapeState, SuspectNote, TvState, TvVideoKind, TvView } from "./types";
 
 export const CODE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 export const MAX_PHONES = 4;
@@ -102,6 +102,28 @@ export function isExpired(activatedAt: string, now: Date): boolean {
   return now.getTime() - new Date(activatedAt).getTime() > CODE_TTL_MS;
 }
 
+export function normalizeOnboarding(raw: Partial<OnboardingState> | undefined, status: RoomState["status"]): OnboardingState {
+  if (!raw) {
+    const legacy = status !== "lobby";
+    return {
+      legacyUnlocked: legacy,
+      briefingSeen: legacy,
+      seenSuspectIds: [],
+      seenEvidenceIds: [],
+      seenTestimonyIds: [],
+      clickedGlowIds: [],
+    };
+  }
+  return {
+    legacyUnlocked: Boolean(raw.legacyUnlocked),
+    briefingSeen: Boolean(raw.briefingSeen || raw.legacyUnlocked),
+    seenSuspectIds: Array.isArray(raw.seenSuspectIds) ? unique(raw.seenSuspectIds.filter((x): x is string => typeof x === "string")) : [],
+    seenEvidenceIds: Array.isArray(raw.seenEvidenceIds) ? unique(raw.seenEvidenceIds.filter((x): x is string => typeof x === "string")) : [],
+    seenTestimonyIds: Array.isArray(raw.seenTestimonyIds) ? unique(raw.seenTestimonyIds.filter((x): x is string => typeof x === "string")) : [],
+    clickedGlowIds: Array.isArray(raw.clickedGlowIds) ? unique(raw.clickedGlowIds.filter((x): x is string => typeof x === "string")) : [],
+  };
+}
+
 export function hydrateRoom(room: RoomState): RoomState {
   return {
     ...room,
@@ -119,6 +141,7 @@ export function hydrateRoom(room: RoomState): RoomState {
     boardNotes: Array.isArray(room.boardNotes) ? room.boardNotes : [],
     boardFilter: normalizeBoardFilter(room.boardFilter),
     soundscape: normalizeSoundscape(room.soundscape),
+    onboarding: normalizeOnboarding(room.onboarding, room.status),
     tv: { ...room.tv, lastSeenAt: room.tv.lastSeenAt ?? null, boardFocusId: room.tv.boardFocusId ?? null, photoViews: room.tv.photoViews ?? {}, cardScroll: room.tv.cardScroll ?? {} },
   };
 }
@@ -176,6 +199,7 @@ export function createLobbyRoom(input: {
     boardLinks: [],
     boardNotes: [],
     boardFilter: { kind: "all" },
+    onboarding: normalizeOnboarding(undefined, "lobby"),
   };
 }
 
@@ -322,6 +346,9 @@ function isError(value: PlayerSlot | GameError): value is GameError {
 
 export type RoomAction =
   | { type: "heartbeat" }
+  | { type: "ackBriefing" }
+  | { type: "markSeen"; kind: "suspect" | "evidence" | "testimony"; id?: string; ids?: string[] }
+  | { type: "ackGlow"; key: string }
   | { type: "start" }
   | { type: "releaseFragments" }
   | { type: "confront"; suspectId: string; claimId: string; evidenceIds: string[] }
@@ -416,6 +443,48 @@ function controlTvVideo(
   };
 }
 
+function applyImplicitOnboarding(room: RoomState, action: RoomAction): RoomState {
+  if (room.status === "lobby") return room;
+  const ob = normalizeOnboarding(room.onboarding, room.status);
+  let seenSuspectIds = ob.seenSuspectIds;
+  let seenEvidenceIds = ob.seenEvidenceIds;
+  let clickedGlowIds = ob.clickedGlowIds;
+  const mystery = requireCase(room.caseId);
+
+  if (action.type === "focusEvidence" && mystery.evidence.some((e) => e.id === action.evidenceId)) {
+    seenEvidenceIds = unique([...seenEvidenceIds, action.evidenceId]);
+  } else if (action.type === "focusBoardCard" && action.cardId) {
+    if (mystery.evidence.some((e) => e.id === action.cardId)) {
+      seenEvidenceIds = unique([...seenEvidenceIds, action.cardId]);
+    } else if (mystery.suspects.some((sp) => sp.id === action.cardId)) {
+      seenSuspectIds = unique([...seenSuspectIds, action.cardId]);
+    }
+  } else if (action.type === "markHiddenClue" && mystery.evidence.some((e) => e.id === action.evidenceId)) {
+    seenEvidenceIds = unique([...seenEvidenceIds, action.evidenceId]);
+  } else if (action.type === "setTvView") {
+    clickedGlowIds = unique([...clickedGlowIds, "tv:" + action.view]);
+  } else if (action.type === "audio" && action.playing && action.clipId) {
+    const suspectId = parseTestimonyClipId(action.clipId);
+    if (suspectId && mystery.suspects.some((sp) => sp.id === suspectId)) {
+      seenSuspectIds = unique([...seenSuspectIds, suspectId]);
+    } else if (mystery.evidence.some((e) => e.id === action.clipId)) {
+      seenEvidenceIds = unique([...seenEvidenceIds, action.clipId]);
+    }
+  }
+
+  if (
+    seenSuspectIds.length === ob.seenSuspectIds.length &&
+    seenEvidenceIds.length === ob.seenEvidenceIds.length &&
+    clickedGlowIds.length === ob.clickedGlowIds.length
+  ) {
+    return room;
+  }
+  return bump({
+    ...room,
+    onboarding: { ...ob, seenSuspectIds, seenEvidenceIds, clickedGlowIds },
+  });
+}
+
 export function applyAction(
   room: RoomState,
   token: string,
@@ -425,12 +494,14 @@ export function applyAction(
   const applied = applyRoomAction(room, token, action, now);
   let result = applied;
   if (!("error" in applied) && applied.room.status !== "lobby") {
-    const advanced = maybeAdvanceLabs(applied.room);
+    const withSeen = applyImplicitOnboarding(applied.room, action);
+    if (withSeen !== applied.room) result = { ...applied, room: withSeen };
+    const advanced = maybeAdvanceLabs(withSeen);
     if (
-      advanced.unlockedEvidenceIds.length !== applied.room.unlockedEvidenceIds.length ||
-      advanced.labRequests.length !== applied.room.labRequests.length
+      advanced.unlockedEvidenceIds.length !== withSeen.unlockedEvidenceIds.length ||
+      advanced.labRequests.length !== withSeen.labRequests.length
     ) {
-      result = { ...applied, room: bump(advanced) };
+      result = { ...result, room: bump(advanced) };
     }
   }
   if ("error" in result || !result.room.tv.video?.playing) return result;
@@ -497,7 +568,6 @@ function applyRoomAction(
       message: "Utredningen är igång.",
     };
   }
-
   if (current.status === "lobby") {
     if (
       action.type === "pairTv" ||
@@ -522,6 +592,56 @@ function applyRoomAction(
       room: bump({ ...current, fragmentsReleased: true }),
       message: "Alla delar visas nu för gruppen.",
     };
+  }
+
+  if (action.type === "ackBriefing") {
+    const ob = normalizeOnboarding(current.onboarding, current.status);
+    if (ob.briefingSeen) return { room: current };
+    const nextTv =
+      current.tv.paired && current.tv.view === "tavla" && !ob.legacyUnlocked
+        ? { ...current.tv, view: "misstankta" as TvView }
+        : current.tv;
+    return {
+      room: bump({
+        ...current,
+        tv: nextTv,
+        onboarding: { ...ob, briefingSeen: true },
+      }),
+    };
+  }
+
+  if (action.type === "markSeen") {
+    const mystery = requireCase(current.caseId);
+    const ob = normalizeOnboarding(current.onboarding, current.status);
+    const rawIds = [...(action.id ? [action.id] : []), ...(Array.isArray(action.ids) ? action.ids : [])];
+    if (rawIds.length === 0) return { room: current };
+    if (action.kind === "suspect") {
+      const valid = rawIds.filter((id) => mystery.suspects.some((item) => item.id === id));
+      const next = unique([...ob.seenSuspectIds, ...valid]);
+      if (next.length === ob.seenSuspectIds.length) return { room: current };
+      return { room: bump({ ...current, onboarding: { ...ob, seenSuspectIds: next } }) };
+    }
+    if (action.kind === "evidence") {
+      const valid = rawIds.filter((id) => mystery.evidence.some((item) => item.id === id));
+      const next = unique([...ob.seenEvidenceIds, ...valid]);
+      if (next.length === ob.seenEvidenceIds.length) return { room: current };
+      return { room: bump({ ...current, onboarding: { ...ob, seenEvidenceIds: next } }) };
+    }
+    if (action.kind === "testimony") {
+      const valid = rawIds.filter((id) => mystery.testimonies.some((item) => item.id === id));
+      const next = unique([...ob.seenTestimonyIds, ...valid]);
+      if (next.length === ob.seenTestimonyIds.length) return { room: current };
+      return { room: bump({ ...current, onboarding: { ...ob, seenTestimonyIds: next } }) };
+    }
+    return { room: current };
+  }
+
+  if (action.type === "ackGlow") {
+    const key = String(action.key ?? "").trim().slice(0, 40);
+    if (!key) return { room: current };
+    const ob = normalizeOnboarding(current.onboarding, current.status);
+    if (ob.clickedGlowIds.includes(key)) return { room: current };
+    return { room: bump({ ...current, onboarding: { ...ob, clickedGlowIds: [...ob.clickedGlowIds, key] } }) };
   }
 
   if (action.type === "note") {
