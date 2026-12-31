@@ -4559,3 +4559,14 @@ textarea {
   font-weight: 600;
   font-size: 0.92rem;
 }
+
+.tv-remote-panel { margin-top: 10px; }
+.tv-remote-group { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
+.tv-remote-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.tv-remote-label { font-weight: 600; font-size: 0.9rem; }
+.tv-remote-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; max-height: 220px; overflow: auto; }
+.tv-remote-pick { width: 100%; display: flex; justify-content: space-between; gap: 8px; text-align: left; }
+.tv-remote-pick.selected { outline: 2px solid #d4ae62; }
+.tv-remote-highlight { outline: 3px solid #d4ae62; outline-offset: 3px; border-radius: 8px; }
+.case-map-remote-viewport { transition: transform 180ms ease; }
+.clock-axis-wrap { transition: transform 180ms ease; }

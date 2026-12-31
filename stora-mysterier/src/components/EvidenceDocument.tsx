@@ -98,7 +98,7 @@ export function EvidenceDocument({
       {!item.body && !item.smsThread && item.fragments.length === 0 ? <p>{item.summary}</p> : null}
       {!hideAudio && item.audioSrc ? (
         <div className="audio">
-          <audio controls src={item.audioSrc} />
+          <audio controls preload="none" src={item.audioSrc} />
           {item.audioCaption ? <p className="fine">{item.audioCaption}</p> : null}
         </div>
       ) : null}

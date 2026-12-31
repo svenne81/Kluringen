@@ -124,6 +124,125 @@ export function normalizeOnboarding(raw: Partial<OnboardingState> | undefined, s
   };
 }
 
+
+const DEFAULT_VIEWPORT = { scale: 1, x: 0, y: 0 };
+
+export function normalizeTvRemote(raw: TvState["remote"] | undefined): NonNullable<TvState["remote"]> {
+  const vp = (v: { scale?: number; x?: number; y?: number } | undefined) => {
+    const num = (value: unknown, fallback: number) => (typeof value === "number" && Number.isFinite(value) ? value : fallback);
+    const scale = Math.round(clamp(num(v?.scale, 1), 1, 3) * 100) / 100;
+    const round4 = (value: number) => Math.round(value * 10000) / 10000;
+    if (scale <= 1) return { ...DEFAULT_VIEWPORT };
+    return { scale, x: round4(clamp(num(v?.x, 0), -1, 1)), y: round4(clamp(num(v?.y, 0), -1, 1)) };
+  };
+  const scrollIn = raw?.scroll ?? {};
+  const scroll: NonNullable<TvState["remote"]>["scroll"] = {};
+  for (const key of ["misstankta", "tidslinje", "forhor", "briefing", "intro"] as const) {
+    const value = scrollIn[key];
+    if (typeof value === "number" && Number.isFinite(value)) scroll[key] = Math.round(clamp(value, 0, 1) * 100) / 100;
+  }
+  const id = (value: unknown) => (typeof value === "string" && value.length > 0 && value.length < 120 ? value : null);
+  const history = Array.isArray(raw?.history)
+    ? raw.history.filter((v): v is TvView => typeof v === "string" && (TV_VIEWS as readonly string[]).includes(v)).slice(-12)
+    : [];
+  return {
+    map: vp(raw?.map),
+    clock: vp(raw?.clock),
+    scroll,
+    highlightLocationId: id(raw?.highlightLocationId),
+    highlightPointId: id(raw?.highlightPointId),
+    highlightSuspectId: id(raw?.highlightSuspectId),
+    highlightTimelineId: id(raw?.highlightTimelineId),
+    highlightTestimonyId: id(raw?.highlightTestimonyId),
+    history,
+  };
+}
+
+function applyTvRemote(
+  room: RoomState,
+  action: Extract<RoomAction, { type: "tvRemote" }>,
+): { room: RoomState; message?: string } | { error: GameError } {
+  const remote = normalizeTvRemote(room.tv.remote);
+  const num = (value: unknown, fallback: number) => (typeof value === "number" && Number.isFinite(value) ? value : fallback);
+  if (action.target === "map" || action.target === "clock") {
+    const prev = remote[action.target];
+    const scale = Math.round(clamp(num(action.scale, prev.scale), 1, 3) * 100) / 100;
+    const round4 = (value: number) => Math.round(value * 10000) / 10000;
+    const next =
+      scale <= 1
+        ? { scale: 1, x: 0, y: 0 }
+        : { scale, x: round4(clamp(num(action.x, prev.x), -1, 1)), y: round4(clamp(num(action.y, prev.y), -1, 1)) };
+    return { room: bump({ ...room, tv: { ...room.tv, remote: { ...remote, [action.target]: next } } }) };
+  }
+  if (action.target === "scroll") {
+    const surface = action.surface;
+    if (!surface || !["misstankta", "tidslinje", "forhor", "briefing", "intro"].includes(surface)) {
+      return { error: fail("tv", "Okänd TV-yta.") };
+    }
+    const position = Math.round(clamp(num(action.position, 0), 0, 1) * 100) / 100;
+    return {
+      room: bump({
+        ...room,
+        tv: { ...room.tv, remote: { ...remote, scroll: { ...remote.scroll, [surface]: position } } },
+      }),
+    };
+  }
+  if (action.target === "highlight") {
+    const id = action.id === null || action.id === undefined || action.id === "" ? null : String(action.id).slice(0, 120);
+    const kind = action.kind;
+    const patch = { ...remote };
+    if (kind === "location") patch.highlightLocationId = id;
+    else if (kind === "point") patch.highlightPointId = id;
+    else if (kind === "suspect") patch.highlightSuspectId = id;
+    else if (kind === "timeline") patch.highlightTimelineId = id;
+    else if (kind === "testimony") patch.highlightTestimonyId = id;
+    else return { error: fail("tv", "Okänd markering.") };
+    return { room: bump({ ...room, tv: { ...room.tv, remote: patch } }) };
+  }
+  if (action.target === "back") {
+    const cleared = {
+      ...remote,
+      map: { scale: 1, x: 0, y: 0 },
+      clock: { scale: 1, x: 0, y: 0 },
+      highlightLocationId: null,
+      highlightPointId: null,
+      highlightSuspectId: null,
+      highlightTimelineId: null,
+      highlightTestimonyId: null,
+    };
+    const zoomed =
+      remote.map.scale > 1 ||
+      remote.clock.scale > 1 ||
+      Boolean(remote.highlightLocationId || remote.highlightPointId || remote.highlightSuspectId || remote.highlightTimelineId || remote.highlightTestimonyId) ||
+      Boolean(room.tv.boardFocusId) ||
+      room.tv.view === "bevis";
+    if (zoomed && remote.history.length === 0 && room.tv.view === "tavla") {
+      return { room: bump({ ...room, tv: { ...room.tv, boardFocusId: null, remote: cleared } }) };
+    }
+    if (room.tv.boardFocusId || room.tv.view === "bevis") {
+      const prev = remote.history.length > 0 ? remote.history[remote.history.length - 1] : "tavla";
+      const history = remote.history.slice(0, -1);
+      return {
+        room: bump({
+          ...room,
+          tv: { ...room.tv, view: room.tv.view === "bevis" ? prev : "tavla", boardFocusId: null, remote: { ...cleared, history } },
+        }),
+      };
+    }
+    if (remote.history.length > 0) {
+      const prev = remote.history[remote.history.length - 1];
+      return {
+        room: bump({
+          ...room,
+          tv: { ...room.tv, view: prev, boardFocusId: null, remote: { ...cleared, history: remote.history.slice(0, -1) } },
+        }),
+      };
+    }
+    return { room: bump({ ...room, tv: { ...room.tv, view: "tavla", boardFocusId: null, remote: cleared } }) };
+  }
+  return { error: fail("tv", "Okänd fjärrstyrning.") };
+}
+
 export function hydrateRoom(room: RoomState): RoomState {
   return {
     ...room,
@@ -142,7 +261,7 @@ export function hydrateRoom(room: RoomState): RoomState {
     boardFilter: normalizeBoardFilter(room.boardFilter),
     soundscape: normalizeSoundscape(room.soundscape),
     onboarding: normalizeOnboarding(room.onboarding, room.status),
-    tv: { ...room.tv, lastSeenAt: room.tv.lastSeenAt ?? null, boardFocusId: room.tv.boardFocusId ?? null, photoViews: room.tv.photoViews ?? {}, cardScroll: room.tv.cardScroll ?? {} },
+    tv: { ...room.tv, lastSeenAt: room.tv.lastSeenAt ?? null, boardFocusId: room.tv.boardFocusId ?? null, photoViews: room.tv.photoViews ?? {}, cardScroll: room.tv.cardScroll ?? {}, remote: normalizeTvRemote(room.tv.remote) },
   };
 }
 
@@ -379,6 +498,17 @@ export type RoomAction =
   | { type: "unpairTv" }
   | { type: "setTvOnlyAudio"; enabled: boolean }
   | { type: "scrollTvCard"; cardId: string; position: number }
+  | {
+      type: "tvRemote";
+      target: "map" | "clock" | "scroll" | "highlight" | "back";
+      surface?: "misstankta" | "tidslinje" | "forhor" | "briefing" | "intro";
+      scale?: number;
+      x?: number;
+      y?: number;
+      position?: number;
+      id?: string | null;
+      kind?: "location" | "point" | "suspect" | "timeline" | "testimony";
+    }
   | { type: "tvVideo"; kind: TvVideoKind; playing: boolean; src?: string; auto?: boolean; id?: number };
 
 export function stopTvVideo(tv: TvState): TvState {
@@ -574,6 +704,7 @@ function applyRoomAction(
       action.type === "unpairTv" ||
       action.type === "setTvOnlyAudio" ||
       action.type === "scrollTvCard" ||
+      action.type === "tvRemote" ||
       action.type === "setTvView" ||
       action.type === "focusEvidence" ||
       action.type === "focusBoardCard" ||
@@ -709,7 +840,8 @@ function applyRoomAction(
       action.type === "pairTv" ||
       action.type === "unpairTv" ||
       action.type === "setTvOnlyAudio" ||
-      action.type === "scrollTvCard"
+      action.type === "scrollTvCard" ||
+      action.type === "tvRemote"
     ) {
       return applyShared(current, action, now, isHost);
     }
@@ -748,7 +880,8 @@ function applyRoomAction(
     action.type === "pairTv" ||
     action.type === "unpairTv" ||
       action.type === "setTvOnlyAudio" ||
-      action.type === "scrollTvCard"
+      action.type === "scrollTvCard" ||
+      action.type === "tvRemote"
   ) {
     return applyShared(current, action, now, isHost);
   }
@@ -757,7 +890,7 @@ function applyRoomAction(
 
 function applyShared(
   room: RoomState,
-  action: Extract<RoomAction, { type: "setTvView" | "focusEvidence" | "focusBoardCard" | "photoView" | "audio" | "setSoundscape" | "playStageIntro" | "pairTv" | "unpairTv" | "setTvOnlyAudio" | "scrollTvCard" }>,
+  action: Extract<RoomAction, { type: "setTvView" | "focusEvidence" | "focusBoardCard" | "photoView" | "audio" | "setSoundscape" | "playStageIntro" | "pairTv" | "unpairTv" | "setTvOnlyAudio" | "scrollTvCard" | "tvRemote" }>,
   now: Date,
   isHost: boolean,
 ): { room: RoomState; message?: string } | { error: GameError } {
@@ -791,7 +924,12 @@ function applyShared(
     if (!TV_VIEWS.includes(action.view)) return { error: fail("view", "Okänd TV-vy.") };
     // "TV: tavla" visar alltid hela tavlan utzoomad.
     const boardFocusId = action.view === "tavla" ? null : room.tv.boardFocusId ?? null;
-    return { room: bump({ ...room, tv: { ...room.tv, view: action.view, boardFocusId } }) };
+    const remote = normalizeTvRemote(room.tv.remote);
+    const history = room.tv.view !== action.view ? [...remote.history, room.tv.view].slice(-12) : remote.history;
+    return { room: bump({ ...room, tv: { ...room.tv, view: action.view, boardFocusId, remote: { ...remote, history } } }) };
+  }
+  if (action.type === "tvRemote") {
+    return applyTvRemote(room, action);
   }
   if (action.type === "focusBoardCard") {
     const cardId = action.cardId === null || action.cardId === undefined ? null : String(action.cardId);

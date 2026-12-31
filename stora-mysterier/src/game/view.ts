@@ -1,5 +1,6 @@
 import { buildVisibleCaseMap, getCaseMap, type VisibleCaseMap } from "../cases/maps";
 import { getCaseProsecutionOptionsView } from "../cases/prosecution-options";
+import { getCardAudioUrl } from "./card-audio";
 import { localizeRoomView } from "../cases/localize";
 import { isCaseDemo, requireCase } from "../cases/registry";
 import type { Locale } from "../i18n";
@@ -52,6 +53,7 @@ export interface RoomView {
   caseTitle: string;
   caseSubtitle: string;
   intro: string;
+  introAudioUrl: string | null;
   location: string;
   victim: string;
   disclaimer: string;
@@ -80,8 +82,9 @@ export interface RoomView {
   suspects: (MysteryCase["suspects"][number] & {
     note: { text: string; updatedAt: string; updatedBy: string } | null;
     cooldownUntil: string | null;
+    dossierAudioUrl: string | null;
   })[];
-  testimonies: { id: string; suspectId: string; title: string; body: string }[];
+  testimonies: { id: string; suspectId: string; title: string; body: string; audioSrc: string | null }[];
   map: VisibleCaseMap | null;
   timeline: {
     id: string;
@@ -257,6 +260,7 @@ export function buildView(roomInput: RoomState, viewer: Viewer, now: Date, local
     caseTitle: mystery.title,
     caseSubtitle: mystery.subtitle,
     intro: mystery.intro,
+    introAudioUrl: getCardAudioUrl(locale, mystery.id, "intro", "briefing"),
     location: mystery.location,
     victim: mystery.victim,
     disclaimer: mystery.disclaimer,
@@ -291,10 +295,11 @@ export function buildView(roomInput: RoomState, viewer: Viewer, now: Date, local
       ...suspect,
       note: room.suspectNotes[suspect.id] ?? null,
       cooldownUntil: room.suspectCooldowns[suspect.id] ?? null,
+      dossierAudioUrl: getCardAudioUrl(locale, mystery.id, "suspect", suspect.id),
     })),
     testimonies: mystery.testimonies
       .filter((item) => room.unlockedTestimonyIds.includes(item.id))
-      .map((item) => ({ id: item.id, suspectId: item.suspectId, title: item.title, body: item.body })),
+      .map((item) => ({ id: item.id, suspectId: item.suspectId, title: item.title, body: item.body, audioSrc: getCardAudioUrl(locale, mystery.id, "testimony", item.id) })),
     map: visibleMap,
     timeline: sortTimelineChronologically([
       ...mystery.timeline

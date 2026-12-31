@@ -187,8 +187,13 @@ export function CaseMapTimeline({
   mode?: "tv" | "compact";
 }) {
   const [locale] = useLocale();
-  const [selectedLocId, setSelectedLocId] = useState<string | null>(null);
-  const [selectedPointId, setSelectedPointId] = useState<string | null>(null);
+  const [localLocId, setSelectedLocId] = useState<string | null>(null);
+  const [localPointId, setSelectedPointId] = useState<string | null>(null);
+  const remote = mode === "tv" ? view.tv.remote : undefined;
+  const selectedLocId = remote?.highlightLocationId ?? localLocId;
+  const selectedPointId = remote?.highlightPointId ?? localPointId;
+  const remoteMap = remote?.map ?? { scale: 1, x: 0, y: 0 };
+  const remoteClock = remote?.clock ?? { scale: 1, x: 0, y: 0 };
 
   const map = view.map;
   const timeline = useMemo(() => analyzeClockTimeline(view.timeline), [view.timeline]);
@@ -242,6 +247,15 @@ export function CaseMapTimeline({
         </div>
 
         <div className="case-map-canvas-wrap">
+          <div
+            className="case-map-remote-viewport"
+            data-testid={mode === "tv" ? "tv-map-viewport" : undefined}
+            data-scale={remoteMap.scale}
+            style={{
+              transform: `translate(${-remoteMap.x * 50}%, ${-remoteMap.y * 50}%) scale(${remoteMap.scale})`,
+              transformOrigin: "center center",
+            }}
+          >
           <svg
             className="case-map-svg"
             viewBox="0 0 1000 560"
@@ -441,6 +455,7 @@ export function CaseMapTimeline({
               pointerEvents="none"
             />
           </svg>
+          </div>
 
           {/* Interactive selected-pin floating card */}
           {selectedLoc ? (
@@ -525,7 +540,17 @@ export function CaseMapTimeline({
         ) : (
           <>
             {/* Horizontal clock axis bar */}
-            <div className="clock-axis-wrap" role="list" aria-label={t("map.timelineKicker", undefined, locale)}>
+            <div
+              className="clock-axis-wrap"
+              role="list"
+              aria-label={t("map.timelineKicker", undefined, locale)}
+              data-testid={mode === "tv" ? "tv-clock-viewport" : undefined}
+              data-scale={remoteClock.scale}
+              style={{
+                transform: `translate(${-remoteClock.x * 40}%, ${-remoteClock.y * 20}%) scale(${remoteClock.scale})`,
+                transformOrigin: "center center",
+              }}
+            >
               <div className="clock-axis-line" />
 
               {/* Tick marks */}

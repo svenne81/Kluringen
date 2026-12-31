@@ -495,6 +495,8 @@ export const sv = {
   "atal.chooseWeapon": "Välj vapen eller metod…",
   "atal.chooseScene": "Välj brottsplats…",
   "atal.windowManual": "Eller skriv tidsfönster manuellt (t.ex. 21:00–21:30)",
+  "suspect.listenDossier": "Lyssna på personmappen",
+  "testimony.listen": "Lyssna på vittnesmålet",
 } as const;
 
 export type TranslationKey = keyof typeof sv;

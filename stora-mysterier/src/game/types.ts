@@ -36,7 +36,30 @@ export interface TvVideoState {
   updatedAt: string;
 }
 
+export interface TvViewport {
+  scale: number;
+  /** Panorering som andel av ytans bredd/höjd (-1..1). */
+  x: number;
+  y: number;
+}
+
+/** Fjärrstyrning av TV-vyerna från mobilerna. Saknas i äldre rum. */
+export interface TvRemoteState {
+  map: TvViewport;
+  clock: TvViewport;
+  /** Skrolläge 0..1 för listvyer (misstänkta, tidslinje, förhör, fallbeskrivning, etappintro). */
+  scroll: Partial<Record<"misstankta" | "tidslinje" | "forhor" | "briefing" | "intro", number>>;
+  highlightLocationId: string | null;
+  highlightPointId: string | null;
+  highlightSuspectId: string | null;
+  highlightTimelineId: string | null;
+  highlightTestimonyId: string | null;
+  /** Tidigare TV-vyer för "Tillbaka". */
+  history: TvView[];
+}
+
 export interface TvState {
+  remote?: TvRemoteState;
   /** Video som mobilerna styr på TV:n. Saknas i äldre rum. */
   video?: TvVideoState | null;
   paired: boolean;

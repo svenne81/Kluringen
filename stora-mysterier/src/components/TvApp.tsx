@@ -763,7 +763,9 @@ export function TvApp() {
           <p className="kicker">{t("onboarding.briefingKicker", undefined, locale)}</p>
           <h2>{view.caseTitle}</h2>
           <p className="fine">{view.location} · {locale === "en" ? "Victim:" : "Offer:"} {view.victim}</p>
+          <TvScrollArea position={view.tv.remote?.scroll?.briefing ?? 0} className="tv-scroll-briefing">
           <p className="tv-briefing-text">{view.intro}</p>
+        </TvScrollArea>
           {isTvClipActive(view.tv.audio, finishedPlaybackKey) ? (
             <p className="tv-briefing-audio-status">{t("onboarding.briefingPlayingTv", undefined, locale)}</p>
           ) : null}
@@ -808,29 +810,38 @@ export function TvApp() {
       ) : null}
 
       {view.tv.view === "misstankta" && !view.consumed && (view.onboarding.briefingSeen || view.onboarding.legacyUnlocked) ? (
+        <TvScrollArea position={view.tv.remote?.scroll?.misstankta ?? 0} className="tv-scroll-suspects">
         <section className="tv-suspects">
           {view.suspects.map((suspect) => (
-            <SuspectDossier
+            <div
               key={suspect.id}
+              className={view.tv.remote?.highlightSuspectId === suspect.id ? "tv-remote-highlight tv-remote-highlight-suspect" : undefined}
+              data-highlighted={view.tv.remote?.highlightSuspectId === suspect.id ? "true" : undefined}
+            >
+            <SuspectDossier
               suspect={suspect}
               compact
               listenOnly
               remotePlaying={isTvClipActive(view.tv.audio, finishedPlaybackKey) && view.tv.audio.clipId === `testimony:${suspect.id}`}
             />
+            </div>
           ))}
         </section>
+        </TvScrollArea>
       ) : null}
 
       {view.tv.view === "tidslinje" && !view.consumed && (view.onboarding.briefingSeen || view.onboarding.legacyUnlocked) ? (
+        <TvScrollArea position={view.tv.remote?.scroll?.tidslinje ?? 0} className="tv-scroll-timeline">
         <ol className="tv-timeline">
           {view.timeline.map((event) => (
-            <li key={event.id} className={event.unverified ? "unverified" : undefined}>
+            <li key={event.id} className={(event.unverified ? "unverified " : "") + (view.tv.remote?.highlightTimelineId === event.id ? "tv-remote-highlight" : "")}>
               <strong>{event.time}</strong> {event.title}
               {event.unverified ? <em className="unverified-stamp">Overifierad</em> : null}
               {event.unverified ? <span>Från: {event.sourceLabel}</span> : <span>{event.detail}</span>}
             </li>
           ))}
         </ol>
+        </TvScrollArea>
       ) : null}
 
       {view.tv.view === "bevis" && focus && (view.onboarding.briefingSeen || view.onboarding.legacyUnlocked) ? (
@@ -849,7 +860,13 @@ export function TvApp() {
           <p className="kicker">{locale === "en" ? "Interrogation Log" : "Förhörsprotokoll"}</p>
           <h2>{locale === "en" ? "Interviews & Audio" : "Förhör och ljudklipp"}</h2>
           {view.lastInterrogation ? <p>{view.lastInterrogation.message}</p> : <p>Inget förhör har hållits än.</p>}
-          {view.testimonies.slice(-3).map((item) => <p key={item.id}><strong>{item.title}.</strong> {item.body}</p>)}
+          <TvScrollArea position={view.tv.remote?.scroll?.forhor ?? 0} className="tv-scroll-forhor">
+          {view.testimonies.map((item) => (
+            <p key={item.id} className={view.tv.remote?.highlightTestimonyId === item.id ? "tv-remote-highlight" : undefined}>
+              <strong>{item.title}.</strong> {item.body}
+            </p>
+          ))}
+          </TvScrollArea>
           <p>{isTvClipActive(view.tv.audio, finishedPlaybackKey) ? "Ljudklippet spelas." : "Ljudklippet är pausat."}</p>
         </section>
       ) : null}
@@ -866,7 +883,9 @@ export function TvApp() {
               <strong>{stage.title}</strong>
             </div>
             {stage.introAudioTranscript ? (
-              <p className="tv-stage-intro-text">{stage.introAudioTranscript}</p>
+              <TvScrollArea position={view.tv.remote?.scroll?.intro ?? 0} className="tv-scroll-intro">
+                <p className="tv-stage-intro-text">{stage.introAudioTranscript}</p>
+              </TvScrollArea>
             ) : null}
           </aside>
         );

@@ -782,6 +782,97 @@ try {
     }
   }
 
+  // Runda C del 2: fjärrstyrning av alla TV-vyer från mobilen
+  {
+    const created = await api(BASE, "/api/admin/codes", { caseId: "visby-ringmur", source: "test", count: 1 }, { Authorization: "Bearer " + ADMIN_TOKEN });
+    const rcode = created.json.codes[0].code;
+    const joined = (await api(BASE, "/api/join", { code: rcode, name: "Sven" })).json;
+    const rtoken = joined.token;
+    const ract = (action) => api(BASE, "/api/action", { code: rcode, token: rtoken, action });
+    const state = async () => (await api(BASE, "/api/state?code=" + encodeURIComponent(rcode) + "&token=" + encodeURIComponent(rtoken))).json.view;
+
+    const rtv = await newPage({ viewport: { width: 1280, height: 720 } }, "runda-c-tv");
+    const rphone = await newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }, "runda-c-mobil");
+    await rtv.goto(BASE + "/tv");
+    await rtv.locator(".pair-code").waitFor({ timeout: 15000 });
+    const pair = (await rtv.locator(".pair-code").innerText()).trim();
+    const paired = await api(BASE, "/api/tv/pair", { code: rcode, token: rtoken, pairingCode: pair });
+    check(paired.status === 200, "Runda C: TV parkopplad");
+    await ract({ type: "start" });
+
+    await rphone.addInitScript((s) => {
+      localStorage.setItem("vf-stora-session", JSON.stringify(s));
+      localStorage.setItem("vf-stora-intro-seen", "1");
+      localStorage.setItem("stora-mysterier-intro-seen-" + s.code, "1");
+    }, { code: rcode, token: rtoken, slot: joined.slot, name: "Sven" });
+    await rphone.goto(BASE + "/?kod=" + encodeURIComponent(rcode));
+
+    // Fallbeskrivningen visas på TV:n direkt efter start.
+    await rphone.waitForSelector('[data-testid="tv-remote-panel"][data-tv-mode="briefing"]', { timeout: 20000 });
+    check(true, "Fallbeskrivningen ger mobilen en fjärrpanel");
+    await rphone.getByTestId("tv-remote-scroll").locator("button").nth(2).click();
+    await rphone.waitForTimeout(400);
+    let v = await state();
+    check((v.tv.remote?.scroll?.briefing ?? 0) > 0, "Fallbeskrivning: skroll från mobilen synkas (" + v.tv.remote?.scroll?.briefing + ")");
+
+    await ract({ type: "ackBriefing" });
+    // Öppna alla personmappar så att TV-vyerna låses upp.
+    v = await state();
+    for (const sp of v.suspects) await ract({ type: "markSeen", kind: "suspect", id: sp.id });
+    for (const ev of v.evidence.filter((e) => e.stage === 1)) await ract({ type: "markSeen", kind: "evidence", id: ev.id });
+    await ract({ type: "audio", clipId: "stage-intro:1", playing: false, offsetMs: 0 });
+    await rphone.getByTestId("tv-view-btn-karta").click();
+    await rphone.waitForTimeout(800);
+    await rphone.waitForSelector('[data-testid="tv-remote-panel"][data-tv-mode="karta"]', { timeout: 15000 });
+    check(true, "Områdeskartan ger mobilen en fjärrpanel");
+    await rphone.getByTestId("tv-remote-map-zoom-in").click();
+    await rtv.waitForSelector('[data-testid="tv-map-viewport"][data-scale="1.25"]', { timeout: 15000 });
+    check(true, "Kartans zoom från mobilen syns på TV:n");
+    await rphone.getByTestId("tv-remote-clock-zoom-in").click();
+    await rtv.waitForSelector('[data-testid="tv-clock-viewport"][data-scale="1.25"]', { timeout: 15000 });
+    check(true, "Klocklinjens zoom från mobilen syns på TV:n");
+    const locPick = rphone.locator('[data-testid="tv-remote-pick-location"]').first();
+    if (await locPick.count()) {
+      await locPick.click();
+      await rphone.waitForTimeout(500);
+      v = await state();
+      check(Boolean(v.tv.remote?.highlightLocationId), "Vald plats markeras på TV-kartan");
+    }
+
+    await rphone.getByTestId("tv-view-btn-misstankta").click();
+    await rphone.waitForSelector('[data-testid="tv-remote-panel"][data-tv-mode="misstankta"]', { timeout: 15000 });
+    await rphone.getByTestId("tv-remote-next-suspect").click();
+    await rtv.waitForSelector('[data-highlighted="true"]', { timeout: 15000 });
+    check(true, "Nästa misstänkt markeras på TV:n");
+
+    await rphone.getByTestId("tv-view-btn-tidslinje").click();
+    await rphone.waitForSelector('[data-testid="tv-remote-panel"][data-tv-mode="tidslinje"]', { timeout: 15000 });
+    check(await rphone.getByTestId("tv-remote-scroll").count() === 1, "Tidslinjen har skrollreglage i fjärrpanelen");
+
+    // Skrollreglaget för TV visas bara på kortet som faktiskt visas på TV:n.
+    const unlocked = (await state()).evidence;
+    if (unlocked.length > 0) {
+      await ract({ type: "focusEvidence", evidenceId: unlocked[0].id });
+      await rphone.waitForSelector('[data-testid="tv-remote-panel"][data-tv-mode="bevis"]', { timeout: 15000 });
+      check(true, "Bevisvyn ger mobilen en fjärrpanel");
+    }
+    await rphone.getByRole("button", { name: /Aktmapp|Bevis/ }).first().click().catch(() => {});
+    await rphone.waitForTimeout(600);
+    const scrollControls = await rphone.locator('[data-testid="tv-scroll-controls"]').count();
+    check(scrollControls <= 1, "TV-skrollreglaget visas bara på kortet som visas på TV:n (" + scrollControls + ")");
+
+    await rphone.getByTestId("tv-remote-back").click();
+    await rphone.waitForTimeout(500);
+    v = await state();
+    check(v.tv.view !== "bevis", "Tillbaka lämnar bevisvyn (" + v.tv.view + ")");
+
+    await ract({ type: "playStageIntro", stageNumber: 1 });
+    await rphone.waitForSelector('[data-testid="tv-remote-panel"][data-tv-mode="intro"]', { timeout: 15000 });
+    check(true, "Etappintron ger mobilen en fjärrpanel");
+
+    await Promise.all([rtv.context().close(), rphone.context().close()]);
+  }
+
   check(pageErrors.length === 0, `Inga JS-fel i webbläsaren (${pageErrors.length})` + (pageErrors.length ? ": " + pageErrors.join(" | ") : ""));
 } catch (err) {
   failures.push(String(err?.message ?? err));

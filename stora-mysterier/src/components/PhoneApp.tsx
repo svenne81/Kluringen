@@ -12,6 +12,7 @@ import { GameIntroModal } from "@/components/GameIntroModal";
 import { PurchasePanel } from "@/components/PurchasePanel";
 import { SuspectDossier } from "@/components/SuspectDossier";
 import { TimelineAdder } from "@/components/TimelineAdder";
+import { TvRemotePanel } from "@/components/TvRemotePanel";
 import { parseStageIntroClipId, RESOLUTION_CLIP_ID, stageIntroClipId, testimonyClipId } from "@/game/audio";
 import type { RoomAction } from "@/game/engine";
 import type { RoomView } from "@/game/view";
@@ -623,7 +624,7 @@ export function PhoneApp() {
     if (!showBriefing || !view?.code) return;
     if (briefingAutoPlayedRoom.current === view.code) return;
     briefingAutoPlayedRoom.current = view.code;
-    const stage1Audio = view.stages.find((s) => s.number === 1)?.introAudioUrl;
+    const stage1Audio = view.introAudioUrl ?? view.stages.find((s) => s.number === 1)?.introAudioUrl;
     if (!stage1Audio) return;
     if (view.tv.paired) {
       void act({ type: "playStageIntro", stageNumber: 1 });
@@ -1021,6 +1022,7 @@ export function PhoneApp() {
         {tvHostPanel()}
         {tvControls()}
       {boardPicker()}
+      {view ? <TvRemotePanel view={view} locale={locale} act={act} /> : null}
         {view.you?.actingHost ? (
           <button className="primary" onClick={() => void act({ type: "start" })}>{t("phone.lobbyStart", undefined, locale)}</button>
         ) : null}
@@ -1445,9 +1447,10 @@ export function PhoneApp() {
       {tvHostPanel(true)}
       {tvControls()}
       {boardPicker()}
+      {view ? <TvRemotePanel view={view} locale={locale} act={act} /> : null}
       {showBriefing ? (() => {
         const stage1 = view.stages.find((s) => s.number === 1);
-        const stage1Audio = stage1?.introAudioUrl ?? null;
+        const stage1Audio = view.introAudioUrl ?? stage1?.introAudioUrl ?? null;
         const tvPlayingBriefing = Boolean(
           view.tv.paired &&
             view.tv.audio.playing &&
@@ -1712,6 +1715,7 @@ export function PhoneApp() {
                           <audio
                             ref={view.tv.audio.clipId === item.id ? audioRef : undefined}
                             controls
+                            preload="none"
                             src={item.audioSrc}
                             onPlay={() => markEvidenceSeen(item.id)}
                           />
@@ -1733,7 +1737,7 @@ export function PhoneApp() {
                           </div>
                         </div>
                       ) : null}
-                      {tvPaired ? (() => {
+                      {tvPaired && ((view.tv.view === "bevis" && view.tv.focusEvidenceId === item.id) || (view.tv.view === "tavla" && view.tv.boardFocusId === item.id)) ? (() => {
                         const pos = view.tv.cardScroll?.[item.id] ?? 0;
                         const onTv = (view.tv.view === "bevis" && view.tv.focusEvidenceId === item.id) || (view.tv.view === "tavla" && view.tv.boardFocusId === item.id);
                         const scrollTo = (next: number) => void act({ type: "scrollTvCard", cardId: item.id, position: Math.max(0, Math.min(1, Math.round(next * 100) / 100)) });
@@ -1862,6 +1866,12 @@ export function PhoneApp() {
                   {!isCollapsed ? (
                     <div className="collapsible-body">
                       <p>{item.body}</p>
+                      {item.audioSrc ? (
+                        <div className="audio testimony-card-audio" data-testid="testimony-card-audio">
+                          <span className="fine">{t("testimony.listen", undefined, locale)}</span>
+                          <audio controls preload="none" src={item.audioSrc} />
+                        </div>
+                      ) : null}
                       <TimelineAdder sourceKind="testimony" sourceId={item.id} sourceTitle={item.title} act={act} />
                     </div>
                   ) : null}

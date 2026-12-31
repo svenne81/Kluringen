@@ -16,7 +16,7 @@ export function suspectBoardId(suspectId: string): string {
 export function evidenceCategory(item: EvidenceView): BoardFilterCategory {
   if (item.exhibit === "receipt" || item.kind === "kvitto") return "documents";
   if (item.photo?.src || item.kind === "foto" || item.kind === "cctv") return "photos";
-  if (item.audioSrc || item.kind === "ljud" || item.kind === "vittne") return "audio";
+  if (item.kind === "ljud" || item.kind === "vittne") return "audio";
   return "documents";
 }
 

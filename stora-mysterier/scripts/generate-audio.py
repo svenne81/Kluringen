@@ -113,4 +113,9 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    import sys, subprocess
+    if "--cards" in sys.argv:
+        py = "/tmp/tts-venv/bin/python" if Path("/tmp/tts-venv/bin/python").exists() else sys.executable
+        subprocess.run([py, str(Path(__file__).resolve().parent / "generate-card-audio.py")], check=True)
+    else:
+        main()

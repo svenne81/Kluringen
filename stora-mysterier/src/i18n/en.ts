@@ -496,4 +496,6 @@ export const en: Record<TranslationKey, string> = {
   "atal.chooseWeapon": "Choose weapon or method…",
   "atal.chooseScene": "Choose crime scene…",
   "atal.windowManual": "Or type a time window manually (e.g. 21:00–21:30)",
+  "suspect.listenDossier": "Listen to suspect dossier",
+  "testimony.listen": "Listen to testimony",
 } as const;

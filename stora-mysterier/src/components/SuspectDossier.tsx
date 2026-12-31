@@ -129,6 +129,12 @@ export function SuspectDossier({
         <p className="alibi">
           <strong>{t("suspect.claimedAlibi", undefined, locale)}</strong> {suspect.claimedAlibi}
         </p>
+        {!compact && suspect.dossierAudioUrl ? (
+          <div className="audio dossier-audio" data-testid="suspect-dossier-audio">
+            <span className="fine">{t("suspect.listenDossier", undefined, locale)}</span>
+            <audio controls preload="none" src={suspect.dossierAudioUrl} onPlay={onPlayLocal} />
+          </div>
+        ) : null}
         <TestimonyPlayer
           audio={suspect.testimonyAudio}
           compact={compact}

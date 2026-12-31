@@ -12,6 +12,7 @@ import type {
 } from "./types";
 import type { RoomView } from "../game/view";
 import { getCaseProsecutionOptionsView } from "./prosecution-options";
+import { getCardAudioUrl } from "../game/card-audio";
 import type { InvestigatorRank, DebriefClue } from "../game/resolution";
 
 export interface CaseTranslation {
@@ -552,6 +553,7 @@ export function localizeRoomView(view: RoomView, locale: Locale): RoomView {
     caseTitle: tr?.title ?? view.caseTitle,
     caseSubtitle: tr?.subtitle ?? view.caseSubtitle,
     intro: tr?.intro ?? view.intro,
+    introAudioUrl: getCardAudioUrl(locale, view.caseId, "intro", "briefing") ?? view.introAudioUrl,
     location: tr?.location ?? view.location,
     victim: tr?.victim ?? view.victim,
     disclaimer: tr?.disclaimer ?? view.disclaimer,
@@ -579,7 +581,7 @@ export function localizeRoomView(view: RoomView, locale: Locale): RoomView {
           return fl ? { ...f, label: fl.label, body: fl.body } : f;
         }),
         audioCaption: ev.audioCaption !== null ? (loc.audioCaption ?? ev.audioCaption) : null,
-        audioSrc: ev.audioSrc !== null ? (loc?.audioSrc ?? ev.audioSrc) : null,
+        audioSrc: getCardAudioUrl(locale, view.caseId, "evidence", ev.id, loc?.audioSrc && loc.audioSrc !== ev.audioSrc ? loc.audioSrc : undefined) ?? (ev.audioSrc !== null ? (loc?.audioSrc ?? ev.audioSrc) : null),
         smsThread: ev.smsThread !== null ? (loc.smsThread ?? ev.smsThread) : null,
         table: ev.table !== null ? (loc.table ?? ev.table) : null,
         stamp: ev.stamp !== null ? (loc.stamp ?? ev.stamp) : null,
@@ -597,12 +599,14 @@ export function localizeRoomView(view: RoomView, locale: Locale): RoomView {
         profile: loc.profile,
         claimedAlibi: loc.claimedAlibi,
         claims: loc.claims,
+        dossierAudioUrl: getCardAudioUrl(locale, view.caseId, "suspect", s.id) ?? s.dossierAudioUrl,
         testimonyAudio: loc.testimonyAudio,
       };
     }),
     testimonies: view.testimonies.map((item) => {
       const loc = testimonyMap.get(item.id);
-      return loc ? { ...item, title: loc.title, body: loc.body } : item;
+      const audioSrc = getCardAudioUrl(locale, view.caseId, "testimony", item.id) ?? item.audioSrc;
+      return loc ? { ...item, title: loc.title, body: loc.body, audioSrc } : { ...item, audioSrc };
     }),
     timeline: view.timeline.map((item) => {
       const loc = timelineMap.get(item.id);
