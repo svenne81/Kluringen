@@ -270,6 +270,8 @@ test("engine, buildView and catalog run two different cases side by side without
     roomSynth = confrontRes.room;
     assert.ok(roomSynth.unlockedTestimonyIds.includes("vit-alva"));
 
+    const cpSeen = applyAction(roomSynth, "tok-s", { type: "markSeen", kind: "evidence", ids: [...roomSynth.unlockedEvidenceIds] }, now);
+    if (!("error" in cpSeen)) roomSynth = cpSeen.room;
     const cpRes = applyAction(
       roomSynth,
       "tok-s",

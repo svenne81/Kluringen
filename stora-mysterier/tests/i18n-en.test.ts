@@ -123,6 +123,8 @@ test("Dual-language answer acceptance works in engine.ts (English answer on Swed
   room = conf.room;
 
   // Submit English answer ("the 19:40 car ferry") on default Swedish engine room!
+  const seen1 = applyAction(room, "tok-1", { type: "markSeen", kind: "evidence", ids: [...room.unlockedEvidenceIds] }, now);
+  if (!("error" in seen1)) room = seen1.room;
   const solved1 = applyAction(
     room,
     "tok-1",

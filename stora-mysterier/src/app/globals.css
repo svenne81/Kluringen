@@ -13,7 +13,7 @@
   --brass-deep: #a67c32;
   --brass-on-paper: #654919;
   --line: rgba(212, 174, 98, 0.28);
-  --danger: #c45b4a;
+  --danger: #a33d30;
   --ok: #8fbf9a;
   --navy: #183153;
   --serif: "Fraunces Variable", "Iowan Old Style", Palatino, Georgia, serif;
@@ -1197,7 +1197,8 @@ textarea {
   border-color: rgba(166, 124, 50, 0.62);
 }
 .hint-level-card.locked {
-  opacity: 0.68;
+  /* Ingen opacity: den tonade ner texten under 4,5:1. Låst läge visas med streckad ram. */
+  border-style: dashed;
   background: rgba(26, 22, 18, 0.05);
 }
 .hint-level-head {
@@ -4445,9 +4446,12 @@ textarea {
 }
 .tabs button.is-locked,
 .tvbar button.is-locked {
-  opacity: 0.45;
+  /* Ingen genomskinlighet: 0.45 gjorde texten oläslig (kontrast under 4,5:1). */
+  color: #cdbf9f;
+  border-style: dashed;
   cursor: not-allowed;
 }
+.tabs button.is-locked.active, .tvbar button.is-locked.active { color: #1a1612; }
 .case-briefing-card {
   border: 1px solid rgba(212, 168, 83, 0.45);
   display: flex;
@@ -4590,3 +4594,38 @@ textarea {
 }
 .bundle-case-btn { max-width: 100%; text-align: left; }
 .how-cta-card > .case-metrics { margin: 0 0 10px; }
+
+/* Mobilbredd: rutnätsspår och formulärfält får aldrig bli bredare än kortet/skärmen.
+   Ett <select> har min-width:auto och kan annars bli lika brett som sin längsta
+   alternativtext, vilket gör korten bredare än skärmen på smala mobiler. */
+.phone .stack { grid-template-columns: minmax(0, 1fr); }
+.phone .stack > *,
+.phone .card,
+.phone .dossier,
+.phone label,
+.phone select,
+.phone input,
+.phone textarea {
+  min-width: 0;
+  max-width: 100%;
+}
+.phone select { width: 100%; }
+.phone .card, .phone .dossier { overflow-wrap: break-word; }
+
+/* Kontrast: åtalsreglerna och Obligatorisk-märkena ligger på ljusa kort och ska ha mörk text.
+   (Tidigare ljus text #f5ead2 avsedd för mörk bakgrund, nästan osynlig på beige.) */
+.atal-rules-banner { color: var(--ink); background: rgba(166, 124, 50, 0.14); border-color: rgba(122, 85, 36, 0.55); }
+.mandatory-badge { color: #4a330c; background: rgba(166, 124, 50, 0.2); border-color: #7a5524; }
+.card select:disabled, .card input:disabled { color: var(--ink-soft); -webkit-text-fill-color: var(--ink-soft); opacity: 1; }
+
+/* Kontrast: låsta ledtrådar och inaktiva flikar ska ändå gå att läsa (minst 4,5:1). */
+.hint-locked-note { color: #4a4034; }
+.card .hint-locked-note { color: #4a4034; }
+
+/* Personmappen: bildkolumn + textkolumn. Utan minmax(0, 1fr) blir textkolumnen minst
+   lika bred som sitt bredaste innehåll (min-width:auto), så mappen och dess rubrikknapp
+   blev bredare än kortet och skärmen, och text klipptes till höger. */
+.personmapp { grid-template-columns: 108px minmax(0, 1fr); }
+.personmapp > * { min-width: 0; max-width: 100%; }
+.personmapp-collapse-top { min-width: 0; }
+.phone .personmapp .person-notes, .phone .personmapp .person-notes * { overflow-wrap: break-word; }

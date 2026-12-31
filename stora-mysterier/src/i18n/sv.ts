@@ -87,6 +87,7 @@ export const sv = {
   "map.timelineConflictCount": "{count} tidskonflikter markerade",
   "map.timelinePrior": "Tidigare händelser",
   "map.timelineUnverified": "Overifierad",
+  "map.backToMap": "Tillbaka till kartan",
   "map.pinDetailClose": "Stäng",
   "map.mobileToggleShow": "Visa karta & klockslagslinje",
   "map.mobileToggleHide": "Dölj karta & klockslagslinje",
@@ -476,6 +477,7 @@ export const sv = {
   "onboarding.lockedTabTitle": "Låses upp i nästa steg",
   "onboarding.suspectReviewed": "✓ Granskad",
   "stage.reviewAllPrompt": "När ni har granskat alla bevis i den här etappen kan ni ta er vidare till nästa.",
+  "stage.wrongAnswer": "Inte rätt – granska bevisen igen",
   "stage.reviewProgress": "{seen} av {total} bevis granskade",
   "stage.tvGateHint": "Etapp {stage}: {seen} av {total} bevis granskade — granska alla bevis för att gå vidare.",
 

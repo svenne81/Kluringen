@@ -35,6 +35,8 @@ function solveUpToStage5(room: ReturnType<typeof createLobbyRoom>, token: string
     ["etapp-3", "18500"],
     ["etapp-4", "SE-Ö 418"],
   ] as const) {
+    const seen = applyAction(cur, token, { type: "markSeen", kind: "evidence", ids: [...cur.unlockedEvidenceIds] }, next());
+    if (!("error" in seen)) cur = seen.room;
     const res = applyAction(cur, token, { type: "solveCheckpoint", stageId, answer }, next());
     assert.ok(!("error" in res), `Kunde inte lösa ${stageId}: ${"error" in res ? res.error.message : ""}`);
     cur = res.room;
@@ -82,6 +84,8 @@ test("3-nivås ledtrådssystem: sekventiell upplåsning, smart villkor, synk mel
   assert.equal(room.hintsUsed["etapp-1"], 3);
 
   // Etappbyte till etapp 2: etapp 2 börjar på nivå 0 men totalHintsUsed behåller 3
+  const seen1 = applyAction(room, tok1, { type: "markSeen", kind: "evidence", ids: [...room.unlockedEvidenceIds] }, now);
+  if (!("error" in seen1)) room = seen1.room;
   const solved1 = applyAction(room, tok1, { type: "solveCheckpoint", stageId: "etapp-1", answer: "21:42" }, now);
   assert.ok(!("error" in solved1));
   room = solved1.room;

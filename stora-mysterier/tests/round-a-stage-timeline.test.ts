@@ -62,6 +62,8 @@ test("evidence cards never appear before their stage, and lab requests are autom
       const stage: any = m.stages.find((s: any) => !room.completedStageIds.includes(s.id));
       if (!stage || stage.kind !== "deduction") break;
       const before = room.completedStageIds.length;
+      const seenNow: any = applyAction(room, token, { type: "markSeen", kind: "evidence", ids: [...room.unlockedEvidenceIds] }, now());
+      if (!seenNow.error) room = seenNow.room;
       const solved: any = applyAction(room, token, { type: "solveCheckpoint", stageId: stage.id, answer: stage.answers[0] }, now());
       if (!solved.error && solved.room.completedStageIds.length > before) {
         room = solved.room;

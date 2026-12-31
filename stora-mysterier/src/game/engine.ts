@@ -295,6 +295,7 @@ export function createLobbyRoom(input: {
     revealedHints: {},
     timelineEventIds: timeline,
     lastInterrogation: null,
+    lastCheckpoint: null,
     tv: {
       paired: false,
       pairingCode: null,
@@ -1214,6 +1215,19 @@ export function openStageNumber(mystery: MysteryCase, room: RoomState): number {
  * Ett kort syns först när dess etapp är öppen. Etapp 9 är märkningen för labbsvar
  * som kommer efter ett visst antal fynd och styrs inte av etapperna.
  */
+/**
+ * Bevis som hör till en etapp och syns nu. Etappfrågan får bara besvaras när alla
+ * dessa är granskade (gäller även äldre rum med legacyUnlocked).
+ */
+export function stageEvidenceReview(mystery: MysteryCase, room: RoomState, stage: CaseStage): { seen: number; total: number; ready: boolean } {
+  const ob = normalizeOnboarding(room.onboarding, room.status);
+  const items = mystery.evidence.filter((item) => item.stage === stage.number && evidenceVisibleAtStage(mystery, room, item.id));
+  const seen = items.filter((item) => ob.seenEvidenceIds.includes(item.id)).length;
+  const completed = room.completedStageIds.includes(stage.id);
+  const ready = completed || stage.kind === "accusation" || items.length === 0 || seen >= items.length;
+  return { seen, total: items.length, ready };
+}
+
 export function evidenceVisibleAtStage(mystery: MysteryCase, room: RoomState, evidenceId: string): boolean {
   const item = mystery.evidence.find((entry) => entry.id === evidenceId);
   if (!item) return false;
@@ -1310,14 +1324,17 @@ function solveCheckpoint(
   if (missingRequirements(room, stage)) {
     return { error: fail("locked", "Ni behöver läsa bevisen och hålla rätt förhör innan etappen kan lösas.") };
   }
+  if (!stageEvidenceReview(mystery, room, stage).ready) {
+    return { error: fail("locked", "Granska alla bevis i den här etappen innan ni svarar.") };
+  }
   const combinedAnswers = getCombinedStageAnswers(mystery.id, stage.id, stage.answers);
   if (!answersMatch(answer, combinedAnswers)) {
     return {
-      room: bump({ ...room, credibility: dropCredibility(room, 5) }),
+      room: bump({ ...room, credibility: dropCredibility(room, 5), lastCheckpoint: { stageId: stage.id, ok: false, at: now.toISOString() } }),
       message: "Det stämmer inte. Läs bevisen en gång till eller ta en ledtråd.",
     };
   }
-  return { room: maybeAdvanceLabs(unlockAfterStage(room, mystery, stage, now)), message: stage.success };
+  return { room: { ...maybeAdvanceLabs(unlockAfterStage(room, mystery, stage, now)), lastCheckpoint: { stageId: stage.id, ok: true, at: now.toISOString() } }, message: stage.success };
 }
 
 function markHiddenClue(

@@ -1,6 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { act, createTestCode, join, resetForTests } from "../src/lib/store";
+import { requireCase } from "../src/cases/registry";
+
+// Etappfrågan godtas först när etappens bevis är granskade.
+async function reviewAll(code: string, token: string, now: Date) {
+  const ids = requireCase("grisslehamn-pilot").evidence.map((e) => e.id);
+  await act({ code, token, action: { type: "markSeen", kind: "evidence", ids }, now });
+}
 
 test("targeted confrontations, typed checkpoints and accusation solve the case", async () => {
   process.env.VF_DB_MEMORY = "1";
@@ -33,6 +40,7 @@ test("targeted confrontations, typed checkpoints and accusation solve the case",
   assert.ok("error" in cooldown);
 
   const later = new Date(now.getTime() + 41_000);
+  await reviewAll(created.code, host.token, later);
   const stage1 = await act({
     code: created.code,
     token: host.token,
@@ -59,6 +67,8 @@ test("targeted confrontations, typed checkpoints and accusation solve the case",
   assert.equal(mats.view.lastInterrogation?.ok, true);
   assert.ok(mats.view.testimonies.some((item) => item.id === "mats-kvitto"));
 
+  await reviewAll(created.code, host.token, later);
+
   const stage2 = await act({
     code: created.code,
     token: host.token,
@@ -76,6 +86,8 @@ test("targeted confrontations, typed checkpoints and accusation solve the case",
     now: later,
   });
   assert.ok(!("error" in ingridHome));
+
+  await reviewAll(created.code, host.token, later);
 
   const stage3 = await act({
     code: created.code,
@@ -99,6 +111,8 @@ test("targeted confrontations, typed checkpoints and accusation solve the case",
     now: later,
   });
   assert.ok(!("error" in mast));
+
+  await reviewAll(created.code, host.token, later);
 
   const stage4 = await act({
     code: created.code,

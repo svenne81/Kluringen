@@ -18,6 +18,8 @@ test("photoView stores normalized zoom/pan per photo, latest wins, resets, and h
   // Unlock everything so the surveillance photo is available.
   let room = started.room;
   for (const [stageId, answer] of [["etapp-1", "21:42"], ["etapp-2", "B-14"], ["etapp-3", "18500"], ["etapp-4", "SE-Ö 418"]]) {
+    const seen = applyAction(room, token, { type: "markSeen", kind: "evidence", ids: [...room.unlockedEvidenceIds] }, now);
+    if (!("error" in seen)) room = seen.room;
     const res = applyAction(room, token, { type: "solveCheckpoint", stageId, answer }, now);
     if (!("error" in res)) room = res.room;
   }
@@ -51,6 +53,8 @@ test("photoView from two phones: latest change wins per photo, photos are indepe
   const started = applyAction(b.room, a.slot.token, { type: "start" }, now);
   assert.ok(!("error" in started));
   let room = started.room;
+  const seenAll = applyAction(room, a.slot.token, { type: "markSeen", kind: "evidence", ids: [...room.unlockedEvidenceIds] }, now);
+  if (!("error" in seenAll)) room = seenAll.room;
   const solved = applyAction(room, a.slot.token, { type: "solveCheckpoint", stageId: "etapp-1", answer: "21:42" }, now);
   assert.ok(!("error" in solved));
   room = solved.room;

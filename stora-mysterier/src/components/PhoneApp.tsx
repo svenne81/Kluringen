@@ -15,6 +15,8 @@ import { DEMO_CASE_ID, getCaseMetrics } from "@/cases/registry";
 import { formatPlayTime } from "@/cases/case-metrics";
 import { SuspectDossier } from "@/components/SuspectDossier";
 import { TimelineAdder } from "@/components/TimelineAdder";
+import { TestimonyCardAudio } from "@/components/TestimonyCardAudio";
+import { getTestimonyVoiceUrl } from "@/game/testimony-voice";
 import { TvRemotePanel } from "@/components/TvRemotePanel";
 import { parseStageIntroClipId, RESOLUTION_CLIP_ID, stageIntroClipId, testimonyClipId } from "@/game/audio";
 import type { RoomAction } from "@/game/engine";
@@ -102,6 +104,29 @@ export function PhoneApp() {
   /** "Ljud bara på TV:n": mobilerna spelar inget eget ljud medan en TV är kopplad. */
   const phoneMutedRef = useRef(false);
   const view = useMemo(() => (rawView ? localizeRoomView(rawView, locale) : null), [rawView, locale]);
+  const resolutionHeadingRef = useRef<HTMLHeadingElement | null>(null);
+  const prevStatusRef = useRef<string | null>(null);
+  // Efter åtalet (eller facit) ska resultatsidan börja överst vid sammanfattningen,
+  // inte behålla scrolläget från åtalssidan långt ner.
+  useEffect(() => {
+    const status = view?.status ?? null;
+    const prev = prevStatusRef.current;
+    prevStatusRef.current = status;
+    if ((status === "solved" || status === "revealed") && prev !== status) {
+      const toTop = () => {
+        window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+        resolutionHeadingRef.current?.focus({ preventScroll: true });
+      };
+      toTop();
+      const t1 = window.setTimeout(toTop, 60);
+      const t2 = window.setTimeout(toTop, 300);
+      return () => {
+        window.clearTimeout(t1);
+        window.clearTimeout(t2);
+      };
+    }
+    return undefined;
+  }, [view?.status]);
   /** "Ljud bara på TV:n": mobilerna spelar inget eget ljud medan en TV är kopplad. */
   const phoneMuted = Boolean(view?.tvOnlyAudio && view?.tv.paired);
   phoneMutedRef.current = phoneMuted;
@@ -623,23 +648,43 @@ export function PhoneApp() {
     }
   }, [view?.status, view?.onboarding.briefingSeen, view?.onboarding.allSuspectsSeen, view?.onboarding.allStage1EvidenceSeen, tab]);
 
+  // Fallbeskrivningen får inte börja läsas upp medan introfilmen eller snabbguiden
+  // fortfarande väntar eller visas. Annars startar uppläsningen bakom filmen och
+  // avbryts när kortet tillfälligt döljs, medan knappen ändå visar "Pausa uppläsning".
+  const introDecisionPending = Boolean(
+    view?.code &&
+      ((view.introVideoUrl && introVideoCheckedRoom.current !== view.code) ||
+        (!view.introVideoUrl && probedIntroVideoState.pending) ||
+        introVideoOpen ||
+        introOpen),
+  );
+
   useEffect(() => {
-    if (!showBriefing || !view?.code) return;
+    if (!showBriefing || !view?.code || introDecisionPending) return;
     if (briefingAutoPlayedRoom.current === view.code) return;
-    briefingAutoPlayedRoom.current = view.code;
     const stage1Audio = view.introAudioUrl ?? view.stages.find((s) => s.number === 1)?.introAudioUrl;
     if (!stage1Audio) return;
     if (view.tv.paired) {
+      briefingAutoPlayedRoom.current = view.code;
       void act({ type: "playStageIntro", stageNumber: 1 });
-    } else {
-      const el = briefingAudioRef.current;
-      if (el) {
-        el.play().then(() => setBriefingLocalPlaying(true)).catch(() => {
-          // Webbläsaren kan blockera autouppspelning; spelaren kan trycka på Lyssna.
-        });
-      }
+      return;
     }
-  }, [showBriefing, view?.code, view?.tv.paired]);
+    const el = briefingAudioRef.current;
+    if (!el) return;
+    briefingAutoPlayedRoom.current = view.code;
+    // Knappens läge styrs av ljudets egna play/pause-händelser, så det visar bara
+    // "Pausa uppläsning" när ljudet faktiskt spelas.
+    el.play().catch(() => {
+      // Webbläsaren kan blockera autouppspelning; spelaren trycker på "Lyssna på fallbeskrivningen".
+      setBriefingLocalPlaying(false);
+    });
+  }, [showBriefing, view?.code, view?.tv.paired, introDecisionPending]);
+
+  // När fallbeskrivningskortet döljs (t.ex. av introfilmen) tas ljudet bort ur sidan och
+  // tystnar utan pause-händelse. Återställ då läget så att knappen inte visar "Pausa".
+  useEffect(() => {
+    if (!showBriefing) setBriefingLocalPlaying(false);
+  }, [showBriefing]);
 
   const hostCanManageTv = Boolean(view?.you?.actingHost || view?.you?.isHost);
 
@@ -1096,7 +1141,7 @@ export function PhoneApp() {
             </button>
           </div>
         </div>
-        <h1>{view.caseTitle}</h1>
+        <h1 ref={resolutionHeadingRef} tabIndex={-1} data-testid="resolution-heading" className="resolution-heading">{view.caseTitle}</h1>
 
         {res && activeStep ? (
           <>
@@ -1585,7 +1630,7 @@ export function PhoneApp() {
         const unreadInfo = computeUnreadEvidence(view.evidence, effectiveSeenEvidenceIds);
         const seenSet = new Set(effectiveSeenEvidenceIds);
         const isEvidenceCollapsed = (id: string) =>
-          collapsedEvidence[id] ?? (!view.onboarding.legacyUnlocked && !seenSet.has(id));
+          collapsedEvidence[id] ?? !seenSet.has(id);
         const allCollapsed =
           view.evidence.length > 0 && view.evidence.every((item) => isEvidenceCollapsed(item.id));
         return (
@@ -1775,7 +1820,92 @@ export function PhoneApp() {
 
       {!showBriefing && tab === "forhor" ? (
         <section className="stack">
-          <div className="card" data-testid="confront-card">
+          <div ref={testimonyRef} className="stack">
+            {view.testimonies.length > 1 ? (() => {
+              const allTestimoniesCollapsed = view.testimonies.every((item) => Boolean(collapsedTestimonies[item.id]));
+              return (
+                <div className="evidence-toolbar">
+                  <span className="fine">
+                    {t("evidence.testimoniesHeading", { count: view.testimonies.length }, locale)}
+                  </span>
+                  <button
+                    type="button"
+                    className="ghost"
+                    onClick={() => {
+                      const nextState: Record<string, boolean> = {};
+                      for (const item of view.testimonies) nextState[item.id] = !allTestimoniesCollapsed;
+                      setCollapsedTestimonies(nextState);
+                    }}
+                  >
+                    {allTestimoniesCollapsed
+                      ? t("evidence.expandAll", undefined, locale)
+                      : t("evidence.collapseAll", undefined, locale)}
+                  </button>
+                </div>
+              );
+            })() : null}
+            {view.testimonies.map((item) => {
+              const isCollapsed = Boolean(collapsedTestimonies[item.id]);
+              return (
+                <article className={`card${isCollapsed ? " is-collapsed" : ""}`} key={item.id}>
+                  <button
+                    type="button"
+                    className="collapsible-header-btn"
+                    aria-expanded={!isCollapsed}
+                    onClick={() => setCollapsedTestimonies((prev) => ({ ...prev, [item.id]: !isCollapsed }))}
+                  >
+                    <span className="collapsible-header-main">
+                      <span className="collapsible-title">{item.title}</span>
+                    </span>
+                    <span className="collapsible-chevron" aria-hidden="true">
+                      {isCollapsed ? "▸" : "▾"}
+                    </span>
+                  </button>
+                  {!isCollapsed ? (
+                    <div className="collapsible-body">
+                      <p>{item.body}</p>
+                      <TestimonyCardAudio
+                        narrationSrc={item.audioSrc}
+                        voiceSrc={getTestimonyVoiceUrl(locale, view.caseId, item.id)}
+                        locale={locale}
+                      />
+                      <TimelineAdder sourceKind="testimony" sourceId={item.id} sourceTitle={item.title} act={act} />
+                    </div>
+                  ) : null}
+                </article>
+              );
+            })}
+          </div>
+          {view.suspects.map((suspect) => {
+            const suspectSeen = view.onboarding.seenSuspectIds.includes(suspect.id);
+            const suspectCollapsed = collapsedSuspects[suspect.id] ?? (!view.onboarding.legacyUnlocked && !suspectSeen);
+            return (
+              <SuspectDossier
+                key={suspect.id}
+                suspect={suspect}
+                editable
+                collapsible
+                reviewed={suspectSeen}
+                collapsed={suspectCollapsed}
+                onToggleCollapse={() => {
+                  const nextCollapsed = !suspectCollapsed;
+                  setCollapsedSuspects((prev) => ({ ...prev, [suspect.id]: nextCollapsed }));
+                  if (!nextCollapsed && !suspectSeen) {
+                    void act({ type: "markSeen", kind: "suspect", id: suspect.id });
+                  }
+                }}
+                tvPaired={(tvPaired && tvConnected) || phoneMuted}
+                remotePlaying={view.tv.audio.playing && view.tv.audio.clipId === testimonyClipId(suspect.id)}
+                onPlayTv={() => void act({ type: "audio", clipId: testimonyClipId(suspect.id), playing: true, offsetMs: 0 })}
+                onPauseTv={() => void act({ type: "audio", clipId: testimonyClipId(suspect.id), playing: false, offsetMs: 0 })}
+                onPlayLocal={() => {
+                  if (!suspectSeen) void act({ type: "markSeen", kind: "suspect", id: suspect.id });
+                }}
+                onSave={(text) => void act({ type: "note", suspectId: suspect.id, text })}
+              />
+            );
+          })}
+          {(view.onboarding.allSuspectsSeen || view.onboarding.legacyUnlocked) ? <div className="card" data-testid="confront-card">
             <h2>{locale === "en" ? "Confrontation" : "Konfrontation"}</h2>
             <p className="fine">{t("confront.intro", undefined, locale)}</p>
             <label>
@@ -1825,93 +1955,8 @@ export function PhoneApp() {
                 {view.lastInterrogation.message}
               </p>
             ) : null}
-          </div>
-          <div ref={testimonyRef} className="stack">
-            {view.testimonies.length > 1 ? (() => {
-              const allTestimoniesCollapsed = view.testimonies.every((item) => Boolean(collapsedTestimonies[item.id]));
-              return (
-                <div className="evidence-toolbar">
-                  <span className="fine">
-                    {t("evidence.testimoniesHeading", { count: view.testimonies.length }, locale)}
-                  </span>
-                  <button
-                    type="button"
-                    className="ghost"
-                    onClick={() => {
-                      const nextState: Record<string, boolean> = {};
-                      for (const item of view.testimonies) nextState[item.id] = !allTestimoniesCollapsed;
-                      setCollapsedTestimonies(nextState);
-                    }}
-                  >
-                    {allTestimoniesCollapsed
-                      ? t("evidence.expandAll", undefined, locale)
-                      : t("evidence.collapseAll", undefined, locale)}
-                  </button>
-                </div>
-              );
-            })() : null}
-            {view.testimonies.map((item) => {
-              const isCollapsed = Boolean(collapsedTestimonies[item.id]);
-              return (
-                <article className={`card${isCollapsed ? " is-collapsed" : ""}`} key={item.id}>
-                  <button
-                    type="button"
-                    className="collapsible-header-btn"
-                    aria-expanded={!isCollapsed}
-                    onClick={() => setCollapsedTestimonies((prev) => ({ ...prev, [item.id]: !isCollapsed }))}
-                  >
-                    <span className="collapsible-header-main">
-                      <span className="collapsible-title">{item.title}</span>
-                    </span>
-                    <span className="collapsible-chevron" aria-hidden="true">
-                      {isCollapsed ? "▸" : "▾"}
-                    </span>
-                  </button>
-                  {!isCollapsed ? (
-                    <div className="collapsible-body">
-                      <p>{item.body}</p>
-                      {item.audioSrc ? (
-                        <div className="audio testimony-card-audio" data-testid="testimony-card-audio">
-                          <span className="fine">{t("testimony.listen", undefined, locale)}</span>
-                          <audio controls preload="none" src={item.audioSrc} />
-                        </div>
-                      ) : null}
-                      <TimelineAdder sourceKind="testimony" sourceId={item.id} sourceTitle={item.title} act={act} />
-                    </div>
-                  ) : null}
-                </article>
-              );
-            })}
-          </div>
-          {view.suspects.map((suspect) => {
-            const suspectSeen = view.onboarding.seenSuspectIds.includes(suspect.id);
-            const suspectCollapsed = collapsedSuspects[suspect.id] ?? (!view.onboarding.legacyUnlocked && !suspectSeen);
-            return (
-              <SuspectDossier
-                key={suspect.id}
-                suspect={suspect}
-                editable
-                collapsible
-                reviewed={suspectSeen}
-                collapsed={suspectCollapsed}
-                onToggleCollapse={() => {
-                  const nextCollapsed = !suspectCollapsed;
-                  setCollapsedSuspects((prev) => ({ ...prev, [suspect.id]: nextCollapsed }));
-                  if (!nextCollapsed && !suspectSeen) {
-                    void act({ type: "markSeen", kind: "suspect", id: suspect.id });
-                  }
-                }}
-                tvPaired={(tvPaired && tvConnected) || phoneMuted}
-                remotePlaying={view.tv.audio.playing && view.tv.audio.clipId === testimonyClipId(suspect.id)}
-                onPlayTv={() => void act({ type: "audio", clipId: testimonyClipId(suspect.id), playing: true, offsetMs: 0 })}
-                onPauseTv={() => void act({ type: "audio", clipId: testimonyClipId(suspect.id), playing: false, offsetMs: 0 })}
-                onPlayLocal={() => {
-                  if (!suspectSeen) void act({ type: "markSeen", kind: "suspect", id: suspect.id });
-                }}
-                onSave={(text) => void act({ type: "note", suspectId: suspect.id, text })}
-              />
-            );
-          })}
+          </div> : null}
+
         </section>
       ) : null}
 
@@ -2002,6 +2047,11 @@ export function PhoneApp() {
                     >
                       Lämna in
                     </button>
+                    {view.lastCheckpoint && !view.lastCheckpoint.ok && view.lastCheckpoint.stageId === stage.id ? (
+                      <p className="error checkpoint-feedback" role="alert" data-testid="checkpoint-feedback">
+                        {t("stage.wrongAnswer", undefined, locale)}
+                      </p>
+                    ) : null}
                   </>
                 ) : (
                   <div className="stage-evidence-gate" data-testid="stage-evidence-gate">

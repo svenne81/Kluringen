@@ -1,0 +1,1082 @@
+{
+  "sv:grisslehamn-pilot:testimony:mats-tidtabell": {
+    "url": "/audio/cards/grisslehamn-pilot/testimony-voice-mats-tidtabell.mp3",
+    "hash": "d6bd9baa82ecf2a1",
+    "voiceId": "7gRDYTFXA6VOkqGHQyNC",
+    "model": "eleven_v3"
+  },
+  "en:grisslehamn-pilot:testimony:mats-tidtabell": {
+    "url": "/audio/en/cards/grisslehamn-pilot/testimony-voice-mats-tidtabell.mp3",
+    "hash": "b305933285cc9b16",
+    "voiceId": "7gRDYTFXA6VOkqGHQyNC",
+    "model": "eleven_v3"
+  },
+  "sv:grisslehamn-pilot:testimony:mats-kvitto": {
+    "url": "/audio/cards/grisslehamn-pilot/testimony-voice-mats-kvitto.mp3",
+    "hash": "80efc047047228bf",
+    "voiceId": "7gRDYTFXA6VOkqGHQyNC",
+    "model": "eleven_v3"
+  },
+  "en:grisslehamn-pilot:testimony:mats-kvitto": {
+    "url": "/audio/en/cards/grisslehamn-pilot/testimony-voice-mats-kvitto.mp3",
+    "hash": "eba32969916e016f",
+    "voiceId": "7gRDYTFXA6VOkqGHQyNC",
+    "model": "eleven_v3"
+  },
+  "sv:grisslehamn-pilot:testimony:lena-vernissage": {
+    "url": "/audio/cards/grisslehamn-pilot/testimony-voice-lena-vernissage.mp3",
+    "hash": "8f19658e2bef0e13",
+    "voiceId": "qR801wfGbt4yozOoeFIY",
+    "model": "eleven_v3"
+  },
+  "en:grisslehamn-pilot:testimony:lena-vernissage": {
+    "url": "/audio/en/cards/grisslehamn-pilot/testimony-voice-lena-vernissage.mp3",
+    "hash": "0ee7be639959af61",
+    "voiceId": "qR801wfGbt4yozOoeFIY",
+    "model": "eleven_v3"
+  },
+  "sv:grisslehamn-pilot:testimony:ingrid-larm": {
+    "url": "/audio/cards/grisslehamn-pilot/testimony-voice-ingrid-larm.mp3",
+    "hash": "18a363219e14a743",
+    "voiceId": "a2RZfOPKpyNO38vDv3DD",
+    "model": "eleven_v3"
+  },
+  "en:grisslehamn-pilot:testimony:ingrid-larm": {
+    "url": "/audio/en/cards/grisslehamn-pilot/testimony-voice-ingrid-larm.mp3",
+    "hash": "ec6a03d90e166515",
+    "voiceId": "a2RZfOPKpyNO38vDv3DD",
+    "model": "eleven_v3"
+  },
+  "sv:grisslehamn-pilot:testimony:ingrid-mast": {
+    "url": "/audio/cards/grisslehamn-pilot/testimony-voice-ingrid-mast.mp3",
+    "hash": "cc1e21f54c3eeae2",
+    "voiceId": "a2RZfOPKpyNO38vDv3DD",
+    "model": "eleven_v3"
+  },
+  "en:grisslehamn-pilot:testimony:ingrid-mast": {
+    "url": "/audio/en/cards/grisslehamn-pilot/testimony-voice-ingrid-mast.mp3",
+    "hash": "e5d89abfac92a1e3",
+    "voiceId": "a2RZfOPKpyNO38vDv3DD",
+    "model": "eleven_v3"
+  },
+  "sv:grisslehamn-pilot:testimony:ingrid-pir": {
+    "url": "/audio/cards/grisslehamn-pilot/testimony-voice-ingrid-pir.mp3",
+    "hash": "5a451edd270628e4",
+    "voiceId": "a2RZfOPKpyNO38vDv3DD",
+    "model": "eleven_v3"
+  },
+  "en:grisslehamn-pilot:testimony:ingrid-pir": {
+    "url": "/audio/en/cards/grisslehamn-pilot/testimony-voice-ingrid-pir.mp3",
+    "hash": "726c02616d776d6c",
+    "voiceId": "a2RZfOPKpyNO38vDv3DD",
+    "model": "eleven_v3"
+  },
+  "sv:grisslehamn-pilot:testimony:ingrid-pengar": {
+    "url": "/audio/cards/grisslehamn-pilot/testimony-voice-ingrid-pengar.mp3",
+    "hash": "ea7c4972359ac0f6",
+    "voiceId": "a2RZfOPKpyNO38vDv3DD",
+    "model": "eleven_v3"
+  },
+  "en:grisslehamn-pilot:testimony:ingrid-pengar": {
+    "url": "/audio/en/cards/grisslehamn-pilot/testimony-voice-ingrid-pengar.mp3",
+    "hash": "ac86a83c1efba701",
+    "voiceId": "a2RZfOPKpyNO38vDv3DD",
+    "model": "eleven_v3"
+  },
+  "sv:grisslehamn-pilot:testimony:oskar-varv": {
+    "url": "/audio/cards/grisslehamn-pilot/testimony-voice-oskar-varv.mp3",
+    "hash": "bd1665aff10ebd89",
+    "voiceId": "gogTUgPTtS2VqAfhOWJg",
+    "model": "eleven_v3"
+  },
+  "en:grisslehamn-pilot:testimony:oskar-varv": {
+    "url": "/audio/en/cards/grisslehamn-pilot/testimony-voice-oskar-varv.mp3",
+    "hash": "8aa53cd5a7e8ae20",
+    "voiceId": "gogTUgPTtS2VqAfhOWJg",
+    "model": "eleven_v3"
+  },
+  "sv:grisslehamn-pilot:testimony:henrik-middag": {
+    "url": "/audio/cards/grisslehamn-pilot/testimony-voice-henrik-middag.mp3",
+    "hash": "bf36878e6af5f8f8",
+    "voiceId": "Cu8zBLZATMEvxva2xzc3",
+    "model": "eleven_v3"
+  },
+  "en:grisslehamn-pilot:testimony:henrik-middag": {
+    "url": "/audio/en/cards/grisslehamn-pilot/testimony-voice-henrik-middag.mp3",
+    "hash": "601821d4226d3a65",
+    "voiceId": "Cu8zBLZATMEvxva2xzc3",
+    "model": "eleven_v3"
+  },
+  "sv:grisslehamn-pilot:testimony:mats-foto": {
+    "url": "/audio/cards/grisslehamn-pilot/testimony-voice-mats-foto.mp3",
+    "hash": "030b30717960cc89",
+    "voiceId": "7gRDYTFXA6VOkqGHQyNC",
+    "model": "eleven_v3"
+  },
+  "en:grisslehamn-pilot:testimony:mats-foto": {
+    "url": "/audio/en/cards/grisslehamn-pilot/testimony-voice-mats-foto.mp3",
+    "hash": "c7f105bb814f4e24",
+    "voiceId": "7gRDYTFXA6VOkqGHQyNC",
+    "model": "eleven_v3"
+  },
+  "sv:siljan-langbryggan:testimony:astrid-tallberg-sprackt": {
+    "url": "/audio/cards/siljan-langbryggan/testimony-voice-astrid-tallberg-sprackt.mp3",
+    "hash": "d5c3e0db1a555863",
+    "voiceId": "2z4pujvcLHrr5ilDhLnD",
+    "model": "eleven_v3"
+  },
+  "en:siljan-langbryggan:testimony:astrid-tallberg-sprackt": {
+    "url": "/audio/en/cards/siljan-langbryggan/testimony-voice-astrid-tallberg-sprackt.mp3",
+    "hash": "b98f0d4c67e12785",
+    "voiceId": "2z4pujvcLHrr5ilDhLnD",
+    "model": "eleven_v3"
+  },
+  "sv:siljan-langbryggan:testimony:astrid-bryggan-sprackt": {
+    "url": "/audio/cards/siljan-langbryggan/testimony-voice-astrid-bryggan-sprackt.mp3",
+    "hash": "2a90a0a763315f0e",
+    "voiceId": "2z4pujvcLHrr5ilDhLnD",
+    "model": "eleven_v3"
+  },
+  "en:siljan-langbryggan:testimony:astrid-bryggan-sprackt": {
+    "url": "/audio/en/cards/siljan-langbryggan/testimony-voice-astrid-bryggan-sprackt.mp3",
+    "hash": "1d4bdc2cfd107806",
+    "voiceId": "2z4pujvcLHrr5ilDhLnD",
+    "model": "eleven_v3"
+  },
+  "sv:siljan-langbryggan:testimony:astrid-tavla-sprackt": {
+    "url": "/audio/cards/siljan-langbryggan/testimony-voice-astrid-tavla-sprackt.mp3",
+    "hash": "5a07fbab65a4f0bb",
+    "voiceId": "2z4pujvcLHrr5ilDhLnD",
+    "model": "eleven_v3"
+  },
+  "en:siljan-langbryggan:testimony:astrid-tavla-sprackt": {
+    "url": "/audio/en/cards/siljan-langbryggan/testimony-voice-astrid-tavla-sprackt.mp3",
+    "hash": "e1d00fc81b622024",
+    "voiceId": "2z4pujvcLHrr5ilDhLnD",
+    "model": "eleven_v3"
+  },
+  "sv:siljan-langbryggan:testimony:klas-mora-sprackt": {
+    "url": "/audio/cards/siljan-langbryggan/testimony-voice-klas-mora-sprackt.mp3",
+    "hash": "7817906d37a87253",
+    "voiceId": "1uZ0SLDbZd88cfCPzFQo",
+    "model": "eleven_v3"
+  },
+  "en:siljan-langbryggan:testimony:klas-mora-sprackt": {
+    "url": "/audio/en/cards/siljan-langbryggan/testimony-voice-klas-mora-sprackt.mp3",
+    "hash": "5c23546dbfdf4e56",
+    "voiceId": "1uZ0SLDbZd88cfCPzFQo",
+    "model": "eleven_v3"
+  },
+  "sv:siljan-langbryggan:testimony:klas-charter-erkannande": {
+    "url": "/audio/cards/siljan-langbryggan/testimony-voice-klas-charter-erkannande.mp3",
+    "hash": "beb34421025509ea",
+    "voiceId": "1uZ0SLDbZd88cfCPzFQo",
+    "model": "eleven_v3"
+  },
+  "en:siljan-langbryggan:testimony:klas-charter-erkannande": {
+    "url": "/audio/en/cards/siljan-langbryggan/testimony-voice-klas-charter-erkannande.mp3",
+    "hash": "127437226e1d55f2",
+    "voiceId": "1uZ0SLDbZd88cfCPzFQo",
+    "model": "eleven_v3"
+  },
+  "sv:siljan-langbryggan:testimony:malin-leksand-haller": {
+    "url": "/audio/cards/siljan-langbryggan/testimony-voice-malin-leksand-haller.mp3",
+    "hash": "e2b1b9cebd49af17",
+    "voiceId": "ZSHzpa6aUvhjzShiBmYw",
+    "model": "eleven_v3"
+  },
+  "en:siljan-langbryggan:testimony:malin-leksand-haller": {
+    "url": "/audio/en/cards/siljan-langbryggan/testimony-voice-malin-leksand-haller.mp3",
+    "hash": "9ed11bddeba194c7",
+    "voiceId": "ZSHzpa6aUvhjzShiBmYw",
+    "model": "eleven_v3"
+  },
+  "sv:siljan-langbryggan:testimony:torsten-tallberg-sprackt": {
+    "url": "/audio/cards/siljan-langbryggan/testimony-voice-torsten-tallberg-sprackt.mp3",
+    "hash": "ce4fe9fbfa62f962",
+    "voiceId": "kkwvaJeTPw4KK0sBdyvD",
+    "model": "eleven_v3"
+  },
+  "en:siljan-langbryggan:testimony:torsten-tallberg-sprackt": {
+    "url": "/audio/en/cards/siljan-langbryggan/testimony-voice-torsten-tallberg-sprackt.mp3",
+    "hash": "14c3eacb8a25e6e8",
+    "voiceId": "kkwvaJeTPw4KK0sBdyvD",
+    "model": "eleven_v3"
+  },
+  "sv:siljan-langbryggan:testimony:torsten-brev-erkannande": {
+    "url": "/audio/cards/siljan-langbryggan/testimony-voice-torsten-brev-erkannande.mp3",
+    "hash": "da3e9e8f26c9fa19",
+    "voiceId": "kkwvaJeTPw4KK0sBdyvD",
+    "model": "eleven_v3"
+  },
+  "en:siljan-langbryggan:testimony:torsten-brev-erkannande": {
+    "url": "/audio/en/cards/siljan-langbryggan/testimony-voice-torsten-brev-erkannande.mp3",
+    "hash": "3da4eb46e364cf08",
+    "voiceId": "kkwvaJeTPw4KK0sBdyvD",
+    "model": "eleven_v3"
+  },
+  "sv:siljan-langbryggan:testimony:signe-mora-sprackt": {
+    "url": "/audio/cards/siljan-langbryggan/testimony-voice-signe-mora-sprackt.mp3",
+    "hash": "705294f4969d92fc",
+    "voiceId": "4Ct5uMEndw4cJ7q0Jx0l",
+    "model": "eleven_v3"
+  },
+  "en:siljan-langbryggan:testimony:signe-mora-sprackt": {
+    "url": "/audio/en/cards/siljan-langbryggan/testimony-voice-signe-mora-sprackt.mp3",
+    "hash": "10f3f04f8c275de3",
+    "voiceId": "4Ct5uMEndw4cJ7q0Jx0l",
+    "model": "eleven_v3"
+  },
+  "sv:siljan-langbryggan:testimony:signe-mote-erkannande": {
+    "url": "/audio/cards/siljan-langbryggan/testimony-voice-signe-mote-erkannande.mp3",
+    "hash": "1122fcacfe264151",
+    "voiceId": "4Ct5uMEndw4cJ7q0Jx0l",
+    "model": "eleven_v3"
+  },
+  "en:siljan-langbryggan:testimony:signe-mote-erkannande": {
+    "url": "/audio/en/cards/siljan-langbryggan/testimony-voice-signe-mote-erkannande.mp3",
+    "hash": "23aa937382fe4362",
+    "voiceId": "4Ct5uMEndw4cJ7q0Jx0l",
+    "model": "eleven_v3"
+  },
+  "sv:visby-ringmur:testimony:test-clara-norderport": {
+    "url": "/audio/cards/visby-ringmur/testimony-voice-test-clara-norderport.mp3",
+    "hash": "aa321787b64d2d59",
+    "voiceId": "8bxdM1cpijKzwuUYChGh",
+    "model": "eleven_v3"
+  },
+  "en:visby-ringmur:testimony:test-clara-norderport": {
+    "url": "/audio/en/cards/visby-ringmur/testimony-voice-test-clara-norderport.mp3",
+    "hash": "6fb7a1bcaa59cb75",
+    "voiceId": "8bxdM1cpijKzwuUYChGh",
+    "model": "eleven_v3"
+  },
+  "sv:visby-ringmur:testimony:test-clara-kallare": {
+    "url": "/audio/cards/visby-ringmur/testimony-voice-test-clara-kallare.mp3",
+    "hash": "c91b90e611a8b077",
+    "voiceId": "8bxdM1cpijKzwuUYChGh",
+    "model": "eleven_v3"
+  },
+  "en:visby-ringmur:testimony:test-clara-kallare": {
+    "url": "/audio/en/cards/visby-ringmur/testimony-voice-test-clara-kallare.mp3",
+    "hash": "293ba4c102f4d985",
+    "voiceId": "8bxdM1cpijKzwuUYChGh",
+    "model": "eleven_v3"
+  },
+  "sv:visby-ringmur:testimony:test-clara-sigill": {
+    "url": "/audio/cards/visby-ringmur/testimony-voice-test-clara-sigill.mp3",
+    "hash": "f47651584d0a7ea4",
+    "voiceId": "8bxdM1cpijKzwuUYChGh",
+    "model": "eleven_v3"
+  },
+  "en:visby-ringmur:testimony:test-clara-sigill": {
+    "url": "/audio/en/cards/visby-ringmur/testimony-voice-test-clara-sigill.mp3",
+    "hash": "f84513ec58603576",
+    "voiceId": "8bxdM1cpijKzwuUYChGh",
+    "model": "eleven_v3"
+  },
+  "sv:visby-ringmur:testimony:test-oskar-farja": {
+    "url": "/audio/cards/visby-ringmur/testimony-voice-test-oskar-farja.mp3",
+    "hash": "180c5b6076a5c46e",
+    "voiceId": "rnQGZ02KW5bdMteXp4DW",
+    "model": "eleven_v3"
+  },
+  "en:visby-ringmur:testimony:test-oskar-farja": {
+    "url": "/audio/en/cards/visby-ringmur/testimony-voice-test-oskar-farja.mp3",
+    "hash": "8f337ad81bc9de40",
+    "voiceId": "rnQGZ02KW5bdMteXp4DW",
+    "model": "eleven_v3"
+  },
+  "sv:visby-ringmur:testimony:test-sanna-osterport": {
+    "url": "/audio/cards/visby-ringmur/testimony-voice-test-sanna-osterport.mp3",
+    "hash": "a5427d4bd004569b",
+    "voiceId": "ycdKCM2Fj0Us7dTwCGoM",
+    "model": "eleven_v3"
+  },
+  "en:visby-ringmur:testimony:test-sanna-osterport": {
+    "url": "/audio/en/cards/visby-ringmur/testimony-voice-test-sanna-osterport.mp3",
+    "hash": "90bdb9bdb2b44833",
+    "voiceId": "ycdKCM2Fj0Us7dTwCGoM",
+    "model": "eleven_v3"
+  },
+  "sv:visby-ringmur:testimony:test-sanna-bricka": {
+    "url": "/audio/cards/visby-ringmur/testimony-voice-test-sanna-bricka.mp3",
+    "hash": "ff67e0ebbc0b19bf",
+    "voiceId": "ycdKCM2Fj0Us7dTwCGoM",
+    "model": "eleven_v3"
+  },
+  "en:visby-ringmur:testimony:test-sanna-bricka": {
+    "url": "/audio/en/cards/visby-ringmur/testimony-voice-test-sanna-bricka.mp3",
+    "hash": "b0932a4163e80f5f",
+    "voiceId": "ycdKCM2Fj0Us7dTwCGoM",
+    "model": "eleven_v3"
+  },
+  "sv:visby-ringmur:testimony:test-folke-norderport": {
+    "url": "/audio/cards/visby-ringmur/testimony-voice-test-folke-norderport.mp3",
+    "hash": "0ec078cd11d94f92",
+    "voiceId": "nEJYXtiAMFuP7hh9yoi4",
+    "model": "eleven_v3"
+  },
+  "en:visby-ringmur:testimony:test-folke-norderport": {
+    "url": "/audio/en/cards/visby-ringmur/testimony-voice-test-folke-norderport.mp3",
+    "hash": "0a9b9c1bb8afe5e8",
+    "voiceId": "nEJYXtiAMFuP7hh9yoi4",
+    "model": "eleven_v3"
+  },
+  "sv:visby-ringmur:testimony:test-nadia-hamn": {
+    "url": "/audio/cards/visby-ringmur/testimony-voice-test-nadia-hamn.mp3",
+    "hash": "7393b36ada9c1558",
+    "voiceId": "cO6h9P4dtHr7hXjE8ofa",
+    "model": "eleven_v3"
+  },
+  "en:visby-ringmur:testimony:test-nadia-hamn": {
+    "url": "/audio/en/cards/visby-ringmur/testimony-voice-test-nadia-hamn.mp3",
+    "hash": "b1a143db1eec19ce",
+    "voiceId": "cO6h9P4dtHr7hXjE8ofa",
+    "model": "eleven_v3"
+  },
+  "sv:marstrand-fastning:testimony:test-viktor-farja": {
+    "url": "/audio/cards/marstrand-fastning/testimony-voice-test-viktor-farja.mp3",
+    "hash": "e299a8773e00283d",
+    "voiceId": "wVebHqxy2EFBILywVrdC",
+    "model": "eleven_v3"
+  },
+  "en:marstrand-fastning:testimony:test-viktor-farja": {
+    "url": "/audio/en/cards/marstrand-fastning/testimony-voice-test-viktor-farja.mp3",
+    "hash": "6e45f1cbd82e8ca8",
+    "voiceId": "wVebHqxy2EFBILywVrdC",
+    "model": "eleven_v3"
+  },
+  "sv:marstrand-fastning:testimony:test-viktor-kajbod": {
+    "url": "/audio/cards/marstrand-fastning/testimony-voice-test-viktor-kajbod.mp3",
+    "hash": "c41f4c790169dd71",
+    "voiceId": "wVebHqxy2EFBILywVrdC",
+    "model": "eleven_v3"
+  },
+  "en:marstrand-fastning:testimony:test-viktor-kajbod": {
+    "url": "/audio/en/cards/marstrand-fastning/testimony-voice-test-viktor-kajbod.mp3",
+    "hash": "d94431d07f32bd62",
+    "voiceId": "wVebHqxy2EFBILywVrdC",
+    "model": "eleven_v3"
+  },
+  "sv:marstrand-fastning:testimony:test-viktor-pokal": {
+    "url": "/audio/cards/marstrand-fastning/testimony-voice-test-viktor-pokal.mp3",
+    "hash": "f6bc3c6518f4e73e",
+    "voiceId": "wVebHqxy2EFBILywVrdC",
+    "model": "eleven_v3"
+  },
+  "en:marstrand-fastning:testimony:test-viktor-pokal": {
+    "url": "/audio/en/cards/marstrand-fastning/testimony-voice-test-viktor-pokal.mp3",
+    "hash": "19db3d01d82044b7",
+    "voiceId": "wVebHqxy2EFBILywVrdC",
+    "model": "eleven_v3"
+  },
+  "sv:marstrand-fastning:testimony:test-helena-kafe": {
+    "url": "/audio/cards/marstrand-fastning/testimony-voice-test-helena-kafe.mp3",
+    "hash": "755ea3cb7b8fc3e0",
+    "voiceId": "kPdGSxhZAqy4bmPAf9iJ",
+    "model": "eleven_v3"
+  },
+  "en:marstrand-fastning:testimony:test-helena-kafe": {
+    "url": "/audio/en/cards/marstrand-fastning/testimony-voice-test-helena-kafe.mp3",
+    "hash": "14a8236b76644c79",
+    "voiceId": "kPdGSxhZAqy4bmPAf9iJ",
+    "model": "eleven_v3"
+  },
+  "sv:marstrand-fastning:testimony:test-marten-tjanst": {
+    "url": "/audio/cards/marstrand-fastning/testimony-voice-test-marten-tjanst.mp3",
+    "hash": "0fd917af06611ed6",
+    "voiceId": "xLSuMqE8lY6L2H1GZA74",
+    "model": "eleven_v3"
+  },
+  "en:marstrand-fastning:testimony:test-marten-tjanst": {
+    "url": "/audio/en/cards/marstrand-fastning/testimony-voice-test-marten-tjanst.mp3",
+    "hash": "d70a4e0282e9018f",
+    "voiceId": "xLSuMqE8lY6L2H1GZA74",
+    "model": "eleven_v3"
+  },
+  "sv:marstrand-fastning:testimony:test-lina-fastning": {
+    "url": "/audio/cards/marstrand-fastning/testimony-voice-test-lina-fastning.mp3",
+    "hash": "3b3370a1ff752f28",
+    "voiceId": "cLAH1kXlkAivJHxCW601",
+    "model": "eleven_v3"
+  },
+  "en:marstrand-fastning:testimony:test-lina-fastning": {
+    "url": "/audio/en/cards/marstrand-fastning/testimony-voice-test-lina-fastning.mp3",
+    "hash": "640f8b9cea4029f8",
+    "voiceId": "cLAH1kXlkAivJHxCW601",
+    "model": "eleven_v3"
+  },
+  "sv:marstrand-fastning:testimony:test-svenolof-buss": {
+    "url": "/audio/cards/marstrand-fastning/testimony-voice-test-svenolof-buss.mp3",
+    "hash": "6529e99ae2b19f74",
+    "voiceId": "6eknYWL7D5Z4nRkDy15t",
+    "model": "eleven_v3"
+  },
+  "en:marstrand-fastning:testimony:test-svenolof-buss": {
+    "url": "/audio/en/cards/marstrand-fastning/testimony-voice-test-svenolof-buss.mp3",
+    "hash": "f6cc1c988e77fa6c",
+    "voiceId": "6eknYWL7D5Z4nRkDy15t",
+    "model": "eleven_v3"
+  },
+  "sv:abisko-fjallstation:testimony:test-maja-kort": {
+    "url": "/audio/cards/abisko-fjallstation/testimony-voice-test-maja-kort.mp3",
+    "hash": "39df1f3426931a05",
+    "voiceId": "tPrL2xYfkQnwJhHMMdRM",
+    "model": "eleven_v3"
+  },
+  "en:abisko-fjallstation:testimony:test-maja-kort": {
+    "url": "/audio/en/cards/abisko-fjallstation/testimony-voice-test-maja-kort.mp3",
+    "hash": "abdfe75c021e5b6a",
+    "voiceId": "tPrL2xYfkQnwJhHMMdRM",
+    "model": "eleven_v3"
+  },
+  "sv:abisko-fjallstation:testimony:test-astrid-lounge": {
+    "url": "/audio/cards/abisko-fjallstation/testimony-voice-test-astrid-lounge.mp3",
+    "hash": "aeec44dfdc5c5180",
+    "voiceId": "4xkUqaR9MYOJHoaC1Nak",
+    "model": "eleven_v3"
+  },
+  "en:abisko-fjallstation:testimony:test-astrid-lounge": {
+    "url": "/audio/en/cards/abisko-fjallstation/testimony-voice-test-astrid-lounge.mp3",
+    "hash": "e950c9dbab76a431",
+    "voiceId": "4xkUqaR9MYOJHoaC1Nak",
+    "model": "eleven_v3"
+  },
+  "sv:abisko-fjallstation:testimony:test-astrid-kort": {
+    "url": "/audio/cards/abisko-fjallstation/testimony-voice-test-astrid-kort.mp3",
+    "hash": "9689797807e75199",
+    "voiceId": "4xkUqaR9MYOJHoaC1Nak",
+    "model": "eleven_v3"
+  },
+  "en:abisko-fjallstation:testimony:test-astrid-kort": {
+    "url": "/audio/en/cards/abisko-fjallstation/testimony-voice-test-astrid-kort.mp3",
+    "hash": "c558351e68dcafc6",
+    "voiceId": "4xkUqaR9MYOJHoaC1Nak",
+    "model": "eleven_v3"
+  },
+  "sv:abisko-fjallstation:testimony:test-astrid-data": {
+    "url": "/audio/cards/abisko-fjallstation/testimony-voice-test-astrid-data.mp3",
+    "hash": "5eec466253bf8950",
+    "voiceId": "4xkUqaR9MYOJHoaC1Nak",
+    "model": "eleven_v3"
+  },
+  "en:abisko-fjallstation:testimony:test-astrid-data": {
+    "url": "/audio/en/cards/abisko-fjallstation/testimony-voice-test-astrid-data.mp3",
+    "hash": "74fa5de83ff26037",
+    "voiceId": "4xkUqaR9MYOJHoaC1Nak",
+    "model": "eleven_v3"
+  },
+  "sv:abisko-fjallstation:testimony:test-torbjorn-bjorkliden": {
+    "url": "/audio/cards/abisko-fjallstation/testimony-voice-test-torbjorn-bjorkliden.mp3",
+    "hash": "4f9e6809de18da8c",
+    "voiceId": "x0u3EW21dbrORJzOq1m9",
+    "model": "eleven_v3"
+  },
+  "en:abisko-fjallstation:testimony:test-torbjorn-bjorkliden": {
+    "url": "/audio/en/cards/abisko-fjallstation/testimony-voice-test-torbjorn-bjorkliden.mp3",
+    "hash": "cf8233542ab32362",
+    "voiceId": "x0u3EW21dbrORJzOq1m9",
+    "model": "eleven_v3"
+  },
+  "sv:abisko-fjallstation:testimony:test-henrik-kafe": {
+    "url": "/audio/cards/abisko-fjallstation/testimony-voice-test-henrik-kafe.mp3",
+    "hash": "b2d889c0d03a5dfe",
+    "voiceId": "5HcCNGCkBaCskqPXwg0A",
+    "model": "eleven_v3"
+  },
+  "en:abisko-fjallstation:testimony:test-henrik-kafe": {
+    "url": "/audio/en/cards/abisko-fjallstation/testimony-voice-test-henrik-kafe.mp3",
+    "hash": "ba0760442852f85e",
+    "voiceId": "5HcCNGCkBaCskqPXwg0A",
+    "model": "eleven_v3"
+  },
+  "sv:abisko-fjallstation:testimony:test-ylva-strand": {
+    "url": "/audio/cards/abisko-fjallstation/testimony-voice-test-ylva-strand.mp3",
+    "hash": "331d11177e9c9dfd",
+    "voiceId": "9fK0keAumlIiFbAVbyo9",
+    "model": "eleven_v3"
+  },
+  "en:abisko-fjallstation:testimony:test-ylva-strand": {
+    "url": "/audio/en/cards/abisko-fjallstation/testimony-voice-test-ylva-strand.mp3",
+    "hash": "8a88c8d00b71d7a5",
+    "voiceId": "9fK0keAumlIiFbAVbyo9",
+    "model": "eleven_v3"
+  },
+  "sv:kalmar-slottssund:testimony:test-birgitta-bricka": {
+    "url": "/audio/cards/kalmar-slottssund/testimony-voice-test-birgitta-bricka.mp3",
+    "hash": "ec02b617bea0ab39",
+    "voiceId": "kpTdKfohzvarfFPnwuHW",
+    "model": "eleven_v3"
+  },
+  "en:kalmar-slottssund:testimony:test-birgitta-bricka": {
+    "url": "/audio/en/cards/kalmar-slottssund/testimony-voice-test-birgitta-bricka.mp3",
+    "hash": "536baa0674e6b15b",
+    "voiceId": "kpTdKfohzvarfFPnwuHW",
+    "model": "eleven_v3"
+  },
+  "sv:kalmar-slottssund:testimony:test-fredrik-oland": {
+    "url": "/audio/cards/kalmar-slottssund/testimony-voice-test-fredrik-oland.mp3",
+    "hash": "767e0e2065c082b6",
+    "voiceId": "CuaAIFbkzX2kaNH5EtHZ",
+    "model": "eleven_v3"
+  },
+  "en:kalmar-slottssund:testimony:test-fredrik-oland": {
+    "url": "/audio/en/cards/kalmar-slottssund/testimony-voice-test-fredrik-oland.mp3",
+    "hash": "a96dd2847d3319a5",
+    "voiceId": "CuaAIFbkzX2kaNH5EtHZ",
+    "model": "eleven_v3"
+  },
+  "sv:kalmar-slottssund:testimony:test-fredrik-bricka": {
+    "url": "/audio/cards/kalmar-slottssund/testimony-voice-test-fredrik-bricka.mp3",
+    "hash": "9593a33093b27a0c",
+    "voiceId": "CuaAIFbkzX2kaNH5EtHZ",
+    "model": "eleven_v3"
+  },
+  "en:kalmar-slottssund:testimony:test-fredrik-bricka": {
+    "url": "/audio/en/cards/kalmar-slottssund/testimony-voice-test-fredrik-bricka.mp3",
+    "hash": "7ef4cecd6153eb19",
+    "voiceId": "CuaAIFbkzX2kaNH5EtHZ",
+    "model": "eleven_v3"
+  },
+  "sv:kalmar-slottssund:testimony:test-fredrik-gavobrev": {
+    "url": "/audio/cards/kalmar-slottssund/testimony-voice-test-fredrik-gavobrev.mp3",
+    "hash": "e0636ebd37b06019",
+    "voiceId": "CuaAIFbkzX2kaNH5EtHZ",
+    "model": "eleven_v3"
+  },
+  "en:kalmar-slottssund:testimony:test-fredrik-gavobrev": {
+    "url": "/audio/en/cards/kalmar-slottssund/testimony-voice-test-fredrik-gavobrev.mp3",
+    "hash": "5004acca096398e3",
+    "voiceId": "CuaAIFbkzX2kaNH5EtHZ",
+    "model": "eleven_v3"
+  },
+  "sv:kalmar-slottssund:testimony:test-johan-hamn": {
+    "url": "/audio/cards/kalmar-slottssund/testimony-voice-test-johan-hamn.mp3",
+    "hash": "b38499b646e0a237",
+    "voiceId": "LJGqDlSQqFnmhbStEO8I",
+    "model": "eleven_v3"
+  },
+  "en:kalmar-slottssund:testimony:test-johan-hamn": {
+    "url": "/audio/en/cards/kalmar-slottssund/testimony-voice-test-johan-hamn.mp3",
+    "hash": "08ad85cfa2ba4d47",
+    "voiceId": "LJGqDlSQqFnmhbStEO8I",
+    "model": "eleven_v3"
+  },
+  "sv:kalmar-slottssund:testimony:test-karin-station": {
+    "url": "/audio/cards/kalmar-slottssund/testimony-voice-test-karin-station.mp3",
+    "hash": "92c517b1b45b14ee",
+    "voiceId": "zyfJspwEDo0sxPeFmtsn",
+    "model": "eleven_v3"
+  },
+  "en:kalmar-slottssund:testimony:test-karin-station": {
+    "url": "/audio/en/cards/kalmar-slottssund/testimony-voice-test-karin-station.mp3",
+    "hash": "374fadb83c43c05a",
+    "voiceId": "zyfJspwEDo0sxPeFmtsn",
+    "model": "eleven_v3"
+  },
+  "sv:kalmar-slottssund:testimony:test-perarne-farjestaden": {
+    "url": "/audio/cards/kalmar-slottssund/testimony-voice-test-perarne-farjestaden.mp3",
+    "hash": "324e8f92949bdf5c",
+    "voiceId": "bV7jikEEhdB4L9kKI5lU",
+    "model": "eleven_v3"
+  },
+  "en:kalmar-slottssund:testimony:test-perarne-farjestaden": {
+    "url": "/audio/en/cards/kalmar-slottssund/testimony-voice-test-perarne-farjestaden.mp3",
+    "hash": "e4fd647fa3364b79",
+    "voiceId": "bV7jikEEhdB4L9kKI5lU",
+    "model": "eleven_v3"
+  },
+  "sv:are-kabinbana:testimony:test-viktor-alibi": {
+    "url": "/audio/cards/are-kabinbana/testimony-voice-test-viktor-alibi.mp3",
+    "hash": "a8e4285848e6f1d8",
+    "voiceId": "nQnObYhERMRKcoUcZUyA",
+    "model": "eleven_v3"
+  },
+  "en:are-kabinbana:testimony:test-viktor-alibi": {
+    "url": "/audio/en/cards/are-kabinbana/testimony-voice-test-viktor-alibi.mp3",
+    "hash": "35eed20c1dc8ca99",
+    "voiceId": "nQnObYhERMRKcoUcZUyA",
+    "model": "eleven_v3"
+  },
+  "sv:are-kabinbana:testimony:test-astrid-alibi": {
+    "url": "/audio/cards/are-kabinbana/testimony-voice-test-astrid-alibi.mp3",
+    "hash": "27ea428729d56251",
+    "voiceId": "QLfvbukvQvrPOx9HXQ3x",
+    "model": "eleven_v3"
+  },
+  "en:are-kabinbana:testimony:test-astrid-alibi": {
+    "url": "/audio/en/cards/are-kabinbana/testimony-voice-test-astrid-alibi.mp3",
+    "hash": "dc4c1d8a230749be",
+    "voiceId": "QLfvbukvQvrPOx9HXQ3x",
+    "model": "eleven_v3"
+  },
+  "sv:are-kabinbana:testimony:test-clara-alibi": {
+    "url": "/audio/cards/are-kabinbana/testimony-voice-test-clara-alibi.mp3",
+    "hash": "18fbe2e0a97f0ecf",
+    "voiceId": "nUyEO72Kt4m7OfaEnvI7",
+    "model": "eleven_v3"
+  },
+  "en:are-kabinbana:testimony:test-clara-alibi": {
+    "url": "/audio/en/cards/are-kabinbana/testimony-voice-test-clara-alibi.mp3",
+    "hash": "08648182e2f2c7c2",
+    "voiceId": "nUyEO72Kt4m7OfaEnvI7",
+    "model": "eleven_v3"
+  },
+  "sv:are-kabinbana:testimony:test-jonas-fakturor": {
+    "url": "/audio/cards/are-kabinbana/testimony-voice-test-jonas-fakturor.mp3",
+    "hash": "a604c71ae7f091b4",
+    "voiceId": "8vE32fWOR99kGIH4Vg1s",
+    "model": "eleven_v3"
+  },
+  "en:are-kabinbana:testimony:test-jonas-fakturor": {
+    "url": "/audio/en/cards/are-kabinbana/testimony-voice-test-jonas-fakturor.mp3",
+    "hash": "4c476df697e8a75d",
+    "voiceId": "8vE32fWOR99kGIH4Vg1s",
+    "model": "eleven_v3"
+  },
+  "sv:are-kabinbana:testimony:test-jonas-duved": {
+    "url": "/audio/cards/are-kabinbana/testimony-voice-test-jonas-duved.mp3",
+    "hash": "82fe94302b08ae80",
+    "voiceId": "8vE32fWOR99kGIH4Vg1s",
+    "model": "eleven_v3"
+  },
+  "en:are-kabinbana:testimony:test-jonas-duved": {
+    "url": "/audio/en/cards/are-kabinbana/testimony-voice-test-jonas-duved.mp3",
+    "hash": "7440ad9e2f428219",
+    "voiceId": "8vE32fWOR99kGIH4Vg1s",
+    "model": "eleven_v3"
+  },
+  "sv:ystad-sandskog:testimony:test-oskar-alibi": {
+    "url": "/audio/cards/ystad-sandskog/testimony-voice-test-oskar-alibi.mp3",
+    "hash": "a914f404566e5a80",
+    "voiceId": "zA8eaG1JhG82rhuCip6v",
+    "model": "eleven_v3"
+  },
+  "en:ystad-sandskog:testimony:test-oskar-alibi": {
+    "url": "/audio/en/cards/ystad-sandskog/testimony-voice-test-oskar-alibi.mp3",
+    "hash": "c7372df52e5ce285",
+    "voiceId": "zA8eaG1JhG82rhuCip6v",
+    "model": "eleven_v3"
+  },
+  "sv:ystad-sandskog:testimony:test-louise-alibi": {
+    "url": "/audio/cards/ystad-sandskog/testimony-voice-test-louise-alibi.mp3",
+    "hash": "0050d2bc609f73e5",
+    "voiceId": "aSLKtNoVBZlxQEMsnGL2",
+    "model": "eleven_v3"
+  },
+  "en:ystad-sandskog:testimony:test-louise-alibi": {
+    "url": "/audio/en/cards/ystad-sandskog/testimony-voice-test-louise-alibi.mp3",
+    "hash": "72ef95598666e5fa",
+    "voiceId": "aSLKtNoVBZlxQEMsnGL2",
+    "model": "eleven_v3"
+  },
+  "sv:ystad-sandskog:testimony:test-bengt-sjobod": {
+    "url": "/audio/cards/ystad-sandskog/testimony-voice-test-bengt-sjobod.mp3",
+    "hash": "a3c8f5e37f9f2b26",
+    "voiceId": "ouhIFI5XkmBelRRcJe51",
+    "model": "eleven_v3"
+  },
+  "en:ystad-sandskog:testimony:test-bengt-sjobod": {
+    "url": "/audio/en/cards/ystad-sandskog/testimony-voice-test-bengt-sjobod.mp3",
+    "hash": "ad93b12ac74b017e",
+    "voiceId": "ouhIFI5XkmBelRRcJe51",
+    "model": "eleven_v3"
+  },
+  "sv:ystad-sandskog:testimony:test-martin-klientmedel": {
+    "url": "/audio/cards/ystad-sandskog/testimony-voice-test-martin-klientmedel.mp3",
+    "hash": "1f905ed5513c1502",
+    "voiceId": "SrEXuatZsaPiMUKtNYnc",
+    "model": "eleven_v3"
+  },
+  "en:ystad-sandskog:testimony:test-martin-klientmedel": {
+    "url": "/audio/en/cards/ystad-sandskog/testimony-voice-test-martin-klientmedel.mp3",
+    "hash": "80b774da313ec7af",
+    "voiceId": "SrEXuatZsaPiMUKtNYnc",
+    "model": "eleven_v3"
+  },
+  "sv:ystad-sandskog:testimony:test-martin-kustvagen": {
+    "url": "/audio/cards/ystad-sandskog/testimony-voice-test-martin-kustvagen.mp3",
+    "hash": "3731190f2a6fb749",
+    "voiceId": "SrEXuatZsaPiMUKtNYnc",
+    "model": "eleven_v3"
+  },
+  "en:ystad-sandskog:testimony:test-martin-kustvagen": {
+    "url": "/audio/en/cards/ystad-sandskog/testimony-voice-test-martin-kustvagen.mp3",
+    "hash": "97459f43b4de31a2",
+    "voiceId": "SrEXuatZsaPiMUKtNYnc",
+    "model": "eleven_v3"
+  },
+  "sv:hoga-kusten-bron:testimony:test-nils-alibi": {
+    "url": "/audio/cards/hoga-kusten-bron/testimony-voice-test-nils-alibi.mp3",
+    "hash": "bb0bbf507c533d39",
+    "voiceId": "ISDDl0xPNLMD73L5PQj4",
+    "model": "eleven_v3"
+  },
+  "en:hoga-kusten-bron:testimony:test-nils-alibi": {
+    "url": "/audio/en/cards/hoga-kusten-bron/testimony-voice-test-nils-alibi.mp3",
+    "hash": "4cbd8b987d93378d",
+    "voiceId": "ISDDl0xPNLMD73L5PQj4",
+    "model": "eleven_v3"
+  },
+  "sv:hoga-kusten-bron:testimony:test-goran-alibi": {
+    "url": "/audio/cards/hoga-kusten-bron/testimony-voice-test-goran-alibi.mp3",
+    "hash": "ee180fb61aea6c93",
+    "voiceId": "1uZ0SLDbZd88cfCPzFQo",
+    "model": "eleven_v3"
+  },
+  "en:hoga-kusten-bron:testimony:test-goran-alibi": {
+    "url": "/audio/en/cards/hoga-kusten-bron/testimony-voice-test-goran-alibi.mp3",
+    "hash": "b65c7a8346212bd5",
+    "voiceId": "1uZ0SLDbZd88cfCPzFQo",
+    "model": "eleven_v3"
+  },
+  "sv:hoga-kusten-bron:testimony:test-camilla-alibi": {
+    "url": "/audio/cards/hoga-kusten-bron/testimony-voice-test-camilla-alibi.mp3",
+    "hash": "372ba32be91a665d",
+    "voiceId": "ujiEEXiEZ2PyBLjMNyhs",
+    "model": "eleven_v3"
+  },
+  "en:hoga-kusten-bron:testimony:test-camilla-alibi": {
+    "url": "/audio/en/cards/hoga-kusten-bron/testimony-voice-test-camilla-alibi.mp3",
+    "hash": "c9f96e1f12241eda",
+    "voiceId": "ujiEEXiEZ2PyBLjMNyhs",
+    "model": "eleven_v3"
+  },
+  "sv:hoga-kusten-bron:testimony:test-astrid-alibi": {
+    "url": "/audio/cards/hoga-kusten-bron/testimony-voice-test-astrid-alibi.mp3",
+    "hash": "17544c736cda4040",
+    "voiceId": "QouzJLH7fheAS14WUlAd",
+    "model": "eleven_v3"
+  },
+  "en:hoga-kusten-bron:testimony:test-astrid-alibi": {
+    "url": "/audio/en/cards/hoga-kusten-bron/testimony-voice-test-astrid-alibi.mp3",
+    "hash": "6a7b73aa4798bf41",
+    "voiceId": "QouzJLH7fheAS14WUlAd",
+    "model": "eleven_v3"
+  },
+  "sv:hoga-kusten-bron:testimony:test-henrik-motiv": {
+    "url": "/audio/cards/hoga-kusten-bron/testimony-voice-test-henrik-motiv.mp3",
+    "hash": "0e4c3449ea1c7e4a",
+    "voiceId": "oJEeOXECH9V31Oci9WHK",
+    "model": "eleven_v3"
+  },
+  "en:hoga-kusten-bron:testimony:test-henrik-motiv": {
+    "url": "/audio/en/cards/hoga-kusten-bron/testimony-voice-test-henrik-motiv.mp3",
+    "hash": "8b13ffa3db7a2763",
+    "voiceId": "oJEeOXECH9V31Oci9WHK",
+    "model": "eleven_v3"
+  },
+  "sv:hoga-kusten-bron:testimony:test-henrik-alibi": {
+    "url": "/audio/cards/hoga-kusten-bron/testimony-voice-test-henrik-alibi.mp3",
+    "hash": "f30c27cda2e43448",
+    "voiceId": "oJEeOXECH9V31Oci9WHK",
+    "model": "eleven_v3"
+  },
+  "en:hoga-kusten-bron:testimony:test-henrik-alibi": {
+    "url": "/audio/en/cards/hoga-kusten-bron/testimony-voice-test-henrik-alibi.mp3",
+    "hash": "9053825e94e15482",
+    "voiceId": "oJEeOXECH9V31Oci9WHK",
+    "model": "eleven_v3"
+  },
+  "sv:hoga-kusten-bron:testimony:test-henrik-sjobod": {
+    "url": "/audio/cards/hoga-kusten-bron/testimony-voice-test-henrik-sjobod.mp3",
+    "hash": "423fdb3b51596861",
+    "voiceId": "oJEeOXECH9V31Oci9WHK",
+    "model": "eleven_v3"
+  },
+  "en:hoga-kusten-bron:testimony:test-henrik-sjobod": {
+    "url": "/audio/en/cards/hoga-kusten-bron/testimony-voice-test-henrik-sjobod.mp3",
+    "hash": "fb13f05f8b62d2bb",
+    "voiceId": "oJEeOXECH9V31Oci9WHK",
+    "model": "eleven_v3"
+  },
+  "sv:orebro-slott:testimony:test-klas-alibi": {
+    "url": "/audio/cards/orebro-slott/testimony-voice-test-klas-alibi.mp3",
+    "hash": "47f7b017673d3fb0",
+    "voiceId": "1YQIr4lPAfxMwOCTwqAb",
+    "model": "eleven_v3"
+  },
+  "en:orebro-slott:testimony:test-klas-alibi": {
+    "url": "/audio/en/cards/orebro-slott/testimony-voice-test-klas-alibi.mp3",
+    "hash": "2cc8d542051bb34d",
+    "voiceId": "1YQIr4lPAfxMwOCTwqAb",
+    "model": "eleven_v3"
+  },
+  "sv:orebro-slott:testimony:test-sanna-alibi": {
+    "url": "/audio/cards/orebro-slott/testimony-voice-test-sanna-alibi.mp3",
+    "hash": "535e063f43236eb7",
+    "voiceId": "ydcjeBaRUalXzqZuTB3b",
+    "model": "eleven_v3"
+  },
+  "en:orebro-slott:testimony:test-sanna-alibi": {
+    "url": "/audio/en/cards/orebro-slott/testimony-voice-test-sanna-alibi.mp3",
+    "hash": "cc5a79b3fd5dba38",
+    "voiceId": "ydcjeBaRUalXzqZuTB3b",
+    "model": "eleven_v3"
+  },
+  "sv:orebro-slott:testimony:test-birgitta-alibi": {
+    "url": "/audio/cards/orebro-slott/testimony-voice-test-birgitta-alibi.mp3",
+    "hash": "5d64aebfa2c3693e",
+    "voiceId": "QYEo0BCc1u6PWRQljVIN",
+    "model": "eleven_v3"
+  },
+  "en:orebro-slott:testimony:test-birgitta-alibi": {
+    "url": "/audio/en/cards/orebro-slott/testimony-voice-test-birgitta-alibi.mp3",
+    "hash": "d9b2c22231ed6969",
+    "voiceId": "QYEo0BCc1u6PWRQljVIN",
+    "model": "eleven_v3"
+  },
+  "sv:orebro-slott:testimony:test-olof-alibi": {
+    "url": "/audio/cards/orebro-slott/testimony-voice-test-olof-alibi.mp3",
+    "hash": "4ce113990f687e2b",
+    "voiceId": "tJVXwQliT1gkYUnkFGiV",
+    "model": "eleven_v3"
+  },
+  "en:orebro-slott:testimony:test-olof-alibi": {
+    "url": "/audio/en/cards/orebro-slott/testimony-voice-test-olof-alibi.mp3",
+    "hash": "e6abad19804f344c",
+    "voiceId": "tJVXwQliT1gkYUnkFGiV",
+    "model": "eleven_v3"
+  },
+  "sv:orebro-slott:testimony:test-martin-motiv": {
+    "url": "/audio/cards/orebro-slott/testimony-voice-test-martin-motiv.mp3",
+    "hash": "05e6f7b8f69cdb05",
+    "voiceId": "ralbuCZ5vQOe3OwaYhYc",
+    "model": "eleven_v3"
+  },
+  "en:orebro-slott:testimony:test-martin-motiv": {
+    "url": "/audio/en/cards/orebro-slott/testimony-voice-test-martin-motiv.mp3",
+    "hash": "0abe20dd2493d4bf",
+    "voiceId": "ralbuCZ5vQOe3OwaYhYc",
+    "model": "eleven_v3"
+  },
+  "sv:orebro-slott:testimony:test-martin-alibi": {
+    "url": "/audio/cards/orebro-slott/testimony-voice-test-martin-alibi.mp3",
+    "hash": "39efde3fe4c09700",
+    "voiceId": "ralbuCZ5vQOe3OwaYhYc",
+    "model": "eleven_v3"
+  },
+  "en:orebro-slott:testimony:test-martin-alibi": {
+    "url": "/audio/en/cards/orebro-slott/testimony-voice-test-martin-alibi.mp3",
+    "hash": "acdce68bdccf2cb7",
+    "voiceId": "ralbuCZ5vQOe3OwaYhYc",
+    "model": "eleven_v3"
+  },
+  "sv:orebro-slott:testimony:test-martin-forrad": {
+    "url": "/audio/cards/orebro-slott/testimony-voice-test-martin-forrad.mp3",
+    "hash": "6994f02ed9fc9b4c",
+    "voiceId": "ralbuCZ5vQOe3OwaYhYc",
+    "model": "eleven_v3"
+  },
+  "en:orebro-slott:testimony:test-martin-forrad": {
+    "url": "/audio/en/cards/orebro-slott/testimony-voice-test-martin-forrad.mp3",
+    "hash": "01a9d8e5beb1bc58",
+    "voiceId": "ralbuCZ5vQOe3OwaYhYc",
+    "model": "eleven_v3"
+  },
+  "sv:karlskrona-orlogsstad:testimony:test-klara-nyckel": {
+    "url": "/audio/cards/karlskrona-orlogsstad/testimony-voice-test-klara-nyckel.mp3",
+    "hash": "cb24cc98dc7f0ee6",
+    "voiceId": "6t6kdi8hAnBYTTvzE62o",
+    "model": "eleven_v3"
+  },
+  "en:karlskrona-orlogsstad:testimony:test-klara-nyckel": {
+    "url": "/audio/en/cards/karlskrona-orlogsstad/testimony-voice-test-klara-nyckel.mp3",
+    "hash": "742a0b5ab822b304",
+    "voiceId": "6t6kdi8hAnBYTTvzE62o",
+    "model": "eleven_v3"
+  },
+  "sv:karlskrona-orlogsstad:testimony:test-astrid-alibi": {
+    "url": "/audio/cards/karlskrona-orlogsstad/testimony-voice-test-astrid-alibi.mp3",
+    "hash": "03fe3f4cb27e7973",
+    "voiceId": "2z4pujvcLHrr5ilDhLnD",
+    "model": "eleven_v3"
+  },
+  "en:karlskrona-orlogsstad:testimony:test-astrid-alibi": {
+    "url": "/audio/en/cards/karlskrona-orlogsstad/testimony-voice-test-astrid-alibi.mp3",
+    "hash": "b46c081eab662143",
+    "voiceId": "2z4pujvcLHrr5ilDhLnD",
+    "model": "eleven_v3"
+  },
+  "sv:karlskrona-orlogsstad:testimony:test-torsten-hamburg": {
+    "url": "/audio/cards/karlskrona-orlogsstad/testimony-voice-test-torsten-hamburg.mp3",
+    "hash": "45d925a455e148f6",
+    "voiceId": "Cu8zBLZATMEvxva2xzc3",
+    "model": "eleven_v3"
+  },
+  "en:karlskrona-orlogsstad:testimony:test-torsten-hamburg": {
+    "url": "/audio/en/cards/karlskrona-orlogsstad/testimony-voice-test-torsten-hamburg.mp3",
+    "hash": "97ec8220fb62ad17",
+    "voiceId": "Cu8zBLZATMEvxva2xzc3",
+    "model": "eleven_v3"
+  },
+  "sv:karlskrona-orlogsstad:testimony:test-oskar-hasslo": {
+    "url": "/audio/cards/karlskrona-orlogsstad/testimony-voice-test-oskar-hasslo.mp3",
+    "hash": "f42cff6b82e14968",
+    "voiceId": "njwuv7Q1d4N9viz5Km60",
+    "model": "eleven_v3"
+  },
+  "en:karlskrona-orlogsstad:testimony:test-oskar-hasslo": {
+    "url": "/audio/en/cards/karlskrona-orlogsstad/testimony-voice-test-oskar-hasslo.mp3",
+    "hash": "f4156cc8077f5b05",
+    "voiceId": "njwuv7Q1d4N9viz5Km60",
+    "model": "eleven_v3"
+  },
+  "sv:karlskrona-orlogsstad:testimony:test-henrik-ekonomi": {
+    "url": "/audio/cards/karlskrona-orlogsstad/testimony-voice-test-henrik-ekonomi.mp3",
+    "hash": "f4ac5c17650212ca",
+    "voiceId": "Hyidyy6OA9R3GpDKGwoZ",
+    "model": "eleven_v3"
+  },
+  "en:karlskrona-orlogsstad:testimony:test-henrik-ekonomi": {
+    "url": "/audio/en/cards/karlskrona-orlogsstad/testimony-voice-test-henrik-ekonomi.mp3",
+    "hash": "194c9bfa06417065",
+    "voiceId": "Hyidyy6OA9R3GpDKGwoZ",
+    "model": "eleven_v3"
+  },
+  "sv:karlskrona-orlogsstad:testimony:test-henrik-alibi": {
+    "url": "/audio/cards/karlskrona-orlogsstad/testimony-voice-test-henrik-alibi.mp3",
+    "hash": "7b322c17429c27d1",
+    "voiceId": "Hyidyy6OA9R3GpDKGwoZ",
+    "model": "eleven_v3"
+  },
+  "en:karlskrona-orlogsstad:testimony:test-henrik-alibi": {
+    "url": "/audio/en/cards/karlskrona-orlogsstad/testimony-voice-test-henrik-alibi.mp3",
+    "hash": "7f818297d127f129",
+    "voiceId": "Hyidyy6OA9R3GpDKGwoZ",
+    "model": "eleven_v3"
+  },
+  "sv:karlskrona-orlogsstad:testimony:test-henrik-sjobod": {
+    "url": "/audio/cards/karlskrona-orlogsstad/testimony-voice-test-henrik-sjobod.mp3",
+    "hash": "25b34941161e588e",
+    "voiceId": "Hyidyy6OA9R3GpDKGwoZ",
+    "model": "eleven_v3"
+  },
+  "en:karlskrona-orlogsstad:testimony:test-henrik-sjobod": {
+    "url": "/audio/en/cards/karlskrona-orlogsstad/testimony-voice-test-henrik-sjobod.mp3",
+    "hash": "81762fa286d731b8",
+    "voiceId": "Hyidyy6OA9R3GpDKGwoZ",
+    "model": "eleven_v3"
+  },
+  "sv:sigtuna-malaren:testimony:test-cecilia-stora-gatan": {
+    "url": "/audio/cards/sigtuna-malaren/testimony-voice-test-cecilia-stora-gatan.mp3",
+    "hash": "06bfacd05cf0c1e8",
+    "voiceId": "8bxdM1cpijKzwuUYChGh",
+    "model": "eleven_v3"
+  },
+  "en:sigtuna-malaren:testimony:test-cecilia-stora-gatan": {
+    "url": "/audio/en/cards/sigtuna-malaren/testimony-voice-test-cecilia-stora-gatan.mp3",
+    "hash": "ea0de2d519348a3b",
+    "voiceId": "8bxdM1cpijKzwuUYChGh",
+    "model": "eleven_v3"
+  },
+  "sv:sigtuna-malaren:testimony:test-hanna-nyckel": {
+    "url": "/audio/cards/sigtuna-malaren/testimony-voice-test-hanna-nyckel.mp3",
+    "hash": "0caa285e3e0213f9",
+    "voiceId": "dJzZcvlDgItQyHtAWC1J",
+    "model": "eleven_v3"
+  },
+  "en:sigtuna-malaren:testimony:test-hanna-nyckel": {
+    "url": "/audio/en/cards/sigtuna-malaren/testimony-voice-test-hanna-nyckel.mp3",
+    "hash": "fd6c2b235efff18d",
+    "voiceId": "dJzZcvlDgItQyHtAWC1J",
+    "model": "eleven_v3"
+  },
+  "sv:sigtuna-malaren:testimony:test-viktor-skifte": {
+    "url": "/audio/cards/sigtuna-malaren/testimony-voice-test-viktor-skifte.mp3",
+    "hash": "bf2547703e8da4d7",
+    "voiceId": "1uZ0SLDbZd88cfCPzFQo",
+    "model": "eleven_v3"
+  },
+  "en:sigtuna-malaren:testimony:test-viktor-skifte": {
+    "url": "/audio/en/cards/sigtuna-malaren/testimony-voice-test-viktor-skifte.mp3",
+    "hash": "5397c3ea18f816ad",
+    "voiceId": "1uZ0SLDbZd88cfCPzFQo",
+    "model": "eleven_v3"
+  },
+  "sv:sigtuna-malaren:testimony:test-martin-ekonomi": {
+    "url": "/audio/cards/sigtuna-malaren/testimony-voice-test-martin-ekonomi.mp3",
+    "hash": "6313a140e467d0d6",
+    "voiceId": "ZMs9a3j1SLzirC7aygJQ",
+    "model": "eleven_v3"
+  },
+  "en:sigtuna-malaren:testimony:test-martin-ekonomi": {
+    "url": "/audio/en/cards/sigtuna-malaren/testimony-voice-test-martin-ekonomi.mp3",
+    "hash": "fd709c4dce7acc99",
+    "voiceId": "ZMs9a3j1SLzirC7aygJQ",
+    "model": "eleven_v3"
+  },
+  "sv:sigtuna-malaren:testimony:test-goran-uppsala": {
+    "url": "/audio/cards/sigtuna-malaren/testimony-voice-test-goran-uppsala.mp3",
+    "hash": "b6c46bdf14581ea9",
+    "voiceId": "kkwvaJeTPw4KK0sBdyvD",
+    "model": "eleven_v3"
+  },
+  "en:sigtuna-malaren:testimony:test-goran-uppsala": {
+    "url": "/audio/en/cards/sigtuna-malaren/testimony-voice-test-goran-uppsala.mp3",
+    "hash": "4767ec30fe79015f",
+    "voiceId": "kkwvaJeTPw4KK0sBdyvD",
+    "model": "eleven_v3"
+  },
+  "sv:sigtuna-malaren:testimony:test-martin-alibi": {
+    "url": "/audio/cards/sigtuna-malaren/testimony-voice-test-martin-alibi.mp3",
+    "hash": "bec4c740231b6391",
+    "voiceId": "ZMs9a3j1SLzirC7aygJQ",
+    "model": "eleven_v3"
+  },
+  "en:sigtuna-malaren:testimony:test-martin-alibi": {
+    "url": "/audio/en/cards/sigtuna-malaren/testimony-voice-test-martin-alibi.mp3",
+    "hash": "8974038b9ff2336a",
+    "voiceId": "ZMs9a3j1SLzirC7aygJQ",
+    "model": "eleven_v3"
+  },
+  "sv:sigtuna-malaren:testimony:test-martin-batskjul": {
+    "url": "/audio/cards/sigtuna-malaren/testimony-voice-test-martin-batskjul.mp3",
+    "hash": "dd198a8510140d40",
+    "voiceId": "ZMs9a3j1SLzirC7aygJQ",
+    "model": "eleven_v3"
+  },
+  "en:sigtuna-malaren:testimony:test-martin-batskjul": {
+    "url": "/audio/en/cards/sigtuna-malaren/testimony-voice-test-martin-batskjul.mp3",
+    "hash": "0f5e33df71968db6",
+    "voiceId": "ZMs9a3j1SLzirC7aygJQ",
+    "model": "eleven_v3"
+  },
+  "sv:smakprov-vaxholm:testimony:test-astrid": {
+    "url": "/audio/cards/smakprov-vaxholm/testimony-voice-test-astrid.mp3",
+    "hash": "9592f9f7ec65b1c4",
+    "voiceId": "QYEo0BCc1u6PWRQljVIN",
+    "model": "eleven_v3"
+  },
+  "en:smakprov-vaxholm:testimony:test-astrid": {
+    "url": "/audio/en/cards/smakprov-vaxholm/testimony-voice-test-astrid.mp3",
+    "hash": "732692cff716f411",
+    "voiceId": "QYEo0BCc1u6PWRQljVIN",
+    "model": "eleven_v3"
+  },
+  "sv:smakprov-vaxholm:testimony:test-jonas": {
+    "url": "/audio/cards/smakprov-vaxholm/testimony-voice-test-jonas.mp3",
+    "hash": "03b4ce5ef34ec261",
+    "voiceId": "UzJFCns81AYkRdrnw0ql",
+    "model": "eleven_v3"
+  },
+  "en:smakprov-vaxholm:testimony:test-jonas": {
+    "url": "/audio/en/cards/smakprov-vaxholm/testimony-voice-test-jonas.mp3",
+    "hash": "4014478a7f1041bf",
+    "voiceId": "UzJFCns81AYkRdrnw0ql",
+    "model": "eleven_v3"
+  },
+  "sv:smakprov-vaxholm:testimony:test-henrik": {
+    "url": "/audio/cards/smakprov-vaxholm/testimony-voice-test-henrik.mp3",
+    "hash": "b27a3daa6f7b97ae",
+    "voiceId": "oPbMxng4aMCRuLNmbBtV",
+    "model": "eleven_v3"
+  },
+  "en:smakprov-vaxholm:testimony:test-henrik": {
+    "url": "/audio/en/cards/smakprov-vaxholm/testimony-voice-test-henrik.mp3",
+    "hash": "a8afbd5260b5edac",
+    "voiceId": "oPbMxng4aMCRuLNmbBtV",
+    "model": "eleven_v3"
+  }
+}

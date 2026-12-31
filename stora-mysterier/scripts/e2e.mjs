@@ -297,6 +297,8 @@ try {
 
   // 6. Lös etapp 1–4, verifiera förenklad konfrontation + nya Åtal-UI:t på mobil & TV
   for (const [stageId, answer] of [["etapp-1", "21:42"], ["etapp-2", "B-14"], ["etapp-3", "18500"], ["etapp-4", "SE-Ö 418"]]) {
+    const st = await api(BASE, `/api/state?code=${code}&token=${token}`);
+    await api(BASE, "/api/action", { code, token, action: { type: "markSeen", kind: "evidence", ids: (st.json?.view?.evidence ?? []).map((e) => e.id) } });
     const r = await api(BASE, "/api/action", { code, token, action: { type: "solveCheckpoint", stageId, answer } });
     check(r.status === 200, "Löste " + stageId);
   }
@@ -771,6 +773,8 @@ try {
       const cTok = j.json?.token;
       await api(BASE, "/api/action", { code: cCode, token: cTok, action: { type: "start" } });
       for (const [stageId, answer] of tc.stages) {
+        const cst = await api(BASE, `/api/state?code=${cCode}&token=${cTok}`);
+        await api(BASE, "/api/action", { code: cCode, token: cTok, action: { type: "markSeen", kind: "evidence", ids: (cst.json?.view?.evidence ?? []).map((e) => e.id) } });
         await api(BASE, "/api/action", { code: cCode, token: cTok, action: { type: "solveCheckpoint", stageId, answer } });
       }
       const r = await api(BASE, "/api/action", {

@@ -211,6 +211,9 @@ function runEnginePlaythrough(mystery: MysteryCase, errors: ValidationIssue[]): 
           });
           return false;
         }
+        // Spelaren måste granska etappens bevis innan svaret godtas.
+        const reviewed = applyAction(room, token, { type: "markSeen", kind: "evidence", ids: [...room.unlockedEvidenceIds] }, stepTime());
+        if (!("error" in reviewed)) room = reviewed.room;
         const res = applyAction(
           room,
           token,

@@ -1,0 +1,1812 @@
+{
+  "_comment": "Förstapersonsrepliker som läses med personens egen ElevenLabs-röst före kortets vanliga gratisröst-uppläsning. Korttexterna ändras inte. hash = sha256(model|voiceId|text)[:16].",
+  "model": "eleven_v3",
+  "totals": {
+    "sv": 11062,
+    "en": 11412,
+    "all": 22474,
+    "lines": 180
+  },
+  "lines": {
+    "sv:grisslehamn-pilot:testimony:mats-tidtabell": {
+      "speaker": "mats",
+      "text": "Tidtabellen ljuger inte. Vi skulle lägga ut på utsatt tid, och överfarten tar två timmar. Pumpen? Den pratar jag inte om.",
+      "voiceId": "7gRDYTFXA6VOkqGHQyNC",
+      "voiceName": "Johnny - Charming and Conversational",
+      "model": "eleven_v3",
+      "chars": 121,
+      "url": "/audio/cards/grisslehamn-pilot/testimony-voice-mats-tidtabell.mp3",
+      "hash": "d6bd9baa82ecf2a1"
+    },
+    "en:grisslehamn-pilot:testimony:mats-tidtabell": {
+      "speaker": "mats",
+      "text": "The timetable doesn't lie. We were due to cast off on schedule, and the crossing takes two hours. The pump? I'm not discussing that.",
+      "voiceId": "7gRDYTFXA6VOkqGHQyNC",
+      "voiceName": "Johnny - Charming and Conversational",
+      "model": "eleven_v3",
+      "chars": 132,
+      "url": "/audio/en/cards/grisslehamn-pilot/testimony-voice-mats-tidtabell.mp3",
+      "hash": "b305933285cc9b16"
+    },
+    "sv:grisslehamn-pilot:testimony:mats-kvitto": {
+      "speaker": "mats",
+      "text": "Jaha... ja, pumpen krånglade. Jag gick i land efter kaffe, det är väl ingen synd? Erik stod där och viftade med sin kamera. Jag rörde honom inte.",
+      "voiceId": "7gRDYTFXA6VOkqGHQyNC",
+      "voiceName": "Johnny - Charming and Conversational",
+      "model": "eleven_v3",
+      "chars": 145,
+      "url": "/audio/cards/grisslehamn-pilot/testimony-voice-mats-kvitto.mp3",
+      "hash": "80efc047047228bf"
+    },
+    "en:grisslehamn-pilot:testimony:mats-kvitto": {
+      "speaker": "mats",
+      "text": "Well... yes, the pump played up. I stepped ashore for coffee, that's hardly a crime, is it? Erik was standing there waving his camera. I never touched him.",
+      "voiceId": "7gRDYTFXA6VOkqGHQyNC",
+      "voiceName": "Johnny - Charming and Conversational",
+      "model": "eleven_v3",
+      "chars": 155,
+      "url": "/audio/en/cards/grisslehamn-pilot/testimony-voice-mats-kvitto.mp3",
+      "hash": "eba32969916e016f"
+    },
+    "sv:grisslehamn-pilot:testimony:lena-vernissage": {
+      "speaker": "lena",
+      "text": "Titta på kvittona, de säger allt. Jag var i Norrtälje hela kvällen. Erik och jag var osams om tavlan, ja, men jag körde ingenstans.",
+      "voiceId": "qR801wfGbt4yozOoeFIY",
+      "voiceName": "Elin - Assured and poised",
+      "model": "eleven_v3",
+      "chars": 131,
+      "url": "/audio/cards/grisslehamn-pilot/testimony-voice-lena-vernissage.mp3",
+      "hash": "8f19658e2bef0e13"
+    },
+    "en:grisslehamn-pilot:testimony:lena-vernissage": {
+      "speaker": "lena",
+      "text": "Look at the receipts, they say it all. I was in Norrtälje all evening. Erik and I argued over the painting, yes, but I didn't drive anywhere.",
+      "voiceId": "qR801wfGbt4yozOoeFIY",
+      "voiceName": "Elin - Assured and poised",
+      "model": "eleven_v3",
+      "chars": 141,
+      "url": "/audio/en/cards/grisslehamn-pilot/testimony-voice-lena-vernissage.mp3",
+      "hash": "0ee7be639959af61"
+    },
+    "sv:grisslehamn-pilot:testimony:ingrid-larm": {
+      "speaker": "ingrid",
+      "text": "Ja, larmet gick då. Jag gick tillbaka efter en pärm, det är allt. Jag nådde aldrig piren. Varför skulle jag ha gjort det?",
+      "voiceId": "a2RZfOPKpyNO38vDv3DD",
+      "voiceName": "Annie - Deep and Serious",
+      "model": "eleven_v3",
+      "chars": 121,
+      "url": "/audio/cards/grisslehamn-pilot/testimony-voice-ingrid-larm.mp3",
+      "hash": "18a363219e14a743"
+    },
+    "en:grisslehamn-pilot:testimony:ingrid-larm": {
+      "speaker": "ingrid",
+      "text": "Yes, the alarm went off then. I went back for a binder, that's all. I never reached the pier. Why would I have gone there?",
+      "voiceId": "a2RZfOPKpyNO38vDv3DD",
+      "voiceName": "Annie - Deep and Serious",
+      "model": "eleven_v3",
+      "chars": 122,
+      "url": "/audio/en/cards/grisslehamn-pilot/testimony-voice-ingrid-larm.mp3",
+      "hash": "ec6a03d90e166515"
+    },
+    "sv:grisslehamn-pilot:testimony:ingrid-mast": {
+      "speaker": "ingrid",
+      "text": "Jag hade bokslutet att sköta, det har jag sagt hela tiden. En telefonlista säger inte allt. Jag tänker inte sitta här och förklara varje minut.",
+      "voiceId": "a2RZfOPKpyNO38vDv3DD",
+      "voiceName": "Annie - Deep and Serious",
+      "model": "eleven_v3",
+      "chars": 143,
+      "url": "/audio/cards/grisslehamn-pilot/testimony-voice-ingrid-mast.mp3",
+      "hash": "cc1e21f54c3eeae2"
+    },
+    "en:grisslehamn-pilot:testimony:ingrid-mast": {
+      "speaker": "ingrid",
+      "text": "I had the accounts to do, I've said that all along. A phone record doesn't tell the whole story, does it? I'm not going to sit here and explain every minute.",
+      "voiceId": "a2RZfOPKpyNO38vDv3DD",
+      "voiceName": "Annie - Deep and Serious",
+      "model": "eleven_v3",
+      "chars": 157,
+      "url": "/audio/en/cards/grisslehamn-pilot/testimony-voice-ingrid-mast.mp3",
+      "hash": "e5d89abfac92a1e3"
+    },
+    "sv:grisslehamn-pilot:testimony:ingrid-pir": {
+      "speaker": "ingrid",
+      "text": "Han ville ut på nocken. Jag följde med för att han inte skulle ramla, förstår ni? Spåren... dem kan jag inte förklara.",
+      "voiceId": "a2RZfOPKpyNO38vDv3DD",
+      "voiceName": "Annie - Deep and Serious",
+      "model": "eleven_v3",
+      "chars": 118,
+      "url": "/audio/cards/grisslehamn-pilot/testimony-voice-ingrid-pir.mp3",
+      "hash": "5a451edd270628e4"
+    },
+    "en:grisslehamn-pilot:testimony:ingrid-pir": {
+      "speaker": "ingrid",
+      "text": "He wanted to go out to the pier head. I followed so he wouldn't fall, don't you see? The traces... those I can't explain.",
+      "voiceId": "a2RZfOPKpyNO38vDv3DD",
+      "voiceName": "Annie - Deep and Serious",
+      "model": "eleven_v3",
+      "chars": 121,
+      "url": "/audio/en/cards/grisslehamn-pilot/testimony-voice-ingrid-pir.mp3",
+      "hash": "726c02616d776d6c"
+    },
+    "sv:grisslehamn-pilot:testimony:ingrid-pengar": {
+      "speaker": "ingrid",
+      "text": "Det var konsultation! Henrik ville ha kajen, inte jag. Erik tänkte skriva att jag sålt hamnen. Jag... jag slog honom inte.",
+      "voiceId": "a2RZfOPKpyNO38vDv3DD",
+      "voiceName": "Annie - Deep and Serious",
+      "model": "eleven_v3",
+      "chars": 122,
+      "url": "/audio/cards/grisslehamn-pilot/testimony-voice-ingrid-pengar.mp3",
+      "hash": "ea7c4972359ac0f6"
+    },
+    "en:grisslehamn-pilot:testimony:ingrid-pengar": {
+      "speaker": "ingrid",
+      "text": "It was consulting! Henrik wanted the quay, not me. Erik was going to write that I sold out the harbor. I... I didn't hit him.",
+      "voiceId": "a2RZfOPKpyNO38vDv3DD",
+      "voiceName": "Annie - Deep and Serious",
+      "model": "eleven_v3",
+      "chars": 125,
+      "url": "/audio/en/cards/grisslehamn-pilot/testimony-voice-ingrid-pengar.mp3",
+      "hash": "ac86a83c1efba701"
+    },
+    "sv:grisslehamn-pilot:testimony:oskar-varv": {
+      "speaker": "oskar",
+      "text": "Jag var arg på Erik, ja, det tänker jag inte hymla med. Men jag stod i verkstaden, och kameran visar det. Kolla själva.",
+      "voiceId": "gogTUgPTtS2VqAfhOWJg",
+      "voiceName": "Oskar - Relaxed",
+      "model": "eleven_v3",
+      "chars": 119,
+      "url": "/audio/cards/grisslehamn-pilot/testimony-voice-oskar-varv.mp3",
+      "hash": "bd1665aff10ebd89"
+    },
+    "en:grisslehamn-pilot:testimony:oskar-varv": {
+      "speaker": "oskar",
+      "text": "I was mad at Erik, yeah, I'm not going to pretend otherwise. But I was in the workshop, and the camera shows it. See for yourselves.",
+      "voiceId": "gogTUgPTtS2VqAfhOWJg",
+      "voiceName": "Oskar - Relaxed",
+      "model": "eleven_v3",
+      "chars": 132,
+      "url": "/audio/en/cards/grisslehamn-pilot/testimony-voice-oskar-varv.mp3",
+      "hash": "8aa53cd5a7e8ae20"
+    },
+    "sv:grisslehamn-pilot:testimony:henrik-middag": {
+      "speaker": "henrik",
+      "text": "Jag ville stoppa artikeln, det medger jag gärna. Men jag ville inte se honom död. Jag satt kvar vid middagen, och notan visar det.",
+      "voiceId": "Cu8zBLZATMEvxva2xzc3",
+      "voiceName": "Robert - Mature, Calm",
+      "model": "eleven_v3",
+      "chars": 130,
+      "url": "/audio/cards/grisslehamn-pilot/testimony-voice-henrik-middag.mp3",
+      "hash": "bf36878e6af5f8f8"
+    },
+    "en:grisslehamn-pilot:testimony:henrik-middag": {
+      "speaker": "henrik",
+      "text": "I wanted the article killed, I readily admit that. But I didn't want him dead. I stayed at dinner, and the bill shows it.",
+      "voiceId": "Cu8zBLZATMEvxva2xzc3",
+      "voiceName": "Robert - Mature, Calm",
+      "model": "eleven_v3",
+      "chars": 121,
+      "url": "/audio/en/cards/grisslehamn-pilot/testimony-voice-henrik-middag.mp3",
+      "hash": "601821d4226d3a65"
+    },
+    "sv:grisslehamn-pilot:testimony:mats-foto": {
+      "speaker": "mats",
+      "text": "Den där båten skulle inte ligga där. Jag sa åt Ingrid att det såg illa ut. Erik fotograferade, och jag bad honom vänta till morgonen.",
+      "voiceId": "7gRDYTFXA6VOkqGHQyNC",
+      "voiceName": "Johnny - Charming and Conversational",
+      "model": "eleven_v3",
+      "chars": 133,
+      "url": "/audio/cards/grisslehamn-pilot/testimony-voice-mats-foto.mp3",
+      "hash": "030b30717960cc89"
+    },
+    "en:grisslehamn-pilot:testimony:mats-foto": {
+      "speaker": "mats",
+      "text": "That boat wasn't supposed to be there. I told Ingrid it looked bad. Erik was taking photos, and I told him to wait till morning.",
+      "voiceId": "7gRDYTFXA6VOkqGHQyNC",
+      "voiceName": "Johnny - Charming and Conversational",
+      "model": "eleven_v3",
+      "chars": 128,
+      "url": "/audio/en/cards/grisslehamn-pilot/testimony-voice-mats-foto.mp3",
+      "hash": "c7f105bb814f4e24"
+    },
+    "sv:siljan-langbryggan:testimony:astrid-tallberg-sprackt": {
+      "speaker": "astrid",
+      "text": "Masten kanske når över sjön... det vet väl inte jag? Jag var i Tällberg, som jag sa. Varför tittar ni så där på mig?",
+      "voiceId": "2z4pujvcLHrr5ilDhLnD",
+      "voiceName": "Karin - Steady and grounded",
+      "model": "eleven_v3",
+      "chars": 116,
+      "url": "/audio/cards/siljan-langbryggan/testimony-voice-astrid-tallberg-sprackt.mp3",
+      "hash": "d5c3e0db1a555863"
+    },
+    "en:siljan-langbryggan:testimony:astrid-tallberg-sprackt": {
+      "speaker": "astrid",
+      "text": "Maybe the mast reaches across the lake... how would I know? I was in Tällberg, as I said. Why are you looking at me like that?",
+      "voiceId": "2z4pujvcLHrr5ilDhLnD",
+      "voiceName": "Karin - Steady and grounded",
+      "model": "eleven_v3",
+      "chars": 126,
+      "url": "/audio/en/cards/siljan-langbryggan/testimony-voice-astrid-tallberg-sprackt.mp3",
+      "hash": "b98f0d4c67e12785"
+    },
+    "sv:siljan-langbryggan:testimony:astrid-bryggan-sprackt": {
+      "speaker": "astrid",
+      "text": "...Jag hämtade bara ett fuktskadat verk i båthuset. Det var allt. Jag gick inte ända ut till ångbåtskajen. Det gjorde jag inte.",
+      "voiceId": "2z4pujvcLHrr5ilDhLnD",
+      "voiceName": "Karin - Steady and grounded",
+      "model": "eleven_v3",
+      "chars": 127,
+      "url": "/audio/cards/siljan-langbryggan/testimony-voice-astrid-bryggan-sprackt.mp3",
+      "hash": "2a90a0a763315f0e"
+    },
+    "en:siljan-langbryggan:testimony:astrid-bryggan-sprackt": {
+      "speaker": "astrid",
+      "text": "...I only picked up a damp piece from the boathouse. That was all. I never walked all the way out to the steamboat quay. I didn't.",
+      "voiceId": "2z4pujvcLHrr5ilDhLnD",
+      "voiceName": "Karin - Steady and grounded",
+      "model": "eleven_v3",
+      "chars": 130,
+      "url": "/audio/en/cards/siljan-langbryggan/testimony-voice-astrid-bryggan-sprackt.mp3",
+      "hash": "1d4bdc2cfd107806"
+    },
+    "sv:siljan-langbryggan:testimony:astrid-tavla-sprackt": {
+      "speaker": "astrid",
+      "text": "Nej. Jag säger inte ett ord till. Inte utan min advokat. Ni får lägga fram vad ni vill, jag svarar inte på något av det.",
+      "voiceId": "2z4pujvcLHrr5ilDhLnD",
+      "voiceName": "Karin - Steady and grounded",
+      "model": "eleven_v3",
+      "chars": 120,
+      "url": "/audio/cards/siljan-langbryggan/testimony-voice-astrid-tavla-sprackt.mp3",
+      "hash": "5a07fbab65a4f0bb"
+    },
+    "en:siljan-langbryggan:testimony:astrid-tavla-sprackt": {
+      "speaker": "astrid",
+      "text": "No. I'm not saying another word. Not without my lawyer. You can put whatever you like in front of me, I won't answer.",
+      "voiceId": "2z4pujvcLHrr5ilDhLnD",
+      "voiceName": "Karin - Steady and grounded",
+      "model": "eleven_v3",
+      "chars": 117,
+      "url": "/audio/en/cards/siljan-langbryggan/testimony-voice-astrid-tavla-sprackt.mp3",
+      "hash": "e1d00fc81b622024"
+    },
+    "sv:siljan-langbryggan:testimony:klas-mora-sprackt": {
+      "speaker": "klas",
+      "text": "Ja, ja. Jag ljög om tiden, det erkänner jag. Jag tankade på vägen och körde vidare till Mora. Men på bryggan var jag inte.",
+      "voiceId": "1uZ0SLDbZd88cfCPzFQo",
+      "voiceName": "Mathias - Strong and Charismatic",
+      "model": "eleven_v3",
+      "chars": 122,
+      "url": "/audio/cards/siljan-langbryggan/testimony-voice-klas-mora-sprackt.mp3",
+      "hash": "7817906d37a87253"
+    },
+    "en:siljan-langbryggan:testimony:klas-mora-sprackt": {
+      "speaker": "klas",
+      "text": "Yes, yes. I lied about the time, I admit it. I refueled on the way and drove on to Mora. But I wasn't out on the pier.",
+      "voiceId": "1uZ0SLDbZd88cfCPzFQo",
+      "voiceName": "Mathias - Strong and Charismatic",
+      "model": "eleven_v3",
+      "chars": 118,
+      "url": "/audio/en/cards/siljan-langbryggan/testimony-voice-klas-mora-sprackt.mp3",
+      "hash": "5c23546dbfdf4e56"
+    },
+    "sv:siljan-langbryggan:testimony:klas-charter-erkannande": {
+      "speaker": "klas",
+      "text": "Ja, jag smusslade undan lite kontanter från chartern. Det var därför jag ljög om tiden. Men jag dödade inte Birger. Det gjorde jag inte.",
+      "voiceId": "1uZ0SLDbZd88cfCPzFQo",
+      "voiceName": "Mathias - Strong and Charismatic",
+      "model": "eleven_v3",
+      "chars": 136,
+      "url": "/audio/cards/siljan-langbryggan/testimony-voice-klas-charter-erkannande.mp3",
+      "hash": "beb34421025509ea"
+    },
+    "en:siljan-langbryggan:testimony:klas-charter-erkannande": {
+      "speaker": "klas",
+      "text": "Yes, I skimmed some cash from the charters. That's why I lied about the time. But I didn't kill Birger. I didn't, and that's the truth.",
+      "voiceId": "1uZ0SLDbZd88cfCPzFQo",
+      "voiceName": "Mathias - Strong and Charismatic",
+      "model": "eleven_v3",
+      "chars": 135,
+      "url": "/audio/en/cards/siljan-langbryggan/testimony-voice-klas-charter-erkannande.mp3",
+      "hash": "127437226e1d55f2"
+    },
+    "sv:siljan-langbryggan:testimony:malin-leksand-haller": {
+      "speaker": "malin",
+      "text": "Arvstvisten var verklig, det tänker jag inte låtsas något annat om. Men jag var i Leksand. Gästlistan och kvittot visar det.",
+      "voiceId": "ZSHzpa6aUvhjzShiBmYw",
+      "voiceName": "Sanna Hartfield - Sassy and Natural",
+      "model": "eleven_v3",
+      "chars": 124,
+      "url": "/audio/cards/siljan-langbryggan/testimony-voice-malin-leksand-haller.mp3",
+      "hash": "e2b1b9cebd49af17"
+    },
+    "en:siljan-langbryggan:testimony:malin-leksand-haller": {
+      "speaker": "malin",
+      "text": "The inheritance dispute was real, I'm not going to pretend otherwise. But I was in Leksand. The guest list and the receipt show it.",
+      "voiceId": "ZSHzpa6aUvhjzShiBmYw",
+      "voiceName": "Sanna Hartfield - Sassy and Natural",
+      "model": "eleven_v3",
+      "chars": 131,
+      "url": "/audio/en/cards/siljan-langbryggan/testimony-voice-malin-leksand-haller.mp3",
+      "hash": "9ed11bddeba194c7"
+    },
+    "sv:siljan-langbryggan:testimony:torsten-tallberg-sprackt": {
+      "speaker": "torsten",
+      "text": "Jag ville inte bli indragen, förstår ni. Jag åkte och hämtade virke i Leksand, inget annat. Det är hela sanningen.",
+      "voiceId": "kkwvaJeTPw4KK0sBdyvD",
+      "voiceName": "Bengt - Calm and Soft",
+      "model": "eleven_v3",
+      "chars": 114,
+      "url": "/audio/cards/siljan-langbryggan/testimony-voice-torsten-tallberg-sprackt.mp3",
+      "hash": "ce4fe9fbfa62f962"
+    },
+    "en:siljan-langbryggan:testimony:torsten-tallberg-sprackt": {
+      "speaker": "torsten",
+      "text": "I didn't want to get dragged into this, you understand. I went to buy lumber in Leksand, nothing else. That's the whole truth.",
+      "voiceId": "kkwvaJeTPw4KK0sBdyvD",
+      "voiceName": "Bengt - Calm and Soft",
+      "model": "eleven_v3",
+      "chars": 126,
+      "url": "/audio/en/cards/siljan-langbryggan/testimony-voice-torsten-tallberg-sprackt.mp3",
+      "hash": "14c3eacb8a25e6e8"
+    },
+    "sv:siljan-langbryggan:testimony:torsten-brev-erkannande": {
+      "speaker": "torsten",
+      "text": "Ja, jag skrev det där brevet i ilska, i september. Men jag rörde aldrig gubben, och min bricka var spärrad sedan en månad.",
+      "voiceId": "kkwvaJeTPw4KK0sBdyvD",
+      "voiceName": "Bengt - Calm and Soft",
+      "model": "eleven_v3",
+      "chars": 122,
+      "url": "/audio/cards/siljan-langbryggan/testimony-voice-torsten-brev-erkannande.mp3",
+      "hash": "da3e9e8f26c9fa19"
+    },
+    "en:siljan-langbryggan:testimony:torsten-brev-erkannande": {
+      "speaker": "torsten",
+      "text": "Yeah, I wrote that letter in anger, back in September. But I never laid a hand on the old man, and my keyfob was deactivated a month ago.",
+      "voiceId": "kkwvaJeTPw4KK0sBdyvD",
+      "voiceName": "Bengt - Calm and Soft",
+      "model": "eleven_v3",
+      "chars": 137,
+      "url": "/audio/en/cards/siljan-langbryggan/testimony-voice-torsten-brev-erkannande.mp3",
+      "hash": "3da4eb46e364cf08"
+    },
+    "sv:siljan-langbryggan:testimony:signe-mora-sprackt": {
+      "speaker": "signe",
+      "text": "Jag fick kalla fötter när jag hörde om mordet. Jag borde ha sagt det direkt. Jag körde dit, men jag kom fram alldeles för sent.",
+      "voiceId": "4Ct5uMEndw4cJ7q0Jx0l",
+      "voiceName": "Elin - Neutral and Clear",
+      "model": "eleven_v3",
+      "chars": 127,
+      "url": "/audio/cards/siljan-langbryggan/testimony-voice-signe-mora-sprackt.mp3",
+      "hash": "705294f4969d92fc"
+    },
+    "en:siljan-langbryggan:testimony:signe-mora-sprackt": {
+      "speaker": "signe",
+      "text": "I got cold feet when I heard it was murder. I should have said so right away. I drove there, but I arrived far too late.",
+      "voiceId": "4Ct5uMEndw4cJ7q0Jx0l",
+      "voiceName": "Elin - Neutral and Clear",
+      "model": "eleven_v3",
+      "chars": 120,
+      "url": "/audio/en/cards/siljan-langbryggan/testimony-voice-signe-mora-sprackt.mp3",
+      "hash": "10f3f04f8c275de3"
+    },
+    "sv:siljan-langbryggan:testimony:signe-mote-erkannande": {
+      "speaker": "signe",
+      "text": "Birger skulle lämna över bevis för att ett av verken bytts ut mot en kopia. När han inte svarade vände jag hem. Jag blev rädd.",
+      "voiceId": "4Ct5uMEndw4cJ7q0Jx0l",
+      "voiceName": "Elin - Neutral and Clear",
+      "model": "eleven_v3",
+      "chars": 126,
+      "url": "/audio/cards/siljan-langbryggan/testimony-voice-signe-mote-erkannande.mp3",
+      "hash": "1122fcacfe264151"
+    },
+    "en:siljan-langbryggan:testimony:signe-mote-erkannande": {
+      "speaker": "signe",
+      "text": "Birger was going to hand over proof that one of the works had been swapped for a copy. When he didn't answer, I drove home. I got scared.",
+      "voiceId": "4Ct5uMEndw4cJ7q0Jx0l",
+      "voiceName": "Elin - Neutral and Clear",
+      "model": "eleven_v3",
+      "chars": 137,
+      "url": "/audio/en/cards/siljan-langbryggan/testimony-voice-signe-mote-erkannande.mp3",
+      "hash": "23aa937382fe4362"
+    },
+    "sv:visby-ringmur:testimony:test-clara-norderport": {
+      "speaker": "clara",
+      "text": "Ja... jag gick tillbaka mot torget, det medger jag. Men jag har inte gjort någon illa. Något våld har jag inte brukat, det står jag fast vid.",
+      "voiceId": "8bxdM1cpijKzwuUYChGh",
+      "voiceName": "Egle - Clear, Warm & Narrative",
+      "model": "eleven_v3",
+      "chars": 141,
+      "url": "/audio/cards/visby-ringmur/testimony-voice-test-clara-norderport.mp3",
+      "hash": "aa321787b64d2d59"
+    },
+    "en:visby-ringmur:testimony:test-clara-norderport": {
+      "speaker": "clara",
+      "text": "Yes... I walked back toward the square, I admit that. But I haven't hurt anyone. I haven't used any violence, and I stand by that.",
+      "voiceId": "8bxdM1cpijKzwuUYChGh",
+      "voiceName": "Egle - Clear, Warm & Narrative",
+      "model": "eleven_v3",
+      "chars": 130,
+      "url": "/audio/en/cards/visby-ringmur/testimony-voice-test-clara-norderport.mp3",
+      "hash": "6fb7a1bcaa59cb75"
+    },
+    "sv:visby-ringmur:testimony:test-clara-kallare": {
+      "speaker": "clara",
+      "text": "Ja, jag öppnade källardörren med reservbrickan. Det erkänner jag. Men det betyder inte det ni tror att det betyder.",
+      "voiceId": "8bxdM1cpijKzwuUYChGh",
+      "voiceName": "Egle - Clear, Warm & Narrative",
+      "model": "eleven_v3",
+      "chars": 115,
+      "url": "/audio/cards/visby-ringmur/testimony-voice-test-clara-kallare.mp3",
+      "hash": "c91b90e611a8b077"
+    },
+    "en:visby-ringmur:testimony:test-clara-kallare": {
+      "speaker": "clara",
+      "text": "Yes, I opened the cellar door with the spare keyfob. I admit that. But it doesn't mean what you think it means.",
+      "voiceId": "8bxdM1cpijKzwuUYChGh",
+      "voiceName": "Egle - Clear, Warm & Narrative",
+      "model": "eleven_v3",
+      "chars": 111,
+      "url": "/audio/en/cards/visby-ringmur/testimony-voice-test-clara-kallare.mp3",
+      "hash": "293ba4c102f4d985"
+    },
+    "sv:visby-ringmur:testimony:test-clara-sigill": {
+      "speaker": "clara",
+      "text": "Ja... jag sålde förhandsrätten. Jag står inte ut längre, inte med allt det här framför mig. Men jag... nej, jag orkar inte mer nu.",
+      "voiceId": "8bxdM1cpijKzwuUYChGh",
+      "voiceName": "Egle - Clear, Warm & Narrative",
+      "model": "eleven_v3",
+      "chars": 130,
+      "url": "/audio/cards/visby-ringmur/testimony-voice-test-clara-sigill.mp3",
+      "hash": "f47651584d0a7ea4"
+    },
+    "en:visby-ringmur:testimony:test-clara-sigill": {
+      "speaker": "clara",
+      "text": "Yes... I sold the advance rights. I can't bear this any longer, not with all of this in front of me. But I... no, I can't take any more right now.",
+      "voiceId": "8bxdM1cpijKzwuUYChGh",
+      "voiceName": "Egle - Clear, Warm & Narrative",
+      "model": "eleven_v3",
+      "chars": 146,
+      "url": "/audio/en/cards/visby-ringmur/testimony-voice-test-clara-sigill.mp3",
+      "hash": "f84513ec58603576"
+    },
+    "sv:visby-ringmur:testimony:test-oskar-farja": {
+      "speaker": "oskar",
+      "text": "Jag var på färjan, det visar biljetten och kvittot från kafeterian. Jag var inte där när det hände. Så enkelt är det.",
+      "voiceId": "rnQGZ02KW5bdMteXp4DW",
+      "voiceName": "Magnus - Calm & Friendly",
+      "model": "eleven_v3",
+      "chars": 117,
+      "url": "/audio/cards/visby-ringmur/testimony-voice-test-oskar-farja.mp3",
+      "hash": "180c5b6076a5c46e"
+    },
+    "en:visby-ringmur:testimony:test-oskar-farja": {
+      "speaker": "oskar",
+      "text": "I was on the ferry, the ticket and the cafeteria receipt show that. I wasn't there when it happened. It's that simple.",
+      "voiceId": "rnQGZ02KW5bdMteXp4DW",
+      "voiceName": "Magnus - Calm & Friendly",
+      "model": "eleven_v3",
+      "chars": 118,
+      "url": "/audio/en/cards/visby-ringmur/testimony-voice-test-oskar-farja.mp3",
+      "hash": "8f337ad81bc9de40"
+    },
+    "sv:visby-ringmur:testimony:test-sanna-osterport": {
+      "speaker": "sanna",
+      "text": "Jag var vid Österport och sedan på kaféet. Arbetsordern och kvittot visar det. Jag har inget att dölja, fråga vem ni vill.",
+      "voiceId": "ycdKCM2Fj0Us7dTwCGoM",
+      "voiceName": "Lisa - Friendly Customer Service Agent",
+      "model": "eleven_v3",
+      "chars": 122,
+      "url": "/audio/cards/visby-ringmur/testimony-voice-test-sanna-osterport.mp3",
+      "hash": "a5427d4bd004569b"
+    },
+    "en:visby-ringmur:testimony:test-sanna-osterport": {
+      "speaker": "sanna",
+      "text": "I was at Österport and then at the café. The work order and the receipt show that. I have nothing to hide, ask anyone you like.",
+      "voiceId": "ycdKCM2Fj0Us7dTwCGoM",
+      "voiceName": "Lisa - Friendly Customer Service Agent",
+      "model": "eleven_v3",
+      "chars": 127,
+      "url": "/audio/en/cards/visby-ringmur/testimony-voice-test-sanna-osterport.mp3",
+      "hash": "90bdb9bdb2b44833"
+    },
+    "sv:visby-ringmur:testimony:test-sanna-bricka": {
+      "speaker": "sanna",
+      "text": "Clara bad att brickan skulle stå som anonym reservbricka i listan. Jag har kvar meddelandet. Det är vad jag vet.",
+      "voiceId": "ycdKCM2Fj0Us7dTwCGoM",
+      "voiceName": "Lisa - Friendly Customer Service Agent",
+      "model": "eleven_v3",
+      "chars": 112,
+      "url": "/audio/cards/visby-ringmur/testimony-voice-test-sanna-bricka.mp3",
+      "hash": "ff67e0ebbc0b19bf"
+    },
+    "en:visby-ringmur:testimony:test-sanna-bricka": {
+      "speaker": "sanna",
+      "text": "Clara asked for the keyfob to be listed anonymously as a spare. I still have the message thread. That's what I know.",
+      "voiceId": "ycdKCM2Fj0Us7dTwCGoM",
+      "voiceName": "Lisa - Friendly Customer Service Agent",
+      "model": "eleven_v3",
+      "chars": 116,
+      "url": "/audio/en/cards/visby-ringmur/testimony-voice-test-sanna-bricka.mp3",
+      "hash": "b0932a4163e80f5f"
+    },
+    "sv:visby-ringmur:testimony:test-folke-norderport": {
+      "speaker": "folke",
+      "text": "Grannen såg mig vid Norderport, fråga själv. Jag var inte i närheten av torget då. Mer har jag inte att säga.",
+      "voiceId": "nEJYXtiAMFuP7hh9yoi4",
+      "voiceName": "Brage - Nordic Storyteller",
+      "model": "eleven_v3",
+      "chars": 109,
+      "url": "/audio/cards/visby-ringmur/testimony-voice-test-folke-norderport.mp3",
+      "hash": "0ec078cd11d94f92"
+    },
+    "en:visby-ringmur:testimony:test-folke-norderport": {
+      "speaker": "folke",
+      "text": "My neighbor saw me by Norderport, ask them yourself. I wasn't anywhere near the square then. I have nothing more to say.",
+      "voiceId": "nEJYXtiAMFuP7hh9yoi4",
+      "voiceName": "Brage - Nordic Storyteller",
+      "model": "eleven_v3",
+      "chars": 120,
+      "url": "/audio/en/cards/visby-ringmur/testimony-voice-test-folke-norderport.mp3",
+      "hash": "0a9b9c1bb8afe5e8"
+    },
+    "sv:visby-ringmur:testimony:test-nadia-hamn": {
+      "speaker": "nadia",
+      "text": "Jag var i gästhamnen och laddade upp bilder, loggen visar var jag var. Jag var inte i valvet. Det kan ni se själva.",
+      "voiceId": "cO6h9P4dtHr7hXjE8ofa",
+      "voiceName": "Maria",
+      "model": "eleven_v3",
+      "chars": 115,
+      "url": "/audio/cards/visby-ringmur/testimony-voice-test-nadia-hamn.mp3",
+      "hash": "7393b36ada9c1558"
+    },
+    "en:visby-ringmur:testimony:test-nadia-hamn": {
+      "speaker": "nadia",
+      "text": "I was at the guest harbor uploading pictures, the log shows where I was. I wasn't in the vault. You can see that for yourselves.",
+      "voiceId": "cO6h9P4dtHr7hXjE8ofa",
+      "voiceName": "Maria",
+      "model": "eleven_v3",
+      "chars": 128,
+      "url": "/audio/en/cards/visby-ringmur/testimony-voice-test-nadia-hamn.mp3",
+      "hash": "b1a143db1eec19ce"
+    },
+    "sv:marstrand-fastning:testimony:test-viktor-farja": {
+      "speaker": "viktor",
+      "text": "Okej, okej. Jag missade färjan. Jag stannade kvar på ön längre än jag sa. Men det gör mig inte till något annat.",
+      "voiceId": "wVebHqxy2EFBILywVrdC",
+      "voiceName": "Andreas - Deep, Manly & Dramatic",
+      "model": "eleven_v3",
+      "chars": 112,
+      "url": "/audio/cards/marstrand-fastning/testimony-voice-test-viktor-farja.mp3",
+      "hash": "e299a8773e00283d"
+    },
+    "en:marstrand-fastning:testimony:test-viktor-farja": {
+      "speaker": "viktor",
+      "text": "Okay, okay. I missed the ferry. I stayed on the island longer than I said. But that doesn't make me anything else.",
+      "voiceId": "wVebHqxy2EFBILywVrdC",
+      "voiceName": "Andreas - Deep, Manly & Dramatic",
+      "model": "eleven_v3",
+      "chars": 114,
+      "url": "/audio/en/cards/marstrand-fastning/testimony-voice-test-viktor-farja.mp3",
+      "hash": "6e45f1cbd82e8ca8"
+    },
+    "sv:marstrand-fastning:testimony:test-viktor-kajbod": {
+      "speaker": "viktor",
+      "text": "Ja, jag gick in i kajboden. Jag skulle möta Göran, det var allt. Det är hela sanningen om den saken, mer finns inte.",
+      "voiceId": "wVebHqxy2EFBILywVrdC",
+      "voiceName": "Andreas - Deep, Manly & Dramatic",
+      "model": "eleven_v3",
+      "chars": 116,
+      "url": "/audio/cards/marstrand-fastning/testimony-voice-test-viktor-kajbod.mp3",
+      "hash": "c41f4c790169dd71"
+    },
+    "en:marstrand-fastning:testimony:test-viktor-kajbod": {
+      "speaker": "viktor",
+      "text": "Yes, I went into the quayside shed. I was going to meet Göran, that was all. That's the whole truth about it, there's nothing more.",
+      "voiceId": "wVebHqxy2EFBILywVrdC",
+      "voiceName": "Andreas - Deep, Manly & Dramatic",
+      "model": "eleven_v3",
+      "chars": 131,
+      "url": "/audio/en/cards/marstrand-fastning/testimony-voice-test-viktor-kajbod.mp3",
+      "hash": "d94431d07f32bd62"
+    },
+    "sv:marstrand-fastning:testimony:test-viktor-pokal": {
+      "speaker": "viktor",
+      "text": "Jag står inte ut längre... Ja. Jag tog den. Och jag gav mig på honom. Jag... jag kan inte säga mer än så. Förlåt.",
+      "voiceId": "wVebHqxy2EFBILywVrdC",
+      "voiceName": "Andreas - Deep, Manly & Dramatic",
+      "model": "eleven_v3",
+      "chars": 113,
+      "url": "/audio/cards/marstrand-fastning/testimony-voice-test-viktor-pokal.mp3",
+      "hash": "f6bc3c6518f4e73e"
+    },
+    "en:marstrand-fastning:testimony:test-viktor-pokal": {
+      "speaker": "viktor",
+      "text": "I can't bear it any longer... Yes. I took it. And I attacked him. I... I can't say any more than that. I'm sorry.",
+      "voiceId": "wVebHqxy2EFBILywVrdC",
+      "voiceName": "Andreas - Deep, Manly & Dramatic",
+      "model": "eleven_v3",
+      "chars": 113,
+      "url": "/audio/en/cards/marstrand-fastning/testimony-voice-test-viktor-pokal.mp3",
+      "hash": "19db3d01d82044b7"
+    },
+    "sv:marstrand-fastning:testimony:test-helena-kafe": {
+      "speaker": "helena",
+      "text": "Jag satt på kaféet och tog färjan därifrån. Kvittot och blippen visar det. Jag var inte kvar när det hände, så mig kan ni stryka.",
+      "voiceId": "kPdGSxhZAqy4bmPAf9iJ",
+      "voiceName": "Evelina - Calm, Clear and Engaging",
+      "model": "eleven_v3",
+      "chars": 129,
+      "url": "/audio/cards/marstrand-fastning/testimony-voice-test-helena-kafe.mp3",
+      "hash": "755ea3cb7b8fc3e0"
+    },
+    "en:marstrand-fastning:testimony:test-helena-kafe": {
+      "speaker": "helena",
+      "text": "I sat at the café and took the ferry from there. The receipt and the scan show that. I wasn't around when it happened.",
+      "voiceId": "kPdGSxhZAqy4bmPAf9iJ",
+      "voiceName": "Evelina - Calm, Clear and Engaging",
+      "model": "eleven_v3",
+      "chars": 118,
+      "url": "/audio/en/cards/marstrand-fastning/testimony-voice-test-helena-kafe.mp3",
+      "hash": "14a8236b76644c79"
+    },
+    "sv:marstrand-fastning:testimony:test-marten-tjanst": {
+      "speaker": "marten",
+      "text": "Jag var på färjan hela kvällen, det visar tjänstgöringen. Men mannen i den gula oljerocken minns jag. Honom kan jag peka ut.",
+      "voiceId": "xLSuMqE8lY6L2H1GZA74",
+      "voiceName": "Anders P. - Pondering & Reflective",
+      "model": "eleven_v3",
+      "chars": 124,
+      "url": "/audio/cards/marstrand-fastning/testimony-voice-test-marten-tjanst.mp3",
+      "hash": "0fd917af06611ed6"
+    },
+    "en:marstrand-fastning:testimony:test-marten-tjanst": {
+      "speaker": "marten",
+      "text": "I was on the ferry all evening, the duty roster shows it. But I remember the man in the yellow oilskin. I can point him out.",
+      "voiceId": "xLSuMqE8lY6L2H1GZA74",
+      "voiceName": "Anders P. - Pondering & Reflective",
+      "model": "eleven_v3",
+      "chars": 124,
+      "url": "/audio/en/cards/marstrand-fastning/testimony-voice-test-marten-tjanst.mp3",
+      "hash": "d70a4e0282e9018f"
+    },
+    "sv:marstrand-fastning:testimony:test-lina-fastning": {
+      "speaker": "lina",
+      "text": "Jag var uppe vid fästningen, utpasseringen visar det. Därifrån hinner man inte ner på den tiden. Det säger sig självt.",
+      "voiceId": "cLAH1kXlkAivJHxCW601",
+      "voiceName": "Olivia - Bright, Youthful and Engaging",
+      "model": "eleven_v3",
+      "chars": 118,
+      "url": "/audio/cards/marstrand-fastning/testimony-voice-test-lina-fastning.mp3",
+      "hash": "3b3370a1ff752f28"
+    },
+    "en:marstrand-fastning:testimony:test-lina-fastning": {
+      "speaker": "lina",
+      "text": "I was up at the fortress, my gate exit shows that. You can't get down from there in that time. It goes without saying.",
+      "voiceId": "cLAH1kXlkAivJHxCW601",
+      "voiceName": "Olivia - Bright, Youthful and Engaging",
+      "model": "eleven_v3",
+      "chars": 118,
+      "url": "/audio/en/cards/marstrand-fastning/testimony-voice-test-lina-fastning.mp3",
+      "hash": "640f8b9cea4029f8"
+    },
+    "sv:marstrand-fastning:testimony:test-svenolof-buss": {
+      "speaker": "svenolof",
+      "text": "Jag tog bussen och tankade i Kungälv. Biljetten och kvittot finns kvar. Jag var inte kvar i hamnen, så enkelt är det.",
+      "voiceId": "6eknYWL7D5Z4nRkDy15t",
+      "voiceName": "Tommy Thunstroem - Warm and Informative",
+      "model": "eleven_v3",
+      "chars": 117,
+      "url": "/audio/cards/marstrand-fastning/testimony-voice-test-svenolof-buss.mp3",
+      "hash": "6529e99ae2b19f74"
+    },
+    "en:marstrand-fastning:testimony:test-svenolof-buss": {
+      "speaker": "svenolof",
+      "text": "I took the bus and refueled in Kungälv. I still have the ticket and the receipt. I wasn't still at the harbor, it's that simple.",
+      "voiceId": "6eknYWL7D5Z4nRkDy15t",
+      "voiceName": "Tommy Thunstroem - Warm and Informative",
+      "model": "eleven_v3",
+      "chars": 128,
+      "url": "/audio/en/cards/marstrand-fastning/testimony-voice-test-svenolof-buss.mp3",
+      "hash": "f6cc1c988e77fa6c"
+    },
+    "sv:abisko-fjallstation:testimony:test-maja-kort": {
+      "speaker": "maja",
+      "text": "Vänta, nu när jag ser meddelandet! Det var Astrid som fick reservkortet av mig. Hon bad mig att inte säga något till Sverker.",
+      "voiceId": "tPrL2xYfkQnwJhHMMdRM",
+      "voiceName": "Saga - Content & Ads",
+      "model": "eleven_v3",
+      "chars": 125,
+      "url": "/audio/cards/abisko-fjallstation/testimony-voice-test-maja-kort.mp3",
+      "hash": "39df1f3426931a05"
+    },
+    "en:abisko-fjallstation:testimony:test-maja-kort": {
+      "speaker": "maja",
+      "text": "Wait, now that I see the text! Astrid was the one who got the spare card from me. She asked me not to tell Sverker.",
+      "voiceId": "tPrL2xYfkQnwJhHMMdRM",
+      "voiceName": "Saga - Content & Ads",
+      "model": "eleven_v3",
+      "chars": 115,
+      "url": "/audio/en/cards/abisko-fjallstation/testimony-voice-test-maja-kort.mp3",
+      "hash": "abdfe75c021e5b6a"
+    },
+    "sv:abisko-fjallstation:testimony:test-astrid-lounge": {
+      "speaker": "astrid",
+      "text": "Jag... okej, jag satt inte där hela tiden. Jag var ute i korridoren vid mitt skidskåp. Men jag var aldrig inne i laboratoriet!",
+      "voiceId": "4xkUqaR9MYOJHoaC1Nak",
+      "voiceName": "Sanna Hartfield - Direct and Natural",
+      "model": "eleven_v3",
+      "chars": 126,
+      "url": "/audio/cards/abisko-fjallstation/testimony-voice-test-astrid-lounge.mp3",
+      "hash": "aeec44dfdc5c5180"
+    },
+    "en:abisko-fjallstation:testimony:test-astrid-lounge": {
+      "speaker": "astrid",
+      "text": "I... okay, I wasn't sitting there the whole time. I was out in the corridor by my ski locker. But I never went inside the lab!",
+      "voiceId": "4xkUqaR9MYOJHoaC1Nak",
+      "voiceName": "Sanna Hartfield - Direct and Natural",
+      "model": "eleven_v3",
+      "chars": 126,
+      "url": "/audio/en/cards/abisko-fjallstation/testimony-voice-test-astrid-lounge.mp3",
+      "hash": "e950c9dbab76a431"
+    },
+    "sv:abisko-fjallstation:testimony:test-astrid-kort": {
+      "speaker": "astrid",
+      "text": "Reservkortet tog jag bara för att hämta mina pjäxor i skidboden. Hur handsken hamnade innanför dörren kan jag inte förklara.",
+      "voiceId": "4xkUqaR9MYOJHoaC1Nak",
+      "voiceName": "Sanna Hartfield - Direct and Natural",
+      "model": "eleven_v3",
+      "chars": 124,
+      "url": "/audio/cards/abisko-fjallstation/testimony-voice-test-astrid-kort.mp3",
+      "hash": "9689797807e75199"
+    },
+    "en:abisko-fjallstation:testimony:test-astrid-kort": {
+      "speaker": "astrid",
+      "text": "I only took the spare card to fetch my boots from the ski shed. How the glove ended up inside the door, I can't explain.",
+      "voiceId": "4xkUqaR9MYOJHoaC1Nak",
+      "voiceName": "Sanna Hartfield - Direct and Natural",
+      "model": "eleven_v3",
+      "chars": 120,
+      "url": "/audio/en/cards/abisko-fjallstation/testimony-voice-test-astrid-kort.mp3",
+      "hash": "c558351e68dcafc6"
+    },
+    "sv:abisko-fjallstation:testimony:test-astrid-data": {
+      "speaker": "astrid",
+      "text": "Det där var en privat metodgranskning, inget annat! Sverker överreagerade helt när han hotade med etikrådet och polisen!",
+      "voiceId": "4xkUqaR9MYOJHoaC1Nak",
+      "voiceName": "Sanna Hartfield - Direct and Natural",
+      "model": "eleven_v3",
+      "chars": 120,
+      "url": "/audio/cards/abisko-fjallstation/testimony-voice-test-astrid-data.mp3",
+      "hash": "5eec466253bf8950"
+    },
+    "en:abisko-fjallstation:testimony:test-astrid-data": {
+      "speaker": "astrid",
+      "text": "That was a private methodology review, nothing else! Sverker completely overreacted when he threatened the ethics board and the police!",
+      "voiceId": "4xkUqaR9MYOJHoaC1Nak",
+      "voiceName": "Sanna Hartfield - Direct and Natural",
+      "model": "eleven_v3",
+      "chars": 135,
+      "url": "/audio/en/cards/abisko-fjallstation/testimony-voice-test-astrid-data.mp3",
+      "hash": "74fa5de83ff26037"
+    },
+    "sv:abisko-fjallstation:testimony:test-torbjorn-bjorkliden": {
+      "speaker": "torbjorn",
+      "text": "Jag var tio kilometer bort i snödrevet, det syns svart på vitt. Men ja... vi betalade för att tona ner värdena. Det var affärer.",
+      "voiceId": "x0u3EW21dbrORJzOq1m9",
+      "voiceName": "Adam Composer - Resonant and Smooth",
+      "model": "eleven_v3",
+      "chars": 128,
+      "url": "/audio/cards/abisko-fjallstation/testimony-voice-test-torbjorn-bjorkliden.mp3",
+      "hash": "4f9e6809de18da8c"
+    },
+    "en:abisko-fjallstation:testimony:test-torbjorn-bjorkliden": {
+      "speaker": "torbjorn",
+      "text": "I was ten kilometers away in the blizzard, it's there in black and white. But yes... we paid to tone down the numbers. It was business.",
+      "voiceId": "x0u3EW21dbrORJzOq1m9",
+      "voiceName": "Adam Composer - Resonant and Smooth",
+      "model": "eleven_v3",
+      "chars": 135,
+      "url": "/audio/en/cards/abisko-fjallstation/testimony-voice-test-torbjorn-bjorkliden.mp3",
+      "hash": "cf8233542ab32362"
+    },
+    "sv:abisko-fjallstation:testimony:test-henrik-kafe": {
+      "speaker": "henrik",
+      "text": "Precis som jag sa. Jag satt på kaféet två kilometer bort när allt hände. GPS:en och kvittot visar det, svart på vitt.",
+      "voiceId": "5HcCNGCkBaCskqPXwg0A",
+      "voiceName": "Jonas Andersson",
+      "model": "eleven_v3",
+      "chars": 117,
+      "url": "/audio/cards/abisko-fjallstation/testimony-voice-test-henrik-kafe.mp3",
+      "hash": "b2d889c0d03a5dfe"
+    },
+    "en:abisko-fjallstation:testimony:test-henrik-kafe": {
+      "speaker": "henrik",
+      "text": "Just like I told you. I was sitting at the café two kilometers away when it happened. The GPS and the receipt show it.",
+      "voiceId": "5HcCNGCkBaCskqPXwg0A",
+      "voiceName": "Jonas Andersson",
+      "model": "eleven_v3",
+      "chars": 118,
+      "url": "/audio/en/cards/abisko-fjallstation/testimony-voice-test-henrik-kafe.mp3",
+      "hash": "ba0760442852f85e"
+    },
+    "sv:abisko-fjallstation:testimony:test-ylva-strand": {
+      "speaker": "ylva",
+      "text": "Jag var nere vid sjön och fotograferade, bilderna och gästerna visar det. Jag jagade en nyhet, inte en mordplats.",
+      "voiceId": "9fK0keAumlIiFbAVbyo9",
+      "voiceName": "Stella - Warm & Captivating Swedish",
+      "model": "eleven_v3",
+      "chars": 113,
+      "url": "/audio/cards/abisko-fjallstation/testimony-voice-test-ylva-strand.mp3",
+      "hash": "331d11177e9c9dfd"
+    },
+    "en:abisko-fjallstation:testimony:test-ylva-strand": {
+      "speaker": "ylva",
+      "text": "I was down by the lake taking pictures, the photos and the guests show that. I was chasing a story, not a murder scene.",
+      "voiceId": "9fK0keAumlIiFbAVbyo9",
+      "voiceName": "Stella - Warm & Captivating Swedish",
+      "model": "eleven_v3",
+      "chars": 119,
+      "url": "/audio/en/cards/abisko-fjallstation/testimony-voice-test-ylva-strand.mp3",
+      "hash": "8a88c8d00b71d7a5"
+    },
+    "sv:kalmar-slottssund:testimony:test-birgitta-bricka": {
+      "speaker": "birgitta",
+      "text": "Herregud! Den låg ju i plastfickan i pärmen som Fredrik lånade av mig! Han lovade att inte röra den. Det hade jag alldeles glömt.",
+      "voiceId": "kpTdKfohzvarfFPnwuHW",
+      "voiceName": "Louise - Calm & Clear Narration",
+      "model": "eleven_v3",
+      "chars": 129,
+      "url": "/audio/cards/kalmar-slottssund/testimony-voice-test-birgitta-bricka.mp3",
+      "hash": "ec02b617bea0ab39"
+    },
+    "en:kalmar-slottssund:testimony:test-birgitta-bricka": {
+      "speaker": "birgitta",
+      "text": "Good heavens! It was in the plastic sleeve of the binder Fredrik borrowed from me! He promised not to touch it. I had completely forgotten.",
+      "voiceId": "kpTdKfohzvarfFPnwuHW",
+      "voiceName": "Louise - Calm & Clear Narration",
+      "model": "eleven_v3",
+      "chars": 139,
+      "url": "/audio/en/cards/kalmar-slottssund/testimony-voice-test-birgitta-bricka.mp3",
+      "hash": "536baa0674e6b15b"
+    },
+    "sv:kalmar-slottssund:testimony:test-fredrik-oland": {
+      "speaker": "fredrik",
+      "text": "Okej, okej! Jag satt inte i Färjestaden! Jag satt kvar i bilen nära parken och tänkte igenom saken. Men jag gick aldrig in igen!",
+      "voiceId": "CuaAIFbkzX2kaNH5EtHZ",
+      "voiceName": "Martin - Warm, Confident and Relatable",
+      "model": "eleven_v3",
+      "chars": 128,
+      "url": "/audio/cards/kalmar-slottssund/testimony-voice-test-fredrik-oland.mp3",
+      "hash": "767e0e2065c082b6"
+    },
+    "en:kalmar-slottssund:testimony:test-fredrik-oland": {
+      "speaker": "fredrik",
+      "text": "Okay, okay! I wasn't in Färjestaden! I sat in my car near the park thinking things over. But I never went back inside!",
+      "voiceId": "CuaAIFbkzX2kaNH5EtHZ",
+      "voiceName": "Martin - Warm, Confident and Relatable",
+      "model": "eleven_v3",
+      "chars": 118,
+      "url": "/audio/en/cards/kalmar-slottssund/testimony-voice-test-fredrik-oland.mp3",
+      "hash": "a96dd2847d3319a5"
+    },
+    "sv:kalmar-slottssund:testimony:test-fredrik-bricka": {
+      "speaker": "fredrik",
+      "text": "Brickan ramlade ur pärmen i mitt handskfack, det är allt. Det bevisar inte att jag öppnade någon sidodörr! Inte alls!",
+      "voiceId": "CuaAIFbkzX2kaNH5EtHZ",
+      "voiceName": "Martin - Warm, Confident and Relatable",
+      "model": "eleven_v3",
+      "chars": 117,
+      "url": "/audio/cards/kalmar-slottssund/testimony-voice-test-fredrik-bricka.mp3",
+      "hash": "9593a33093b27a0c"
+    },
+    "en:kalmar-slottssund:testimony:test-fredrik-bricka": {
+      "speaker": "fredrik",
+      "text": "The fob slipped out of the binder into my glove box, that's all. That doesn't prove I unlocked any side door! Not at all!",
+      "voiceId": "CuaAIFbkzX2kaNH5EtHZ",
+      "voiceName": "Martin - Warm, Confident and Relatable",
+      "model": "eleven_v3",
+      "chars": 121,
+      "url": "/audio/en/cards/kalmar-slottssund/testimony-voice-test-fredrik-bricka.mp3",
+      "hash": "7ef4cecd6153eb19"
+    },
+    "sv:kalmar-slottssund:testimony:test-fredrik-gavobrev": {
+      "speaker": "fredrik",
+      "text": "Jag hade fått en frist på skulden, fram till måndag. Gustaf förstörde allt när han satte sin UV-lampa på gåvobrevet!",
+      "voiceId": "CuaAIFbkzX2kaNH5EtHZ",
+      "voiceName": "Martin - Warm, Confident and Relatable",
+      "model": "eleven_v3",
+      "chars": 116,
+      "url": "/audio/cards/kalmar-slottssund/testimony-voice-test-fredrik-gavobrev.mp3",
+      "hash": "e0636ebd37b06019"
+    },
+    "en:kalmar-slottssund:testimony:test-fredrik-gavobrev": {
+      "speaker": "fredrik",
+      "text": "I'd been given until Monday on the debt. Gustaf ruined everything the moment he put his UV lamp on that deed of gift!",
+      "voiceId": "CuaAIFbkzX2kaNH5EtHZ",
+      "voiceName": "Martin - Warm, Confident and Relatable",
+      "model": "eleven_v3",
+      "chars": 117,
+      "url": "/audio/en/cards/kalmar-slottssund/testimony-voice-test-fredrik-gavobrev.mp3",
+      "hash": "5004acca096398e3"
+    },
+    "sv:kalmar-slottssund:testimony:test-johan-hamn": {
+      "speaker": "johan",
+      "text": "Jag stod nere vid båten hela tiden. Elstolpen och hamnvakten visar det. Jag var inte i närheten när det hände, så mig kan ni stryka.",
+      "voiceId": "LJGqDlSQqFnmhbStEO8I",
+      "voiceName": "David",
+      "model": "eleven_v3",
+      "chars": 132,
+      "url": "/audio/cards/kalmar-slottssund/testimony-voice-test-johan-hamn.mp3",
+      "hash": "b38499b646e0a237"
+    },
+    "en:kalmar-slottssund:testimony:test-johan-hamn": {
+      "speaker": "johan",
+      "text": "I was down by the boat the whole time. The power pedestal and the harbormaster show that. I wasn't anywhere near the office.",
+      "voiceId": "LJGqDlSQqFnmhbStEO8I",
+      "voiceName": "David",
+      "model": "eleven_v3",
+      "chars": 124,
+      "url": "/audio/en/cards/kalmar-slottssund/testimony-voice-test-johan-hamn.mp3",
+      "hash": "08ad85cfa2ba4d47"
+    },
+    "sv:kalmar-slottssund:testimony:test-karin-station": {
+      "speaker": "karin",
+      "text": "Kameran visar mig i bistron på stationen, exakt då. Jag var flera hundra meter därifrån. Jag har inget mer att säga.",
+      "voiceId": "zyfJspwEDo0sxPeFmtsn",
+      "voiceName": "Malin - Professional Swedish Narration",
+      "model": "eleven_v3",
+      "chars": 116,
+      "url": "/audio/cards/kalmar-slottssund/testimony-voice-test-karin-station.mp3",
+      "hash": "92c517b1b45b14ee"
+    },
+    "en:kalmar-slottssund:testimony:test-karin-station": {
+      "speaker": "karin",
+      "text": "The station camera shows me in the bistro, exactly then. I was several hundred meters away. I have nothing more to say.",
+      "voiceId": "zyfJspwEDo0sxPeFmtsn",
+      "voiceName": "Malin - Professional Swedish Narration",
+      "model": "eleven_v3",
+      "chars": 119,
+      "url": "/audio/en/cards/kalmar-slottssund/testimony-voice-test-karin-station.mp3",
+      "hash": "374fadb83c43c05a"
+    },
+    "sv:kalmar-slottssund:testimony:test-perarne-farjestaden": {
+      "speaker": "perarne",
+      "text": "Jag var på andra sidan bron när det hände. Busskortet och samtalet hemma visar det. Jag var inte där, så enkelt är det.",
+      "voiceId": "bV7jikEEhdB4L9kKI5lU",
+      "voiceName": "Sven - Deep and steady",
+      "model": "eleven_v3",
+      "chars": 119,
+      "url": "/audio/cards/kalmar-slottssund/testimony-voice-test-perarne-farjestaden.mp3",
+      "hash": "324e8f92949bdf5c"
+    },
+    "en:kalmar-slottssund:testimony:test-perarne-farjestaden": {
+      "speaker": "perarne",
+      "text": "I was on the other side of the bridge when it happened. The bus scan and my call at home show that. I wasn't there, it's that simple.",
+      "voiceId": "bV7jikEEhdB4L9kKI5lU",
+      "voiceName": "Sven - Deep and steady",
+      "model": "eleven_v3",
+      "chars": 133,
+      "url": "/audio/en/cards/kalmar-slottssund/testimony-voice-test-perarne-farjestaden.mp3",
+      "hash": "e4fd647fa3364b79"
+    },
+    "sv:are-kabinbana:testimony:test-viktor-alibi": {
+      "speaker": "viktor",
+      "text": "Jag var i Björnänge och tankade, kvittot visar det. Bara driftschefen hade nyckel till skåpet där reservkortet hängde.",
+      "voiceId": "nQnObYhERMRKcoUcZUyA",
+      "voiceName": "Atlas - Calm Swedish Storyteller",
+      "model": "eleven_v3",
+      "chars": 118,
+      "url": "/audio/cards/are-kabinbana/testimony-voice-test-viktor-alibi.mp3",
+      "hash": "a8e4285848e6f1d8"
+    },
+    "en:are-kabinbana:testimony:test-viktor-alibi": {
+      "speaker": "viktor",
+      "text": "I was in Björnänge refueling, the receipt shows it. Only the operations manager had a key to the cabinet where the spare card hung.",
+      "voiceId": "nQnObYhERMRKcoUcZUyA",
+      "voiceName": "Atlas - Calm Swedish Storyteller",
+      "model": "eleven_v3",
+      "chars": 131,
+      "url": "/audio/en/cards/are-kabinbana/testimony-voice-test-viktor-alibi.mp3",
+      "hash": "35eed20c1dc8ca99"
+    },
+    "sv:are-kabinbana:testimony:test-astrid-alibi": {
+      "speaker": "astrid",
+      "text": "Tvisten om backen var strikt formell, inget mer. Men Henrik sa att han hittat fakturafusk i driftens egen pärm. Det minns jag.",
+      "voiceId": "QLfvbukvQvrPOx9HXQ3x",
+      "voiceName": "Louise - Warm and Friendly",
+      "model": "eleven_v3",
+      "chars": 126,
+      "url": "/audio/cards/are-kabinbana/testimony-voice-test-astrid-alibi.mp3",
+      "hash": "27ea428729d56251"
+    },
+    "en:are-kabinbana:testimony:test-astrid-alibi": {
+      "speaker": "astrid",
+      "text": "The dispute over the slope was strictly formal, nothing more. But Henrik said he'd found invoice fraud in operations' own binder. I remember that.",
+      "voiceId": "QLfvbukvQvrPOx9HXQ3x",
+      "voiceName": "Louise - Warm and Friendly",
+      "model": "eleven_v3",
+      "chars": 146,
+      "url": "/audio/en/cards/are-kabinbana/testimony-voice-test-astrid-alibi.mp3",
+      "hash": "dc4c1d8a230749be"
+    },
+    "sv:are-kabinbana:testimony:test-clara-alibi": {
+      "speaker": "clara",
+      "text": "Här är Henriks varningsmeddelande. Han tänkte anmäla de påhittade fakturorna. Det är vad jag vet, och det bör ni titta på.",
+      "voiceId": "nUyEO72Kt4m7OfaEnvI7",
+      "voiceName": "Signe - Warm and inviting",
+      "model": "eleven_v3",
+      "chars": 122,
+      "url": "/audio/cards/are-kabinbana/testimony-voice-test-clara-alibi.mp3",
+      "hash": "18fbe2e0a97f0ecf"
+    },
+    "en:are-kabinbana:testimony:test-clara-alibi": {
+      "speaker": "clara",
+      "text": "Here is Henrik's warning text. He planned to report the fabricated invoices. That's what I know, and you should look into it.",
+      "voiceId": "nUyEO72Kt4m7OfaEnvI7",
+      "voiceName": "Signe - Warm and inviting",
+      "model": "eleven_v3",
+      "chars": 125,
+      "url": "/audio/en/cards/are-kabinbana/testimony-voice-test-clara-alibi.mp3",
+      "hash": "08648182e2f2c7c2"
+    },
+    "sv:are-kabinbana:testimony:test-jonas-fakturor": {
+      "speaker": "jonas",
+      "text": "Jag... jag tänker inte svara på det där. Vart pengarna gick angår inte er. Jag har ingenting att säga om det, och det tänker jag stå fast vid.",
+      "voiceId": "8vE32fWOR99kGIH4Vg1s",
+      "voiceName": "Paul Axel - Deep & calm",
+      "model": "eleven_v3",
+      "chars": 142,
+      "url": "/audio/cards/are-kabinbana/testimony-voice-test-jonas-fakturor.mp3",
+      "hash": "a604c71ae7f091b4"
+    },
+    "en:are-kabinbana:testimony:test-jonas-fakturor": {
+      "speaker": "jonas",
+      "text": "I... I'm not going to answer that. Where the money went is none of your business. I have nothing to say about it, and that is final.",
+      "voiceId": "8vE32fWOR99kGIH4Vg1s",
+      "voiceName": "Paul Axel - Deep & calm",
+      "model": "eleven_v3",
+      "chars": 132,
+      "url": "/audio/en/cards/are-kabinbana/testimony-voice-test-jonas-fakturor.mp3",
+      "hash": "4c476df697e8a75d"
+    },
+    "sv:are-kabinbana:testimony:test-jonas-duved": {
+      "speaker": "jonas",
+      "text": "Jag... jag kan inte förklara de minuterna. Ni har kameran och loggen, jag ser det. Men jag säger inget mer om var jag var.",
+      "voiceId": "8vE32fWOR99kGIH4Vg1s",
+      "voiceName": "Paul Axel - Deep & calm",
+      "model": "eleven_v3",
+      "chars": 122,
+      "url": "/audio/cards/are-kabinbana/testimony-voice-test-jonas-duved.mp3",
+      "hash": "82fe94302b08ae80"
+    },
+    "en:are-kabinbana:testimony:test-jonas-duved": {
+      "speaker": "jonas",
+      "text": "I... I can't explain those minutes. You have the camera and the log, I can see that. But I'm not saying anything more.",
+      "voiceId": "8vE32fWOR99kGIH4Vg1s",
+      "voiceName": "Paul Axel - Deep & calm",
+      "model": "eleven_v3",
+      "chars": 118,
+      "url": "/audio/en/cards/are-kabinbana/testimony-voice-test-jonas-duved.mp3",
+      "hash": "7440ad9e2f428219"
+    },
+    "sv:ystad-sandskog:testimony:test-oskar-alibi": {
+      "speaker": "oskar",
+      "text": "Jag tankade långt härifrån, så mig kan ni stryka. Brickan lade jag på skänken. Där stod Martin några minuter senare.",
+      "voiceId": "zA8eaG1JhG82rhuCip6v",
+      "voiceName": "Andreas - Natural",
+      "model": "eleven_v3",
+      "chars": 116,
+      "url": "/audio/cards/ystad-sandskog/testimony-voice-test-oskar-alibi.mp3",
+      "hash": "a914f404566e5a80"
+    },
+    "en:ystad-sandskog:testimony:test-oskar-alibi": {
+      "speaker": "oskar",
+      "text": "I refueled far from here, so you can rule me out. I left my fob on the sideboard. Martin was standing there a few minutes later.",
+      "voiceId": "zA8eaG1JhG82rhuCip6v",
+      "voiceName": "Andreas - Natural",
+      "model": "eleven_v3",
+      "chars": 128,
+      "url": "/audio/en/cards/ystad-sandskog/testimony-voice-test-oskar-alibi.mp3",
+      "hash": "c7372df52e5ce285"
+    },
+    "sv:ystad-sandskog:testimony:test-louise-alibi": {
+      "speaker": "louise",
+      "text": "Jag var på hotellet, det finns nota och vittnen. Men Margareta frågade tidigare under kvällen om klientmedlen. Det minns jag.",
+      "voiceId": "aSLKtNoVBZlxQEMsnGL2",
+      "voiceName": "Sanna Hartfield - Calm and Soothing",
+      "model": "eleven_v3",
+      "chars": 125,
+      "url": "/audio/cards/ystad-sandskog/testimony-voice-test-louise-alibi.mp3",
+      "hash": "0050d2bc609f73e5"
+    },
+    "en:ystad-sandskog:testimony:test-louise-alibi": {
+      "speaker": "louise",
+      "text": "I was at the hotel, there's a tab and witnesses. But earlier in the evening Margareta asked about the client funds. I remember that.",
+      "voiceId": "aSLKtNoVBZlxQEMsnGL2",
+      "voiceName": "Sanna Hartfield - Calm and Soothing",
+      "model": "eleven_v3",
+      "chars": 132,
+      "url": "/audio/en/cards/ystad-sandskog/testimony-voice-test-louise-alibi.mp3",
+      "hash": "72ef95598666e5fa"
+    },
+    "sv:ystad-sandskog:testimony:test-bengt-sjobod": {
+      "speaker": "bengt",
+      "text": "Jag talade i telefon hemma, så jag var inte där. Här är kontraktet. Det är Martin som hyr sjöboden som konstförråd.",
+      "voiceId": "ouhIFI5XkmBelRRcJe51",
+      "voiceName": "Ola Paulakoski - Natural, Soft and Warm",
+      "model": "eleven_v3",
+      "chars": 115,
+      "url": "/audio/cards/ystad-sandskog/testimony-voice-test-bengt-sjobod.mp3",
+      "hash": "a3c8f5e37f9f2b26"
+    },
+    "en:ystad-sandskog:testimony:test-bengt-sjobod": {
+      "speaker": "bengt",
+      "text": "I was on the phone at home, so I wasn't there. Here is the lease. Martin is the one who rents the boathouse as art storage.",
+      "voiceId": "ouhIFI5XkmBelRRcJe51",
+      "voiceName": "Ola Paulakoski - Natural, Soft and Warm",
+      "model": "eleven_v3",
+      "chars": 123,
+      "url": "/audio/en/cards/ystad-sandskog/testimony-voice-test-bengt-sjobod.mp3",
+      "hash": "ad93b12ac74b017e"
+    },
+    "sv:ystad-sandskog:testimony:test-martin-klientmedel": {
+      "speaker": "martin",
+      "text": "...Jag har ingenting att säga om det där. Jag nekar, och det står jag fast vid. Var handpenningen tog vägen tänker jag inte gå in på.",
+      "voiceId": "SrEXuatZsaPiMUKtNYnc",
+      "voiceName": "Henrik - Calm and composed",
+      "model": "eleven_v3",
+      "chars": 133,
+      "url": "/audio/cards/ystad-sandskog/testimony-voice-test-martin-klientmedel.mp3",
+      "hash": "1f905ed5513c1502"
+    },
+    "en:ystad-sandskog:testimony:test-martin-klientmedel": {
+      "speaker": "martin",
+      "text": "...I have nothing to say about that. I deny it, and I stand by that. Where the deposit went is something I won't go into.",
+      "voiceId": "SrEXuatZsaPiMUKtNYnc",
+      "voiceName": "Henrik - Calm and composed",
+      "model": "eleven_v3",
+      "chars": 121,
+      "url": "/audio/en/cards/ystad-sandskog/testimony-voice-test-martin-klientmedel.mp3",
+      "hash": "80b774da313ec7af"
+    },
+    "sv:ystad-sandskog:testimony:test-martin-kustvagen": {
+      "speaker": "martin",
+      "text": "Ni har kameran och loggen, jag ser det. Men jag tänker inte förklara var jag var. Det här samtalet är slut, säger jag.",
+      "voiceId": "SrEXuatZsaPiMUKtNYnc",
+      "voiceName": "Henrik - Calm and composed",
+      "model": "eleven_v3",
+      "chars": 118,
+      "url": "/audio/cards/ystad-sandskog/testimony-voice-test-martin-kustvagen.mp3",
+      "hash": "3731190f2a6fb749"
+    },
+    "en:ystad-sandskog:testimony:test-martin-kustvagen": {
+      "speaker": "martin",
+      "text": "You have the camera and the log, I can see that. But I'm not going to explain where I was. This conversation is over.",
+      "voiceId": "SrEXuatZsaPiMUKtNYnc",
+      "voiceName": "Henrik - Calm and composed",
+      "model": "eleven_v3",
+      "chars": 117,
+      "url": "/audio/en/cards/ystad-sandskog/testimony-voice-test-martin-kustvagen.mp3",
+      "hash": "97459f43b4de31a2"
+    },
+    "sv:hoga-kusten-bron:testimony:test-nils-alibi": {
+      "speaker": "nils",
+      "text": "Jag tankade i Ullånger, så jag var inte kvar. Brickan lade jag på bänken i gäststugan. Sedan blev han ensam kvar där inne.",
+      "voiceId": "ISDDl0xPNLMD73L5PQj4",
+      "voiceName": "Filip - Energetic and expressive",
+      "model": "eleven_v3",
+      "chars": 122,
+      "url": "/audio/cards/hoga-kusten-bron/testimony-voice-test-nils-alibi.mp3",
+      "hash": "bb0bbf507c533d39"
+    },
+    "en:hoga-kusten-bron:testimony:test-nils-alibi": {
+      "speaker": "nils",
+      "text": "I refueled in Ullånger, so I wasn't around. I put the tag on the bench in the guesthouse. Then he was left alone in there.",
+      "voiceId": "ISDDl0xPNLMD73L5PQj4",
+      "voiceName": "Filip - Energetic and expressive",
+      "model": "eleven_v3",
+      "chars": 122,
+      "url": "/audio/en/cards/hoga-kusten-bron/testimony-voice-test-nils-alibi.mp3",
+      "hash": "4cbd8b987d93378d"
+    },
+    "sv:hoga-kusten-bron:testimony:test-goran-alibi": {
+      "speaker": "goran",
+      "text": "Jag åt middag i Docksta, det finns nota och kamera. Men den mörkblå kombin stod kvar vid varvet långt senare. Det såg jag.",
+      "voiceId": "1uZ0SLDbZd88cfCPzFQo",
+      "voiceName": "Mathias - Strong and Charismatic",
+      "model": "eleven_v3",
+      "chars": 122,
+      "url": "/audio/cards/hoga-kusten-bron/testimony-voice-test-goran-alibi.mp3",
+      "hash": "ee180fb61aea6c93"
+    },
+    "en:hoga-kusten-bron:testimony:test-goran-alibi": {
+      "speaker": "goran",
+      "text": "I had dinner in Docksta, there's a receipt and the camera. But the dark blue station wagon was still at the boatyard much later. I saw it.",
+      "voiceId": "1uZ0SLDbZd88cfCPzFQo",
+      "voiceName": "Mathias - Strong and Charismatic",
+      "model": "eleven_v3",
+      "chars": 138,
+      "url": "/audio/en/cards/hoga-kusten-bron/testimony-voice-test-goran-alibi.mp3",
+      "hash": "b65c7a8346212bd5"
+    },
+    "sv:hoga-kusten-bron:testimony:test-camilla-alibi": {
+      "speaker": "camilla",
+      "text": "Jag var på värdshuset, middagsnotan visar det. Här är försäkringsbrevet. Stig-Arne hade avslöjat det som bedrägeri.",
+      "voiceId": "ujiEEXiEZ2PyBLjMNyhs",
+      "voiceName": "Jenna - Calm & Friendly",
+      "model": "eleven_v3",
+      "chars": 115,
+      "url": "/audio/cards/hoga-kusten-bron/testimony-voice-test-camilla-alibi.mp3",
+      "hash": "372ba32be91a665d"
+    },
+    "en:hoga-kusten-bron:testimony:test-camilla-alibi": {
+      "speaker": "camilla",
+      "text": "I was at the inn, the dinner receipt shows it. Here is the insurance policy. Stig-Arne had exposed it as fraud, and you should see it.",
+      "voiceId": "ujiEEXiEZ2PyBLjMNyhs",
+      "voiceName": "Jenna - Calm & Friendly",
+      "model": "eleven_v3",
+      "chars": 134,
+      "url": "/audio/en/cards/hoga-kusten-bron/testimony-voice-test-camilla-alibi.mp3",
+      "hash": "c9f96e1f12241eda"
+    },
+    "sv:hoga-kusten-bron:testimony:test-astrid-alibi": {
+      "speaker": "astrid",
+      "text": "Jag var i Kramfors, kvittot visar det. Här är kopian av strandrättsbrevet. Den saknas i arkivet och är utskriven med laser.",
+      "voiceId": "QouzJLH7fheAS14WUlAd",
+      "voiceName": "Marie",
+      "model": "eleven_v3",
+      "chars": 123,
+      "url": "/audio/cards/hoga-kusten-bron/testimony-voice-test-astrid-alibi.mp3",
+      "hash": "17544c736cda4040"
+    },
+    "en:hoga-kusten-bron:testimony:test-astrid-alibi": {
+      "speaker": "astrid",
+      "text": "I was in Kramfors, the receipt shows it. Here is the copy of the shoreline deed. It's missing from the archive and printed with a laser.",
+      "voiceId": "QouzJLH7fheAS14WUlAd",
+      "voiceName": "Marie",
+      "model": "eleven_v3",
+      "chars": 136,
+      "url": "/audio/en/cards/hoga-kusten-bron/testimony-voice-test-astrid-alibi.mp3",
+      "hash": "6a7b73aa4798bf41"
+    },
+    "sv:hoga-kusten-bron:testimony:test-henrik-motiv": {
+      "speaker": "henrik",
+      "text": "Jag svarar inte på det där utan min advokat. Ni kan lägga fram vad ni vill, försäkring och brev. Jag säger ingenting.",
+      "voiceId": "oJEeOXECH9V31Oci9WHK",
+      "voiceName": "Peter - Natural and Engaging",
+      "model": "eleven_v3",
+      "chars": 117,
+      "url": "/audio/cards/hoga-kusten-bron/testimony-voice-test-henrik-motiv.mp3",
+      "hash": "0e4c3449ea1c7e4a"
+    },
+    "en:hoga-kusten-bron:testimony:test-henrik-motiv": {
+      "speaker": "henrik",
+      "text": "I'm not answering that without my lawyer. You can put whatever you like in front of me, insurance or deeds. I'm saying nothing.",
+      "voiceId": "oJEeOXECH9V31Oci9WHK",
+      "voiceName": "Peter - Natural and Engaging",
+      "model": "eleven_v3",
+      "chars": 127,
+      "url": "/audio/en/cards/hoga-kusten-bron/testimony-voice-test-henrik-motiv.mp3",
+      "hash": "8b13ffa3db7a2763"
+    },
+    "sv:hoga-kusten-bron:testimony:test-henrik-alibi": {
+      "speaker": "henrik",
+      "text": "Jag... ni behöver inte rada upp allt det där, kameror och kvitton. Jag har inget att säga om var jag var. Inte nu.",
+      "voiceId": "oJEeOXECH9V31Oci9WHK",
+      "voiceName": "Peter - Natural and Engaging",
+      "model": "eleven_v3",
+      "chars": 114,
+      "url": "/audio/cards/hoga-kusten-bron/testimony-voice-test-henrik-alibi.mp3",
+      "hash": "f30c27cda2e43448"
+    },
+    "en:hoga-kusten-bron:testimony:test-henrik-alibi": {
+      "speaker": "henrik",
+      "text": "I... you don't need to line all that up, cameras and receipts. I have nothing to say about where I was. Not now.",
+      "voiceId": "oJEeOXECH9V31Oci9WHK",
+      "voiceName": "Peter - Natural and Engaging",
+      "model": "eleven_v3",
+      "chars": 112,
+      "url": "/audio/en/cards/hoga-kusten-bron/testimony-voice-test-henrik-alibi.mp3",
+      "hash": "9053825e94e15482"
+    },
+    "sv:hoga-kusten-bron:testimony:test-henrik-sjobod": {
+      "speaker": "henrik",
+      "text": "Jag tänker inte kommentera brickan eller boden. Gör vad ni vill med er husrannsakan. Jag säger ingenting, och så blir det.",
+      "voiceId": "oJEeOXECH9V31Oci9WHK",
+      "voiceName": "Peter - Natural and Engaging",
+      "model": "eleven_v3",
+      "chars": 122,
+      "url": "/audio/cards/hoga-kusten-bron/testimony-voice-test-henrik-sjobod.mp3",
+      "hash": "423fdb3b51596861"
+    },
+    "en:hoga-kusten-bron:testimony:test-henrik-sjobod": {
+      "speaker": "henrik",
+      "text": "I'm not going to comment on the tag or the boathouse. Do whatever you like with your search warrant. I'm saying nothing.",
+      "voiceId": "oJEeOXECH9V31Oci9WHK",
+      "voiceName": "Peter - Natural and Engaging",
+      "model": "eleven_v3",
+      "chars": 120,
+      "url": "/audio/en/cards/hoga-kusten-bron/testimony-voice-test-henrik-sjobod.mp3",
+      "hash": "fb13f05f8b62d2bb"
+    },
+    "sv:orebro-slott:testimony:test-klas-alibi": {
+      "speaker": "klas",
+      "text": "Jag satt på tåget söderut. Biljetten skannades och kvittot från kiosken finns. Jag var inte i Örebro när det hände.",
+      "voiceId": "1YQIr4lPAfxMwOCTwqAb",
+      "voiceName": "Bertil - Swedish Documentary Narrator",
+      "model": "eleven_v3",
+      "chars": 115,
+      "url": "/audio/cards/orebro-slott/testimony-voice-test-klas-alibi.mp3",
+      "hash": "47f7b017673d3fb0"
+    },
+    "en:orebro-slott:testimony:test-klas-alibi": {
+      "speaker": "klas",
+      "text": "I was on the train south. The ticket was scanned and I have the kiosk receipt. I wasn't in Örebro when it happened.",
+      "voiceId": "1YQIr4lPAfxMwOCTwqAb",
+      "voiceName": "Bertil - Swedish Documentary Narrator",
+      "model": "eleven_v3",
+      "chars": 115,
+      "url": "/audio/en/cards/orebro-slott/testimony-voice-test-klas-alibi.mp3",
+      "hash": "2cc8d542051bb34d"
+    },
+    "sv:orebro-slott:testimony:test-sanna-alibi": {
+      "speaker": "sanna",
+      "text": "Jag var på bistron hela kvällen, notan och hovmästaren styrker det. Men garderobiären säger att Martin tog reservkortet.",
+      "voiceId": "ydcjeBaRUalXzqZuTB3b",
+      "voiceName": "Angela - Deep and Soft",
+      "model": "eleven_v3",
+      "chars": 120,
+      "url": "/audio/cards/orebro-slott/testimony-voice-test-sanna-alibi.mp3",
+      "hash": "535e063f43236eb7"
+    },
+    "en:orebro-slott:testimony:test-sanna-alibi": {
+      "speaker": "sanna",
+      "text": "I was at the bistro all evening, the receipt and the maître d' confirm it. But the coatroom attendant says Martin took the spare card.",
+      "voiceId": "ydcjeBaRUalXzqZuTB3b",
+      "voiceName": "Angela - Deep and Soft",
+      "model": "eleven_v3",
+      "chars": 134,
+      "url": "/audio/en/cards/orebro-slott/testimony-voice-test-sanna-alibi.mp3",
+      "hash": "cc5a79b3fd5dba38"
+    },
+    "sv:orebro-slott:testimony:test-birgitta-alibi": {
+      "speaker": "birgitta",
+      "text": "Jag satt på kaféet, kvittot och personalen styrker det. Här är det signerade värderingsintyget. Ta det, det bör ni se.",
+      "voiceId": "QYEo0BCc1u6PWRQljVIN",
+      "voiceName": "Ingrid - Warm Swedish Grandmother",
+      "model": "eleven_v3",
+      "chars": 118,
+      "url": "/audio/cards/orebro-slott/testimony-voice-test-birgitta-alibi.mp3",
+      "hash": "5d64aebfa2c3693e"
+    },
+    "en:orebro-slott:testimony:test-birgitta-alibi": {
+      "speaker": "birgitta",
+      "text": "I was at the café, the receipt and the staff confirm it. Here is the signed appraisal certificate. Take it, you should see it.",
+      "voiceId": "QYEo0BCc1u6PWRQljVIN",
+      "voiceName": "Ingrid - Warm Swedish Grandmother",
+      "model": "eleven_v3",
+      "chars": 126,
+      "url": "/audio/en/cards/orebro-slott/testimony-voice-test-birgitta-alibi.mp3",
+      "hash": "d9b2c22231ed6969"
+    },
+    "sv:orebro-slott:testimony:test-olof-alibi": {
+      "speaker": "olof",
+      "text": "Jag var på hotellet, incheckningen och kamerorna visar det. Här är kopian av det förfalskade proveniensintyget.",
+      "voiceId": "tJVXwQliT1gkYUnkFGiV",
+      "voiceName": "Stefan Karlsson - Calm",
+      "model": "eleven_v3",
+      "chars": 111,
+      "url": "/audio/cards/orebro-slott/testimony-voice-test-olof-alibi.mp3",
+      "hash": "4ce113990f687e2b"
+    },
+    "en:orebro-slott:testimony:test-olof-alibi": {
+      "speaker": "olof",
+      "text": "I was at the hotel, the check-in and the cameras show it. Here is my copy of the forged provenance certificate. See for yourselves.",
+      "voiceId": "tJVXwQliT1gkYUnkFGiV",
+      "voiceName": "Stefan Karlsson - Calm",
+      "model": "eleven_v3",
+      "chars": 131,
+      "url": "/audio/en/cards/orebro-slott/testimony-voice-test-olof-alibi.mp3",
+      "hash": "e6abad19804f344c"
+    },
+    "sv:orebro-slott:testimony:test-martin-motiv": {
+      "speaker": "martin",
+      "text": "Jag nekar till brott, det vill jag ha sagt. Intygen bevisar inte det ni tror. Jag har inget mer att tillägga om den saken.",
+      "voiceId": "ralbuCZ5vQOe3OwaYhYc",
+      "voiceName": "Kalle - Cinematic & Engaging Narrator",
+      "model": "eleven_v3",
+      "chars": 122,
+      "url": "/audio/cards/orebro-slott/testimony-voice-test-martin-motiv.mp3",
+      "hash": "05e6f7b8f69cdb05"
+    },
+    "en:orebro-slott:testimony:test-martin-motiv": {
+      "speaker": "martin",
+      "text": "I deny any wrongdoing, I want that on record. The certificates don't prove what you think. I have nothing more to add.",
+      "voiceId": "ralbuCZ5vQOe3OwaYhYc",
+      "voiceName": "Kalle - Cinematic & Engaging Narrator",
+      "model": "eleven_v3",
+      "chars": 118,
+      "url": "/audio/en/cards/orebro-slott/testimony-voice-test-martin-motiv.mp3",
+      "hash": "0abe20dd2493d4bf"
+    },
+    "sv:orebro-slott:testimony:test-martin-alibi": {
+      "speaker": "martin",
+      "text": "Jag kan inte förklara biljetten, bron eller mobilen. Jag tänker inte försöka heller. Låt mig vara, jag har inget mer att säga.",
+      "voiceId": "ralbuCZ5vQOe3OwaYhYc",
+      "voiceName": "Kalle - Cinematic & Engaging Narrator",
+      "model": "eleven_v3",
+      "chars": 126,
+      "url": "/audio/cards/orebro-slott/testimony-voice-test-martin-alibi.mp3",
+      "hash": "39efde3fe4c09700"
+    },
+    "en:orebro-slott:testimony:test-martin-alibi": {
+      "speaker": "martin",
+      "text": "I can't explain the ticket, the bridge or the phone. I'm not going to try, either. Leave me alone, I have nothing more to say.",
+      "voiceId": "ralbuCZ5vQOe3OwaYhYc",
+      "voiceName": "Kalle - Cinematic & Engaging Narrator",
+      "model": "eleven_v3",
+      "chars": 126,
+      "url": "/audio/en/cards/orebro-slott/testimony-voice-test-martin-alibi.mp3",
+      "hash": "acdce68bdccf2cb7"
+    },
+    "sv:orebro-slott:testimony:test-martin-forrad": {
+      "speaker": "martin",
+      "text": "Jag säger ingenting om kortet eller boden. Inte ett ord. Gör er husrannsakan om ni vill, men jag säger ingenting.",
+      "voiceId": "ralbuCZ5vQOe3OwaYhYc",
+      "voiceName": "Kalle - Cinematic & Engaging Narrator",
+      "model": "eleven_v3",
+      "chars": 113,
+      "url": "/audio/cards/orebro-slott/testimony-voice-test-martin-forrad.mp3",
+      "hash": "6994f02ed9fc9b4c"
+    },
+    "en:orebro-slott:testimony:test-martin-forrad": {
+      "speaker": "martin",
+      "text": "I'm saying nothing about the card or the shed. Not a word. Go ahead with your search if you like, but I'm saying nothing.",
+      "voiceId": "ralbuCZ5vQOe3OwaYhYc",
+      "voiceName": "Kalle - Cinematic & Engaging Narrator",
+      "model": "eleven_v3",
+      "chars": 121,
+      "url": "/audio/en/cards/orebro-slott/testimony-voice-test-martin-forrad.mp3",
+      "hash": "01a9d8e5beb1bc58"
+    },
+    "sv:karlskrona-orlogsstad:testimony:test-klara-nyckel": {
+      "speaker": "klara",
+      "text": "Brickan hängde på kroken, det upprepar jag gärna. Och vaktmästaren såg Henrik stå precis vid nyckelskåpet strax efter.",
+      "voiceId": "6t6kdi8hAnBYTTvzE62o",
+      "voiceName": "Malin - Professional Commercial",
+      "model": "eleven_v3",
+      "chars": 118,
+      "url": "/audio/cards/karlskrona-orlogsstad/testimony-voice-test-klara-nyckel.mp3",
+      "hash": "cb24cc98dc7f0ee6"
+    },
+    "en:karlskrona-orlogsstad:testimony:test-klara-nyckel": {
+      "speaker": "klara",
+      "text": "The tag was on its hook, I'll happily repeat that. And the caretaker saw Henrik standing right by the key cabinet just after.",
+      "voiceId": "6t6kdi8hAnBYTTvzE62o",
+      "voiceName": "Malin - Professional Commercial",
+      "model": "eleven_v3",
+      "chars": 125,
+      "url": "/audio/en/cards/karlskrona-orlogsstad/testimony-voice-test-klara-nyckel.mp3",
+      "hash": "742a0b5ab822b304"
+    },
+    "sv:karlskrona-orlogsstad:testimony:test-astrid-alibi": {
+      "speaker": "astrid",
+      "text": "Det där utkastet... det skakar mig. Men jag kan säga en sak: Henrik var den enda som hade ensam tillgång till kartan.",
+      "voiceId": "2z4pujvcLHrr5ilDhLnD",
+      "voiceName": "Karin - Steady and grounded",
+      "model": "eleven_v3",
+      "chars": 117,
+      "url": "/audio/cards/karlskrona-orlogsstad/testimony-voice-test-astrid-alibi.mp3",
+      "hash": "03fe3f4cb27e7973"
+    },
+    "en:karlskrona-orlogsstad:testimony:test-astrid-alibi": {
+      "speaker": "astrid",
+      "text": "That draft... it shakes me. But I can tell you one thing: Henrik was the only one with sole access to the chart.",
+      "voiceId": "2z4pujvcLHrr5ilDhLnD",
+      "voiceName": "Karin - Steady and grounded",
+      "model": "eleven_v3",
+      "chars": 112,
+      "url": "/audio/en/cards/karlskrona-orlogsstad/testimony-voice-test-astrid-alibi.mp3",
+      "hash": "b46c081eab662143"
+    },
+    "sv:karlskrona-orlogsstad:testimony:test-torsten-hamburg": {
+      "speaker": "torsten",
+      "text": "Taxin och kvittot friar mig, det vet ni. Men det finns en tysk förmedlare i Hamburg som jagade kartan. Det bör ni titta på.",
+      "voiceId": "Cu8zBLZATMEvxva2xzc3",
+      "voiceName": "Robert - Mature, Calm",
+      "model": "eleven_v3",
+      "chars": 123,
+      "url": "/audio/cards/karlskrona-orlogsstad/testimony-voice-test-torsten-hamburg.mp3",
+      "hash": "45d925a455e148f6"
+    },
+    "en:karlskrona-orlogsstad:testimony:test-torsten-hamburg": {
+      "speaker": "torsten",
+      "text": "The taxi and the receipt clear me, you know that. But there's a German broker in Hamburg who was pursuing the chart. You should look into it.",
+      "voiceId": "Cu8zBLZATMEvxva2xzc3",
+      "voiceName": "Robert - Mature, Calm",
+      "model": "eleven_v3",
+      "chars": 141,
+      "url": "/audio/en/cards/karlskrona-orlogsstad/testimony-voice-test-torsten-hamburg.mp3",
+      "hash": "97ec8220fb62ad17"
+    },
+    "sv:karlskrona-orlogsstad:testimony:test-oskar-hasslo": {
+      "speaker": "oskar",
+      "text": "Ja, jag gjorde den där bränsleleveransen, det erkänner jag. Men vid Fisktorget såg jag en man i mörk skepparkavaj med en grön karttub.",
+      "voiceId": "njwuv7Q1d4N9viz5Km60",
+      "voiceName": "Erik - Casual",
+      "model": "eleven_v3",
+      "chars": 134,
+      "url": "/audio/cards/karlskrona-orlogsstad/testimony-voice-test-oskar-hasslo.mp3",
+      "hash": "f42cff6b82e14968"
+    },
+    "en:karlskrona-orlogsstad:testimony:test-oskar-hasslo": {
+      "speaker": "oskar",
+      "text": "Yes, I made that fuel delivery, I admit it. But at Fisktorget I saw a man in a dark pea coat with a green chart tube.",
+      "voiceId": "njwuv7Q1d4N9viz5Km60",
+      "voiceName": "Erik - Casual",
+      "model": "eleven_v3",
+      "chars": 117,
+      "url": "/audio/en/cards/karlskrona-orlogsstad/testimony-voice-test-oskar-hasslo.mp3",
+      "hash": "f4156cc8077f5b05"
+    },
+    "sv:karlskrona-orlogsstad:testimony:test-henrik-ekonomi": {
+      "speaker": "henrik",
+      "text": "Jag svarar inte utan advokat. Skulden och anteckningen tänker jag inte kommentera. Inte ett ord till, hur länge ni än frågar.",
+      "voiceId": "Hyidyy6OA9R3GpDKGwoZ",
+      "voiceName": "Jonas - Deep and Soft",
+      "model": "eleven_v3",
+      "chars": 125,
+      "url": "/audio/cards/karlskrona-orlogsstad/testimony-voice-test-henrik-ekonomi.mp3",
+      "hash": "f4ac5c17650212ca"
+    },
+    "en:karlskrona-orlogsstad:testimony:test-henrik-ekonomi": {
+      "speaker": "henrik",
+      "text": "I'm not answering without a lawyer. I'm not going to comment on the debt or the note. Not another word, however long you ask.",
+      "voiceId": "Hyidyy6OA9R3GpDKGwoZ",
+      "voiceName": "Jonas - Deep and Soft",
+      "model": "eleven_v3",
+      "chars": 125,
+      "url": "/audio/en/cards/karlskrona-orlogsstad/testimony-voice-test-henrik-ekonomi.mp3",
+      "hash": "194c9bfa06417065"
+    },
+    "sv:karlskrona-orlogsstad:testimony:test-henrik-alibi": {
+      "speaker": "henrik",
+      "text": "Ni har kameran och färjan emot mig, jag ser det. Men jag tänker inte förklara var jag var. Det räcker nu, jag säger inget mer.",
+      "voiceId": "Hyidyy6OA9R3GpDKGwoZ",
+      "voiceName": "Jonas - Deep and Soft",
+      "model": "eleven_v3",
+      "chars": 126,
+      "url": "/audio/cards/karlskrona-orlogsstad/testimony-voice-test-henrik-alibi.mp3",
+      "hash": "7b322c17429c27d1"
+    },
+    "en:karlskrona-orlogsstad:testimony:test-henrik-alibi": {
+      "speaker": "henrik",
+      "text": "You have the camera and the ferry against me, I can see that. But I'm not going to explain where I was. That's enough now.",
+      "voiceId": "Hyidyy6OA9R3GpDKGwoZ",
+      "voiceName": "Jonas - Deep and Soft",
+      "model": "eleven_v3",
+      "chars": 122,
+      "url": "/audio/en/cards/karlskrona-orlogsstad/testimony-voice-test-henrik-alibi.mp3",
+      "hash": "7f818297d127f129"
+    },
+    "sv:karlskrona-orlogsstad:testimony:test-henrik-sjobod": {
+      "speaker": "henrik",
+      "text": "Jag kommenterar inte boden, och inte brickan heller. Ni har redan bestämt er, eller hur? Jag säger ingenting mer.",
+      "voiceId": "Hyidyy6OA9R3GpDKGwoZ",
+      "voiceName": "Jonas - Deep and Soft",
+      "model": "eleven_v3",
+      "chars": 113,
+      "url": "/audio/cards/karlskrona-orlogsstad/testimony-voice-test-henrik-sjobod.mp3",
+      "hash": "25b34941161e588e"
+    },
+    "en:karlskrona-orlogsstad:testimony:test-henrik-sjobod": {
+      "speaker": "henrik",
+      "text": "I'm not commenting on the boathouse. You've already made up your minds, haven't you? I'm not saying anything more.",
+      "voiceId": "Hyidyy6OA9R3GpDKGwoZ",
+      "voiceName": "Jonas - Deep and Soft",
+      "model": "eleven_v3",
+      "chars": 114,
+      "url": "/audio/en/cards/karlskrona-orlogsstad/testimony-voice-test-henrik-sjobod.mp3",
+      "hash": "81762fa286d731b8"
+    },
+    "sv:sigtuna-malaren:testimony:test-cecilia-stora-gatan": {
+      "speaker": "cecilia",
+      "text": "Jag gick längs Stora gatan, grannen såg mig. Men det där meddelandet... Birgitta bad Martin lämna fram originalpärmarna redan under kvällen.",
+      "voiceId": "8bxdM1cpijKzwuUYChGh",
+      "voiceName": "Egle - Clear, Warm & Narrative",
+      "model": "eleven_v3",
+      "chars": 140,
+      "url": "/audio/cards/sigtuna-malaren/testimony-voice-test-cecilia-stora-gatan.mp3",
+      "hash": "06bfacd05cf0c1e8"
+    },
+    "en:sigtuna-malaren:testimony:test-cecilia-stora-gatan": {
+      "speaker": "cecilia",
+      "text": "I walked along Stora gatan, the neighbor saw me. But that message... Birgitta asked Martin to produce the original binders that very evening.",
+      "voiceId": "8bxdM1cpijKzwuUYChGh",
+      "voiceName": "Egle - Clear, Warm & Narrative",
+      "model": "eleven_v3",
+      "chars": 141,
+      "url": "/audio/en/cards/sigtuna-malaren/testimony-voice-test-cecilia-stora-gatan.mp3",
+      "hash": "ea0de2d519348a3b"
+    },
+    "sv:sigtuna-malaren:testimony:test-hanna-nyckel": {
+      "speaker": "hanna",
+      "text": "Jag glömde låsa nyckelskåpet... förlåt. Vaktmästaren behövde en förrådsnyckel. Jag var i köket när det hände, det visar loggen.",
+      "voiceId": "dJzZcvlDgItQyHtAWC1J",
+      "voiceName": "Elin",
+      "model": "eleven_v3",
+      "chars": 127,
+      "url": "/audio/cards/sigtuna-malaren/testimony-voice-test-hanna-nyckel.mp3",
+      "hash": "0caa285e3e0213f9"
+    },
+    "en:sigtuna-malaren:testimony:test-hanna-nyckel": {
+      "speaker": "hanna",
+      "text": "I forgot to lock the key cabinet... I'm sorry. The caretaker needed a storage key. I was in the kitchen when it happened, the log shows it.",
+      "voiceId": "dJzZcvlDgItQyHtAWC1J",
+      "voiceName": "Elin",
+      "model": "eleven_v3",
+      "chars": 139,
+      "url": "/audio/en/cards/sigtuna-malaren/testimony-voice-test-hanna-nyckel.mp3",
+      "hash": "fd6c2b235efff18d"
+    },
+    "sv:sigtuna-malaren:testimony:test-viktor-skifte": {
+      "speaker": "viktor",
+      "text": "Jag var i Knivsta, det visar kvittot och kameran. Men det här! Det är Martins falska avstyckning. Det var han som begärde utbetalningarna!",
+      "voiceId": "1uZ0SLDbZd88cfCPzFQo",
+      "voiceName": "Mathias - Strong and Charismatic",
+      "model": "eleven_v3",
+      "chars": 138,
+      "url": "/audio/cards/sigtuna-malaren/testimony-voice-test-viktor-skifte.mp3",
+      "hash": "bf2547703e8da4d7"
+    },
+    "en:sigtuna-malaren:testimony:test-viktor-skifte": {
+      "speaker": "viktor",
+      "text": "I was in Knivsta, the receipt and the camera show it. But this! This is Martin's fake subdivision. He was the one who requested the payouts!",
+      "voiceId": "1uZ0SLDbZd88cfCPzFQo",
+      "voiceName": "Mathias - Strong and Charismatic",
+      "model": "eleven_v3",
+      "chars": 140,
+      "url": "/audio/en/cards/sigtuna-malaren/testimony-voice-test-viktor-skifte.mp3",
+      "hash": "5397c3ea18f816ad"
+    },
+    "sv:sigtuna-malaren:testimony:test-martin-ekonomi": {
+      "speaker": "martin",
+      "text": "Det var tillfälliga klientlån, inget annat. Jag behövde täcka en akut privat borgen. Det är hela förklaringen, varken mer eller mindre.",
+      "voiceId": "ZMs9a3j1SLzirC7aygJQ",
+      "voiceName": "Kim - Svenska Swedish",
+      "model": "eleven_v3",
+      "chars": 135,
+      "url": "/audio/cards/sigtuna-malaren/testimony-voice-test-martin-ekonomi.mp3",
+      "hash": "6313a140e467d0d6"
+    },
+    "en:sigtuna-malaren:testimony:test-martin-ekonomi": {
+      "speaker": "martin",
+      "text": "Those were temporary client loans, nothing else. I needed to cover an urgent private guarantee. That's the whole explanation.",
+      "voiceId": "ZMs9a3j1SLzirC7aygJQ",
+      "voiceName": "Kim - Svenska Swedish",
+      "model": "eleven_v3",
+      "chars": 125,
+      "url": "/audio/en/cards/sigtuna-malaren/testimony-voice-test-martin-ekonomi.mp3",
+      "hash": "fd709c4dce7acc99"
+    },
+    "sv:sigtuna-malaren:testimony:test-goran-uppsala": {
+      "speaker": "goran",
+      "text": "Jag stannade i hamnen för att laga en repad bryggstolpe. Det borde jag ha sagt. Men jag såg Martin skynda förbi båtskjulen med en tung väska.",
+      "voiceId": "kkwvaJeTPw4KK0sBdyvD",
+      "voiceName": "Bengt - Calm and Soft",
+      "model": "eleven_v3",
+      "chars": 141,
+      "url": "/audio/cards/sigtuna-malaren/testimony-voice-test-goran-uppsala.mp3",
+      "hash": "b6c46bdf14581ea9"
+    },
+    "en:sigtuna-malaren:testimony:test-goran-uppsala": {
+      "speaker": "goran",
+      "text": "I stayed in the harbor to fix a scraped jetty post. I should have said so. But I saw Martin hurrying past the boathouses with a heavy bag.",
+      "voiceId": "kkwvaJeTPw4KK0sBdyvD",
+      "voiceName": "Bengt - Calm and Soft",
+      "model": "eleven_v3",
+      "chars": 138,
+      "url": "/audio/en/cards/sigtuna-malaren/testimony-voice-test-goran-uppsala.mp3",
+      "hash": "4767ec30fe79015f"
+    },
+    "sv:sigtuna-malaren:testimony:test-martin-alibi": {
+      "speaker": "martin",
+      "text": "...Jag säger ingenting om vad jag gjorde nere vid båtskjulen. Ni har lagt fram era loggar. Jag tiger, och det tänker jag fortsätta med.",
+      "voiceId": "ZMs9a3j1SLzirC7aygJQ",
+      "voiceName": "Kim - Svenska Swedish",
+      "model": "eleven_v3",
+      "chars": 135,
+      "url": "/audio/cards/sigtuna-malaren/testimony-voice-test-martin-alibi.mp3",
+      "hash": "bec4c740231b6391"
+    },
+    "en:sigtuna-malaren:testimony:test-martin-alibi": {
+      "speaker": "martin",
+      "text": "...I'm saying nothing about what I did down by the boathouses. You've laid out your logs. I'm staying silent, and I intend to keep it that way.",
+      "voiceId": "ZMs9a3j1SLzirC7aygJQ",
+      "voiceName": "Kim - Svenska Swedish",
+      "model": "eleven_v3",
+      "chars": 143,
+      "url": "/audio/en/cards/sigtuna-malaren/testimony-voice-test-martin-alibi.mp3",
+      "hash": "8974038b9ff2336a"
+    },
+    "sv:sigtuna-malaren:testimony:test-martin-batskjul": {
+      "speaker": "martin",
+      "text": "Jag vill ha en försvarare. Nu, omedelbart. Jag svarar inte på fler frågor om båtskjulet, och inte om något annat heller.",
+      "voiceId": "ZMs9a3j1SLzirC7aygJQ",
+      "voiceName": "Kim - Svenska Swedish",
+      "model": "eleven_v3",
+      "chars": 120,
+      "url": "/audio/cards/sigtuna-malaren/testimony-voice-test-martin-batskjul.mp3",
+      "hash": "dd198a8510140d40"
+    },
+    "en:sigtuna-malaren:testimony:test-martin-batskjul": {
+      "speaker": "martin",
+      "text": "I want a lawyer. Now, immediately. I'm not answering any more questions about the boathouse, or about anything else.",
+      "voiceId": "ZMs9a3j1SLzirC7aygJQ",
+      "voiceName": "Kim - Svenska Swedish",
+      "model": "eleven_v3",
+      "chars": 116,
+      "url": "/audio/en/cards/sigtuna-malaren/testimony-voice-test-martin-batskjul.mp3",
+      "hash": "0f5e33df71968db6"
+    },
+    "sv:smakprov-vaxholm:testimony:test-astrid": {
+      "speaker": "astrid",
+      "text": "Mitt alibi håller, det vet ni. Men jag minns en sak: nyckelskåpet i hallen stod på glänt. Och Henrik hade dröjt sig kvar just där.",
+      "voiceId": "QYEo0BCc1u6PWRQljVIN",
+      "voiceName": "Ingrid - Warm Swedish Grandmother",
+      "model": "eleven_v3",
+      "chars": 130,
+      "url": "/audio/cards/smakprov-vaxholm/testimony-voice-test-astrid.mp3",
+      "hash": "9592f9f7ec65b1c4"
+    },
+    "en:smakprov-vaxholm:testimony:test-astrid": {
+      "speaker": "astrid",
+      "text": "My alibi holds, you know that. But I remember something: the key cabinet in the hall was ajar. And Henrik had lingered right there.",
+      "voiceId": "QYEo0BCc1u6PWRQljVIN",
+      "voiceName": "Ingrid - Warm Swedish Grandmother",
+      "model": "eleven_v3",
+      "chars": 131,
+      "url": "/audio/en/cards/smakprov-vaxholm/testimony-voice-test-astrid.mp3",
+      "hash": "732692cff716f411"
+    },
+    "sv:smakprov-vaxholm:testimony:test-jonas": {
+      "speaker": "jonas",
+      "text": "Jag satt vid torget, det visar loggen. Jag såg Henrik gå snabbt ner mot hamnen med en grå dokumenttub under armen.",
+      "voiceId": "UzJFCns81AYkRdrnw0ql",
+      "voiceName": "David",
+      "model": "eleven_v3",
+      "chars": 114,
+      "url": "/audio/cards/smakprov-vaxholm/testimony-voice-test-jonas.mp3",
+      "hash": "03b4ce5ef34ec261"
+    },
+    "en:smakprov-vaxholm:testimony:test-jonas": {
+      "speaker": "jonas",
+      "text": "I was sitting at the square, the log shows it. I saw Henrik walking briskly down toward the harbor with a gray document tube under his arm.",
+      "voiceId": "UzJFCns81AYkRdrnw0ql",
+      "voiceName": "David",
+      "model": "eleven_v3",
+      "chars": 139,
+      "url": "/audio/en/cards/smakprov-vaxholm/testimony-voice-test-jonas.mp3",
+      "hash": "4014478a7f1041bf"
+    },
+    "sv:smakprov-vaxholm:testimony:test-henrik": {
+      "speaker": "henrik",
+      "text": "Ja... jag tog aldrig den färjan. Jag väntade ut skymningen här. Men nyckeln under pollaren kommenterar jag inte.",
+      "voiceId": "oPbMxng4aMCRuLNmbBtV",
+      "voiceName": "Anton - Warm, Confident & Friendly",
+      "model": "eleven_v3",
+      "chars": 112,
+      "url": "/audio/cards/smakprov-vaxholm/testimony-voice-test-henrik.mp3",
+      "hash": "b27a3daa6f7b97ae"
+    },
+    "en:smakprov-vaxholm:testimony:test-henrik": {
+      "speaker": "henrik",
+      "text": "Yes... I never took that ferry. I waited for dusk here in Vaxholm. But I'm not commenting on the key under the bollard.",
+      "voiceId": "oPbMxng4aMCRuLNmbBtV",
+      "voiceName": "Anton - Warm, Confident & Friendly",
+      "model": "eleven_v3",
+      "chars": 119,
+      "url": "/audio/en/cards/smakprov-vaxholm/testimony-voice-test-henrik.mp3",
+      "hash": "a8afbd5260b5edac"
+    }
+  }
+}

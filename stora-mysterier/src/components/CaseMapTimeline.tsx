@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { CaseMapLocation, CaseMapLocationKind, CaseMapRouteMode } from "@/cases/types";
 import type { RoomView } from "@/game/view";
 import { t, useLocale, type Locale } from "@/i18n";
@@ -182,18 +182,65 @@ function routeModeLabel(mode: CaseMapRouteMode, locale: Locale): string {
 export function CaseMapTimeline({
   view,
   mode = "tv",
+  onClearRemoteHighlight,
 }: {
   view: RoomView;
   mode?: "tv" | "compact";
+  onClearRemoteHighlight?: () => void;
 }) {
   const [locale] = useLocale();
   const [localLocId, setSelectedLocId] = useState<string | null>(null);
   const [localPointId, setSelectedPointId] = useState<string | null>(null);
+  const historyPushed = useRef(false);
+  const scrollBeforeDetail = useRef<{ x: number; y: number } | null>(null);
   const remote = mode === "tv" ? view.tv.remote : undefined;
   const selectedLocId = remote?.highlightLocationId ?? localLocId;
   const selectedPointId = remote?.highlightPointId ?? localPointId;
   const remoteMap = remote?.map ?? { scale: 1, x: 0, y: 0 };
   const remoteClock = remote?.clock ?? { scale: 1, x: 0, y: 0 };
+  const detailOpen = Boolean(selectedLocId || selectedPointId);
+
+  function rememberScroll() {
+    if (!scrollBeforeDetail.current) scrollBeforeDetail.current = { x: window.scrollX, y: window.scrollY };
+  }
+  function restoreScroll() {
+    const pos = scrollBeforeDetail.current;
+    scrollBeforeDetail.current = null;
+    if (pos) window.requestAnimationFrame(() => window.scrollTo(pos.x, pos.y));
+  }
+  function backToMap() {
+    setSelectedLocId(null);
+    setSelectedPointId(null);
+    if (mode === "tv" && remote && onClearRemoteHighlight) onClearRemoteHighlight();
+    if (historyPushed.current) {
+      historyPushed.current = false;
+      window.history.back();
+    }
+    restoreScroll();
+  }
+
+  // Telefonens bakåtknapp / webbläsarens historik stänger detaljen och visar kartan igen.
+  useEffect(() => {
+    if (mode !== "compact") return;
+    if (detailOpen && !historyPushed.current) {
+      rememberScroll();
+      window.history.pushState({ ...(window.history.state ?? {}), smMapDetail: true }, "");
+      historyPushed.current = true;
+    }
+  }, [detailOpen, mode]);
+  useEffect(() => {
+    if (mode !== "compact") return;
+    const onPop = () => {
+      if (!historyPushed.current) return;
+      historyPushed.current = false;
+      setSelectedLocId(null);
+      setSelectedPointId(null);
+      restoreScroll();
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mode]);
 
   const map = view.map;
   const timeline = useMemo(() => analyzeClockTimeline(view.timeline), [view.timeline]);
@@ -464,8 +511,8 @@ export function CaseMapTimeline({
                 <span className="map-kind-pill" style={{ borderColor: KIND_STYLE[selectedLoc.kind].color, color: KIND_STYLE[selectedLoc.kind].color }}>
                   {KIND_STYLE[selectedLoc.kind].glyph} {kindLegendLabel(selectedLoc.kind, locale)}
                 </span>
-                <button type="button" className="map-popover-close" onClick={() => setSelectedLocId(null)}>
-                  {t("map.pinDetailClose", undefined, locale)}
+                <button type="button" className="map-popover-close map-back-btn" data-testid="map-back-btn" onClick={backToMap}>
+                  ← {t("map.backToMap", undefined, locale)}
                 </button>
               </div>
               <strong>{selectedLoc.label}</strong>
@@ -592,6 +639,9 @@ export function CaseMapTimeline({
 
             {selectedPoint ? (
               <div className="clock-selected-detail" role="status">
+                <button type="button" className="map-popover-close map-back-btn" data-testid="clock-back-btn" onClick={backToMap}>
+                  ← {t("map.backToMap", undefined, locale)}
+                </button>
                 <strong>{selectedPoint.time} — {selectedPoint.title}</strong>
                 <span>{selectedPoint.unverified && selectedPoint.sourceLabel ? selectedPoint.sourceLabel : selectedPoint.detail}</span>
               </div>

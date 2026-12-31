@@ -93,6 +93,8 @@ for (const caseId of ["visby-ringmur", "smakprov-vaxholm", "grisslehamn-pilot"])
     // Solving stage 1 opens stage 2, whose answer field is gated until stage 2 evidence is seen (if stage 2 is deduction)
     const s1Def = mystery.stages[0]!;
     if (s1Def.kind === "deduction") {
+      const seenS1 = applyAction(room, token, { type: "markSeen", kind: "evidence", ids: [...room.unlockedEvidenceIds] }, now());
+      if (!("error" in seenS1)) room = seenS1.room;
       const solved = applyAction(room, token, { type: "solveCheckpoint", stageId: s1Def.id, answer: s1Def.answers[0]! }, now());
       assert.ok(!("error" in solved));
       room = solved.room;
@@ -123,5 +125,5 @@ test("already-live rooms without onboarding field are treated as fully unlocked"
   assert.equal(view.onboarding.unlockedTabs.bevis, true);
   assert.equal(view.onboarding.unlockedTabs.tidslinje, true);
   assert.equal(view.onboarding.unlockedTabs.etapp, true);
-  assert.equal(view.stages[0]!.evidenceReady, true);
+  assert.equal(view.stages[0]!.evidenceReady, false); // etappfrågan kräver granskade bevis även i äldre rum
 });

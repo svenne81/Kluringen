@@ -186,6 +186,8 @@ export interface RoomState {
   /** Synkade, avslöjade ledtrådstexter per etapp och nivå. Saknas i äldre rum. */
   revealedHints?: Record<string, RevealedHint[]>;
   timelineEventIds: string[];
+  /** Senaste inlämnade etappsvaret, så att fel svar kan visas på mobil och TV. Saknas i äldre rum. */
+  lastCheckpoint?: { stageId: string; ok: boolean; at: string } | null;
   lastInterrogation: {
     suspectId: string;
     claimId?: string;

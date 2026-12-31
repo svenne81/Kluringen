@@ -36,3 +36,6 @@ npx wrangler deploy
 Testadressen blir `https://stora-mysterier.<account>.workers.dev`.
 
 Fallkoder och TV-sessioner ligger i D1. Varje aktiv utredning körs i ett Durable Object med WebSocket-synk för 1–4 mobiler och `/tv`. Anteckningar på personmapparna sparas i Durable Objectets SQLite-lager.
+
+## UI- och testregler
+Se [UI-REGLER.md](UI-REGLER.md) och [TESTREGLER.md](TESTREGLER.md). Varje fixad bugg får ett regressionstest i samma commit, och deploy sker bara när verify, e2e och smoke är gröna.

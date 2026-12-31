@@ -165,6 +165,19 @@ export function TvRemotePanel({
 
       {mode === "karta" ? (
         <>
+          {remote?.highlightLocationId || remote?.highlightPointId ? (
+            <button
+              type="button"
+              className="tv-remote-back-map"
+              data-testid="tv-remote-back-to-map"
+              onClick={() => {
+                if (remote?.highlightLocationId) void act({ type: "tvRemote", target: "highlight", kind: "location", id: null });
+                if (remote?.highlightPointId) void act({ type: "tvRemote", target: "highlight", kind: "point", id: null });
+              }}
+            >
+              ← {en ? "Back to map" : "Tillbaka till kartan"}
+            </button>
+          ) : null}
           {viewport("map")}
           {viewport("clock")}
           {pickList(

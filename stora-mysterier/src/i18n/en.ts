@@ -89,6 +89,7 @@ export const en: Record<TranslationKey, string> = {
   "map.timelineConflictCount": "{count} time overlaps flagged",
   "map.timelinePrior": "Earlier events",
   "map.timelineUnverified": "Unverified",
+  "map.backToMap": "Back to map",
   "map.pinDetailClose": "Close",
   "map.mobileToggleShow": "Show map & clock timeline",
   "map.mobileToggleHide": "Hide map & clock timeline",
@@ -477,6 +478,7 @@ export const en: Record<TranslationKey, string> = {
   "onboarding.lockedTabTitle": "Unlocks in the next step",
   "onboarding.suspectReviewed": "✓ Reviewed",
   "stage.reviewAllPrompt": "Once you have reviewed all evidence in this stage, you can move on to the next.",
+  "stage.wrongAnswer": "Not quite – review the evidence again",
   "stage.reviewProgress": "{seen} of {total} evidence items reviewed",
   "stage.tvGateHint": "Stage {stage}: {seen} of {total} evidence items reviewed — review all evidence to advance.",
 

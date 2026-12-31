@@ -791,6 +791,13 @@ export function TvApp() {
             </div>
           );
         }
+        if (openDeduction && view.lastCheckpoint && !view.lastCheckpoint.ok && view.lastCheckpoint.stageId === openDeduction.id) {
+          return (
+            <div className="tv-onboarding-bar tv-checkpoint-feedback" data-testid="tv-checkpoint-feedback" role="alert">
+              {t("stage.wrongAnswer", undefined, locale)}
+            </div>
+          );
+        }
         const openAccusation = view.stages.find((s) => s.open && s.kind === "accusation");
         if (openAccusation) {
           return (

@@ -5,7 +5,7 @@ import { localizeRoomView } from "../cases/localize";
 import { isCaseDemo, requireCase } from "../cases/registry";
 import type { Locale } from "../i18n";
 import type { CaseEvidence, CaseStage, HintLevel, MysteryCase } from "../cases/types";
-import { connectedSlots, DEFAULT_SOUNDSCAPE, evidenceVisibleAtStage, hydrateRoom, normalizeOnboarding, PRESENCE_MS, tvIsConnected } from "./engine";
+import { connectedSlots, DEFAULT_SOUNDSCAPE, evidenceVisibleAtStage, hydrateRoom, stageEvidenceReview, normalizeOnboarding, PRESENCE_MS, tvIsConnected } from "./engine";
 import { fragmentIndexesForSlot } from "./split";
 import {
   buildResolutionView,
@@ -126,6 +126,7 @@ export interface RoomView {
   }[];
   totalHintsUsed: number;
   lastInterrogation: RoomState["lastInterrogation"];
+  lastCheckpoint: { stageId: string; ok: boolean; at: string } | null;
   lastAccusation: RoomState["lastAccusation"];
   lastProsecution: RoomState["lastProsecution"];
   foundHiddenClueIds: string[];
@@ -181,6 +182,26 @@ export interface RoomView {
   };
   missFeedback: string;
   cooldownFeedback: string;
+}
+
+/**
+ * Klockslagslinjen ska visa tiderna när materialet är granskat. Händelser som bara
+ * låses upp av ett vittnesmål (t.ex. alla tre i smakprov-vaxholm) visas därför också
+ * när alla bevis som hör till det förhöret är granskade, inte bara efter konfrontationen.
+ */
+function reviewedUnlocksTimelineEvent(mystery: MysteryCase, room: RoomState, event: MysteryCase["timeline"][number]): boolean {
+  if (event.unlockedBy.type !== "testimony") return false;
+  const testimonyId = event.unlockedBy.id;
+  const testimony = mystery.testimonies.find((t) => t.id === testimonyId);
+  if (!testimony) return false;
+  const ob = normalizeOnboarding(room.onboarding, room.status);
+  if (room.unlockedTestimonyIds.includes(testimonyId) && ob.seenTestimonyIds.includes(testimonyId)) return true;
+  const rules = mystery.interrogations.filter((rule) => rule.testimonyId === testimonyId);
+  if (rules.length === 0) return false;
+  return rules.some((rule) => {
+    const ids = rule.evidenceIds.filter((id) => room.unlockedEvidenceIds.includes(id));
+    return ids.length > 0 && ids.every((id) => ob.seenEvidenceIds.includes(id));
+  });
 }
 
 export function buildView(roomInput: RoomState, viewer: Viewer, now: Date, locale: Locale = "sv"): RoomView {
@@ -303,7 +324,7 @@ export function buildView(roomInput: RoomState, viewer: Viewer, now: Date, local
     map: visibleMap,
     timeline: sortTimelineChronologically([
       ...mystery.timeline
-        .filter((item) => room.timelineEventIds.includes(item.id))
+        .filter((item) => room.timelineEventIds.includes(item.id) || reviewedUnlocksTimelineEvent(mystery, room, item))
         .map((item, index) => ({
           id: item.id,
           time: item.time,
@@ -347,18 +368,13 @@ export function buildView(roomInput: RoomState, viewer: Viewer, now: Date, local
       const revealedHints: RevealedHint[] = hintLevels
         .filter((h) => h.unlocked && h.text)
         .map((h) => ({ level: h.level, text: h.text!, ...(h.focusLabel ? { focusLabel: h.focusLabel } : {}) }));
-      const stageItems = mystery.evidence.filter(
-        (item) => item.stage === stage.number && evidenceVisibleAtStage(mystery, room, item.id),
-      );
-      const stageEvidenceTotal = stageItems.length;
-      const stageEvidenceSeen = stageItems.filter((item) => ob.seenEvidenceIds.includes(item.id)).length;
+      const review = stageEvidenceReview(mystery, room, stage);
+      const stageEvidenceTotal = review.total;
+      const stageEvidenceSeen = review.seen;
       const stageCompleted = room.completedStageIds.includes(stage.id);
-      const stageEvidenceReady =
-        fullLegacy ||
-        stageCompleted ||
-        stage.kind === "accusation" ||
-        stageEvidenceTotal === 0 ||
-        stageEvidenceSeen >= stageEvidenceTotal;
+      // legacyUnlocked öppnar flikarna i äldre rum, men etappfrågan kräver ändå att
+      // etappens bevis är granskade.
+      const stageEvidenceReady = review.ready;
       return {
         id: stage.id,
         number: stage.number,
@@ -383,6 +399,7 @@ export function buildView(roomInput: RoomState, viewer: Viewer, now: Date, local
     }),
     totalHintsUsed: totalHintsUsed(room),
     lastInterrogation: room.lastInterrogation,
+    lastCheckpoint: room.lastCheckpoint ?? null,
     lastAccusation: room.lastAccusation,
     lastProsecution: room.lastProsecution,
     foundHiddenClueIds: room.foundHiddenClueIds,

@@ -1,0 +1,615 @@
+{
+  "_comment": "ElevenLabs-röst per person (caseId:suspectId). Samma röst används för personens alla vittnesmål och i både svenska och engelska.",
+  "voices": {
+    "grisslehamn-pilot:mats": {
+      "voiceId": "7gRDYTFXA6VOkqGHQyNC",
+      "voiceName": "Johnny - Charming and Conversational",
+      "gender": "male",
+      "age": 49,
+      "usedFor": [
+        "sv",
+        "en"
+      ]
+    },
+    "grisslehamn-pilot:lena": {
+      "voiceId": "qR801wfGbt4yozOoeFIY",
+      "voiceName": "Elin - Assured and poised",
+      "gender": "female",
+      "age": 38,
+      "usedFor": [
+        "sv",
+        "en"
+      ]
+    },
+    "grisslehamn-pilot:ingrid": {
+      "voiceId": "a2RZfOPKpyNO38vDv3DD",
+      "voiceName": "Annie - Deep and Serious",
+      "gender": "female",
+      "age": 54,
+      "usedFor": [
+        "sv",
+        "en"
+      ]
+    },
+    "grisslehamn-pilot:oskar": {
+      "voiceId": "gogTUgPTtS2VqAfhOWJg",
+      "voiceName": "Oskar - Relaxed",
+      "gender": "male",
+      "age": 31,
+      "usedFor": [
+        "sv",
+        "en"
+      ]
+    },
+    "grisslehamn-pilot:henrik": {
+      "voiceId": "Cu8zBLZATMEvxva2xzc3",
+      "voiceName": "Robert - Mature, Calm",
+      "gender": "male",
+      "age": 62,
+      "usedFor": [
+        "sv",
+        "en"
+      ]
+    },
+    "siljan-langbryggan:astrid": {
+      "voiceId": "2z4pujvcLHrr5ilDhLnD",
+      "voiceName": "Karin - Steady and grounded",
+      "gender": "female",
+      "age": 52,
+      "usedFor": [
+        "sv",
+        "en"
+      ]
+    },
+    "siljan-langbryggan:klas": {
+      "voiceId": "1uZ0SLDbZd88cfCPzFQo",
+      "voiceName": "Mathias - Strong and Charismatic",
+      "gender": "male",
+      "age": 57,
+      "usedFor": [
+        "sv",
+        "en"
+      ]
+    },
+    "siljan-langbryggan:malin": {
+      "voiceId": "ZSHzpa6aUvhjzShiBmYw",
+      "voiceName": "Sanna Hartfield - Sassy and Natural",
+      "gender": "female",
+      "age": 41,
+      "usedFor": [
+        "sv",
+        "en"
+      ]
+    },
+    "siljan-langbryggan:torsten": {
+      "voiceId": "kkwvaJeTPw4KK0sBdyvD",
+      "voiceName": "Bengt - Calm and Soft",
+      "gender": "male",
+      "age": 61,
+      "usedFor": [
+        "sv",
+        "en"
+      ]
+    },
+    "siljan-langbryggan:signe": {
+      "voiceId": "4Ct5uMEndw4cJ7q0Jx0l",
+      "voiceName": "Elin - Neutral and Clear",
+      "gender": "female",
+      "age": 36,
+      "usedFor": [
+        "sv",
+        "en"
+      ]
+    },
+    "visby-ringmur:clara": {
+      "voiceId": "8bxdM1cpijKzwuUYChGh",
+      "voiceName": "Egle - Clear, Warm & Narrative",
+      "gender": "female",
+      "age": 46,
+      "usedFor": [
+        "sv",
+        "en"
+      ]
+    },
+    "visby-ringmur:oskar": {
+      "voiceId": "rnQGZ02KW5bdMteXp4DW",
+      "voiceName": "Magnus - Calm & Friendly",
+      "gender": "male",
+      "age": 54,
+      "usedFor": [
+        "sv",
+        "en"
+      ]
+    },
+    "visby-ringmur:sanna": {
+      "voiceId": "ycdKCM2Fj0Us7dTwCGoM",
+      "voiceName": "Lisa - Friendly Customer Service Agent",
+      "gender": "female",
+      "age": 34,
+      "usedFor": [
+        "sv",
+        "en"
+      ]
+    },
+    "visby-ringmur:folke": {
+      "voiceId": "nEJYXtiAMFuP7hh9yoi4",
+      "voiceName": "Brage - Nordic Storyteller",
+      "gender": "male",
+      "age": 68,
+      "usedFor": [
+        "sv",
+        "en"
+      ]
+    },
+    "visby-ringmur:nadia": {
+      "voiceId": "cO6h9P4dtHr7hXjE8ofa",
+      "voiceName": "Maria",
+      "gender": "female",
+      "age": 39,
+      "usedFor": [
+        "sv",
+        "en"
+      ]
+    },
+    "marstrand-fastning:viktor": {
+      "voiceId": "wVebHqxy2EFBILywVrdC",
+      "voiceName": "Andreas - Deep, Manly & Dramatic",
+      "gender": "male",
+      "age": 44,
+      "usedFor": [
+        "sv",
+        "en"
+      ]
+    },
+    "marstrand-fastning:helena": {
+      "voiceId": "kPdGSxhZAqy4bmPAf9iJ",
+      "voiceName": "Evelina - Calm, Clear and Engaging",
+      "gender": "female",
+      "age": 51,
+      "usedFor": [
+        "sv",
+        "en"
+      ]
+    },
+    "marstrand-fastning:marten": {
+      "voiceId": "xLSuMqE8lY6L2H1GZA74",
+      "voiceName": "Anders P. - Pondering & Reflective",
+      "gender": "male",
+      "age": 37,
+      "usedFor": [
+        "sv",
+        "en"
+      ]
+    },
+    "marstrand-fastning:lina": {
+      "voiceId": "cLAH1kXlkAivJHxCW601",
+      "voiceName": "Olivia - Bright, Youthful and Engaging",
+      "gender": "female",
+      "age": 33,
+      "usedFor": [
+        "sv",
+        "en"
+      ]
+    },
+    "marstrand-fastning:svenolof": {
+      "voiceId": "6eknYWL7D5Z4nRkDy15t",
+      "voiceName": "Tommy Thunstroem - Warm and Informative",
+      "gender": "male",
+      "age": 63,
+      "usedFor": [
+        "sv",
+        "en"
+      ]
+    },
+    "abisko-fjallstation:maja": {
+      "voiceId": "tPrL2xYfkQnwJhHMMdRM",
+      "voiceName": "Saga - Content & Ads",
+      "gender": "female",
+      "age": 34,
+      "usedFor": [
+        "sv",
+        "en"
+      ]
+    },
+    "abisko-fjallstation:astrid": {
+      "voiceId": "4xkUqaR9MYOJHoaC1Nak",
+      "voiceName": "Sanna Hartfield - Direct and Natural",
+      "gender": "female",
+      "age": 42,
+      "usedFor": [
+        "sv",
+        "en"
+      ]
+    },
+    "abisko-fjallstation:torbjorn": {
+      "voiceId": "x0u3EW21dbrORJzOq1m9",
+      "voiceName": "Adam Composer - Resonant and Smooth",
+      "gender": "male",
+      "age": 47,
+      "usedFor": [
+        "sv",
+        "en"
+      ]
+    },
+    "abisko-fjallstation:henrik": {
+      "voiceId": "5HcCNGCkBaCskqPXwg0A",
+      "voiceName": "Jonas Andersson",
+      "gender": "male",
+      "age": 51,
+      "usedFor": [
+        "sv",
+        "en"
+      ]
+    },
+    "abisko-fjallstation:ylva": {
+      "voiceId": "9fK0keAumlIiFbAVbyo9",
+      "voiceName": "Stella - Warm & Captivating Swedish",
+      "gender": "female",
+      "age": 39,
+      "usedFor": [
+        "sv",
+        "en"
+      ]
+    },
+    "kalmar-slottssund:birgitta": {
+      "voiceId": "kpTdKfohzvarfFPnwuHW",
+      "voiceName": "Louise - Calm & Clear Narration",
+      "gender": "female",
+      "age": 55,
+      "usedFor": [
+        "sv",
+        "en"
+      ]
+    },
+    "kalmar-slottssund:fredrik": {
+      "voiceId": "CuaAIFbkzX2kaNH5EtHZ",
+      "voiceName": "Martin - Warm, Confident and Relatable",
+      "gender": "male",
+      "age": 48,
+      "usedFor": [
+        "sv",
+        "en"
+      ]
+    },
+    "kalmar-slottssund:johan": {
+      "voiceId": "LJGqDlSQqFnmhbStEO8I",
+      "voiceName": "David",
+      "gender": "male",
+      "age": 39,
+      "usedFor": [
+        "sv",
+        "en"
+      ]
+    },
+    "kalmar-slottssund:karin": {
+      "voiceId": "zyfJspwEDo0sxPeFmtsn",
+      "voiceName": "Malin - Professional Swedish Narration",
+      "gender": "female",
+      "age": 44,
+      "usedFor": [
+        "sv",
+        "en"
+      ]
+    },
+    "kalmar-slottssund:perarne": {
+      "voiceId": "bV7jikEEhdB4L9kKI5lU",
+      "voiceName": "Sven - Deep and steady",
+      "gender": "male",
+      "age": 62,
+      "usedFor": [
+        "sv",
+        "en"
+      ]
+    },
+    "are-kabinbana:viktor": {
+      "voiceId": "nQnObYhERMRKcoUcZUyA",
+      "voiceName": "Atlas - Calm Swedish Storyteller",
+      "gender": "male",
+      "age": 31,
+      "usedFor": [
+        "sv",
+        "en"
+      ]
+    },
+    "are-kabinbana:astrid": {
+      "voiceId": "QLfvbukvQvrPOx9HXQ3x",
+      "voiceName": "Louise - Warm and Friendly",
+      "gender": "female",
+      "age": 48,
+      "usedFor": [
+        "sv",
+        "en"
+      ]
+    },
+    "are-kabinbana:clara": {
+      "voiceId": "nUyEO72Kt4m7OfaEnvI7",
+      "voiceName": "Signe - Warm and inviting",
+      "gender": "female",
+      "age": 37,
+      "usedFor": [
+        "sv",
+        "en"
+      ]
+    },
+    "are-kabinbana:jonas": {
+      "voiceId": "8vE32fWOR99kGIH4Vg1s",
+      "voiceName": "Paul Axel - Deep & calm",
+      "gender": "male",
+      "age": 42,
+      "usedFor": [
+        "sv",
+        "en"
+      ]
+    },
+    "ystad-sandskog:oskar": {
+      "voiceId": "zA8eaG1JhG82rhuCip6v",
+      "voiceName": "Andreas - Natural",
+      "gender": "male",
+      "age": 34,
+      "usedFor": [
+        "sv",
+        "en"
+      ]
+    },
+    "ystad-sandskog:louise": {
+      "voiceId": "aSLKtNoVBZlxQEMsnGL2",
+      "voiceName": "Sanna Hartfield - Calm and Soothing",
+      "gender": "female",
+      "age": 51,
+      "usedFor": [
+        "sv",
+        "en"
+      ]
+    },
+    "ystad-sandskog:bengt": {
+      "voiceId": "ouhIFI5XkmBelRRcJe51",
+      "voiceName": "Ola Paulakoski - Natural, Soft and Warm",
+      "gender": "male",
+      "age": 64,
+      "usedFor": [
+        "sv",
+        "en"
+      ]
+    },
+    "ystad-sandskog:martin": {
+      "voiceId": "SrEXuatZsaPiMUKtNYnc",
+      "voiceName": "Henrik - Calm and composed",
+      "gender": "male",
+      "age": 46,
+      "usedFor": [
+        "sv",
+        "en"
+      ]
+    },
+    "hoga-kusten-bron:nils": {
+      "voiceId": "ISDDl0xPNLMD73L5PQj4",
+      "voiceName": "Filip - Energetic and expressive",
+      "gender": "male",
+      "age": 26,
+      "usedFor": [
+        "sv",
+        "en"
+      ]
+    },
+    "hoga-kusten-bron:goran": {
+      "voiceId": "1uZ0SLDbZd88cfCPzFQo",
+      "voiceName": "Mathias - Strong and Charismatic",
+      "gender": "male",
+      "age": 61,
+      "usedFor": [
+        "sv",
+        "en"
+      ]
+    },
+    "hoga-kusten-bron:camilla": {
+      "voiceId": "ujiEEXiEZ2PyBLjMNyhs",
+      "voiceName": "Jenna - Calm & Friendly",
+      "gender": "female",
+      "age": 39,
+      "usedFor": [
+        "sv",
+        "en"
+      ]
+    },
+    "hoga-kusten-bron:astrid": {
+      "voiceId": "QouzJLH7fheAS14WUlAd",
+      "voiceName": "Marie",
+      "gender": "female",
+      "age": 54,
+      "usedFor": [
+        "sv",
+        "en"
+      ]
+    },
+    "hoga-kusten-bron:henrik": {
+      "voiceId": "oJEeOXECH9V31Oci9WHK",
+      "voiceName": "Peter - Natural and Engaging",
+      "gender": "male",
+      "age": 47,
+      "usedFor": [
+        "sv",
+        "en"
+      ]
+    },
+    "orebro-slott:klas": {
+      "voiceId": "1YQIr4lPAfxMwOCTwqAb",
+      "voiceName": "Bertil - Swedish Documentary Narrator",
+      "gender": "male",
+      "age": 63,
+      "usedFor": [
+        "sv",
+        "en"
+      ]
+    },
+    "orebro-slott:sanna": {
+      "voiceId": "ydcjeBaRUalXzqZuTB3b",
+      "voiceName": "Angela - Deep and Soft",
+      "gender": "female",
+      "age": 34,
+      "usedFor": [
+        "sv",
+        "en"
+      ]
+    },
+    "orebro-slott:birgitta": {
+      "voiceId": "QYEo0BCc1u6PWRQljVIN",
+      "voiceName": "Ingrid - Warm Swedish Grandmother",
+      "gender": "female",
+      "age": 57,
+      "usedFor": [
+        "sv",
+        "en"
+      ]
+    },
+    "orebro-slott:olof": {
+      "voiceId": "tJVXwQliT1gkYUnkFGiV",
+      "voiceName": "Stefan Karlsson - Calm",
+      "gender": "male",
+      "age": 52,
+      "usedFor": [
+        "sv",
+        "en"
+      ]
+    },
+    "orebro-slott:martin": {
+      "voiceId": "ralbuCZ5vQOe3OwaYhYc",
+      "voiceName": "Kalle - Cinematic & Engaging Narrator",
+      "gender": "male",
+      "age": 46,
+      "usedFor": [
+        "sv",
+        "en"
+      ]
+    },
+    "karlskrona-orlogsstad:klara": {
+      "voiceId": "6t6kdi8hAnBYTTvzE62o",
+      "voiceName": "Malin - Professional Commercial",
+      "gender": "female",
+      "age": 31,
+      "usedFor": [
+        "sv",
+        "en"
+      ]
+    },
+    "karlskrona-orlogsstad:astrid": {
+      "voiceId": "2z4pujvcLHrr5ilDhLnD",
+      "voiceName": "Karin - Steady and grounded",
+      "gender": "female",
+      "age": 54,
+      "usedFor": [
+        "sv",
+        "en"
+      ]
+    },
+    "karlskrona-orlogsstad:torsten": {
+      "voiceId": "Cu8zBLZATMEvxva2xzc3",
+      "voiceName": "Robert - Mature, Calm",
+      "gender": "male",
+      "age": 64,
+      "usedFor": [
+        "sv",
+        "en"
+      ]
+    },
+    "karlskrona-orlogsstad:oskar": {
+      "voiceId": "njwuv7Q1d4N9viz5Km60",
+      "voiceName": "Erik - Casual",
+      "gender": "male",
+      "age": 36,
+      "usedFor": [
+        "sv",
+        "en"
+      ]
+    },
+    "karlskrona-orlogsstad:henrik": {
+      "voiceId": "Hyidyy6OA9R3GpDKGwoZ",
+      "voiceName": "Jonas - Deep and Soft",
+      "gender": "male",
+      "age": 48,
+      "usedFor": [
+        "sv",
+        "en"
+      ]
+    },
+    "sigtuna-malaren:cecilia": {
+      "voiceId": "8bxdM1cpijKzwuUYChGh",
+      "voiceName": "Egle - Clear, Warm & Narrative",
+      "gender": "female",
+      "age": 52,
+      "usedFor": [
+        "sv",
+        "en"
+      ]
+    },
+    "sigtuna-malaren:hanna": {
+      "voiceId": "dJzZcvlDgItQyHtAWC1J",
+      "voiceName": "Elin",
+      "gender": "female",
+      "age": 31,
+      "usedFor": [
+        "sv",
+        "en"
+      ]
+    },
+    "sigtuna-malaren:viktor": {
+      "voiceId": "1uZ0SLDbZd88cfCPzFQo",
+      "voiceName": "Mathias - Strong and Charismatic",
+      "gender": "male",
+      "age": 39,
+      "usedFor": [
+        "sv",
+        "en"
+      ]
+    },
+    "sigtuna-malaren:martin": {
+      "voiceId": "ZMs9a3j1SLzirC7aygJQ",
+      "voiceName": "Kim - Svenska Swedish",
+      "gender": "male",
+      "age": 47,
+      "usedFor": [
+        "sv",
+        "en"
+      ]
+    },
+    "sigtuna-malaren:goran": {
+      "voiceId": "kkwvaJeTPw4KK0sBdyvD",
+      "voiceName": "Bengt - Calm and Soft",
+      "gender": "male",
+      "age": 61,
+      "usedFor": [
+        "sv",
+        "en"
+      ]
+    },
+    "smakprov-vaxholm:astrid": {
+      "voiceId": "QYEo0BCc1u6PWRQljVIN",
+      "voiceName": "Ingrid - Warm Swedish Grandmother",
+      "gender": "female",
+      "age": 58,
+      "usedFor": [
+        "sv",
+        "en"
+      ]
+    },
+    "smakprov-vaxholm:jonas": {
+      "voiceId": "UzJFCns81AYkRdrnw0ql",
+      "voiceName": "David",
+      "gender": "male",
+      "age": 33,
+      "usedFor": [
+        "sv",
+        "en"
+      ]
+    },
+    "smakprov-vaxholm:henrik": {
+      "voiceId": "oPbMxng4aMCRuLNmbBtV",
+      "voiceName": "Anton - Warm, Confident & Friendly",
+      "gender": "male",
+      "age": 44,
+      "usedFor": [
+        "sv",
+        "en"
+      ]
+    }
+  }
+}
