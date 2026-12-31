@@ -13,6 +13,12 @@
     {
       "date": "2026-12-31",
       "product": "Stora Mysterier",
+      "title": "Tydligare spelflöde, enklare konfrontationer och nytt åtal",
+      "text": "Spelet guidar nu steg för steg genom fallbeskrivning, personmappar och bevis innan etappfrågorna öppnas. Konfrontationer görs med ett enkelt val och åtalet har tydliga regler med valbara motiv per misstänkt."
+    },
+    {
+      "date": "2026-12-31",
+      "product": "Stora Mysterier",
       "title": "Rättade buggar och smidigare TV-läge",
       "text": "Labbanalyser skickas nu automatiskt, beviskort dyker inte upp före sin etapp och tidslinjen sorteras i rätt ordning. Foton och filmer visas bättre på TV:n."
     },
