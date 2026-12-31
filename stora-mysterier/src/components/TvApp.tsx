@@ -11,7 +11,8 @@ import { EvidenceDocument } from "@/components/EvidenceDocument";
 import { SuspectDossier } from "@/components/SuspectDossier";
 import { parseStageIntroClipId, parseTestimonyClipId, RESOLUTION_CLIP_ID, resolveClip, speechText } from "@/game/audio";
 import { TvSoundscape } from "@/lib/soundscape";
-import { getCase } from "@/cases/registry";
+import { getCase, getCaseMetrics } from "@/cases/registry";
+import { formatPlayTime } from "@/cases/case-metrics";
 import type { RoomView } from "@/game/view";
 import { t, useLocale } from "@/i18n";
 import {
@@ -713,7 +714,7 @@ export function TvApp() {
                     <div className="tv-demo-cta" data-testid="tv-demo-cta">
                       <p className="kicker">{t("demo.tvCtaKicker", undefined, locale)}</p>
                       <h3>{t("demo.tvCtaTitle", undefined, locale)}</h3>
-                      <p>{t("demo.tvCtaBody", undefined, locale)}</p>
+                      <p>{t("demo.tvCtaBody", { duration: formatPlayTime(getCaseMetrics("grisslehamn-pilot")!, locale) }, locale)}</p>
                       <span className="tv-demo-cta-hint">{t("demo.tvCtaHint", undefined, locale)}</span>
                     </div>
                   ) : null}

@@ -110,13 +110,13 @@ test("POST /api/demo/start skapar endast demorum låst till smakprov-vaxholm och
 test("i18n stödjer både sv och en med variabelinterpolering och pickLocalized", () => {
   setLocale("sv");
   assert.equal(getLocale(), "sv");
-  assert.equal(t("demo.cta"), "Prova gratis (10 min)");
+  assert.equal(t("demo.cta"), "Prova gratis");
   assert.ok(t("demo.tvBadge", { code: "DEMO-AB12" }).includes("DEMO-AB12"));
   assert.equal(pickLocalized({ sv: "Svenska", en: "English" }), "Svenska");
 
   setLocale("en");
   assert.equal(getLocale(), "en");
-  assert.equal(t("demo.cta"), "Try free (10 min)");
+  assert.equal(t("demo.cta"), "Try free");
   assert.equal(t("demo.tvBadge", { code: "DEMO-AB12" }), "FREE DEMO · DEMO-AB12");
   assert.equal(pickLocalized({ sv: "Svenska", en: "English" }), "English");
   assert.equal(pickLocalized("Fast text"), "Fast text");

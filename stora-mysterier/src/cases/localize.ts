@@ -2,6 +2,7 @@ import { buildDebriefTimeline } from "../game/resolution";
 import type { Locale } from "../i18n";
 import { getCaseMap, type VisibleCaseMap } from "./maps";
 import { caseToCatalogItem, getCase, listPublishedCatalog, requireCase, type CaseCatalogItem } from "./registry";
+import { formatPlayTime } from "./case-metrics";
 import type {
   CaseMapSpec,
   CaseStage,
@@ -476,7 +477,10 @@ export function getLocalizedCatalog(locale: Locale): CaseCatalogItem[] {
     const base = getCase(item.id);
     if (!base) return item;
     const localized = getLocalizedCaseFromMystery(base, locale);
-    return caseToCatalogItem(localized);
+    const catalogItem = caseToCatalogItem(localized);
+    return catalogItem.metrics
+      ? { ...catalogItem, durationLabel: formatPlayTime(catalogItem.metrics, locale) }
+      : catalogItem;
   });
 }
 

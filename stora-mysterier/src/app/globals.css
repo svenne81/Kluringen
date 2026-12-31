@@ -4570,3 +4570,23 @@ textarea {
 .tv-remote-highlight { outline: 3px solid #d4ae62; outline-offset: 3px; border-radius: 8px; }
 .case-map-remote-viewport { transition: transform 180ms ease; }
 .clock-axis-wrap { transition: transform 180ms ease; }
+
+/* Svårighetsgrad och beräknad speltid */
+.case-metrics {
+  display: block;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  font-weight: 500;
+  color: inherit;
+  margin: 2px 0 0;
+}
+.case-metrics-detail { margin: 0 0 10px; }
+.case-metrics-detail .case-metrics { font-size: 0.92rem; }
+.case-metrics-note {
+  margin: 2px 0 0;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--surface-muted, var(--muted));
+}
+.bundle-case-btn { max-width: 100%; text-align: left; }
+.how-cta-card > .case-metrics { margin: 0 0 10px; }

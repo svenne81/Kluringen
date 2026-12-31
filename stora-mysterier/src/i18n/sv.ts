@@ -1,13 +1,13 @@
 export const sv = {
   // Demo / Smakprov — startsida
-  "demo.kicker": "Gratis smakprov · 10–15 min",
+  "demo.kicker": "Gratis smakprov",
   "demo.title": "Nyckeln vid Vaxholms kaj",
   "demo.subtitle":
     "Testa hela spelupplevelsen gratis — utan spelkod och utan betalning. Mobil + TV-synk, anslagstavla med röda trådar, upplästa förhör och dramatisk upplösning.",
   "demo.meta": "1–4 mobiler · 2 etapper · 3 misstänkta · 0 kr",
   "demo.nameLabel": "Ditt namn (valfritt)",
   "demo.namePlaceholder": "Detektiv",
-  "demo.cta": "Prova gratis (10 min)",
+  "demo.cta": "Prova gratis",
   "demo.starting": "Skapar provrum…",
   "demo.errorStart": "Kunde inte starta smakprovet just nu. Försök igen om en stund.",
   "demo.defaultPlayerName": "Detektiv",
@@ -15,7 +15,7 @@ export const sv = {
   // Demo-banner i aktivt rum (mobil & TV)
   "demo.bannerBadge": "Gratis smakprov",
   "demo.bannerText":
-    "Ni spelar det kostnadsfria 10-minuters smakprovet (rumskod {code}). Fler spelare kan ansluta med koden och ni kan koppla in /tv precis som i ett helt fall.",
+    "Ni spelar det korta kostnadsfria smakprovet (rumskod {code}). Fler spelare kan ansluta med koden och ni kan koppla in /tv precis som i ett helt fall.",
   "demo.bannerCta": "Se hela Aktmapp 01 (99 kr)",
   "demo.tvBadge": "GRATIS SMAKPROV · {code}",
 
@@ -23,12 +23,12 @@ export const sv = {
   "demo.ctaKicker": "Gillade ni smakprovet?",
   "demo.ctaTitle": "Fortsätt kvällen med hela Aktmapp 01",
   "demo.ctaBody":
-    "Mysteriet vid Grisslehamns färjeläge ger er en hel deckarkväll (90–150 min) med 5 misstänkta, 30+ bevis, 5 etapper, röstförhör och full TV-upplösning — 99 kr, engångsköp utan prenumeration.",
+    "Mysteriet vid Grisslehamns färjeläge ger er en hel deckarkväll ({duration}) med 5 misstänkta, 30+ bevis, 5 etapper, röstförhör och full TV-upplösning — 99 kr, engångsköp utan prenumeration.",
   "demo.ctaButton": "Köp Aktmapp 01 — 99 kr",
   "demo.ctaSecondary": "Tillbaka till katalogen",
   "demo.tvCtaKicker": "Redo för en hel deckarkväll?",
   "demo.tvCtaTitle": "Fortsätt med Aktmapp 01 — Mysteriet vid Grisslehamns färjeläge",
-  "demo.tvCtaBody": "90–150 min · 5 misstänkta · 5 etapper · 99 kr engångsköp på spela.veckansfall.se",
+  "demo.tvCtaBody": "{duration} · 5 misstänkta · 5 etapper · 99 kr engångsköp på spela.veckansfall.se",
   "demo.tvCtaHint": "Öppna köpknappen på mobilen eller gå till spela.veckansfall.se",
 
   // Delade UI-nycklar för kommande etapper (#4 karta/tidslinje, #6 förhandsvisning, #2 full EN)
@@ -99,7 +99,7 @@ export const sv = {
   "how.subtitle":
     "Svenska deckarmysterier för 1–4 mobiler och valfri TV i vardagsrummet. Inget abonnemang, inga appar att installera — bara en länk och en kväll att lösa fallet.",
   "how.factPlayers": "1–4 mobiler (större sällskap delar mobil)",
-  "how.factDuration": "90–150 min spelkväll",
+  "how.factDuration": "{duration} spelkväll",
   "how.factPrice": "99 kr · engångsköp utan abonnemang",
   "how.stepsKicker": "Tre enkla steg",
   "how.stepsTitle": "Från soffan till upplösningen",
@@ -165,10 +165,10 @@ export const sv = {
   "how.tvConflictBadge": "Alibikonflikt 21:38–21:41",
 
   "how.ctaKicker": "Redo att testa?",
-  "how.ctaTitle": "Börja med 10 minuter gratis — eller välj en hel aktmapp",
+  "how.ctaTitle": "Börja med ett kort gratis smakprov — eller välj en hel aktmapp",
   "how.ctaBody":
-    "Prova vårt kostnadsfria 10-minuters smakprov direkt i webbläsaren utan spelkod, eller köp en komplett kvällsaktmapp för 99 kr (engångsköp, inget abonnemang).",
-  "how.ctaDemo": "Prova gratis (10 min smakprov)",
+    "Prova vårt korta kostnadsfria smakprov direkt i webbläsaren utan spelkod, eller köp en komplett kvällsaktmapp för 99 kr (engångsköp, inget abonnemang).",
+  "how.ctaDemo": "Prova ett kort smakprov gratis",
   "how.ctaCases": "Välj aktmapp (99 kr)",
   // Köppanel (PurchasePanel)
   "purchase.selectCase": "Välj fall",

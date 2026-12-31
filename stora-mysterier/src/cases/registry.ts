@@ -12,6 +12,8 @@ import { karlskrona } from "./karlskrona";
 import { sigtuna } from "./sigtuna";
 import { vaxholmDemo } from "./vaxholm-demo";
 import type { CaseStatus, MysteryCase, PublicationStatus } from "./types";
+import metricsData from "./case-metrics-data.json";
+import { formatPlayTime, type CaseMetrics, type StoredCaseMetrics } from "./case-metrics";
 
 export interface CaseCatalogItem {
   id: string;
@@ -21,6 +23,7 @@ export interface CaseCatalogItem {
   publicationStatus: PublicationStatus;
   locationLabel: string;
   durationLabel: string;
+  metrics?: CaseMetrics;
   playersLabel: string;
   priceOre: number;
   priceSek: number;
@@ -51,7 +54,29 @@ export function isCasePublished(mystery: MysteryCase): boolean {
   );
 }
 
+export function getCaseMetrics(caseId: string): CaseMetrics | undefined {
+  const m = (metricsData as Record<string, StoredCaseMetrics | undefined>)[caseId];
+  if (!m) return undefined;
+  // Endast publik information; inga detaljer om fallens lösning.
+  return {
+    difficulty: m.difficulty,
+    difficultyScore: m.difficultyScore,
+    playTimeMin: m.playTimeMin,
+    playTimeMax: m.playTimeMax,
+  };
+}
+
+export function getPublishedPlayTimeRange(): Pick<CaseMetrics, "playTimeMin" | "playTimeMax"> | undefined {
+  const metrics = listPublishedCatalog().flatMap((c) => (c.metrics ? [c.metrics] : []));
+  if (!metrics.length) return undefined;
+  return {
+    playTimeMin: Math.min(...metrics.map((m) => m.playTimeMin)),
+    playTimeMax: Math.max(...metrics.map((m) => m.playTimeMax)),
+  };
+}
+
 export function caseToCatalogItem(mystery: MysteryCase): CaseCatalogItem {
+  const metrics = getCaseMetrics(mystery.id);
   const pubStatus: PublicationStatus = isCasePublished(mystery) ? "published" : isCaseDemo(mystery) ? "demo" : "upcoming";
   return {
     id: mystery.id,
@@ -60,7 +85,8 @@ export function caseToCatalogItem(mystery: MysteryCase): CaseCatalogItem {
     status: mystery.catalog.status,
     publicationStatus: pubStatus,
     locationLabel: mystery.catalog.locationLabel,
-    durationLabel: mystery.catalog.durationLabel,
+    durationLabel: metrics ? formatPlayTime(metrics, "sv") : mystery.catalog.durationLabel,
+    ...(metrics ? { metrics } : {}),
     playersLabel: mystery.catalog.playersLabel,
     priceOre: mystery.catalog.priceOre,
     priceSek: mystery.catalog.priceOre / 100,

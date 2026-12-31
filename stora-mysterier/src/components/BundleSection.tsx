@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import type { CaseCatalogItem } from "@/cases/catalog";
+import { CaseMetricsInfo } from "@/components/CaseMetricsInfo";
 import { t, type EnglishCurrency, type Locale } from "@/i18n";
 import { api } from "@/lib/client";
 import {
@@ -107,6 +108,7 @@ function BundleOffer({
               onClick={() => toggle(c.id)}
             >
               <span aria-hidden="true">{active ? "✓" : "+"}</span> {c.title}
+              <CaseMetricsInfo metrics={c.metrics} locale={locale} testId={"bundle-" + size + "-metrics-" + c.id} />
             </button>
           );
         })}

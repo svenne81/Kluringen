@@ -2,14 +2,14 @@ import type { TranslationKey } from "./sv";
 
 export const en: Record<TranslationKey, string> = {
   // Demo / Free taster — landing page
-  "demo.kicker": "Free taster · 10–15 min",
+  "demo.kicker": "Free taster",
   "demo.title": "The Key at Vaxholm Quay",
   "demo.subtitle":
     "Try the full experience for free — no game code and no payment required. Phone + TV sync, corkboard with red strings, voiced testimonies, and dramatic resolution.",
   "demo.meta": "1–4 phones · 2 stages · 3 suspects · Free",
   "demo.nameLabel": "Your name (optional)",
   "demo.namePlaceholder": "Detective",
-  "demo.cta": "Try free (10 min)",
+  "demo.cta": "Try free",
   "demo.starting": "Creating demo room…",
   "demo.errorStart": "Could not start the free demo right now. Please try again in a moment.",
   "demo.defaultPlayerName": "Detective",
@@ -17,7 +17,7 @@ export const en: Record<TranslationKey, string> = {
   // Demo banner in active room (mobile & TV)
   "demo.bannerBadge": "Free demo",
   "demo.bannerText":
-    "You are playing the free 10-minute demo (room code {code}). More players can join with this code and you can pair /tv just like a full case.",
+    "You are playing the short free demo (room code {code}). More players can join with this code and you can pair /tv just like a full case.",
   "demo.bannerCta": "See full Case File 01 ($10 / €9)",
   "demo.tvBadge": "FREE DEMO · {code}",
 
@@ -25,12 +25,12 @@ export const en: Record<TranslationKey, string> = {
   "demo.ctaKicker": "Enjoyed the taster?",
   "demo.ctaTitle": "Continue the evening with full Case File 01",
   "demo.ctaBody":
-    "The Grisslehamn Ferry Terminal Mystery delivers a full mystery night (90–150 min) with 5 suspects, 30+ exhibits, 5 stages, voiced interrogations, and full TV resolution — $10 / €9 one-time purchase, no subscription.",
+    "The Grisslehamn Ferry Terminal Mystery delivers a full mystery night ({duration}) with 5 suspects, 30+ exhibits, 5 stages, voiced interrogations, and full TV resolution — $10 / €9 one-time purchase, no subscription.",
   "demo.ctaButton": "Buy Case File 01 — $10 / €9",
   "demo.ctaSecondary": "Back to catalog",
   "demo.tvCtaKicker": "Ready for a full mystery night?",
   "demo.tvCtaTitle": "Continue with Case File 01 — The Grisslehamn Ferry Terminal Mystery",
-  "demo.tvCtaBody": "90–150 min · 5 suspects · 5 stages · $10 / €9 one-time purchase at spela.veckansfall.se",
+  "demo.tvCtaBody": "{duration} · 5 suspects · 5 stages · $10 / €9 one-time purchase at spela.veckansfall.se",
   "demo.tvCtaHint": "Tap the purchase button on your phone or visit spela.veckansfall.se",
 
   // Shared UI keys ready for upcoming milestones (#4 map/timeline, #6 showcase, #2 full EN)
@@ -101,7 +101,7 @@ export const en: Record<TranslationKey, string> = {
   "how.subtitle":
     "Swedish detective mysteries for 1–4 phones and an optional living-room TV. No subscription, no app to install — just a link and an evening to crack the case.",
   "how.factPlayers": "1–4 phones (larger groups share a phone)",
-  "how.factDuration": "90–150 min game night",
+  "how.factDuration": "{duration} game night",
   "how.factPrice": "$10 / €9 · one-time purchase, no subscription",
   "how.stepsKicker": "Three simple steps",
   "how.stepsTitle": "From the sofa to the grand reveal",
@@ -167,10 +167,10 @@ export const en: Record<TranslationKey, string> = {
   "how.tvConflictBadge": "Alibi overlap 21:38–21:41",
 
   "how.ctaKicker": "Ready to try?",
-  "how.ctaTitle": "Start with 10 minutes free — or pick a full case file",
+  "how.ctaTitle": "Start with a short free taster — or pick a full case file",
   "how.ctaBody":
-    "Try our free 10-minute demo right in your browser with no game code, or buy a complete mystery night case file for $10 / €9 (one-time purchase, no subscription).",
-  "how.ctaDemo": "Try free (10 min taster)",
+    "Try our short free demo right in your browser with no game code, or buy a complete mystery night case file for $10 / €9 (one-time purchase, no subscription).",
+  "how.ctaDemo": "Try a short taster for free",
   "how.ctaCases": "Choose case file ($10 / €9)",
   // PurchasePanel
   "purchase.selectCase": "Choose dossier",

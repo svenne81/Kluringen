@@ -1,0 +1,158 @@
+{
+  "grisslehamn-pilot": {
+    "difficulty": "medium",
+    "difficultyScore": 60.75,
+    "playTimeMin": 75,
+    "playTimeMax": 115,
+    "audioSeconds": {
+      "sv": 1385,
+      "en": 1170
+    },
+    "audioFingerprint": "958b1847",
+    "mandatoryProsecutionItems": 3
+  },
+  "siljan-langbryggan": {
+    "difficulty": "medium",
+    "difficultyScore": 61.5,
+    "playTimeMin": 75,
+    "playTimeMax": 120,
+    "audioSeconds": {
+      "sv": 1339,
+      "en": 1114
+    },
+    "audioFingerprint": "3f370596",
+    "mandatoryProsecutionItems": 3
+  },
+  "visby-ringmur": {
+    "difficulty": "medium",
+    "difficultyScore": 70,
+    "playTimeMin": 70,
+    "playTimeMax": 110,
+    "audioSeconds": {
+      "sv": 1242,
+      "en": 1030
+    },
+    "audioFingerprint": "88b59c58",
+    "mandatoryProsecutionItems": 3
+  },
+  "marstrand-fastning": {
+    "difficulty": "medium",
+    "difficultyScore": 65,
+    "playTimeMin": 65,
+    "playTimeMax": 105,
+    "audioSeconds": {
+      "sv": 1100,
+      "en": 896
+    },
+    "audioFingerprint": "d58e7df9",
+    "mandatoryProsecutionItems": 3
+  },
+  "abisko-fjallstation": {
+    "difficulty": "medium",
+    "difficultyScore": 68.25,
+    "playTimeMin": 70,
+    "playTimeMax": 110,
+    "audioSeconds": {
+      "sv": 1225,
+      "en": 1016
+    },
+    "audioFingerprint": "9ccf5f66",
+    "mandatoryProsecutionItems": 3
+  },
+  "kalmar-slottssund": {
+    "difficulty": "medium",
+    "difficultyScore": 65.25,
+    "playTimeMin": 70,
+    "playTimeMax": 105,
+    "audioSeconds": {
+      "sv": 1113,
+      "en": 933
+    },
+    "audioFingerprint": "82dfc0d2",
+    "mandatoryProsecutionItems": 3
+  },
+  "are-kabinbana": {
+    "difficulty": "medium",
+    "difficultyScore": 71,
+    "playTimeMin": 65,
+    "playTimeMax": 100,
+    "audioSeconds": {
+      "sv": 1118,
+      "en": 939
+    },
+    "audioFingerprint": "4204e233",
+    "mandatoryProsecutionItems": 3
+  },
+  "ystad-sandskog": {
+    "difficulty": "medium",
+    "difficultyScore": 71,
+    "playTimeMin": 65,
+    "playTimeMax": 100,
+    "audioSeconds": {
+      "sv": 1059,
+      "en": 877
+    },
+    "audioFingerprint": "e3fd25e1",
+    "mandatoryProsecutionItems": 3
+  },
+  "hoga-kusten-bron": {
+    "difficulty": "hard",
+    "difficultyScore": 83.5,
+    "playTimeMin": 70,
+    "playTimeMax": 110,
+    "audioSeconds": {
+      "sv": 1232,
+      "en": 1022
+    },
+    "audioFingerprint": "6a14d309",
+    "mandatoryProsecutionItems": 3
+  },
+  "orebro-slott": {
+    "difficulty": "hard",
+    "difficultyScore": 80.5,
+    "playTimeMin": 70,
+    "playTimeMax": 110,
+    "audioSeconds": {
+      "sv": 1308,
+      "en": 1097
+    },
+    "audioFingerprint": "c2d727df",
+    "mandatoryProsecutionItems": 3
+  },
+  "karlskrona-orlogsstad": {
+    "difficulty": "hard",
+    "difficultyScore": 83.75,
+    "playTimeMin": 75,
+    "playTimeMax": 115,
+    "audioSeconds": {
+      "sv": 1502,
+      "en": 1227
+    },
+    "audioFingerprint": "c05225fa",
+    "mandatoryProsecutionItems": 3
+  },
+  "sigtuna-malaren": {
+    "difficulty": "hard",
+    "difficultyScore": 83.5,
+    "playTimeMin": 70,
+    "playTimeMax": 115,
+    "audioSeconds": {
+      "sv": 1458,
+      "en": 1193
+    },
+    "audioFingerprint": "ab755a7b",
+    "mandatoryProsecutionItems": 3
+  },
+  "smakprov-vaxholm": {
+    "difficulty": "easy",
+    "difficultyScore": 35,
+    "playTimeMin": 15,
+    "playTimeMax": 30,
+    "audioSeconds": {
+      "sv": 588,
+      "en": 498
+    },
+    "audioFingerprint": "6d4de307",
+    "mandatoryProsecutionItems": 3
+  }
+}

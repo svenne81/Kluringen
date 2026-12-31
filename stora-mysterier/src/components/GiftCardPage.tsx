@@ -4,6 +4,7 @@ import { getLocalizedCatalog } from "@/cases/localize";
 import { LocaleSwitcher } from "@/components/LocaleSwitcher";
 import { t, useLocale, type Locale } from "@/i18n";
 import { getDefaultCaseId } from "@/cases/registry";
+import { formatDifficulty } from "@/cases/case-metrics";
 import {
   buildGiftCardUrl,
   buildPlayUrl,
@@ -131,7 +132,7 @@ export function GiftCardPage() {
     }
   }
 
-  const duration = caseItem?.durationLabel ?? "90–150 minuter";
+  const duration = caseItem?.durationLabel ?? (locale === "en" ? "Estimated play time varies by case" : "Beräknad speltid varierar mellan fallen");
   const players = caseItem?.playersLabel ?? "1–4 mobiler + valfri TV";
 
   const cardFace = (
@@ -143,6 +144,11 @@ export function GiftCardPage() {
           <h1 className="gift-title">{caseItem?.title ?? "Stora Mysterier"}</h1>
           {caseItem?.locationLabel ? <p className="gift-location">{caseItem.locationLabel}</p> : null}
           <p className="gift-meta">
+            {caseItem?.metrics ? (
+              <>
+                {locale === "en" ? "Difficulty" : "Svårighetsgrad"}: {formatDifficulty(caseItem.metrics.difficulty, locale)} ·{" "}
+              </>
+            ) : null}
             {duration} · {players}
           </p>
         </header>

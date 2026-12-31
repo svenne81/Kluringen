@@ -50,3 +50,12 @@ Kör sedan `npm run typecheck && npm run build` innan eventuell utläggning.
 - **`stageHints` (per etapp):** Lägg in nivå `1` (*Lätt knuff*), `2` (*Tydligare riktning*) och `3` (*Konkret hjälp*). Du kan även lägga till villkor (`whenMissingEvidenceIds`, `whenMissingTestimonyIds`, `whenMissingHiddenClueIds`) så motorn först lyfter fram det gruppen faktiskt saknar.
 - **`solution.resolution`:** Fyll i `introText`, de sex delarna (`culprit`, `motive`, `weapon`, `scene`, `window`, `evidence`), `epilogue` och valfri förgenererad `audioUrl` (MP3 under `public/audio/`) för den synkade 8-stegs TV-upplösningen.
 - Kör alltid `npm run validate-cases` — den kontrollerar nivå 1–3, alla villkorsreferenser, ljudfilen i `public/` och spelar igenom både ledtrådar och TV-upplösning automatiskt.
+
+## Svårighetsgrad och beräknad speltid
+
+Varje fall har svårighetsgrad (Lätt/Medel/Svår) och ett intervall för beräknad speltid.
+Formeln står i `src/cases/case-metrics.ts` och de lagrade värdena i
+`src/cases/case-metrics-data.json`. Ljudlängderna mäts från filerna i
+`src/cases/card-audio-manifest.json`. Efter ett nytt fall eller ändringar i fallinnehåll eller ljud:
+`npx tsx scripts/generate-case-metrics.ts` (kräver ffprobe). `tests/case-metrics.test.ts`
+kontrollerar att alla fall har aktuella värden.

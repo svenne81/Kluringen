@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import type { RoomView } from "@/game/view";
 import { LocaleSwitcher } from "@/components/LocaleSwitcher";
+import { CaseMetricsInfo } from "@/components/CaseMetricsInfo";
+import { DEMO_CASE_ID, getCaseMetrics } from "@/cases/registry";
 import { t, useLocale } from "@/i18n";
+import { getPublishedPlayTimeRange } from "@/cases/registry";
+import { formatPlayTime } from "@/cases/case-metrics";
 import { api, saveSession, type Session } from "@/lib/client";
 import { AUDIO_SAMPLES, audioSampleSrc, type AudioSampleSpec } from "@/lib/how-it-works";
 
@@ -169,7 +173,7 @@ export function HowItWorksPage() {
         <p className="lede how-subtitle">{t("how.subtitle", undefined, locale)}</p>
         <div className="how-facts" role="list">
           <span className="how-fact-pill" role="listitem">{t("how.factPlayers", undefined, locale)}</span>
-          <span className="how-fact-pill" role="listitem">{t("how.factDuration", undefined, locale)}</span>
+          <span className="how-fact-pill" role="listitem">{t("how.factDuration", { duration: formatPlayTime(getPublishedPlayTimeRange()!, locale) }, locale)}</span>
           <span className="how-fact-pill accent" role="listitem">{t("how.factPrice", undefined, locale)}</span>
         </div>
       </header>
@@ -454,6 +458,7 @@ export function HowItWorksPage() {
       <section className="card how-cta-card" aria-labelledby="how-cta-heading">
         <p className="kicker">{t("how.ctaKicker", undefined, locale)}</p>
         <h2 id="how-cta-heading">{t("how.ctaTitle", undefined, locale)}</h2>
+        <CaseMetricsInfo metrics={getCaseMetrics(DEMO_CASE_ID)} locale={locale} testId="how-demo-case-metrics" />
         <p>{t("how.ctaBody", undefined, locale)}</p>
         {demoError ? <p className="error">{demoError}</p> : null}
         <div className="row how-cta-actions">

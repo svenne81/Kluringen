@@ -5,6 +5,7 @@ import { formatCasePrice, t, useEnglishCurrency, useLocale, type EnglishCurrency
 import { api } from "@/lib/client";
 import { buildGiftCardPath } from "@/lib/qr";
 import { BundleSection } from "@/components/BundleSection";
+import { CaseMetricsInfo } from "@/components/CaseMetricsInfo";
 
 interface CatalogResponse {
   cases: CaseCatalogItem[];
@@ -109,6 +110,7 @@ export function PurchasePanel() {
               >
                 <span className="case-picker-sub">{c.badge ?? c.subtitle}</span>
                 <strong className="case-picker-title">{c.title}</strong>
+                <CaseMetricsInfo metrics={c.metrics} locale={locale} testId={"case-metrics-" + c.id} />
                 <span className="case-picker-price">{formatCasePrice(c.priceOre, locale, englishCurrency)}</span>
               </button>
             );
@@ -142,8 +144,9 @@ export function PurchasePanel() {
       ) : null}
 
       <p className="purchase-meta">
-        {item.playersLabel} · {item.durationLabel} · {t("purchase.oneTime", undefined, locale)}
+        {item.playersLabel}{item.metrics ? "" : " · " + item.durationLabel} · {t("purchase.oneTime", undefined, locale)}
       </p>
+      <CaseMetricsInfo metrics={item.metrics} locale={locale} testId="purchase-case-metrics" detailed />
       <p className="purchase-validity fine" data-testid="purchase-validity">
         {t("purchase.validity", undefined, locale)}
       </p>

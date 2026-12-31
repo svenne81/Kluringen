@@ -10,6 +10,9 @@ import { CaseIntroVideoOverlay } from "@/components/CaseIntroVideoOverlay";
 import { TvVideoRemote } from "@/components/TvVideo";
 import { GameIntroModal } from "@/components/GameIntroModal";
 import { PurchasePanel } from "@/components/PurchasePanel";
+import { CaseMetricsInfo } from "@/components/CaseMetricsInfo";
+import { DEMO_CASE_ID, getCaseMetrics } from "@/cases/registry";
+import { formatPlayTime } from "@/cases/case-metrics";
 import { SuspectDossier } from "@/components/SuspectDossier";
 import { TimelineAdder } from "@/components/TimelineAdder";
 import { TvRemotePanel } from "@/components/TvRemotePanel";
@@ -932,6 +935,7 @@ export function PhoneApp() {
           <h2>{t("demo.title", undefined, locale)}</h2>
           <p>{t("demo.subtitle", undefined, locale)}</p>
           <p className="demo-meta">{t("demo.meta", undefined, locale)}</p>
+          <CaseMetricsInfo metrics={getCaseMetrics(DEMO_CASE_ID)} locale={locale} testId="demo-case-metrics" detailed />
           <div className="row">
             <button
               type="button"
@@ -1229,7 +1233,7 @@ export function PhoneApp() {
               <section className="card demo-cta-card" data-testid="demo-conversion-cta">
                 <p className="kicker">{t("demo.ctaKicker", undefined, locale)}</p>
                 <h2>{t("demo.ctaTitle", undefined, locale)}</h2>
-                <p>{t("demo.ctaBody", undefined, locale)}</p>
+                <p>{t("demo.ctaBody", { duration: formatPlayTime(getCaseMetrics("grisslehamn-pilot")!, locale) }, locale)}</p>
                 <div className="row">
                   <button type="button" className="primary" onClick={leaveToCatalog}>
                     {t("demo.ctaButton", undefined, locale)}
