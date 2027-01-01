@@ -88,6 +88,7 @@ const html = [
   '<meta name="google-adsense-account" content="ca-pub-3728781994519127" />',
   '<link rel="icon" href="/favicon.svg" type="image/svg+xml" />',
   '<link rel="stylesheet" href="/info.css" />',
+  '<script defer src="/besok.js"></script>',
   "</head>",
   "<body>",
   '<div class="page">',

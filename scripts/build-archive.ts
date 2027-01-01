@@ -205,6 +205,7 @@ function layout(opts: {
     '<link rel="icon" href="/favicon.svg" type="image/svg+xml" />',
     '<link rel="stylesheet" href="/info.css" />',
     '<script type="application/ld+json">' + JSON.stringify(opts.jsonLd) + "</script>",
+    '<script defer src="/besok.js"></script>',
     "</head>",
     "<body>",
     '<div class="page">',
